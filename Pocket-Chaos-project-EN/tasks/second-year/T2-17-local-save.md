@@ -1,24 +1,16 @@
-# T2-17 · Local saving and export
+# 💾 So nothing gets lost
 
-| Field | Value |
-|---|---|
-| Level | Second year |
-| Milestone | H7 |
-| Size | M |
-| Depends on | T2-14 |
-| Blocks | T2-19 |
-| Requirements | FR-22, NFR-14, US-22, US-23, US-25 |
-| Assigned to | |
-| Reviewer | |
+**For:** a second-year student · **Roughly:** a couple of weeks · *Card T2-17*
 
-## Deliverables
-- Dexie (IndexedDB): `profile` (Chips, unlocks, cosmetics, counters and records), `activeRun` (RunState + table state) and `history`.
-- Autosave at the end of every shot and round. "Continue run" option in the menu.
-- `SaveEnvelope` with `schemaVersion` and migrations between versions.
-- JSON export and import with validation (zod or similar). Invalid files are rejected with a clear message.
-- Preferences (volume, quality…) in localStorage.
+Nothing is more frustrating than being on round 14 of a brilliant run, closing the tab by accident and losing everything. Your challenge is for the game to **remember**: the run in progress, unlocked amulets, Chips, records… All saved in the browser itself, without needing the Internet or an account.
 
-## Acceptance criteria
-- [ ] Reloading the page mid-round returns to exactly the same point.
-- [ ] A tampered JSON (a field with the wrong type) is rejected.
-- [ ] A v1 → v2 migration test with a dummy case.
+**What we need:**
+- Saving on its own at the end of every shot and every round, without the player having to think about it.
+- A "Continue" button in the menu that takes you back exactly where you left off.
+- Saving the permanent things forever: Chips, unlocks, cosmetics, achievement counters and records.
+- When the game changes version, old saves adapt and don't break.
+- Exporting the save to a file and importing it on another computer, with tampered or broken files rejected with a clear message.
+
+**You'll know it's right when…** you reload the page mid-round and come back to the same shot, with the same streak and the same coins. And when someone tries to cheat by editing the file and the game notices.
+
+**Thinking ahead:** later on this will sync with the club server. Design it with that in mind.

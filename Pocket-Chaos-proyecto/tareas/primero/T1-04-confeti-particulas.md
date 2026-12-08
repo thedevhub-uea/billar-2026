@@ -1,35 +1,23 @@
-# T1-04 · Confeti y partículas
+# 🎉 Celebrar cada bola como se merece
 
-| Campo | Valor |
-|---|---|
-| Nivel | 1º |
-| Hito | H4 |
-| Tamaño | M |
-| Mentor | Responsable de T2-06 o T2-13 |
-| Requisitos | RF-05, HU-13, RNF-08 |
-| Asignado a | |
+**Para:** alguien de 1º · **Te acompaña:** quien lleve los gráficos 3D · **Duración aproximada:** un par de semanas · *Ficha T1-04*
 
-## ¿Qué vas a hacer?
-Los efectos de celebración: lo que da la "dopamina" al jugador.
+Meter una bola tiene que dar gusto. Meter tres a la vez tiene que dar *muchísimo* gusto. Esa diferencia la marcan los efectos visuales: un destello en la tronera, el número "+150" que sube flotando, chispas cuando haces un doblete y, cuando vacías la mesa, **una lluvia de confeti**. Tú eres quien pone la fiesta.
 
-## Efectos
-| Efecto | Cuándo |
-|---|---|
-| Onda de color en la tronera | Cada `ball_potted` |
-| Número flotante "+150" | Cada bola embocada |
-| Estela detrás de la bola | Durante la cámara lenta |
-| Chispas | Doblete o más |
-| **Confeti** a pantalla completa | Última bola de la mesa y Chaos Clear |
-| Texto "¡Casi!" | `pocket_rattle` |
+**Los efectos que buscamos, de menos a más:**
+- Una onda de color en la tronera cada vez que entra una bola.
+- Un número flotante con los puntos de esa bola.
+- Una estela detrás de la bola mientras va a cámara lenta.
+- Chispas cuando entran dos o más bolas en el mismo tiro.
+- Confeti a pantalla completa con la última bola o con un Chaos Clear.
+- Un "¡Casi!" cuando una bola toca la boca de la tronera y se sale.
 
-## Pasos guiados
-1. Empieza por el **confeti en un canvas 2D** encima del juego. Es independiente de Three.js y más fácil. Cada papel es un objeto con posición, velocidad, rotación y color, y en cada frame se le aplica gravedad.
-2. Haz los números flotantes con HTML y CSS: un `div` absoluto que sube y se desvanece.
-3. Con tu mentor, haz la onda y las chispas dentro de Three.js (sprites o `Points`).
-4. Usa los colores de la paleta de [dirección artística](../../../Pocket-Chaos-docs/pocket-chaos-docs/docs/07-direccion-artistica.md).
-5. Respeta el ajuste de intensidad de efectos y `prefers-reduced-motion`: menos partículas o ninguna.
+**Por dónde empezar:**
+1. Empieza por el confeti, que es lo más divertido y lo más fácil: cada papelito es un objeto con posición, velocidad, giro y color, y en cada fotograma le aplicas un poco de gravedad. Lo puedes dibujar en una capa encima del juego, sin tocar el 3D.
+2. Luego los números flotantes, que son solo texto que sube y se desvanece.
+3. Las ondas y las chispas dentro de la escena 3D, hazlas junto a tu compañero de 2º.
+4. Usa los colores de la guía de estilo del juego para que todo combine.
 
-## Criterios de aceptación
-- [ ] El confeti no baja los FPS por debajo de 55 en el equipo de referencia.
-- [ ] Con los efectos desactivados, la información sigue llegando (por ejemplo, el número flotante se mantiene sin animación).
-- [ ] Hay una página `/dev/fx` con botones para lanzar cada efecto.
+**Sabrás que está bien cuando…** alguien haga un triple y se le escape un "¡toma!" sin querer. Y cuando, con los efectos desactivados en ajustes, el juego siga explicando lo que pasa (el número de puntos sigue saliendo, aunque sin animación).
+
+**Ojo con esto:** hay gente a la que el movimiento intenso le marea. Si alguien pide menos efectos, tus efectos tienen que hacerle caso.

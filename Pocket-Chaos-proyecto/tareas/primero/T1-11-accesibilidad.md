@@ -1,31 +1,22 @@
-# T1-11 · Accesibilidad y revisión de contraste
+# ♿ Que pueda jugar todo el mundo
 
-| Campo | Valor |
-|---|---|
-| Nivel | 1º |
-| Hito | H8 (se puede revisar desde H2) |
-| Tamaño | S |
-| Mentor | Responsable de T2-20 |
-| Requisitos | RNF-08, RNF-09, HU-28 |
-| Asignado a | |
+**Para:** alguien de 1º · **Te acompaña:** quien lleve el rendimiento · **Duración aproximada:** una semana (repartida a lo largo del proyecto) · *Ficha T1-11*
 
-## ¿Qué vas a hacer?
-Ser la persona que comprueba que el juego lo puede jugar **todo el mundo**.
+Hay jugadores que no distinguen bien el rojo del verde, a otros les marea el movimiento brusco, algunos juegan solo con teclado y otros necesitan las letras más grandes. Un buen juego piensa en todos ellos. Tú vas a ser **la persona que vela por eso**: revisas el juego con otros ojos y avisas cuando algo deja a alguien fuera.
 
-## Lista de comprobación
-- [ ] Contraste de todos los textos del HUD y los menús de al menos 4,5:1 (WebAIM Contrast Checker).
-- [ ] Nada se distingue solo por el color: rarezas, bolas especiales, faltas, jefes. Revísalo con un simulador de daltonismo (DevTools → Rendering → Emulate vision deficiencies).
-- [ ] `prefers-reduced-motion` desactiva la cámara cinemática, el temblor y el confeti intenso.
-- [ ] No hay destellos de más de 3 por segundo.
-- [ ] Todos los menús se usan con teclado y tienen foco visible.
-- [ ] Los botones tienen texto o `aria-label`.
-- [ ] Hay subtítulos o texto para los sonidos importantes (falta, "¡Casi!").
-- [ ] Tamaño de letra mínimo de 14 px. Hay una opción de "texto grande".
+**Lo que vas a revisar:**
+- Que los textos se lean bien sobre el fondo. Hay herramientas gratuitas que te dicen si el contraste es suficiente.
+- Que nada importante se distinga **solo por el color**: rarezas, bolas especiales, faltas… El navegador puede simular cómo lo ve una persona daltónica; úsalo.
+- Que quien active "reducir movimiento" no vea temblores, cámaras que giran ni confeti a lo loco.
+- Que no haya parpadeos rápidos.
+- Que todos los menús se usen con teclado y se vea en qué botón estás.
+- Que los sonidos importantes (una falta, el "¡casi!") también tengan un aviso escrito.
+- Que haya una opción de letra grande.
 
-## Entregables
-- Informe `docs/accesibilidad.md` con capturas, problemas encontrados y estado.
-- Issues abiertos para cada problema (y arreglos tú mismo en los que sean sencillos, como CSS o etiquetas).
+**Cómo trabajar:**
+1. Desde que haya menús y HUD, pásate a revisar de vez en cuando; no esperes al final.
+2. Cada problema que encuentres, apúntalo en GitHub con una captura.
+3. Los arreglos sencillos (un color, una etiqueta en un botón) hazlos tú mismo.
+4. Al final, escribe un pequeño informe de cómo está el juego.
 
-## Criterios de aceptación
-- [ ] La lista está completa y cada fallo tiene su issue.
-- [ ] Lighthouse da una puntuación de accesibilidad de 90 o más en los menús.
+**Sabrás que está bien cuando…** puedas jugar una partida completa simulando daltonismo, sin ratón y con los efectos reducidos, y no te pierdas nada.

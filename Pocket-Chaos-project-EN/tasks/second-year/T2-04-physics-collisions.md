@@ -1,32 +1,16 @@
-# T2-04 · Physics: collisions, cushions and pockets
+# 💥 Collisions, cushions and pockets
 
-| Field | Value |
-|---|---|
-| Level | Second year (high difficulty) |
-| Milestone | H1 |
-| Size | L |
-| Depends on | T2-03 (can start in parallel with a simple integrator) |
-| Blocks | T2-08, T2-10, T2-11, T2-12 |
-| Requirements | US-06, US-07, FR-31 |
-| Assigned to | |
-| Reviewer | Owner of T2-03 |
+**For:** a second-year student who wants a serious challenge · **Roughly:** three or four weeks · *Card T2-04* · **Works side by side with** whoever does ball movement.
 
-## Goal
-Ball–ball and ball–cushion collisions with no tunnelling, believable pockets, and generation of the matching `PhysicsEvent`s.
+A moving ball is fine, but pool really starts when it hits something: another ball, a cushion, or when it clips the jaws of the pocket and hangs there trembling on the edge. Your challenge is to make all those encounters believable, and for **no ball to pass through anything**, not even on the most brutal break.
 
-## Deliverables
-- Ball–ball collision: impulse with restitution (0.95), approximate spin transfer and overlap separation.
-- Cushions as polylines with rounded ends (fillets). Collision against the closest point on the segment, with 0.78 restitution and side spin on the rebound.
-- Pockets as circles. A ball drops when its centre is inside the capture radius. A safety net catches balls that cross the rail line.
-- `pocket_rattle` event when a ball hits the jaws (the pocket fillet) and doesn't drop.
-- `ball_collision`, `cushion_hit` (including which ball and speed) and `ball_potted` events, with no duplicates for sustained contact.
-- Table geometry built from `TableGeometry` (configurable).
+**What we need:**
+- Two colliding balls share their speed like in real life: in a head-on hit, the cue ball almost stops and the other one shoots off.
+- Cushions bounce properly, including in the corners and at the jaws of the pockets, which is where the most exciting shots happen.
+- Balls drop into the pocket when they should, and when they hit the jaws and stay out, the game knows (for the "close!").
+- Everything that happens is recorded exactly once: this collision, this cushion, this ball potted. Scoring, sound and effects depend on that list.
+- The shape of the table comes from a description, so it can be changed (for example, for the boss that blocks pockets).
 
-## Acceptance criteria
-- [ ] A full-power break, repeated 1,000 times with different seeds, never leaves a ball passing through anything.
-- [ ] Head-on hit between equal balls: the cue ball almost stops and the object ball leaves at nearly the same speed.
-- [ ] A ball touching 2 cushions generates exactly 2 `cushion_hit`s.
-- [ ] There's one test per pocket: a ball aimed at the centre drops.
+**You'll know it's right when…** you fire a thousand full-power breaks and no ball escapes or ends up inside another. And when shots into the jaws give that "will it go in or not?" tension.
 
-## Tips
-Continuous detection (time of impact) is optional if the sub-steps are enough. Measure before adding complexity.
+**A tip:** before reaching for advanced techniques to stop balls passing through things, measure whether it actually happens. Sometimes calculating more often is enough.

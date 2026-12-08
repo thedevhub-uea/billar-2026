@@ -1,26 +1,17 @@
-# T2-21 · Despliegue en el servidor del club
+# 🌍 Publicar el juego en el servidor del club
 
-| Campo | Valor |
-|---|---|
-| Nivel | 2º |
-| Hito | H8 |
-| Tamaño | M |
-| Depende de | T2-18 |
-| Requisitos | RNF-12, RNF-13, RNF-16, RNF-18 |
-| Asignado a | Persona con acceso autorizado al servidor |
-| Revisor | Responsable del servidor del club |
+**Para:** alguien de 2º con acceso autorizado al servidor · **Duración aproximada:** un par de semanas · *Ficha T2-21*
 
-## Paso previo obligatorio
-Inventario del servidor (CPU, RAM, disco, SO, Python, PostgreSQL y otros servicios del club) y **autorización por escrito** del responsable. Sin eso no se despliega nada.
+Llega el gran momento: que cualquiera pueda jugar a Pocket Chaos entrando en una dirección web del club. Pero ese servidor también aloja otros proyectos, así que hay que hacerlo con cuidado: que nuestro juego no moleste a nadie, que esté protegido y que, si algo sale mal, podamos volver atrás.
 
-## Entregables
-- Nginx sirve `dist/` y redirige `/api/` a Gunicorn. HTTPS con Let's Encrypt en el subdominio que se autorice.
-- Usuario de sistema y base de datos exclusivos, `DEBUG=False`, secretos fuera de Git, firewall, PostgreSQL sin exponer a Internet.
-- Unidad systemd con límites de memoria y CPU, y logs rotados.
-- Copia de seguridad diaria con `pg_dump` y **prueba de restauración** documentada.
-- Workflow de despliegue manual (aprobación) con *rollback* del build y de las migraciones.
-- Manifiesto de licencias de las dependencias (generado) y de los assets (de T1-12).
+**Antes de tocar nada:** habla con quien gestiona el servidor. Apuntad qué recursos tiene, qué hay instalado y qué otros servicios corren ahí, y consigue su **permiso por escrito**. Sin eso, no se despliega.
 
-## Criterios de aceptación
-- [ ] La guía `docs/despliegue.md` la puede seguir otra persona.
-- [ ] Se ha restaurado una copia de seguridad en una máquina limpia.
+**Lo que hay que conseguir:**
+- El juego accesible con su dirección web y con conexión segura (HTTPS gratuito con Let's Encrypt).
+- El servidor del juego funcionando de forma estable, con sus límites para no comerse la máquina.
+- Las contraseñas y claves fuera del código, la base de datos sin exponer a Internet y el modo de depuración apagado.
+- Copias de seguridad diarias de la base de datos y, muy importante, haber probado al menos una vez a **restaurarlas**.
+- Una forma de publicar versiones nuevas con aprobación y de volver a la anterior si algo falla.
+- La lista de licencias de todo lo que usamos.
+
+**Sabrás que está bien cuando…** otra persona del club pueda seguir tu guía y repetir el despliegue sin preguntarte, y cuando hayáis recuperado una copia de seguridad en un ordenador limpio.

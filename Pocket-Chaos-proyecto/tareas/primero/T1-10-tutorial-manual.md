@@ -1,34 +1,18 @@
-# T1-10 · Tutorial y manual de usuario
+# 🧭 Enseñar a jugar sin aburrir
 
-| Campo | Valor |
-|---|---|
-| Nivel | 1º (se recomienda pareja) |
-| Hito | H8 (el manual se puede empezar antes) |
-| Tamaño | M |
-| Mentor | Responsable de T2-09 |
-| Requisitos | RF-29, HU-26 |
-| Asignado a | |
+**Para:** una pareja de 1º · **Te acompaña:** quien lleve el motor de partida · **Duración aproximada:** un par de semanas · *Ficha T1-10*
 
-## ¿Qué vas a hacer?
-Conseguir que alguien que nunca ha jugado entienda el juego en 2 minutos.
+Nosotros conocemos el juego de memoria, pero quien lo abre por primera vez no sabe qué es una racha, ni un amuleto, ni por qué los números se multiplican. Si en los dos primeros minutos no lo entiende, lo cierra. Vuestra misión es que **cualquiera aprenda jugando**, sin leerse un tocho.
 
-## Entregables
-1. **Manual** (`docs/manual.md` y una pantalla "Cómo jugar" en el menú): controles, cómo se puntúa (con 3 ejemplos ilustrados), qué son las monedas, las Fichas, las cartas, los amuletos y las bolas especiales, y los jefes.
-2. **Tutorial jugable:** una ronda guiada con mensajes paso a paso:
-   1. "Mueve el ratón para apuntar".
-   2. "Mantén pulsado y suelta para tirar".
-   3. "Mete la bola 1"; luego "Ahora la 2: ¡racha!".
-   4. "Intenta meter dos bolas a la vez".
-   5. "Elige una carta".
-   - Cada paso espera a que se cumpla la acción. Se puede saltar.
-3. Una mesa preparada (un rack especial fácil) para el tutorial.
+**Lo que vais a hacer:**
+- **Un tutorial jugable:** una primera ronda guiada con mensajes cortos que esperan a que el jugador haga cada cosa. Algo así como: "Mueve el ratón para apuntar" → "Mantén pulsado y suelta para tirar" → "Mete la bola 1" → "Ahora la 2: ¡racha!" → "Intenta meter dos a la vez" → "Elige una carta". Se puede saltar, y solo aparece la primera vez.
+- **Una mesa preparada** con las bolas colocadas para que esos tiros sean fáciles.
+- **Un manual** corto, que también se pueda abrir desde el menú ("Cómo jugar"), con los controles, tres ejemplos de puntuación y qué es cada cosa: monedas, Fichas, cartas, amuletos, bolas especiales y jefes.
 
-## Pasos guiados
-1. Juega tú (o mira jugar) y apunta todo lo que confunde.
-2. Escribe el manual en frases cortas.
-3. Implementa el tutorial como una lista de pasos `{ mensaje, condición }` que escucha el bus de eventos (tu mentor te ayuda).
-4. **Playtest:** 3 personas que no conozcan el juego. Anota dónde se atascan y corrige.
+**Por dónde empezar:**
+1. Jugad (o mirad jugar a alguien) y apuntad todo lo que confunde.
+2. Escribid el manual con frases cortas, como si se lo explicarais a un primo pequeño.
+3. Montad el tutorial como una lista de pasos, cada uno con su mensaje y lo que tiene que pasar para avanzar. Vuestro compañero de 2º os enseña a escuchar lo que ocurre en la mesa.
+4. **Probadlo con tres personas** que no conozcan el juego, sin ayudarles. Donde se atasquen, ahí hay que mejorar.
 
-## Criterios de aceptación
-- [ ] 3 de 3 personas nuevas completan el tutorial sin ayuda.
-- [ ] El tutorial se ofrece solo la primera vez, y se puede repetir desde el menú.
+**Sabréis que está bien cuando…** las tres personas terminen el tutorial solas y la primera pregunta que os hagan sea "¿puedo echar otra?".

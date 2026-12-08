@@ -1,27 +1,16 @@
-# T2-05 · Tests golden y determinismo
+# 🔒 Proteger la física de nosotros mismos
 
-| Campo | Valor |
-|---|---|
-| Nivel | 2º |
-| Hito | H1 |
-| Tamaño | M |
-| Depende de | T2-03 (en paralelo con T2-04) |
-| Requisitos | RNF-02, RNF-07, PHY-01…04 |
-| Asignado a | |
-| Revisor | |
+**Para:** alguien de 2º meticuloso · **Duración aproximada:** un par de semanas · *Ficha T2-05*
 
-## Objetivo
-Garantizar que la física no se rompe sin que nadie se entere y que el mismo tiro da el mismo resultado.
+La física va a ir mejorando durante meses, y cada mejora puede romper algo sin que nadie se dé cuenta: un día el retroceso deja de funcionar y lo descubrimos tres semanas después. Tu reto es construir la **red de seguridad**: un conjunto de tiros de referencia que se comprueban solos cada vez que alguien cambia algo.
 
-## Entregables
-- Herramienta `pnpm golden:update`, que guarda resultados aprobados en `physics/__golden__/*.json`.
-- Al menos 20 casos golden: choque frontal, choque cortado, banda, esquina, tronera, retroceso, seguir, efecto lateral, saque, bolas pegadas, bola en la boca, etc.
-- Test de independencia de FPS: el mismo tiro reproducido con un bucle de render a 30, 60 y 144 Hz da el mismo estado final.
-- Test de repetición: misma semilla y entradas dan eventos idénticos.
-- Script que ejecuta los golden en Chrome, Firefox y WebKit (Playwright) y **mide** la divergencia entre navegadores (solo informa, no falla).
-- Benchmark: tiempo medio de `simulateShot` de un saque.
+**Lo que hay que conseguir:**
+- Una colección de al menos veinte tiros de referencia guardados con su resultado aprobado: choque de frente, choque cortado, banda, esquina, tronera, retroceso, efecto lateral, saque, bolas pegadas, bola en la boca…
+- Que si alguien cambia la física y uno de esos resultados cambia, el sistema avise. Si el cambio era a propósito, se actualiza la referencia de forma consciente.
+- Comprobar que el mismo tiro da lo mismo aunque el juego vaya a 30, 60 o 144 imágenes por segundo, y que la misma partida con la misma semilla se repite exactamente.
+- Medir si Chrome, Firefox y Safari dan exactamente lo mismo o no. No hace falta arreglarlo; queremos saberlo.
+- Medir cuánto tarda en calcularse un tiro, porque la CPU necesita simular muchos y rápido.
 
-## Criterios de aceptación
-- [ ] La CI falla si cambia un golden sin regenerarlo de forma explícita.
-- [ ] Hay un informe en `docs/` con las divergencias medidas entre navegadores.
-- [ ] `simulateShot` de un saque tarda menos de 20 ms en el equipo de referencia (la CPU lo necesita).
+**Sabrás que está bien cuando…** alguien rompa la física sin querer y el sistema le avise antes de que llegue al resto del equipo.
+
+**Por qué importa:** gracias a esto, la CPU, la cámara lenta y las repeticiones pueden fiarse de que un tiro siempre da el mismo resultado.

@@ -1,24 +1,14 @@
-# T2-20 · Performance, graphics quality and PWA
+# 🚀 Running smoothly on any computer
 
-| Field | Value |
-|---|---|
-| Level | Second year |
-| Milestone | H8 |
-| Size | M |
-| Depends on | T2-06 |
-| Mentor for | T1-11 |
-| Requirements | NFR-03, NFR-10, NFR-11, NFR-19, NFR-20 |
-| Assigned to | |
-| Reviewer | |
+**For:** a second-year student · **Roughly:** a couple of weeks · *Card T2-20* · **You'll mentor** whoever reviews accessibility.
 
-## Deliverables
-- Automatic quality: detects the device, measures FPS and lowers quality step by step (shadows → antialiasing → resolution).
-- Recovery from WebGL context loss without losing the game.
-- PWA: manifest, service worker that precaches all assets, and icons from T1-12. No CDNs at runtime.
-- Optimisation: texture compression, *code splitting* of menus and a bundle-size budget in CI.
-- Documented measurements on 3 classroom machines and 1 old laptop.
+Nobody can play a stuttering pool game. The classroom computers aren't gaming machines, and some players will open it on old laptops. Your challenge is to make Pocket Chaos run smoothly on all of them, load quickly and, once opened, work even without the Internet, like an installed app.
 
-## Acceptance criteria
-- [ ] After the first load, the game works in airplane mode.
-- [ ] First playable frame in 5 s or less (Lighthouse or own measurement).
-- [ ] A report of FPS per machine and quality level in `docs/`.
+**What we need:**
+- The game detects when the computer is struggling and lowers quality gradually (shadows first, then edges, then resolution) without the player having to touch anything.
+- If the browser "loses" the graphics (it happens sometimes), the game recovers without losing the run.
+- It can be installed as an app and works offline after the first visit.
+- It loads quickly: nothing unnecessary is downloaded and images are small.
+- Real measurements on several classroom computers and an old laptop, written down.
+
+**You'll know it's right when…** you put the computer in airplane mode, open the game and it works. And when it's comfortably playable on the worst computer in the classroom.

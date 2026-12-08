@@ -1,22 +1,17 @@
-# T2-16 · Bosses
+# 👹 The bosses
 
-| Field | Value |
-|---|---|
-| Level | Second year |
-| Milestone | H6 |
-| Size | M |
-| Depends on | T2-11, T2-15 |
-| Requirements | FR-26, US-18 |
-| Assigned to | |
-| Reviewer | |
+**For:** a second-year student · **Roughly:** a couple of weeks · *Card T2-16*
 
-## Deliverables
-- **The Guardian (R5):** two blocked pockets, with a clear visual cue and cover collision.
-- **The Banker (R10)** and **Chaos (R20):** points duel alternating with the CPU, 6 shots each. The CPU uses "Chaos Duel" mode to score.
-- **Blackout (R15):** turns off the guides.
-- Boss intro screen with name, rule and avatar (assets from T1-12 or a placeholder).
-- A `BossModifier` interface to add more bosses (Labyrinth, Mirror…) in the future.
+Every five rounds, the run gets serious. A boss appears that changes the rules or challenges you to a duel. They're the tension peaks of the journey, the moments the player will remember. Your challenge is to bring them to life.
 
-## Acceptance criteria
-- [ ] Each boss has a rule test and an integration test.
-- [ ] A 5-person playtest: the boss is understood without explanation (record results in the PR).
+**The four bosses in the first version:**
+- **The Guardian** (round 5): blocks two random pockets. It must be crystal clear which ones, and balls must bounce off them.
+- **The Banker** (round 10): a points duel. You and the CPU take turns on the same table, six shots each, and you have to beat it.
+- **Blackout** (round 15): takes away the aiming guides, whatever your difficulty.
+- **Chaos** (round 20): the final duel, against the hardest CPU with an amulet.
+
+**What we need:**
+- Every boss working, with its intro screen showing its name, rule and look. The artwork will come from whoever owns the visual identity; until then, use something temporary.
+- Adding new bosses in the future (the Labyrinth, the Mirror…) should be simple.
+
+**You'll know it's right when…** you test each boss with five people, they understand what's going on without you explaining, and someone says "come on, I can beat this!".

@@ -1,24 +1,19 @@
-# T1-09 · Win, loss and summary screens
+# 🏆 The moment you win (or lose with dignity)
 
-| Field | Value |
-|---|---|
-| Level | First year |
-| Milestone | H5 |
-| Size | S |
-| Mentor | Owner of T2-14 |
-| Requirements | FR-32, US-19 |
-| Assigned to | |
+**For:** a first-year student · **Working with:** whoever owns rounds and the economy · **Roughly:** one week · *Card T1-09*
 
-## Screens
-- **Round won:** points scored vs target, coins broken down (base + unused shots + interest) adding up one by one.
-- **Run lost or won:** round reached, best shot, max streak, max multi, Chaos Clears achieved, Chips earned, personal-record notice, and "Another run" and "Menu" buttons.
-- **Chaos Clear:** the big "CHAOS CLEAR!" banner that goes with T1-04's confetti.
+At the end of a round, or a whole run, the player deserves a moment to savour what they've done. If they won, let them enjoy it. If they lost, let them see how close they came so they want another go. You build those screens.
 
-## Guided steps
-1. Build the components with fake data.
-2. Animate the numbers counting up (with `requestAnimationFrame`).
-3. Add a "Copy result" button that copies a shareable text, for example: `Pocket Chaos · Round 12 · Best shot 4,820 · Seed ABC123`.
+**The screens:**
+- **Round won:** how many points you scored against what was needed, and the coins you earn adding up one by one: the base coins, the ones for shots you had left and the interest for saving.
+- **End of run:** which round you reached, your best shot, your longest streak, how many Chaos Clears you got and the Chips you take home. If you've beaten your record, make it obvious. And two buttons: "Another run" and "Menu".
+- **CHAOS CLEAR!:** the huge banner that goes with the confetti when someone clears the table in one go.
 
-## Acceptance criteria
-- [ ] Animations can be skipped with a click or Space.
-- [ ] With `prefers-reduced-motion`, the numbers appear immediately.
+**Where to start:**
+1. Build the screens with made-up data.
+2. Make the numbers count up, like an arcade machine.
+3. Add a "Copy result" button that copies a text to show off in the class group chat, something like: *Pocket Chaos · Round 12 · Best shot 4,820 · Seed ABC123*.
+
+**You'll know it's right when…** someone loses a run and, instead of closing the game, presses "Another run".
+
+**Watch out:** animations must be skippable with a click. By the fifth game, nobody wants to wait.

@@ -1,29 +1,18 @@
-# T2-14 · Run: rounds, targets and economy
+# 🗺️ The 20-round journey
 
-| Field | Value |
-|---|---|
-| Level | Second year |
-| Milestone | H5 |
-| Size | L |
-| Depends on | T2-12, T2-09 |
-| Blocks | T2-15, T2-17, T2-22 |
-| Mentor for | T1-07, T1-09 |
-| Requirements | FR-23, FR-24, FR-25, FR-32, US-14, US-15, US-19 |
-| Assigned to | |
-| Reviewer | |
+**For:** a second-year student · **Roughly:** three or four weeks · *Card T2-14* · **You'll mentor** whoever does the shop and the result screens.
 
-## Goal
-The roguelike loop from [docs/04 §3](../../docs/04-rules-and-design.md) as pure logic (`run/`) wired into the engine.
+A Pocket Chaos run is a journey: twenty rounds, each harder than the last, with a shop in between and bosses that put you to the test. The fun is that every journey is different and that decisions matter: do I spend now or save for the interest? Your challenge is to build that whole journey, from the first round to the last.
 
-## Deliverables
-- `RunState` and the functions `startRun(seed, difficulty)`, `startRound`, `applyShot(score)`, `endRound`, `generateShop`, `buy`, `reroll` and `chooseCard`.
-- Shots per table, target per round (table in `run/config.ts`), win on reaching the target and loss when out of shots.
-- Re-rack when the table is cleared.
-- Coins: base, unused shots and interest. Prices by rarity. Shop reroll with rising cost. No negative balance.
-- All randomness from the run's RNG.
-- Run statistics (best shot, max streak, max multi, coins earned) and local records per difficulty.
+**What we need** (the rules are in `docs/04`, section 3):
+- Starting a run, moving from round to round and finishing it, winning or losing.
+- Each round with its points target and its shots. Reach the target and you win; run out of shots and it's over. If you clear the table and have shots left, the balls are racked again.
+- Coins: the ones you earn for clearing the round, a bonus for each shot left over, and interest for saving.
+- The shop: what's on offer, how much it costs, changing the offer for a bit more each time, and never being able to go negative.
+- Choosing one card out of three at the end of each round.
+- All randomness depends on the seed, so two people with the same seed live the same run.
+- Game statistics and records.
 
-## Acceptance criteria
-- [ ] A full 20-round run can be played from start to finish (with placeholder bosses).
-- [ ] With the same seed, the shop and cards are identical.
-- [ ] Tests for buying without balance, repeated rerolls and end of run.
+**You'll know it's right when…** you can play a whole run from start to finish, even if the bosses are still fake, and two people with the same seed see exactly the same shop.
+
+**A tip:** the numbers in the rules are a starting point. Keep them easy to change, because they'll be tweaked a lot.

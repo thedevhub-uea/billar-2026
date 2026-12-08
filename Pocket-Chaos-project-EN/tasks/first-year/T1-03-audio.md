@@ -1,40 +1,19 @@
-# T1-03 · Sounds and audio manager
+# 🔊 Make the game sound great
 
-| Field | Value |
-|---|---|
-| Level | First year |
-| Milestone | H4 |
-| Size | M |
-| Mentor | Owner of T2-13 |
-| Requirements | FR-04, US-12, NFR-16 |
-| Assigned to | |
+**For:** a first-year student · **Working with:** whoever owns slow motion · **Roughly:** a couple of weeks · *Card T1-03*
 
-## What you'll do
-Make the game **sound good**. It's one of the things that matters most for a shot to "feel" right.
+Think of any game that has hooked you: a big part of that feeling comes from sound. A sharp click when the balls collide, the "clunk" as one drops into the pocket, a little note that rises when you chain balls in a row… Without that, pool feels like plastic. Your mission is to make Pocket Chaos **sound amazing**.
 
-## Sound list
-| Event | Sound | Notes |
-|---|---|---|
-| `ball_collision` | Ball click | Volume by speed |
-| `cushion_hit` | Dull cushion thud | Volume by speed |
-| Cue strike | "Tock" | By power |
-| `ball_potted` | Ball dropping into the pocket | **Rises one semitone** with each streak ball |
-| `pocket_rattle` | Metallic rattle | For "Close!" |
-| Double or triple | Rising chord | |
-| Chaos Clear / round won | Short fanfare | |
-| Foul | Short low tone | |
-| Interface | Click and purchase | |
+**What needs a sound:** balls colliding, a ball hitting the cushion, the cue striking, a ball dropping into the pocket, the "close!" when a ball hits the jaws and stays out, a little fanfare when you win the round, a warning on a foul, and menu clicks.
 
-## Guided steps
-1. Find **CC0**-licensed sounds (for example, freesound.org filtered by CC0, or Kenney.nl) or record your own. Log each one in `assets/audio/LICENCES.md` (file, author, URL, licence).
-2. Convert them to short `.ogg` and `.mp3` files (under 100 KB each) with Audacity.
-3. Build `audio/AudioManager.ts` with the Web Audio API: loading, `play(name, { volume, pitch })`, a maximum of 8 simultaneous sounds, and music and effects volumes from the settings.
-4. Add a random ±6% pitch variation so it doesn't sound repetitive.
-5. Subscribe to the event bus (your mentor will show you how) and play each event.
-6. A `/dev/audio` page with one button per sound.
+**The detail that changes everything:** when you pot balls in order (1, then 2, then 3…), each one should sound a little higher than the last, as if climbing a scale. That's what makes the player *feel* the streak. And if collisions sound louder the faster the balls are going, even better.
 
-## Acceptance criteria
-- [ ] Every sound has its licence recorded.
-- [ ] A 1→2→3→4 streak sounds like a rising scale.
-- [ ] With volume at 0 nothing plays, and the setting is kept after reloading.
-- [ ] No clicks or cut-offs with 15 balls colliding at once.
+**Where to start:**
+1. Look for free sounds you're allowed to use (on freesound.org, filtering by CC0 licence, or on Kenney.nl). You can also record them yourself: two real balls and a phone go a long way. Note where each one comes from; it matters when we publish the game.
+2. Trim them in Audacity so they're nice and short.
+3. With help from your second-year teammate, write a piece of code that plays a sound when something happens on the table and respects the volume settings.
+4. Build a test page with one button per sound, so the whole club can listen and give feedback.
+
+**You'll know it's right when…** you play a game with your eyes half closed and still know what's happening on the table. And when someone in the club pots three balls in a row and goes "ooh, that feels good".
+
+**About AI:** use it to explain how audio works in the browser or to help with an error, but you must be able to explain any code you push.

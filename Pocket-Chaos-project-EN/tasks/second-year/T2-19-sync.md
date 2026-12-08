@@ -1,22 +1,16 @@
-# T2-19 · Client–server sync
+# 🔄 Your game on any computer
 
-| Field | Value |
-|---|---|
-| Level | Second year |
-| Milestone | H7 |
-| Size | M |
-| Depends on | T2-17, T2-18 |
-| Requirements | FR-18, FR-21, US-24 |
-| Assigned to | |
-| Reviewer | |
+**For:** a second-year student · **Roughly:** a couple of weeks · *Card T2-19*
 
-## Deliverables
-- Login, sign-up and logout screens. Guest mode keeps working.
-- Sync queue in IndexedDB: runs finished offline are sent when the network returns.
-- Documented conflict policy: unlocks are merged (set union), records keep the maximum and runs are identified by UUID.
-- "Link guest to account" option that uploads local progress once.
-- Sync status indicator in the menu.
+We now have saving in the browser and a server at the club. Time to join them: someone plays in the classroom, logs in at home and finds their Chips and amulets there. And if they play offline, everything uploads by itself when the Internet comes back. Your challenge is to make this work without the player having to think about it.
 
-## Acceptance criteria
-- [ ] Play offline and then connect: progress appears in another browser.
-- [ ] An E2E test with the server down shows that the game doesn't hang.
+**What we need:**
+- Screens to sign up, log in and log out. Anyone who doesn't want an account keeps playing as a guest, as always.
+- A "waiting to upload" queue: if you finish a run without the Internet, it's sent as soon as the connection returns.
+- Deciding what happens if the computer and the server disagree. For example, unlocks are added together and the best record is kept. Write it down so everyone understands.
+- A guest can create an account and keep what they already had.
+- A small indicator showing whether everything is in sync.
+
+**Non-negotiable:** if the club server goes down, the game must keep working as if nothing happened.
+
+**You'll know it's right when…** you play offline, connect, open the game in another browser with your account and everything is there.

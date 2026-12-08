@@ -1,30 +1,19 @@
-# T2-12 · Scoring engine
+# ✖️ The point-counting machine
 
-| Field | Value |
-|---|---|
-| Level | Second year |
-| Milestone | H4 |
-| Size | M |
-| Depends on | T2-02 (events), T2-04 |
-| Blocks | T2-13, T2-14, T2-22 |
-| Mentor for | T1-08 (who writes the test cases) |
-| Requirements | FR-06, FR-07, FR-08, FR-09, FR-28, US-08, US-09, US-10 |
-| Assigned to | |
-| Reviewer | |
+**For:** a second-year student · **Roughly:** a couple of weeks · *Card T2-12* · **You'll mentor** whoever writes the scoring test cases.
 
-## Goal
-`score(events, runState, modifiers) → { breakdown: ScoreBreakdown, newStreak }`, exactly as in [docs/04 §3.3](../../docs/04-rules-and-design.md).
+Here's the "Chaos" heart of the game. Every shot turns into points depending on how many balls drop, whether they're in order, how many cushions they hit and which powers the player has. If this goes wrong, the player notices straight away and stops trusting the game. Your challenge is to make the count **exact, always consistent and easy to show** on screen.
 
-## Deliverables
-- Cushion count per object ball, capped at 4, only if the ball drops.
-- Order streak (+0.2, the starting ball adds nothing, persists across shots, a foul breaks it), with ties broken by tick and then by number.
-- ×N simultaneous multiplier.
-- Chaos Clear (all remaining, at least 3, ×3).
-- Modifier stack with a **fixed order** (special balls → amulets → cards) through a `ScoreModifier` interface, so T2-15 can register them.
-- Rounding only at the end.
-- A complete `ScoreBreakdown` so the UI can animate "points × multi".
+**What we need** (the full rules are in `docs/04`, section 3.3):
+- Points per ball, plus a bonus for each cushion it hit before dropping. If it doesn't drop, it counts for nothing.
+- The streak: each ball that follows the previous one in number adds a little to the multiplier, and the streak lasts across shots until it's broken.
+- The multiplier for potting several balls in the same shot.
+- The Chaos Clear: clearing the table in one go with at least three balls.
+- A tidy place where cards, amulets and special balls can hook in their effects, always in the same order.
+- A full breakdown of each shot, so the HUD can show "points × multiplier = total" step by step.
 
-## Acceptance criteria
-- [ ] All T1-08 cases pass.
-- [ ] The 1,2,4,5,6 case gives factors 1.0/1.2/1.0/1.2/1.4.
-- [ ] Pure function and 95% or more coverage.
+**You have help:** a first-year teammate will write the "answer key" before you: dozens of situations with their expected result. When your code passes them all, you're on track. Go through the odd cases together.
+
+**You'll know it's right when…** all your teammate's cases pass, and the example with balls 1, 2, 4, 5 and 6 gives exactly what the rules say.
+
+**Watch out:** if you find something the rules don't make clear, don't decide it on your own: bring it to the meeting.

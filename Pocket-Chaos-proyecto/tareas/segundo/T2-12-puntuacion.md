@@ -1,30 +1,19 @@
-# T2-12 · Motor de puntuación
+# ✖️ La máquina de contar puntos
 
-| Campo | Valor |
-|---|---|
-| Nivel | 2º |
-| Hito | H4 |
-| Tamaño | M |
-| Depende de | T2-02 (eventos), T2-04 |
-| Bloquea | T2-13, T2-14, T2-22 |
-| Mentor de | T1-08 (que escribe los casos de prueba) |
-| Requisitos | RF-06, RF-07, RF-08, RF-09, RF-28, HU-08, HU-09, HU-10 |
-| Asignado a | |
-| Revisor | |
+**Para:** alguien de 2º · **Duración aproximada:** un par de semanas · *Ficha T2-12* · **Serás mentor de** quien escriba los casos de prueba de la puntuación.
 
-## Objetivo
-`score(events, runState, modifiers) → { breakdown: ScoreBreakdown, newStreak }` exactamente como en [docs/04 §3.3](../../docs/04-reglas-y-diseno.md).
+Aquí está el corazón "Chaos" del juego. Cada tiro se convierte en puntos según cuántas bolas entran, si van en orden, cuántas bandas han tocado y qué poderes lleva el jugador. Si esto falla, el jugador lo nota enseguida y deja de confiar en el juego. Tu reto es que la cuenta sea **exacta, siempre igual y fácil de enseñar** en pantalla.
 
-## Entregables
-- Conteo de bandas por bola objeto, tope de 4 y solo si la bola entra.
-- Racha de orden (+0,2, la bola de inicio no suma, persiste entre tiros, la falta la rompe) con desempate por tick y luego por número.
-- Multiplicador simultáneo ×N.
-- Chaos Clear (todas las restantes, al menos 3, ×3).
-- Pila de modificadores con un **orden fijo** (bolas especiales → amuletos → cartas) mediante una interfaz `ScoreModifier`, para que T2-15 los registre.
-- Redondeo solo al final.
-- `ScoreBreakdown` completo para que la UI anime "puntos × multi".
+**Lo que hay que conseguir** (las reglas completas están en `docs/04`, apartado 3.3):
+- Puntos por bola, más un extra por cada banda que tocó antes de entrar. Si no entra, no cuenta nada.
+- La racha: cada bola que sigue a la anterior en número suma un poquito al multiplicador, y la racha dura entre tiros hasta que se rompe.
+- El multiplicador por meter varias bolas en el mismo tiro.
+- El Chaos Clear: vaciar la mesa de golpe con al menos tres bolas.
+- Un sitio ordenado donde las cartas, los amuletos y las bolas especiales puedan enganchar sus efectos, siempre en el mismo orden.
+- Un desglose completo de cada tiro, para que el HUD pueda enseñar "puntos × multiplicador = total" paso a paso.
 
-## Criterios de aceptación
-- [ ] Pasan todos los casos de T1-08.
-- [ ] El caso 1,2,4,5,6 da los factores 1,0/1,2/1,0/1,2/1,4.
-- [ ] Función pura y cobertura del 95 % o más.
+**Tienes ayuda:** un compañero de 1º va a escribir antes que tú el "solucionario": decenas de situaciones con su resultado esperado. Cuando tu código las pase todas, vas bien. Repasad juntos los casos raros.
+
+**Sabrás que está bien cuando…** pasen todos los casos de tu compañero, y cuando el ejemplo de las bolas 1, 2, 4, 5 y 6 dé justo lo que dicen las reglas.
+
+**Ojo con esto:** si encontráis algo que las reglas no dejan claro, no lo decidáis por vuestra cuenta: llevadlo a la reunión.

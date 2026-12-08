@@ -1,28 +1,16 @@
-# T2-09 · Game engine: states and loop
+# 🔁 The conductor of the orchestra
 
-| Field | Value |
-|---|---|
-| Level | Second year |
-| Milestone | H2 |
-| Size | M |
-| Depends on | T2-03, T2-06 |
-| Blocks | T2-13, T2-14 |
-| Mentor for | T1-01, T1-02, T1-10 |
-| Requirements | FR-03, NFR-02 |
-| Assigned to | |
-| Reviewer | |
+**For:** a second-year student · **Roughly:** a couple of weeks · *Card T2-09* · **You'll mentor** whoever does the HUD, the menus and the tutorial.
 
-## Goal
-Orchestrate the game: the state machine from [docs/05 §5](../../docs/05-architecture-and-contracts.md), the loop with an accumulator, and the wiring between physics, rendering, UI and the bus.
+We have physics, graphics, menus, sounds… but someone has to decide **what happens when**: now you're aiming, now the balls are rolling, now the points are counted, now it's the CPU's turn, now the shop opens. That's the game engine, the conductor of the orchestra. Your challenge is to make everything flow without anything tripping over anything else.
 
-## Deliverables
-- `engine/stateMachine.ts` with explicit, tested transitions (a transition table or XState is recommended).
-- `engine/loop.ts`: `requestAnimationFrame`, time accumulator, `timeScale` (for slow motion) and pausing when the tab is hidden.
-- Shot flow: `simulating` calls `simulateShot` on a copy, and `playback` replays the states tick by tick and emits each event at its tick.
-- React ↔ engine bridge: a store (Zustand or similar) with the HUD data, read-only for the UI.
-- Minimal game: "free practice", where you shoot with no rules.
+**What we need:**
+- The phases of a game clearly defined, with clear transitions: menu, round intro, placing the cue ball, aiming, charging, calculating the shot, playing it back, evaluating, CPU turn, end of round, cards, shop… If something tries to skip a step, it should be obvious.
+- The game loop: the picture updates smoothly, can be sped up or slowed down (for slow motion), and pauses if you switch tabs.
+- The key idea: the shot is **calculated in full** the moment the player releases, and then **played back** on screen. That way we know in advance when the balls will drop, and slow motion can start early.
+- A bridge so the menus and the HUD can read what's happening in the game without touching it.
+- A first free-practice mode: shooting with no rules, just for the fun of it.
 
-## Acceptance criteria
-- [ ] H2 is playable: you shoot in 2D/3D and the balls move and drop.
-- [ ] Invalid transitions throw in development and are logged in production.
-- [ ] With `timeScale = 0.25` playback is slower and the final state is identical.
+**You'll know it's right when…** you can play a free practice in 2D and 3D with balls dropping, and when in slow motion the result is exactly the same as at normal speed.
+
+**Your other role:** you'll be supporting three first-year teammates. Set aside time for them; it's part of the task.

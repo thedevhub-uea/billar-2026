@@ -1,27 +1,16 @@
-# T2-13 · Predicción y cámara lenta
+# 🐢 La cámara lenta que se adelanta
 
-| Campo | Valor |
-|---|---|
-| Nivel | 2º |
-| Hito | H4 |
-| Tamaño | M |
-| Depende de | T2-09, T2-12, T2-07 |
-| Mentor de | T1-03, T1-04 |
-| Requisitos | RF-17, HU-11, RF-30 |
-| Asignado a | |
-| Revisor | |
+**Para:** alguien de 2º · **Duración aproximada:** un par de semanas · *Ficha T2-13* · **Serás mentor de** quienes hagan el sonido y el confeti.
 
-## Objetivo
-Como el tiro ya está simulado antes de mostrarse (`simulating`), sabemos **cuándo** entrarán las bolas. Se programa la cámara lenta para que empiece justo antes.
+¿Sabes ese momento en las películas en que todo se ralentiza justo antes de algo épico? Queremos eso en cada gran tiro. Y como el motor calcula el tiro entero antes de enseñarlo, **sabemos de antemano** cuándo van a entrar las bolas. Tu reto es usar esa información para que la cámara lenta empiece justo antes, no después.
 
-## Entregables
-- `effects/slowmoPlanner.ts`: dada la línea de tiempo de eventos y el `ScoreBreakdown` provisional, devuelve ventanas `{ desdeTick, hastaTick, factor, motivo }` según la tabla de [docs/04 §6](../../docs/04-reglas-y-diseno.md), con prioridad Chaos Clear > combo > última bola.
-- Entrada y salida suaves (curva *ease*), con un máximo de 1,5 s reales por ventana.
-- Emisión de eventos `slowmo` para la cámara cinemática (T2-07), el audio (T1-03) y las partículas (T1-04).
-- Hit-stop opcional (40–80 ms) en la entrada, sin tocar la física.
-- Respeta los ajustes (desactivado o reducido) y `prefers-reduced-motion`.
+**Lo que hay que conseguir:**
+- A partir de lo que va a pasar en el tiro, decidir cuándo ralentizar y cuánto: un poco con un doblete, más con un triple, muchísimo con un Chaos Clear. Tienes la tabla en `docs/04`, apartado 6.
+- Que la ralentización entre y salga con suavidad, sin tirones, y que nunca dure demasiado: el jugador quiere disfrutarla, no esperar.
+- Avisar al resto del juego de que empieza la cámara lenta, para que la cámara se acerque, el sonido cambie y salgan las chispas.
+- Si te animas, una pequeña "congelación" de un instante cuando entra la bola, que da mucho impacto.
+- Respetar a quien la desactive o reduzca en ajustes.
 
-## Criterios de aceptación
-- [ ] Doblete → 0,5× y triple → 0,3×, empezando antes de la primera entrada.
-- [ ] El estado final es idéntico con la cámara lenta activada y desactivada (test).
-- [ ] La puntuación no se calcula dos veces: se calcula en `evaluating` y la previsión solo sirve para planificar.
+**Lo que no se negocia:** la cámara lenta es solo cómo se enseña el tiro. El resultado tiene que ser idéntico con ella y sin ella, y los puntos no se pueden contar dos veces.
+
+**Sabrás que está bien cuando…** alguien haga un triple, la imagen se frene justo antes de que entre la primera bola y todo el club se quede mirando la pantalla.

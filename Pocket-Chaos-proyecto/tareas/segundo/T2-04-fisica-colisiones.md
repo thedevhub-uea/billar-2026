@@ -1,32 +1,16 @@
-# T2-04 · Física: colisiones, bandas y troneras
+# 💥 Choques, bandas y troneras
 
-| Campo | Valor |
-|---|---|
-| Nivel | 2º (alta dificultad) |
-| Hito | H1 |
-| Tamaño | L |
-| Depende de | T2-03 (se puede empezar en paralelo con un integrador simple) |
-| Bloquea | T2-08, T2-10, T2-11, T2-12 |
-| Requisitos | HU-06, HU-07, RF-31 |
-| Asignado a | |
-| Revisor | Responsable de T2-03 |
+**Para:** alguien de 2º con ganas de un reto serio · **Duración aproximada:** tres o cuatro semanas · *Ficha T2-04* · **Trabaja codo con codo con** quien haga el movimiento de las bolas.
 
-## Objetivo
-Colisiones bola–bola y bola–banda sin túneles, troneras creíbles, y generación de los `PhysicsEvent` correspondientes.
+Una bola que se mueve está bien, pero el billar empieza cuando choca: con otra bola, con una banda, o cuando roza la boca de la tronera y se queda temblando en el borde. Tu reto es que todos esos encuentros sean creíbles y que **ninguna bola atraviese nada**, ni siquiera en el saque más bestia.
 
-## Entregables
-- Colisión bola–bola: impulso con restitución (0,95), transferencia de efecto aproximada y separación de solapes.
-- Bandas como polilíneas con puntas redondeadas (fillets). Colisión por el punto más cercano del segmento, con restitución 0,78 y efecto lateral al rebotar.
-- Troneras como círculos. La bola entra cuando su centro está dentro del radio de captura. Hay una red de seguridad si cruza la línea del raíl.
-- Evento `pocket_rattle` cuando una bola toca la boca (el fillet de la tronera) y no entra.
-- Eventos `ball_collision`, `cushion_hit` (incluye qué bola y velocidad) y `ball_potted`, sin duplicados por contacto sostenido.
-- Geometría de mesa generada a partir de `TableGeometry` (configurable).
+**Lo que hay que conseguir:**
+- Que dos bolas que chocan se repartan la velocidad como en la realidad: en un choque de frente, la blanca casi se para y la otra sale disparada.
+- Que las bandas reboten bien, también en las esquinas y en las bocas de las troneras, que es donde se juegan los tiros más emocionantes.
+- Que las bolas entren en la tronera cuando deben y que, cuando toquen la boca y se salgan, el juego lo sepa (para el "¡casi!").
+- Que cada cosa que pase quede apuntada una sola vez: este choque, esta banda, esta bola dentro. La puntuación, el sonido y los efectos dependen de esa lista.
+- Que la forma de la mesa salga de una descripción, para poder cambiarla (por ejemplo, para el jefe que tapa troneras).
 
-## Criterios de aceptación
-- [ ] Un saque a potencia máxima, repetido 1 000 veces con semillas distintas, no deja ninguna bola atravesando nada.
-- [ ] Choque frontal entre bolas iguales: la blanca casi se para y la objeto sale casi a la misma velocidad.
-- [ ] Una bola que toca 2 bandas genera exactamente 2 `cushion_hit`.
-- [ ] Hay un test por cada tronera: una bola dirigida al centro entra.
+**Sabrás que está bien cuando…** lances mil saques a máxima potencia y ninguna bola se escape ni se meta dentro de otra. Y cuando los tiros por la boca de la tronera den ese punto de tensión de "¿entra o no entra?".
 
-## Consejos
-La detección continua (tiempo de impacto) es opcional si los subpasos son suficientes. Mide antes de complicar.
+**Un consejo:** antes de complicarte con técnicas avanzadas para evitar que las bolas atraviesen cosas, mide si de verdad pasa. A veces basta con calcular más a menudo.

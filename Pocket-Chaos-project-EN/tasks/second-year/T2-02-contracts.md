@@ -1,35 +1,18 @@
-# T2-02 · Shared contracts and event bus
+# 🤝 The team's common language
 
-| Field | Value |
-|---|---|
-| Level | Second year |
-| Milestone | H0 |
-| Size | S |
-| Depends on | T2-01 |
-| Blocks | T2-03, T2-06, T2-12, T2-18 and almost everything |
-| Requirements | NFR-05, NFR-07 |
-| Assigned to | |
-| Reviewer | 2 reviewers (one from physics and one from render or UI) |
+**For:** a second-year student · **Roughly:** one week · *Card T2-02* · **Comes right after the repository:** almost everything depends on it.
 
-## Context
-16 people will code in parallel. The contracts (types and events) are the "common language". If they change without warning, everything breaks.
+Imagine that whoever does the physics calls one thing a "potted ball" and whoever does the sounds expects something else. The game never makes a sound and nobody knows why. To avoid that we need a **common language**: how we describe a ball, a table, a shot, what happens during the shot and the state of a game. You write that language, and the rest of the team will use it every day.
 
-## Goal
-Implement the types from [docs/05 §3](../../docs/05-architecture-and-contracts.md) and a typed event bus in `packages/shared`.
+**What we need:**
+- Shared definitions for everything important: balls, table, shot, events (collision, cushion, ball potted, "close"…), rule results, score breakdown and run state. There's a first draft in `docs/05`; improve it.
+- The table and pocket dimensions, and a way to rack the balls at the start (a triangle of 15 and a diamond of 9).
+- A messaging system so any part of the game can announce "a ball just dropped" and other parts react (the sound plays, the confetti fires, the score goes up).
+- A seeded random-number generator, so two games with the same seed are identical.
+- **Sample data** (tables and shots already worked out) so the graphics and menu people can work without waiting for physics.
 
-## Deliverables
-- Types `BallState`, `PhysicsState`, `TableGeometry`, `ShotInput`, `PhysicsEvent`, `ShotResult`, `RuleResult`, `ScoreBreakdown`, `RunState` and `SaveEnvelope`, with JSDoc comments (units included).
-- Table constants: dimensions, ball radius and coordinates of the 6 pockets. Function `createRack('american' | 'nine', seed)`.
-- Typed `EventBus` (`on`, `off`, `emit`) with the event map from [docs/05 §4](../../docs/05-architecture-and-contracts.md).
-- Seeded RNG (for example, mulberry32 or sfc32) in `shared/rng.ts`, with tests.
-- JSON **fixtures**: 5 sample table states and 3 simulated `ShotResult`s, so UI and rendering can work without physics.
-- Contracts `CHANGELOG` and a `CONTRACT_VERSION`.
+**The most important part isn't the code:** once you have it, explain it to the team in ten minutes. If people don't understand it, it's no use.
 
-## Acceptance criteria
-- [ ] No `any` in the typings.
-- [ ] The same seed gives the same RNG sequence (test).
-- [ ] `createRack` places 15 or 9 balls without overlap (test).
-- [ ] A 10-minute presentation to the team explaining the contracts.
+**You'll know it's right when…** the person doing the HUD and the person doing the physics can each work on their own and, when it's put together, it fits first time.
 
-## Rule after delivery
-Any change to `packages/shared` needs 2 reviews and a notice in the club channel.
+**A rule from here on:** changing this common language needs approval from two people and a heads-up in the club group.

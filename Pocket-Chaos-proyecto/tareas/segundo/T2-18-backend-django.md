@@ -1,26 +1,19 @@
-# T2-18 · Backend Django y API
+# 🗄️ El servidor del club
 
-| Campo | Valor |
-|---|---|
-| Nivel | 2º |
-| Hito | H7 (se puede empezar antes) |
-| Tamaño | L |
-| Depende de | T2-02 |
-| Bloquea | T2-19, T2-21 |
-| Requisitos | RF-18, RF-21, RNF-12, RNF-15, HU-24, HU-29 |
-| Asignado a | |
-| Revisor | |
+**Para:** alguien de 2º con ganas de backend · **Duración aproximada:** tres o cuatro semanas · *Ficha T2-18*
 
-## Entregables
-- Proyecto Django + DRF en `backend/`, con SQLite en desarrollo y PostgreSQL en producción (configurable por `.env`).
-- Apps: `accounts` (registro, login por sesión, CSRF, borrado de cuenta), `progress` (desbloqueos, contadores, récords) y `runs` (runs finalizadas con su registro compacto de tiros).
-- **Ledger** de Fichas: cada movimiento se registra (ganada por run, gastada en desbloqueo) y el saldo se calcula a partir de él: el servidor nunca acepta un "saldo" enviado por el cliente.
-- Endpoints de [docs/05 §7](../../docs/05-arquitectura-y-contratos.md), con un esquema OpenAPI (drf-spectacular).
-- Límite de peticiones, validación de tamaños e idempotencia (`Idempotency-Key`).
-- Panel de administración para usuarios y runs.
-- Tests con Pytest y CI ampliada a Python.
+El juego funciona perfectamente sin Internet, pero hay jugadores que querrán llevarse su progreso a otro ordenador, y en el futuro habrá clasificaciones. Para eso necesitamos un servidor en la máquina del club que guarde cuentas y progreso. Tu reto es construirlo **seguro y sencillo**.
 
-## Criterios de aceptación
-- [ ] Un usuario no puede leer ni escribir el progreso de otro (test).
-- [ ] Repetir un `POST /runs/{id}/finish` con la misma clave no duplica nada.
-- [ ] `docker compose up` (opcional) o los pasos del README levantan la API en local.
+**Lo que hay que conseguir:**
+- Cuentas de usuario: registrarse, entrar, salir y borrar la cuenta (con los mínimos datos personales posibles).
+- Guardar el progreso permanente (desbloqueos, logros y récords) y las runs terminadas.
+- Las Fichas, con una regla de oro: **el servidor nunca se cree un saldo que le mande el jugador**. Guarda cada movimiento (has ganado tantas, has gastado tantas) y el saldo se calcula a partir de ahí. Así nadie puede regalarse un millón.
+- Que nadie pueda ver ni tocar el progreso de otro, y que repetir un envío por error no duplique nada.
+- Un panel de administración para gestionar usuarios.
+- Que se pueda levantar en local con unos pocos pasos, con una base de datos sencilla para desarrollar y PostgreSQL para el servidor de verdad.
+
+**Tú decides cómo:** la propuesta es Django con Django REST Framework, porque es gratuito y muy completo. Tienes un primer borrador de rutas en `docs/05`.
+
+**Sabrás que está bien cuando…** un compañero intente hacer trampas con las Fichas o leer el progreso de otro y no lo consiga.
+
+**Un consejo:** puedes empezar cuando quieras, pero no hay prisa. El juego tiene que ser divertido antes de que haga falta sincronizarlo.

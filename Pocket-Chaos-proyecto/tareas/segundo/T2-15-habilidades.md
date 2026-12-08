@@ -1,31 +1,18 @@
-# T2-15 · Motor de habilidades (bolas especiales, amuletos y cartas)
+# ✨ Bolas mágicas, amuletos y cartas
 
-| Campo | Valor |
-|---|---|
-| Nivel | 2º |
-| Hito | H5 |
-| Tamaño | L |
-| Depende de | T2-14, T1-06 (catálogo en datos) |
-| Bloquea | T2-16 |
-| Mentor de | T1-06 |
-| Requisitos | RF-10, RF-11, RF-12, HU-15, HU-16, HU-17 |
-| Asignado a | Se recomienda pareja |
-| Revisor | |
+**Para:** una pareja de 2º · **Duración aproximada:** tres o cuatro semanas · *Ficha T2-15* · **Seréis mentores de** quien pase el catálogo de poderes a datos.
 
-## Objetivo
-Un sistema **data-driven** en el que añadir una habilidad nueva sea escribir una entrada en el catálogo y, si hace falta, un *handler* pequeño.
+Esto es lo que convierte un billar en Pocket Chaos. Una bola fantasma que atraviesa a otra, una explosiva que empuja todo lo que tiene cerca, un amuleto que dobla los puntos de las bandas, una carta que deshace tu último tiro… Vuestro reto es construir el sistema que hace funcionar todos esos poderes, y que añadir uno nuevo sea tan fácil como escribir una ficha.
 
-## Entregables
-- Tres tipos de efecto:
-  1. **Modificador de puntuación** (`ScoreModifier`, se engancha en T2-12).
-  2. **Modificador de física** (Fantasma, Congelada, Explosiva, Imán y Tronera gigante): parámetros o hooks en `physics/` sin romper el determinismo, y **aplicados también en la predicción y la CPU**.
-  3. **Modificador de run** (Temporal, Reloj, Tiro extra, Dorada, Moneda antigua, Segundo intento).
-- Cada entrada del [catálogo de docs/04 §7](../../docs/04-reglas-y-diseno.md) implementada y con un test.
-- Desbloqueo de amuletos por logros (contadores persistentes) y equipamiento en 3 ranuras.
-- Tienda permanente de **Fichas** (desbloquear amuletos y cosméticos), con su lógica pura; la UI la hace T1-07.
-- "Segundo intento": *snapshot* completo (mesa, puntuación, racha y monedas) antes de cada tiro.
+**Hay tres tipos de poderes:**
+- **Los que cambian los puntos** (la Arcoíris que multiplica por 3, el Diamante…). Se enganchan a la máquina de contar puntos.
+- **Los que cambian la física** (la Fantasma, la Congelada, la Explosiva, el Imán, la Tronera gigante). Son los delicados: tienen que respetar que un tiro siempre dé el mismo resultado, y la CPU y la cámara lenta tienen que tenerlos en cuenta.
+- **Los que cambian la partida** (tiros extra, monedas extra, deshacer un tiro).
 
-## Criterios de aceptación
-- [ ] Añadir una carta solo de puntuación no requiere tocar el motor (se demuestra en el PR).
-- [ ] La Fantasma atraviesa solo su primera colisión con otra bola (test de física).
-- [ ] La CPU predice bien los tiros con bolas especiales presentes.
+**Lo que hay que conseguir:**
+- Que funcione todo el catálogo de `docs/04`, apartado 7.
+- Que los amuletos se desbloqueen para siempre al cumplir retos, y que se puedan llevar tres a la vez.
+- La tienda de Fichas permanentes, donde se desbloquean amuletos y cosméticos.
+- Que "Segundo intento" pueda devolver la partida exactamente a como estaba antes del último tiro.
+
+**Sabréis que está bien cuando…** podáis añadir una carta nueva de puntos sin tocar el motor del juego, y cuando la CPU acierte sus predicciones aunque haya bolas especiales en la mesa.

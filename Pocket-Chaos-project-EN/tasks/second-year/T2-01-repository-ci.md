@@ -1,38 +1,19 @@
-# T2-01 · Repository, tooling and CI
+# 🏗️ Building the house the code will live in
 
-| Field | Value |
-|---|---|
-| Level | Second year |
-| Milestone | H0 |
-| Size | S |
-| Depends on | — |
-| Blocks | Every task |
-| Requirements | NFR-05, NFR-06, NFR-13, NFR-17 |
-| Assigned to | |
-| Reviewer | |
+**For:** a second-year student · **Roughly:** one week · *Card T2-01* · **This comes first:** nobody can start until it exists.
 
-## Context
-This is the project's first task. Nobody can start without it. It defines how code is installed, run and checked.
+Sixteen people are going to work on the same project at once. Without shared rules and tools, within two weeks we'd have chaos (and not the good kind). Your challenge is to set up the repository so anyone in the club can clone it, get it running in five minutes and start working without stepping on anyone's toes.
 
-## Goal
-Create a monorepo with the structure in [docs/05](../../docs/05-architecture-and-contracts.md), quality tooling and CI on GitHub Actions.
+**What we need:**
+- A project that starts first time, with its folder structure already thought out (you'll find it in `docs/05`) and a README that explains how to actually install it.
+- A shared code style that the tools check automatically.
+- One important rule: physics, rules and scoring must not depend on the graphics. Make the project complain if anyone tries.
+- Every time someone proposes a change, the tests, types and build are checked automatically, and nothing broken, or unreviewed by someone else, can be merged.
+- A short guide to how we work: how branches are named, how commits are written and what a change proposal should include.
+- Nobody can accidentally push a password or a key.
 
-## Deliverables
-- pnpm-workspaces monorepo: `apps/web` (Vite + React + strict TS) and `packages/shared`.
-- Empty folders with a `README.md` for each module in `apps/web/src/`.
-- ESLint + Prettier. `no-restricted-imports` rule: `physics/`, `rules/`, `scoring/`, `run/`, `abilities/` and `ai/` may not import `react` or `three`, or use the DOM.
-- Vitest with coverage and Playwright with a smoke test ("the page loads").
-- CI workflow: lint, typecheck, tests and build on every PR. `main` branch protection: green CI and 1 review.
-- Issue and PR templates, `CONTRIBUTING.md` (branches, conventional commits) and `.env.example`.
-- Secret scanning (for example, gitleaks) in CI.
-- `pnpm dev`, `pnpm test`, `pnpm lint` and `pnpm build` scripts, and a root README with real installation steps.
+**It's your call how:** the specific tools are up to you. We suggest Vite, React, TypeScript, Vitest and GitHub Actions, but if you have a better idea, make the case at the meeting.
 
-## Acceptance criteria
-- [ ] A teammate clones the repository, runs `pnpm install && pnpm dev` and sees a page in under 5 minutes by following the README.
-- [ ] A PR that imports `three` inside `physics/` fails lint.
-- [ ] A PR with a broken test can't be merged.
-- [ ] CI takes less than 5 minutes.
+**You'll know it's right when…** a first-year student follows your README without asking you anything and sees the game on their screen in under five minutes. And when a change with a broken test can't be merged however hard someone tries.
 
-## Tips
-- Ask AI for the base workflow, but check versions and permissions (`permissions: contents: read`).
-- Don't add dependencies nobody uses yet (Dexie, Django…). Each task adds its own.
+**A tip:** don't install things "just in case". Each task will add what it needs.

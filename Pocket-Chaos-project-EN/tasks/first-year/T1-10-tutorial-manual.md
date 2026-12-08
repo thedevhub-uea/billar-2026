@@ -1,34 +1,18 @@
-# T1-10 · Tutorial and user manual
+# 🧭 Teaching people to play without boring them
 
-| Field | Value |
-|---|---|
-| Level | First year (a pair is recommended) |
-| Milestone | H8 (the manual can start earlier) |
-| Size | M |
-| Mentor | Owner of T2-09 |
-| Requirements | FR-29, US-26 |
-| Assigned to | |
+**For:** a pair of first-year students · **Working with:** whoever owns the game engine · **Roughly:** a couple of weeks · *Card T1-10*
 
-## What you'll do
-Make someone who has never played understand the game in 2 minutes.
+We know the game by heart, but someone opening it for the first time doesn't know what a streak is, or an amulet, or why the numbers multiply. If they don't get it in the first two minutes, they close it. Your mission is for **anyone to learn by playing**, without reading a wall of text.
 
-## Deliverables
-1. **Manual** (`docs/manual.md` and a "How to play" screen in the menu): controls, how scoring works (with 3 illustrated examples), what coins, Chips, cards, amulets and special balls are, and the bosses.
-2. **Playable tutorial:** a guided round with step-by-step messages:
-   1. "Move the mouse to aim".
-   2. "Hold and release to shoot".
-   3. "Pot ball 1"; then "Now ball 2: streak!".
-   4. "Try to pot two balls at once".
-   5. "Choose a card".
-   - Each step waits for the action to be completed. It can be skipped.
-3. A prepared table (a special easy rack) for the tutorial.
+**What you'll do:**
+- **A playable tutorial:** a guided first round with short messages that wait for the player to do each thing. Something like: "Move the mouse to aim" → "Hold and release to shoot" → "Pot ball 1" → "Now ball 2: streak!" → "Try to pot two at once" → "Choose a card". It can be skipped, and only appears the first time.
+- **A prepared table** with the balls placed so those shots are easy.
+- **A short manual**, which can also be opened from the menu ("How to play"), with the controls, three scoring examples and what each thing is: coins, Chips, cards, amulets, special balls and bosses.
 
-## Guided steps
-1. Play yourself (or watch someone play) and note everything that's confusing.
-2. Write the manual in short sentences.
-3. Implement the tutorial as a list of `{ message, condition }` steps that listens to the event bus (your mentor will help).
-4. **Playtest:** 3 people who don't know the game. Note where they get stuck and fix it.
+**Where to start:**
+1. Play (or watch someone play) and write down everything that's confusing.
+2. Write the manual in short sentences, as if explaining it to a younger cousin.
+3. Build the tutorial as a list of steps, each with its message and what has to happen to move on. Your second-year teammate will show you how to listen to what happens on the table.
+4. **Test it with three people** who don't know the game, without helping them. Wherever they get stuck is what needs improving.
 
-## Acceptance criteria
-- [ ] 3 out of 3 new players complete the tutorial without help.
-- [ ] The tutorial is offered only the first time, and can be replayed from the menu.
+**You'll know it's right when…** all three people finish the tutorial on their own and the first thing they ask is "can I play again?".

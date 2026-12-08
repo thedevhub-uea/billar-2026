@@ -1,34 +1,22 @@
-# T2-11 · CPU en Web Worker
+# 🤖 Un rival que piensa
 
-| Campo | Valor |
-|---|---|
-| Nivel | 2º (alta dificultad) |
-| Hito | H3 |
-| Tamaño | L |
-| Depende de | T2-04, T2-05, T2-10 |
-| Bloquea | T2-16 |
-| Requisitos | RF-01, RF-27, RNF-04, HU-20 |
-| Asignado a | Se recomienda pareja |
-| Revisor | |
+**Para:** una pareja de 2º con ganas de un reto serio · **Duración aproximada:** tres o cuatro semanas · *Ficha T2-11*
 
-## Objetivo
-Una CPU "honesta": usa la misma física y las mismas reglas que el jugador y no ve nada que el jugador no pueda ver.
+Jugar contra la CPU tiene que sentirse como jugar contra una persona: alguien que piensa, que a veces la clava y que a veces falla. Y tiene que ser **honesta**: usa la misma física y las mismas reglas que tú, sin trampas. Vuestro reto es construir ese rival y que piense sin congelar la pantalla.
 
-## Algoritmo
-1. Generar candidatos: para cada par bola legal × tronera, calcular la **bola fantasma**. Descartar los caminos obstruidos y los cortes de más de unos 80°.
-2. Para cada candidato, probar 3–5 potencias y 2–3 efectos.
-3. Simular con `simulateShot` y puntuar: falta (−), bola legal embocada (+), posición de la blanca para el siguiente tiro (+), puntos de combo en Duelo Chaos (+).
-4. Refinar los 5 mejores con variaciones pequeñas.
-5. Añadir error gaussiano con semilla según el nivel: Fácil σ = 3°, Normal 1,5°, Difícil 0,5° (orientativo).
+**La idea que proponemos:**
+1. Mirar qué bolas se pueden meter y en qué troneras, y descartar los tiros imposibles (con otra bola en medio, o con ángulos absurdos).
+2. Para cada tiro posible, probar varias fuerzas y efectos simulándolos con la física de verdad.
+3. Darle una nota a cada resultado: ¿mete bola?, ¿hace falta?, ¿cómo queda la blanca para el siguiente tiro?
+4. Quedarse con los mejores y afinarlos un poco.
+5. Añadir un pequeño error a propósito, más grande cuanto más fácil sea el nivel. Así la CPU fácil falla como un principiante y la difícil apenas falla.
 
-## Entregables
-- `ai/worker.ts` con un mensaje de petición y respuesta, cancelable, con límite de tiempo y de número de candidatos.
-- Tiro de *fallback* legal si no hay ningún candidato.
-- Colocación de la bola en mano para la CPU.
-- Pequeña animación de "pensando" en la UI.
-- Herramienta de prueba: CPU contra CPU durante N partidas, con estadísticas de victorias por nivel.
+**Lo que hay que conseguir:**
+- Que todo ese cálculo se haga en segundo plano, sin que la pantalla se quede pillada, y con un límite de tiempo.
+- Que si algo falla, la CPU haga al menos un tiro legal.
+- Que la CPU también sepa colocar la blanca cuando le toca.
+- Una herramienta para enfrentar CPU contra CPU muchas veces y ver si los niveles están bien separados.
 
-## Criterios de aceptación
-- [ ] Decide en 2 s o menos en Difícil y la UI no se congela (medido).
-- [ ] CPU Difícil gana a CPU Fácil en más del 80 % de 100 partidas.
-- [ ] Si el Worker se cancela, el juego sigue con un tiro legal.
+**Sabréis que está bien cuando…** la CPU difícil le gane a la fácil casi siempre, decida en un par de segundos como mucho, y un compañero diga "¡qué tiro ha hecho la máquina!".
+
+**Tú decides cómo:** la idea de arriba es una propuesta. Si se os ocurre algo mejor, adelante.

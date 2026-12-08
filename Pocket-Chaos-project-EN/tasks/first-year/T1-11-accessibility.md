@@ -1,31 +1,22 @@
-# T1-11 · Accessibility and contrast review
+# ♿ So everyone can play
 
-| Field | Value |
-|---|---|
-| Level | First year |
-| Milestone | H8 (review can start from H2) |
-| Size | S |
-| Mentor | Owner of T2-20 |
-| Requirements | NFR-08, NFR-09, US-28 |
-| Assigned to | |
+**For:** a first-year student · **Working with:** whoever owns performance · **Roughly:** one week (spread over the project) · *Card T1-11*
 
-## What you'll do
-Be the person who checks that **everyone** can play the game.
+Some players can't easily tell red from green, others get dizzy with sudden movement, some play with the keyboard only and others need bigger text. A good game thinks about all of them. You'll be **the person who looks out for that**: you review the game with fresh eyes and speak up when something leaves someone out.
 
-## Checklist
-- [ ] Contrast of all HUD and menu text at least 4.5:1 (WebAIM Contrast Checker).
-- [ ] Nothing is distinguished by colour alone: rarities, special balls, fouls, bosses. Check with a colour-blindness simulator (DevTools → Rendering → Emulate vision deficiencies).
-- [ ] `prefers-reduced-motion` turns off the cinematic camera, screen shake and intense confetti.
-- [ ] No more than 3 flashes per second.
-- [ ] All menus work with the keyboard and have a visible focus.
-- [ ] Buttons have text or an `aria-label`.
-- [ ] Important sounds (foul, "Close!") have captions or text.
-- [ ] Minimum font size of 14 px. There's a "large text" option.
+**What you'll check:**
+- That text is easy to read against its background. There are free tools that tell you whether the contrast is good enough.
+- That nothing important is shown **by colour alone**: rarities, special balls, fouls… The browser can simulate how a colour-blind person sees it; use it.
+- That anyone who turns on "reduce motion" doesn't get shaking, spinning cameras or wild confetti.
+- That there's no fast flashing.
+- That every menu works with the keyboard and you can see which button you're on.
+- That important sounds (a foul, the "close!") also have a written cue.
+- That there's a large-text option.
 
-## Deliverables
-- A `docs/accessibility.md` report with screenshots, issues found and their status.
-- GitHub issues opened for each problem (and fix the simple ones yourself, such as CSS or labels).
+**How to work:**
+1. As soon as there are menus and a HUD, drop in to review every so often; don't wait until the end.
+2. Log every problem you find on GitHub with a screenshot.
+3. Fix the simple ones yourself (a colour, a label on a button).
+4. At the end, write a short report on where the game stands.
 
-## Acceptance criteria
-- [ ] The checklist is complete and every failure has an issue.
-- [ ] Lighthouse gives an accessibility score of 90 or more on the menus.
+**You'll know it's right when…** you can play a full game simulating colour blindness, without a mouse and with reduced effects, and not miss a thing.

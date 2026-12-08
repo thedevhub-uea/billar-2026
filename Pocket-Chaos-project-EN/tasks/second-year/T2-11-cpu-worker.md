@@ -1,34 +1,22 @@
-# T2-11 · CPU in a Web Worker
+# 🤖 An opponent that thinks
 
-| Field | Value |
-|---|---|
-| Level | Second year (high difficulty) |
-| Milestone | H3 |
-| Size | L |
-| Depends on | T2-04, T2-05, T2-10 |
-| Blocks | T2-16 |
-| Requirements | FR-01, FR-27, NFR-04, US-20 |
-| Assigned to | A pair is recommended |
-| Reviewer | |
+**For:** a pair of second-year students who want a serious challenge · **Roughly:** three or four weeks · *Card T2-11*
 
-## Goal
-An "honest" CPU: it uses the same physics and rules as the player and sees nothing the player can't.
+Playing against the CPU should feel like playing against a person: someone who thinks, who sometimes nails it and sometimes misses. And it must be **honest**: it uses the same physics and rules as you, no cheating. Your challenge is to build that opponent and have it think without freezing the screen.
 
-## Algorithm
-1. Generate candidates: for each legal ball × pocket pair, calculate the **ghost ball**. Discard blocked paths and cuts sharper than about 80°.
-2. For each candidate, try 3–5 power levels and 2–3 spins.
-3. Simulate with `simulateShot` and score: foul (−), legal ball potted (+), cue-ball position for the next shot (+), combo points in Chaos Duel (+).
-4. Refine the top 5 with small variations.
-5. Add seeded Gaussian error by level: Easy σ = 3°, Normal 1.5°, Hard 0.5° (as a guide).
+**The idea we suggest:**
+1. Look at which balls can be potted in which pockets, and discard impossible shots (with another ball in the way, or absurd angles).
+2. For each possible shot, try several powers and spins by simulating them with the real physics.
+3. Score each result: does it pot a ball? Is it a foul? Where does the cue ball end up for the next shot?
+4. Keep the best ones and fine-tune them a little.
+5. Add a small deliberate error, bigger the easier the level. That way the easy CPU misses like a beginner and the hard one barely misses at all.
 
-## Deliverables
-- `ai/worker.ts` with a request and response message, cancellable, with time and candidate-count limits.
-- A legal *fallback* shot if there are no candidates.
-- Ball-in-hand placement for the CPU.
-- A small "thinking" animation in the UI.
-- Test tool: CPU vs CPU over N games, with win statistics per level.
+**What we need:**
+- All that calculation done in the background, without the screen locking up, and with a time limit.
+- If something goes wrong, the CPU at least plays a legal shot.
+- The CPU also knows how to place the cue ball when it's its turn.
+- A tool to pit CPU against CPU many times and check the levels are well separated.
 
-## Acceptance criteria
-- [ ] Decides in 2 s or less on Hard and the UI doesn't freeze (measured).
-- [ ] Hard CPU beats Easy CPU in more than 80% of 100 games.
-- [ ] If the Worker is cancelled, the game continues with a legal shot.
+**You'll know it's right when…** the hard CPU beats the easy one almost every time, decides in a couple of seconds at most, and a teammate says "what a shot from the machine!".
+
+**It's your call how:** the idea above is a suggestion. If you come up with something better, go for it.

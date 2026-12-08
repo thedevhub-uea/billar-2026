@@ -1,29 +1,18 @@
-# T2-06 · Render Three.js: mesa y bolas
+# 🖼️ Que la mesa se vea preciosa
 
-| Campo | Valor |
-|---|---|
-| Nivel | 2º |
-| Hito | H2 |
-| Tamaño | L |
-| Depende de | T2-02 (usa fixtures; no necesita la física terminada) |
-| Bloquea | T2-07, T2-08, T2-09, T2-20 |
-| Mentor de | T1-04, T1-05, T1-12 |
-| Requisitos | RF-02, RF-05, RNF-03 |
-| Asignado a | |
-| Revisor | |
+**Para:** alguien de 2º con gusto por lo visual · **Duración aproximada:** tres o cuatro semanas · *Ficha T2-06* · **Serás mentor de** quienes hagan las texturas de las bolas, los efectos y el logo.
 
-## Objetivo
-Dibujar la mesa y las bolas a partir de un `PhysicsState`, con el estilo de la [dirección artística](../../../Pocket-Chaos-docs/pocket-chaos-docs/docs/07-direccion-artistica.md).
+La física decide dónde están las bolas; tú decides cómo se ven. Queremos una mesa con aspecto de sala de billar moderna: paño verde mate, bolas brillantes que reflejan la luz, sombras suaves y un toque de neón. Tiene que ser bonita, pero sobre todo **clara**: el jugador tiene que ver perfectamente dónde está cada bola.
 
-## Entregables
-- `render/scene.ts`: una sola escena, renderer, tone mapping, entorno PMREM y luces con sombras suaves.
-- Mesa construida **desde `TableGeometry`**: paño, bandas, madera y troneras. Lo que se ve tiene que coincidir con lo que colisiona.
-- Bolas como esferas PBR con texturas de T1-05 (usar un placeholder mientras tanto). Rotación visual a partir de la velocidad (la física no tiene orientación).
-- `render.sync(state, alpha)` para interpolar entre ticks.
-- Taco visible en `aiming`, con animación de golpe.
-- Ajuste de calidad (sombras, antialiasing, pixel ratio) en dos niveles: alto y bajo.
+**Lo que hay que conseguir:**
+- Una escena 3D con la mesa, las bandas, las troneras y las bolas, construida a partir de las mismas medidas que usa la física. Lo que se ve y lo que choca tienen que coincidir exactamente.
+- Bolas que parezcan bolas: brillo, reflejos y que giren al rodar, aunque la física no sepa nada de giros visuales.
+- Un movimiento suave aunque la física y la pantalla vayan a ritmos distintos.
+- El taco apareciendo al apuntar, con su animación de golpe.
+- Dos niveles de calidad, alto y bajo, para que funcione en los ordenadores más modestos del aula.
 
-## Criterios de aceptación
-- [ ] Al cargar un fixture se ve la mesa idéntica en la vista cenital y en la de perspectiva.
-- [ ] Va a 60 FPS con 16 bolas en el equipo de referencia (calidad alta).
-- [ ] La superposición de depuración de colisionadores coincide con la malla.
+**No necesitas esperar a nadie:** con los datos de ejemplo del idioma común puedes dibujar mesas y tiros desde el primer día.
+
+**Tú decides cómo:** la propuesta es Three.js, y la guía de dirección artística te da la paleta y el ambiente. Las luces, los materiales y el encuadre son cosa tuya.
+
+**Sabrás que está bien cuando…** alguien vea una captura y quiera jugar. Y cuando vaya fluido con las dieciséis bolas en los ordenadores del aula.

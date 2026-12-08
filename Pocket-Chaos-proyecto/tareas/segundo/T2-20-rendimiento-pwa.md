@@ -1,24 +1,14 @@
-# T2-20 · Rendimiento, calidad gráfica y PWA
+# 🚀 Que vaya fluido en cualquier ordenador
 
-| Campo | Valor |
-|---|---|
-| Nivel | 2º |
-| Hito | H8 |
-| Tamaño | M |
-| Depende de | T2-06 |
-| Mentor de | T1-11 |
-| Requisitos | RNF-03, RNF-10, RNF-11, RNF-19, RNF-20 |
-| Asignado a | |
-| Revisor | |
+**Para:** alguien de 2º · **Duración aproximada:** un par de semanas · *Ficha T2-20* · **Serás mentor de** quien revise la accesibilidad.
 
-## Entregables
-- Calidad automática: detecta el dispositivo, mide los FPS y baja la calidad por escalones (sombras → antialiasing → resolución).
-- Recuperación ante la pérdida del contexto WebGL sin perder la partida.
-- PWA: manifest, service worker con precarga de todos los assets e iconos de T1-12. Sin CDN en ejecución.
-- Optimización: compresión de texturas, *code splitting* de menús y presupuesto de tamaño del bundle en CI.
-- Medición documentada en 3 equipos del aula y 1 portátil antiguo.
+Un billar a tirones no hay quien lo juegue. Los ordenadores del aula no son máquinas de videojuegos, y algunos jugadores lo abrirán en portátiles viejos. Tu reto es que Pocket Chaos vaya fluido en todos ellos, que cargue rápido y que, una vez abierto, funcione incluso sin Internet, como una aplicación instalada.
 
-## Criterios de aceptación
-- [ ] Tras la primera carga, el juego funciona en modo avión.
-- [ ] Primer frame jugable en 5 s o menos (Lighthouse o medición propia).
-- [ ] Hay un informe de FPS por equipo y nivel de calidad en `docs/`.
+**Lo que hay que conseguir:**
+- Que el juego detecte si el ordenador va justo y baje la calidad poco a poco (primero las sombras, luego los bordes, luego la resolución) sin que el jugador tenga que tocar nada.
+- Que si el navegador "pierde" los gráficos (pasa a veces), el juego se recupere sin perder la partida.
+- Que se pueda instalar como aplicación y funcione sin conexión después de la primera visita.
+- Que cargue rápido: que no se descargue lo que no hace falta y que las imágenes ocupen poco.
+- Medirlo de verdad en varios ordenadores del aula y en un portátil antiguo, y dejarlo apuntado.
+
+**Sabrás que está bien cuando…** pongas el ordenador en modo avión, abras el juego y funcione. Y cuando en el peor ordenador del aula se pueda jugar a gusto.

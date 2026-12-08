@@ -1,43 +1,21 @@
-# T1-01 · Wireframes y HUD con datos simulados
+# 📊 Lo que ve el jugador mientras juega
 
-| Campo | Valor |
-|---|---|
-| Nivel | 1º |
-| Hito | H0–H2 |
-| Tamaño | M |
-| Mentor | Responsable de T2-09 |
-| Depende de | Nada para empezar (trabajas con datos falsos) |
-| Requisitos | RF-28, RNF-09, HU-09 |
-| Asignado a | |
+**Para:** alguien de 1º · **Te acompaña:** quien lleve el motor de partida · **Duración aproximada:** un par de semanas · *Ficha T1-01*
 
-## ¿Qué vas a hacer?
-Diseñar y programar en React el **HUD**: la información que se ve encima de la mesa mientras se juega.
+Cuando juegas, tus ojos están en la mesa, pero de vez en cuando miras a la esquina para saber cómo vas: cuántos tiros te quedan, cuánto te falta para el objetivo, si vas de racha… Esa información que flota encima del juego se llama **HUD**, y es tu territorio. Si está bien hecha, el jugador ni se da cuenta de que existe; si está mal, le tapa la mesa o le confunde.
 
-## Qué debe mostrar el HUD
-- Ronda actual y objetivo, con una barra de progreso de la puntuación hacia el objetivo.
-- Tiros restantes, representados como iconos.
-- Racha activa: el último número y el factor (por ejemplo, "Racha ×1,4").
-- Desglose del último tiro: **puntos × multi = total**, animado.
-- Monedas.
-- Amuletos equipados (3 ranuras) y cartas en mano (2).
-- Botón de cambio de vista 2D/3D y botón de pausa.
+**Lo que tiene que contar:** en qué ronda estás y cuántos puntos pide, una barra que se va llenando hacia el objetivo, los tiros que quedan (mejor como iconos que como número), la racha que llevas ("Racha ×1,4"), las monedas, los amuletos que llevas puestos y las cartas en la mano.
 
-## Pasos guiados
-1. Lee [docs/04](../../docs/04-reglas-y-diseno.md) §3 para entender qué significa cada dato.
-2. Dibuja 2 bocetos en papel o en Excalidraw/Penpot (gratis): uno para pantalla ancha y otro para 4:3. Enséñaselos a tu mentor.
-3. Crea `ui/hud/` con componentes pequeños: `<RoundGoal>`, `<ShotsLeft>`, `<StreakMeter>`, `<ScoreBreakdown>`, `<Coins>`, `<AmuletSlots>` y `<CardHand>`.
-4. Crea `ui/hud/mockRunState.ts` con un `RunState` inventado (el tipo está en `packages/shared`).
-5. Haz una página de prueba `/dev/hud` en la que unos botones cambien los datos falsos ("simular doblete", "romper racha"…).
-6. Añade la animación del desglose: primero aparecen los puntos, luego el multi, y el total sube contando.
+**El momento estrella:** cuando el jugador mete bolas, queremos que vea cómo se construye la puntuación. Primero aparecen los puntos, luego el multiplicador y luego el total sube contando, con su sonido. Es lo que hace que un tiro bueno se sienta *enorme*.
 
-## Criterios de aceptación
-- [ ] El HUD no tapa ninguna tronera (compruébalo sobre una captura de la mesa).
-- [ ] Los números usan cifras tabulares, y el contraste es de al menos 4,5:1 (compruébalo con un *contrast checker*).
-- [ ] Todo funciona solo con datos falsos. Después, el mentor lo conecta al store real.
-- [ ] Hay un test de componente (Vitest + Testing Library) para `<ScoreBreakdown>`.
+**Por dónde empezar:**
+1. Lee la parte de puntuación de las reglas (`docs/04`) para entender qué significa cada número.
+2. Dibuja en papel cómo quedaría todo, una versión para pantalla ancha y otra para una más cuadrada. Enséñasela a tu compañero de 2º antes de programar nada.
+3. Hazlo en React con piezas pequeñas: una para la barra de objetivo, otra para los tiros, otra para la racha…
+4. No esperes a que el juego exista: inventa unos datos de partida y monta una página de pruebas con botones como "simular doblete" o "romper racha" para ver cómo reacciona tu HUD.
 
-## Aprenderás
-Componentes React, props, estado, CSS y testing de componentes.
+**Sabrás que está bien cuando…** alguien que no conoce el juego mire la pantalla tres segundos y te sepa decir cómo va la partida. Y cuando ninguna tronera quede tapada.
 
-## Uso de IA
-Pide ayuda para el CSS y las animaciones, pero **escribe tú los componentes** y entiende cada línea.
+**Un consejo:** que los números se lean bien siempre, con buen contraste y sin que bailen al cambiar. Te enseñaremos a comprobarlo.
+
+**Sobre la IA:** te puede ayudar mucho con el CSS y las animaciones, pero los componentes escríbelos tú y entiende cada línea.

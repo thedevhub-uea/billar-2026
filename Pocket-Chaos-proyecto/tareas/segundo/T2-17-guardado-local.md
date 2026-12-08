@@ -1,24 +1,16 @@
-# T2-17 · Guardado local y exportación
+# 💾 Que no se pierda nada
 
-| Campo | Valor |
-|---|---|
-| Nivel | 2º |
-| Hito | H7 |
-| Tamaño | M |
-| Depende de | T2-14 |
-| Bloquea | T2-19 |
-| Requisitos | RF-22, RNF-14, HU-22, HU-23, HU-25 |
-| Asignado a | |
-| Revisor | |
+**Para:** alguien de 2º · **Duración aproximada:** un par de semanas · *Ficha T2-17*
 
-## Entregables
-- Dexie (IndexedDB): `profile` (Fichas, desbloqueos, cosméticos, contadores y récords), `activeRun` (RunState + estado de mesa) e `history`.
-- Guardado automático al final de cada tiro y de cada ronda. Opción de continuar la run desde el menú.
-- `SaveEnvelope` con `schemaVersion` y migraciones entre versiones.
-- Exportar e importar en JSON con validación (zod o similar). Se rechazan los archivos inválidos con un mensaje claro.
-- Preferencias (volumen, calidad…) en localStorage.
+No hay nada más frustrante que ir por la ronda 14 de una run buenísima, cerrar sin querer la pestaña y perderlo todo. Tu reto es que el juego **recuerde**: la partida a medias, los amuletos desbloqueados, las Fichas, los récords… Todo guardado en el propio navegador, sin necesidad de Internet ni de cuenta.
 
-## Criterios de aceptación
-- [ ] Recargar la página en mitad de una ronda devuelve exactamente al mismo punto.
-- [ ] Un JSON manipulado (con un campo de tipo incorrecto) se rechaza.
-- [ ] Hay un test de migración de la v1 a la v2 con un caso ficticio.
+**Lo que hay que conseguir:**
+- Guardar solo al final de cada tiro y de cada ronda, sin que el jugador tenga que pensar en ello.
+- Un botón "Continuar" en el menú que te devuelva exactamente adonde lo dejaste.
+- Guardar para siempre lo permanente: Fichas, desbloqueos, cosméticos, contadores de logros y récords.
+- Que cuando el juego cambie de versión, los guardados antiguos se adapten y no se rompan.
+- Poder exportar el guardado a un archivo e importarlo en otro ordenador, y que un archivo manipulado o roto se rechace con un mensaje claro.
+
+**Sabrás que está bien cuando…** recargues la página en mitad de una ronda y vuelvas al mismo tiro, con la misma racha y las mismas monedas. Y cuando alguien intente hacer trampa editando el archivo y el juego se dé cuenta.
+
+**Pensando en el futuro:** más adelante esto se sincronizará con el servidor del club. Diséñalo pensando en que eso llegará.

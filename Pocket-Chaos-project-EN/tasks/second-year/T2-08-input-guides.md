@@ -1,24 +1,17 @@
-# T2-08 · Shot input and difficulty guides
+# 🎯 Aim, charge and shoot
 
-| Field | Value |
-|---|---|
-| Level | Second year |
-| Milestone | H2 |
-| Size | M |
-| Depends on | T2-04, T2-06 |
-| Requirements | FR-03, FR-14, FR-15, FR-16, US-01, US-02, US-04, US-05 |
-| Assigned to | |
-| Reviewer | |
+**For:** a second-year student · **Roughly:** a couple of weeks · *Card T2-08*
 
-## Deliverables
-- **Aiming** with the mouse in both views (raycast against the table plane). Fine adjustment with `Shift` or the arrow keys.
-- **Power:** hold to charge, release to shoot. Visible bar; `Esc` cancels.
-- **Spin:** circular contact-point selector (WASD keyboard control in fine mode).
-- **Ball in hand:** drag the cue ball with validation (it can't overlap another ball or leave the cloth).
-- **Guides:** on Easy, the cue ball up to first contact, its bounce and the object ball's direction. On Normal, the cue ball up to first contact. On Hard, nothing. Calculated with a geometric raycast (or a short simulation) **without affecting physics**.
-- Basic touch support (optional, non-blocking).
+Aiming is where the player spends most of their time, so it has to feel precise and comfortable. You move the mouse and the cue rotates around the cue ball; you hold down and the power charges; you let go and the ball goes. If you want to fine-tune, you can choose where to strike the cue ball to put spin on it. And depending on the difficulty, the game helps by drawing where the ball will go.
 
-## Acceptance criteria
-- [ ] You can't shoot in any state other than `aiming` or `charging`.
-- [ ] The Easy guide matches the real trajectory on shots without spin (tolerance of about 2 cm).
-- [ ] There's an E2E test: aim, charge and release fires a shot.
+**What we need:**
+- Aiming with the mouse in both views, with a fine-adjustment mode for delicate shots.
+- Charging power by holding down, with a visible bar, and the option to cancel.
+- Choosing the contact point on the cue ball for spin.
+- Placing the cue ball by hand after a foul, without being able to put it on top of another ball or off the table.
+- The aiming guides: on Easy, where the cue ball goes, its first bounce and which way the struck ball will head; on Normal, just the cue ball's direction; on Hard, nothing.
+- No shooting while balls are moving.
+
+**Non-negotiable:** the guide is just a drawing. It can never change what the physics does.
+
+**You'll know it's right when…** on Easy the guide matches what actually happens on shots without spin. And when a first-year student, with no explanation, knows how to shoot first time.

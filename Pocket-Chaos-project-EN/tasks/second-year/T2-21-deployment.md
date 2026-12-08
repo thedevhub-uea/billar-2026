@@ -1,26 +1,17 @@
-# T2-21 · Deployment to the club server
+# 🌍 Publishing the game on the club server
 
-| Field | Value |
-|---|---|
-| Level | Second year |
-| Milestone | H8 |
-| Size | M |
-| Depends on | T2-18 |
-| Requirements | NFR-12, NFR-13, NFR-16, NFR-18 |
-| Assigned to | Someone with authorised access to the server |
-| Reviewer | The club server administrator |
+**For:** a second-year student with authorised access to the server · **Roughly:** a couple of weeks · *Card T2-21*
 
-## Mandatory first step
-Inventory of the server (CPU, RAM, disk, OS, Python, PostgreSQL and other club services) and **written authorisation** from the administrator. Nothing is deployed without it.
+Here comes the big moment: anyone can play Pocket Chaos by going to a club web address. But that server also hosts other projects, so it has to be done carefully: our game mustn't get in anyone's way, it must be protected and, if something goes wrong, we must be able to roll back.
 
-## Deliverables
-- Nginx serves `dist/` and forwards `/api/` to Gunicorn. HTTPS with Let's Encrypt on the authorised subdomain.
-- Dedicated system user and database, `DEBUG=False`, secrets out of Git, firewall, PostgreSQL not exposed to the Internet.
-- systemd unit with memory and CPU limits, and rotated logs.
-- Daily `pg_dump` backup and a documented **restore test**.
-- Manual deployment workflow (approval) with *rollback* of the build and migrations.
-- Licence manifest for dependencies (generated) and assets (from T1-12).
+**Before touching anything:** talk to whoever runs the server. Write down together what resources it has, what's installed and what other services run there, and get their **written permission**. Without that, nothing gets deployed.
 
-## Acceptance criteria
-- [ ] Someone else can follow the `docs/deployment.md` guide.
-- [ ] A backup has been restored on a clean machine.
+**What we need:**
+- The game reachable at its web address with a secure connection (free HTTPS with Let's Encrypt).
+- The game server running stably, with limits so it doesn't eat the machine.
+- Passwords and keys kept out of the code, the database not exposed to the Internet and debug mode switched off.
+- Daily database backups and, very importantly, having tried at least once to **restore** one.
+- A way to publish new versions with approval and to go back to the previous one if something breaks.
+- The list of licences for everything we use.
+
+**You'll know it's right when…** someone else in the club can follow your guide and repeat the deployment without asking you, and when you've restored a backup on a clean computer.

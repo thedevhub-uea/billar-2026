@@ -1,26 +1,19 @@
-# T2-18 · Django backend and API
+# 🗄️ The club server
 
-| Field | Value |
-|---|---|
-| Level | Second year |
-| Milestone | H7 (can start earlier) |
-| Size | L |
-| Depends on | T2-02 |
-| Blocks | T2-19, T2-21 |
-| Requirements | FR-18, FR-21, NFR-12, NFR-15, US-24, US-29 |
-| Assigned to | |
-| Reviewer | |
+**For:** a second-year student keen on backend · **Roughly:** three or four weeks · *Card T2-18*
 
-## Deliverables
-- Django + DRF project in `backend/`, with SQLite in development and PostgreSQL in production (configurable via `.env`).
-- Apps: `accounts` (sign-up, session login, CSRF, account deletion), `progress` (unlocks, counters, records) and `runs` (finished runs with their compact shot log).
-- Chips **ledger**: every movement is recorded (earned per run, spent on unlocks) and the balance is calculated from it.
-- Endpoints from [docs/05 §7](../../docs/05-architecture-and-contracts.md), with an OpenAPI schema (drf-spectacular).
-- Rate limiting, size validation and idempotency (`Idempotency-Key`).
-- Admin panel for users and runs.
-- Pytest tests and CI extended to Python.
+The game works perfectly without the Internet, but some players will want to take their progress to another computer, and in the future there will be leaderboards. For that we need a server on the club's machine that stores accounts and progress. Your challenge is to build it **secure and simple**.
 
-## Acceptance criteria
-- [ ] A user can't read or write another user's progress (test).
-- [ ] Repeating a `POST /runs/{id}/finish` with the same key duplicates nothing.
-- [ ] `docker compose up` (optional) or the README steps bring up the API locally.
+**What we need:**
+- User accounts: sign up, log in, log out and delete the account (with as little personal data as possible).
+- Storing permanent progress (unlocks, achievements and records) and finished runs.
+- Chips, with one golden rule: **the server never trusts a balance sent by the player**. It records every movement (you earned this many, you spent this many) and the balance is calculated from that. That way nobody can give themselves a million.
+- Nobody can see or touch someone else's progress, and resending something by mistake doesn't duplicate anything.
+- An admin panel to manage users.
+- It can be brought up locally in a few steps, with a simple database for development and PostgreSQL for the real server.
+
+**It's your call how:** the proposal is Django with Django REST Framework, because it's free and very complete. There's a first draft of the routes in `docs/05`.
+
+**You'll know it's right when…** a teammate tries to cheat with Chips or read someone else's progress and can't.
+
+**A tip:** you can start whenever you like, but there's no rush. The game must be fun before it needs syncing.

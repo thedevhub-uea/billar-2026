@@ -1,39 +1,19 @@
-# T2-03 · Physics: integrator and ball model
+# ⚙️ Making balls move like real balls
 
-| Field | Value |
-|---|---|
-| Level | Second year (high difficulty) |
-| Milestone | H1 |
-| Size | L |
-| Depends on | T2-02 |
-| Blocks | T2-04, T2-05, T2-09 |
-| Requirements | FR-03, NFR-02, US-02, US-06 |
-| Assigned to | |
-| Reviewer | |
+**For:** a second-year student who wants a serious challenge · **Roughly:** three or four weeks · *Card T2-03*
 
-## Context
-Physics is the heart of the game. If the shot doesn't feel good, nothing else matters. This module is **pure TS**: no DOM, no Three.js.
+This is probably the most important task in the project. If the shot doesn't feel good, it doesn't matter how many multipliers, cards and confetti we add: the game won't hook anyone. Your challenge is to make a struck ball behave like on a real table: first it slides, then it rolls, it slows down gradually, with backspin it comes back, and with side spin it kicks off at an angle when it rebounds.
 
-## Goal
-Simulate ball motion on the table plane with a fixed timestep, including sliding → rolling, draw, follow and side spin.
+**What we need:**
+- Ball movement on the table, calculated at a fixed rate (for example, 120 times per second) so the result is the same whether the computer is fast or slow.
+- The switch from sliding to rolling, the slowing down, and the three kinds of spin: draw, follow and side.
+- A way to "fire" a shot with direction, power and contact point, and to calculate it all the way until everything stops, recording what happened along the way.
+- A debug window, however ugly, to watch the balls move without waiting for the 3D graphics.
 
-## Deliverables
-- `physics/step.ts`: `step(state, dt) → state` with a fixed 1/120 s step and adaptive sub-steps (max displacement of 0.1R per sub-step, minimum 4).
-- `v`, `r` and `sw` ball model (see the technical study §3.2): sliding friction (reduces the v−r difference), rolling friction, `sw` decay and a stop threshold.
-- `applyShot(state, ShotInput)`: initial velocity and spin from power and contact point.
-- `simulateShot(state, input, maxTicks) → ShotResult`: simulates until everything stops and returns the events.
-- Parameters in `physics/params.ts`, with documented starting values (SI units).
-- A minimal **debug viewer** (2D canvas) to see the simulation without Three.js.
+**Non-negotiable:** this part can't depend on the graphics or the browser. It must be able to run on its own, so the CPU can simulate thousands of shots without drawing anything.
 
-## Acceptance criteria
-- [ ] A ball shot on its own slides, then rolls and stops at a believable distance (about 2–4 table lengths at full power; calibrate).
-- [ ] With draw, the cue ball comes back after a head-on hit (together with T2-04).
-- [ ] No NaN or infinite velocities in 10,000 random shots (property test).
-- [ ] `simulateShot` is pure: it doesn't modify the input state.
+**It's your call how:** the technical study in the documentation folder explains a model that works well. Use it as a starting point, improve it or propose something else.
 
-## Resources
-- Technical study: `Pocket-Chaos-docs/.../research/01-billar-3d-web-tecnicas.md` (in Spanish).
-- Pool physics: search for "billiard ball sliding rolling friction model".
+**You'll know it's right when…** someone in the club takes a shot and says "this feels like real pool". And when you can fire ten thousand random shots without any ball flying off to infinity.
 
-## AI tips
-Ask AI for the derivation of the equations and check it against a hand-worked case. **Write the tests yourself before asking for the code.**
+**About AI:** ask it to derive the equations and check them against a hand-worked example. Write the tests yourself before asking it for the code.

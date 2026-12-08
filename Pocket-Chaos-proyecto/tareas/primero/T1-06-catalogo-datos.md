@@ -1,30 +1,16 @@
-# T1-06 · Catálogo de habilidades en datos
+# 📖 El libro de poderes del juego
 
-| Campo | Valor |
-|---|---|
-| Nivel | 1º |
-| Hito | H5 |
-| Tamaño | S |
-| Mentor | Responsable de T2-15 |
-| Requisitos | RF-10, RF-11, RF-12 |
-| Asignado a | |
+**Para:** alguien de 1º · **Te acompaña:** quien lleve las habilidades · **Duración aproximada:** una semana · *Ficha T1-06*
 
-## ¿Qué vas a hacer?
-Pasar todo el catálogo de [docs/04 §7](../../docs/04-reglas-y-diseno.md) a **datos** que el motor pueda leer, con sus textos para el jugador.
+Pocket Chaos tiene bolas especiales, amuletos y cartas, cada una con su nombre, su efecto, su precio y lo rara que es. Todo eso está descrito en las reglas (`docs/04`, apartado 7), pero el juego no sabe leer un documento: necesita que alguien lo pase a **datos** que pueda entender. Y de paso, que lo escriba de forma que cualquier jugador lo entienda a la primera.
 
-## Pasos guiados
-1. Con tu mentor, define el tipo TypeScript de una entrada, por ejemplo:
-   ```ts
-   interface CatalogEntry { id: string; kind: 'ball'|'amulet'|'card'; name: string;
-     description: string; rarity: 'common'|'rare'|'epic'|'legendary'; price?: number;
-     icon: string; unlock?: { counter: string; value: number }; params: Record<string, number> }
-   ```
-2. Crea `abilities/catalog.ts` con todas las bolas, amuletos y cartas.
-3. Escribe descripciones **cortas y claras** (15 palabras como máximo) usando números concretos: "×3 al tiro en que entra", no "triplica bastante".
-4. Escribe un test que compruebe que no hay IDs repetidos, que todo tiene precio si es comprable y que todo amuleto tiene una condición de desbloqueo.
-5. Propón 3 cartas nuevas originales (solo los datos y su descripción) para que el equipo las valore.
+**Lo que vas a hacer:**
+1. Con tu compañero de 2º, decidid qué información guarda cada poder: nombre, descripción, tipo, rareza, precio, icono y cómo se desbloquea.
+2. Pasa todo el catálogo a un archivo del proyecto.
+3. Escribe las descripciones como si se las explicaras a un amigo en el patio: cortas, con números concretos y sin rodeos. "×3 a los puntos del tiro en que entra" funciona. "Aumenta considerablemente la puntuación" no.
+4. Escribe una pequeña prueba que avise si hay dos poderes con el mismo nombre interno, si alguno que se compra no tiene precio o si algún amuleto no dice cómo se consigue.
+5. **Inventa tres cartas nuevas** tuyas y preséntalas al club. Las mejores entrarán en el juego.
 
-## Criterios de aceptación
-- [ ] Están todas las entradas de docs/04 §7.
-- [ ] El test de validación pasa.
-- [ ] Un compañero que no conoce el juego entiende cada descripción (pruébalo con 2 personas).
+**Sabrás que está bien cuando…** le enseñes las descripciones a dos personas que no conocen el juego y sepan qué hace cada poder sin preguntarte.
+
+**Por qué importa:** cuanto mejor esté este catálogo, más fácil será añadir poderes nuevos sin tocar el código del juego. Estás construyendo la base de toda la parte roguelike.

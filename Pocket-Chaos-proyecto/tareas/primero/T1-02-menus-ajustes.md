@@ -1,31 +1,21 @@
-# T1-02 · Menú principal, selección de modo y ajustes
+# 🏠 La puerta de entrada al juego
 
-| Campo | Valor |
-|---|---|
-| Nivel | 1º |
-| Hito | H2 |
-| Tamaño | M |
-| Mentor | Responsable de T2-09 |
-| Requisitos | RF-30, HU-21, HU-27 |
-| Asignado a | |
+**Para:** alguien de 1º · **Te acompaña:** quien lleve el motor de partida · **Duración aproximada:** un par de semanas · *Ficha T1-02*
 
-## ¿Qué vas a hacer?
-Las pantallas que aparecen antes de jugar.
+Lo primero que ve cualquiera que abra Pocket Chaos no es la mesa: es el menú. Ahí decide si juega una run, un duelo contra la CPU o si sigue la partida que dejó a medias. También es donde baja el volumen si está en clase o quita la cámara lenta si le marea. Tu trabajo es que todo eso sea **claro, rápido y agradable**.
 
-## Pantallas
-1. **Menú principal:** Jugar Run, Duelo, Continuar (solo si hay partida guardada), Ajustes y Créditos.
-2. **Nueva Run:** elegir la dificultad de ayudas (Fácil, Normal o Difícil) y, opcionalmente, una semilla.
-3. **Duelo:** elegir mesa (Americano o Clásico), modo (Chaos o clásico) y nivel de la CPU.
-4. **Ajustes:** volumen general, de música y de efectos; intensidad de efectos; cámara lenta (activada, reducida o desactivada); calidad gráfica (automática, alta o baja); vista por defecto (2D o 3D).
+**Las pantallas que necesitamos:**
+- **Menú principal:** Jugar run, Duelo, Continuar (solo si hay partida guardada), Ajustes y Créditos.
+- **Nueva run:** elegir la dificultad (Fácil, Normal o Difícil) y, si alguien quiere, escribir una "semilla" para repetir la misma partida que un amigo.
+- **Duelo:** elegir mesa (Americano o Clásico), estilo (con puntuación Chaos o clásico) y lo buena que es la CPU.
+- **Ajustes:** volúmenes, intensidad de los efectos, cámara lenta, calidad gráfica y vista por defecto (2D o 3D).
 
-## Pasos guiados
-1. Pregunta a tu mentor qué librería de rutas o de estado se usa (o si basta un estado `screen` sencillo).
-2. Haz cada pantalla como un componente. Que se pueda navegar con el teclado (Tab y Enter).
-3. Guarda los ajustes en `localStorage` mediante un hook `useSettings()`.
-4. Al pulsar "Jugar", llama a una función del motor que te dará tu mentor (de momento, un `console.log`).
+**Por dónde empezar:**
+1. Pregunta a tu compañero de 2º cómo se cambia de pantalla en el proyecto. A lo mejor basta con algo muy sencillo.
+2. Haz cada pantalla por separado y pruébala.
+3. Que los ajustes se recuerden: si alguien baja el volumen y recarga la página, el volumen sigue bajo.
+4. Cuando alguien pulse "Jugar", de momento basta con que se vea un mensaje. Tu compañero lo conectará al juego de verdad.
 
-## Criterios de aceptación
-- [ ] Se puede navegar por todo el menú sin ratón.
-- [ ] Los ajustes se conservan al recargar la página.
-- [ ] "Continuar" solo aparece si existe una partida guardada (simúlalo con una variable).
-- [ ] Hay un test E2E con Playwright: abrir Ajustes, cambiar el volumen, recargar y comprobar el valor.
+**Sabrás que está bien cuando…** puedas recorrer todos los menús solo con el teclado (Tab y Enter) y cuando un compañero encuentre cualquier opción sin preguntarte dónde está.
+
+**Sobre la IA:** pídele ideas de diseño o que te explique cómo guardar datos en el navegador, pero el código que subas tienes que poder explicarlo tú.

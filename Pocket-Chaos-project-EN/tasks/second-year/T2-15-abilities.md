@@ -1,31 +1,18 @@
-# T2-15 · Abilities engine (special balls, amulets and cards)
+# ✨ Magic balls, amulets and cards
 
-| Field | Value |
-|---|---|
-| Level | Second year |
-| Milestone | H5 |
-| Size | L |
-| Depends on | T2-14, T1-06 (catalogue as data) |
-| Blocks | T2-16 |
-| Mentor for | T1-06 |
-| Requirements | FR-10, FR-11, FR-12, US-15, US-16, US-17 |
-| Assigned to | A pair is recommended |
-| Reviewer | |
+**For:** a pair of second-year students · **Roughly:** three or four weeks · *Card T2-15* · **You'll mentor** whoever turns the power catalogue into data.
 
-## Goal
-A **data-driven** system where adding a new ability means writing a catalogue entry and, if needed, a small *handler*.
+This is what turns a pool game into Pocket Chaos. A ghost ball that passes through another, an explosive one that pushes everything near it, an amulet that doubles cushion points, a card that undoes your last shot… Your challenge is to build the system that makes all these powers work, and to make adding a new one as easy as filling in a card.
 
-## Deliverables
-- Three effect types:
-  1. **Score modifier** (`ScoreModifier`, hooks into T2-12).
-  2. **Physics modifier** (Ghost, Frozen, Explosive, Magnet and Giant Pocket): parameters or hooks in `physics/` without breaking determinism, and **also applied in prediction and the CPU**.
-  3. **Run modifier** (Time, Clock, Extra Shot, Golden, Ancient Coin, Second Chance).
-- Every entry in the [catalogue in docs/04 §7](../../docs/04-rules-and-design.md) implemented and tested.
-- Amulet unlocks through achievements (persistent counters) and equipping in 3 slots.
-- Permanent **Chips** shop (unlock amulets and cosmetics), with its pure logic; T1-07 builds the UI.
-- "Second Chance": a full *snapshot* (table, score, streak and coins) before every shot.
+**There are three kinds of power:**
+- **Ones that change the points** (Rainbow, which multiplies by 3, Diamond…). They hook into the point-counting machine.
+- **Ones that change the physics** (Ghost, Frozen, Explosive, Magnet, Giant Pocket). These are the delicate ones: they must respect that a shot always gives the same result, and the CPU and slow motion have to take them into account.
+- **Ones that change the game** (extra shots, extra coins, undoing a shot).
 
-## Acceptance criteria
-- [ ] Adding a score-only card requires no engine changes (demonstrated in the PR).
-- [ ] The Ghost ball passes through only its first ball collision (physics test).
-- [ ] The CPU predicts shots correctly when special balls are present.
+**What we need:**
+- The whole catalogue in `docs/04`, section 7, working.
+- Amulets unlocked forever by completing challenges, with up to three worn at once.
+- The permanent Chips shop, where amulets and cosmetics are unlocked.
+- "Second Chance" able to put the game back exactly as it was before the last shot.
+
+**You'll know it's right when…** you can add a new points card without touching the game engine, and when the CPU still predicts correctly with special balls on the table.

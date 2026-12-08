@@ -1,23 +1,16 @@
-# T2-07 · Cámaras 2D/3D y transición
+# 🎥 Mirar la mesa desde arriba o desde el taco
 
-| Campo | Valor |
-|---|---|
-| Nivel | 2º |
-| Hito | H2 |
-| Tamaño | M |
-| Depende de | T2-06 |
-| Requisitos | RF-02, HU-03, RF-17 |
-| Asignado a | |
-| Revisor | |
+**Para:** alguien de 2º · **Duración aproximada:** un par de semanas · *Ficha T2-07*
 
-## Entregables
-- Cámara ortográfica cenital (2D) y cámara en perspectiva orbital (3D) que sigue la dirección de apuntado.
-- Cambio con una tecla (`V`) y un botón, con transición suave de 0,4 s o menos, sin tocar el estado.
-- Cámara **cinemática** para combos: un acercamiento a la tronera prevista. La activa T2-13 por evento `slowmo`.
-- Opción "mantener vista 2D siempre", sin cámara cinemática (accesibilidad).
-- Ajuste a cualquier tamaño de ventana (resize).
+Hay jugadores que prefieren ver la mesa desde arriba, como un plano, para calcular ángulos. Otros prefieren agacharse detrás del taco, como en un billar de verdad. Pocket Chaos ofrece las dos cosas, y se puede cambiar en cualquier momento, incluso a mitad de un tiro. Además, en los grandes combos, la cámara se acerca a la tronera como en una repetición de la tele.
 
-## Criterios de aceptación
-- [ ] Cambiar de vista durante `playback` no altera la simulación.
-- [ ] En 2D se ve la mesa entera en 16:9 y 4:3.
-- [ ] La cámara cinemática nunca pierde de vista la bola que entra.
+**Lo que hay que conseguir:**
+- Una vista desde arriba en la que se vea la mesa entera, tenga la pantalla la forma que tenga.
+- Una vista en perspectiva que siga hacia dónde apuntas.
+- Pasar de una a otra con una tecla, con una transición suave y rápida, sin que la partida note nada.
+- Una cámara "de película" para los combos, que se acerque a donde va a entrar la bola. La activa quien haga la cámara lenta.
+- Una opción para quien prefiera quedarse siempre en la vista de arriba, sin movimientos de cámara (a algunas personas les marean).
+
+**Sabrás que está bien cuando…** cambies de vista mil veces durante un tiro y el resultado sea idéntico. Y cuando la cámara de combo nunca pierda de vista la bola que entra.
+
+**Un consejo:** juega mucho con la vista en perspectiva. Una cámara que se mueve demasiado cansa; una demasiado quieta, aburre.

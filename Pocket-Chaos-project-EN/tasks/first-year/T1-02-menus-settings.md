@@ -1,31 +1,21 @@
-# T1-02 · Main menu, mode selection and settings
+# 🏠 The front door of the game
 
-| Field | Value |
-|---|---|
-| Level | First year |
-| Milestone | H2 |
-| Size | M |
-| Mentor | Owner of T2-09 |
-| Requirements | FR-30, US-21, US-27 |
-| Assigned to | |
+**For:** a first-year student · **Working with:** whoever owns the game engine · **Roughly:** a couple of weeks · *Card T1-02*
 
-## What you'll do
-The screens that appear before playing.
+The first thing anyone sees when they open Pocket Chaos isn't the table: it's the menu. That's where they decide whether to play a run, a duel against the CPU, or carry on with the game they left halfway. It's also where they turn the volume down if they're in class, or turn off slow motion if it makes them dizzy. Your job is to make all of that **clear, quick and pleasant**.
 
-## Screens
-1. **Main menu:** Play Run, Duel, Continue (only if there's a saved game), Settings and Credits.
-2. **New Run:** choose the aid difficulty (Easy, Normal or Hard) and, optionally, a seed.
-3. **Duel:** choose the table (American or Classic), mode (Chaos or classic) and CPU level.
-4. **Settings:** master, music and effects volume; effect intensity; slow motion (on, reduced or off); graphics quality (auto, high or low); default view (2D or 3D).
+**The screens we need:**
+- **Main menu:** Play run, Duel, Continue (only if there's a saved game), Settings and Credits.
+- **New run:** choose the difficulty (Easy, Normal or Hard) and, if someone wants, type in a "seed" to replay the exact same game as a friend.
+- **Duel:** choose the table (American or Classic), the style (with Chaos scoring or classic) and how good the CPU is.
+- **Settings:** volume levels, effect intensity, slow motion, graphics quality and default view (2D or 3D).
 
-## Guided steps
-1. Ask your mentor which routing or state library is used (or whether a simple `screen` state is enough).
-2. Make each screen a component. It must be navigable with the keyboard (Tab and Enter).
-3. Save settings in `localStorage` through a `useSettings()` hook.
-4. When "Play" is pressed, call an engine function your mentor will give you (a `console.log` for now).
+**Where to start:**
+1. Ask your second-year teammate how screens are switched in the project. Something very simple may be enough.
+2. Build each screen separately and test it.
+3. Make the settings stick: if someone turns the volume down and reloads the page, the volume stays down.
+4. When someone presses "Play", for now it's enough to show a message. Your teammate will connect it to the real game.
 
-## Acceptance criteria
-- [ ] The whole menu can be navigated without a mouse.
-- [ ] Settings persist after reloading the page.
-- [ ] "Continue" only appears if a saved game exists (simulate it with a variable).
-- [ ] There's a Playwright E2E test: open Settings, change the volume, reload and check the value.
+**You'll know it's right when…** you can go through every menu using only the keyboard (Tab and Enter), and a teammate can find any option without asking you where it is.
+
+**About AI:** ask it for design ideas or to explain how to save data in the browser, but you must be able to explain any code you push.

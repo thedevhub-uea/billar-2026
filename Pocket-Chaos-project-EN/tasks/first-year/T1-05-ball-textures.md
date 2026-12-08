@@ -1,27 +1,18 @@
-# T1-05 · Procedural ball textures
+# 🎱 Painting the balls with code
 
-| Field | Value |
-|---|---|
-| Level | First year |
-| Milestone | H2 |
-| Size | S |
-| Mentor | Owner of T2-06 |
-| Requirements | NFR-08 |
-| Assigned to | |
+**For:** a first-year student · **Working with:** whoever owns the 3D graphics · **Roughly:** one week · *Card T1-05*
 
-## What you'll do
-Generate each ball's texture (colour, stripe and number) **in code** instead of using images. That avoids licensing problems and looks sharp.
+Every pool ball has its colour, its number and, for half of them, a stripe. Instead of hunting for images online (with their licensing and quality problems), we're going to **draw them with code**. That way they always look sharp, and if one day we want crazy-coloured balls, it takes a minute to change.
 
-## Guided steps
-1. Create `render/ballTexture.ts` with a function `createBallTexture(number, options) → HTMLCanvasElement`.
-2. The canvas is a 2:1 rectangle (for example, 512×256), because it wraps around the sphere (*equirectangular* projection).
-3. Balls 1–8 are solids: fully coloured with a white circle and the number. Balls 9–15 are stripes: white with a coloured horizontal band in the middle.
-4. Draw the number **twice** (on both sides) so it's always visible.
-5. Use the standard colours (1 yellow, 2 blue, 3 red, 4 purple, 5 orange, 6 green, 7 maroon, 8 black).
-6. Add a variant for **special balls**: a pattern or icon in addition to the colour (for example, lightning bolts for the Explosive ball). They're never distinguished by colour alone.
-7. A `/dev/balls` page showing all 16 balls spinning.
+**How the idea works:** you draw on a rectangle, as if it were the ball's skin stretched out flat (like a world map), and then the program wraps it around the sphere. Balls 1 to 8 are solids: all one colour with a white circle and the number. Balls 9 to 15 are white with a coloured band around the middle.
 
-## Acceptance criteria
-- [ ] The number is readable on every ball, including from the top-down view.
-- [ ] The number isn't distorted at the poles (if it is, place it on the equator).
-- [ ] The 8 special balls can be told apart in greyscale.
+**Where to start:**
+1. Write a function that, given a number, returns the drawing for that ball.
+2. Use the usual colours: 1 yellow, 2 blue, 3 red, 4 purple, 5 orange, 6 green, 7 maroon and 8 black.
+3. Put the number on twice, once on each side, so it can be read however the ball turns.
+4. Build a page showing all 16 balls spinning, and show it to the club.
+5. Once that works, design the look of the **special balls** (explosive, ghost, golden…). They should also be told apart by a drawing or pattern, not just colour.
+
+**You'll know it's right when…** you can read the number on any ball from the top-down view, and the special balls can be told apart even in black and white.
+
+**About AI:** ask it what an "equirectangular texture" is if you get lost; that's what you're making.

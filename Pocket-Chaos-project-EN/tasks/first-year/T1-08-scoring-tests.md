@@ -1,35 +1,22 @@
-# T1-08 · Scoring tests (test cases)
+# 🧮 Writing the scoring answer key
 
-| Field | Value |
-|---|---|
-| Level | First year |
-| Milestone | H4 (can start in H0) |
-| Size | S |
-| Mentor | Owner of T2-12 |
-| Requirements | FR-06…FR-09, US-08…US-10 |
-| Assigned to | |
+**For:** a first-year student · **Working with:** whoever owns scoring · **Roughly:** one week · *Card T1-08*
 
-## What you'll do
-Before the scoring engine exists, write down **what the result should be** in each case. It's like writing the answer key to an exam before marking it. This technique is called TDD.
+Before anyone codes how points are counted, someone has to say **what the result should be** in each situation. It's like writing the answer key to an exam before marking it. Later, when the code exists, your cases will tell us whether it's right or wrong. Many professional teams work like this, and it has a name: TDD.
 
-## Guided steps
-1. Study [docs/04 §3.3](../../docs/04-rules-and-design.md) carefully. Work through 3 examples by hand on paper.
-2. Create `scoring/__tests__/cases.test.ts`. Each case describes the events (which balls drop, in what order and with how many cushions) and the expected result.
-3. Minimum cases (at least 25):
-   - 1 ball, no cushions → 100.
-   - 1 ball with 2 cushions → 150.
-   - Ball with 2 cushions that does **not** drop → 0.
-   - Double with no cushions and non-consecutive balls (3 and 7) → (100+100)×2 = 400. Double with 1 and 2 → (100+120)×2 = 440.
-   - The sequence 1,2,4,5,6 in separate shots → factors 1.0/1.2/1.0/1.2/1.4.
-   - A streak that survives a missed shot.
-   - A streak broken by a foul.
-   - Chaos Clear with 3 balls remaining; a case with 2 balls remaining (not a Chaos Clear).
-   - A ball with 6 cushions (capped at 4).
-   - Two balls dropping on the same tick (tie broken by number).
-   - Cases with sample modifiers (×2 and ×3) to check the order.
-4. Mark the tests as `it.todo` or `it.skip` until the engine exists. Your mentor will then enable them.
-5. If you find a case the rules don't make clear, **write it down** and bring it to the meeting. That's a great result too.
+**What you'll do:**
+1. Read carefully how scoring works in the rules (`docs/04`, section 3.3) and work out three examples by hand, on paper.
+2. Write at least 25 situations with their expected result and a sentence explaining the calculation. Some ideas:
+   - One ball that drops without touching any cushion: 100 points.
+   - One ball that touches two cushions and drops: 150.
+   - One ball that touches two cushions and does **not** drop: 0.
+   - Two balls at once that aren't consecutive (3 and 7): (100 + 100) × 2 = 400.
+   - Two balls at once that are consecutive (1 and 2): (100 + 120) × 2 = 440.
+   - Balls 1, 2, 4, 5 and 6 in separate shots: factors 1.0 / 1.2 / 1.0 / 1.2 / 1.4.
+   - A streak that survives a missed shot, and another that's broken by a foul.
+   - Potting the last three balls at once (Chaos Clear) and potting the last two (which isn't one).
+3. Turn them into the project's test format. Your second-year teammate will show you how; for now they'll be "on hold" until the code exists.
 
-## Acceptance criteria
-- [ ] 25 or more cases, each with a comment explaining the calculation.
-- [ ] At least 1 ambiguity in the rules detected and documented (or confirmation that there are none).
+**The best possible outcome:** finding a case where the rules aren't clear. If that happens, write it down and bring it to the meeting. It saves us a huge mess later.
+
+**You'll know it's right when…** anyone in the club can read your cases and understand how scoring works without having read the rules.

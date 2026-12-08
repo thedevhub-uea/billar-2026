@@ -1,35 +1,18 @@
-# T2-02 · Contratos compartidos y bus de eventos
+# 🤝 El idioma común del equipo
 
-| Campo | Valor |
-|---|---|
-| Nivel | 2º |
-| Hito | H0 |
-| Tamaño | S |
-| Depende de | T2-01 |
-| Bloquea | T2-03, T2-06, T2-12, T2-18 y casi todo |
-| Requisitos | RNF-05, RNF-07 |
-| Asignado a | |
-| Revisor | 2 revisores (uno de física y otro de render o UI) |
+**Para:** alguien de 2º · **Duración aproximada:** una semana · *Ficha T2-02* · **Va justo después de montar el repositorio:** casi todo depende de esto.
 
-## Contexto
-16 personas van a programar en paralelo. Los contratos (tipos y eventos) son el "idioma común". Si cambian sin avisar, todo se rompe.
+Imagina que quien hace la física llama "bola embocada" a una cosa y quien hace los sonidos espera otra. El juego no suena nunca y nadie sabe por qué. Para evitarlo necesitamos un **idioma común**: cómo se describe una bola, una mesa, un tiro, lo que pasa durante el tiro y el estado de una partida. Tú escribes ese idioma, y el resto del equipo lo usará todos los días.
 
-## Objetivo
-Implementar en `packages/shared` los tipos de [docs/05 §3](../../docs/05-arquitectura-y-contratos.md) y un bus de eventos tipado.
+**Lo que hay que conseguir:**
+- Las definiciones compartidas de todo lo importante: bolas, mesa, tiro, eventos (choque, banda, bola dentro, "casi"…), resultado de las reglas, desglose de puntos y estado de la run. Tienes un primer borrador en `docs/05`; mejóralo.
+- Las medidas de la mesa y las troneras, y una forma de colocar las bolas al empezar (triángulo de 15 y rombo de 9).
+- Un sistema de avisos para que cualquier parte del juego pueda anunciar "ha entrado una bola" y otras partes reaccionen (el sonido suena, el confeti salta, el marcador sube).
+- Un generador de números aleatorios con semilla, para que dos partidas con la misma semilla sean idénticas.
+- **Datos de ejemplo** (mesas y tiros ya resueltos) para que los de gráficos y menús puedan trabajar sin esperar a la física.
 
-## Entregables
-- Tipos `BallState`, `PhysicsState`, `TableGeometry`, `ShotInput`, `PhysicsEvent`, `ShotResult`, `RuleResult`, `ScoreBreakdown`, `RunState` y `SaveEnvelope`, con comentarios JSDoc (unidades incluidas).
-- Constantes de mesa: medidas, radio de bola y coordenadas de las 6 troneras. Función `createRack('american' | 'nine', seed)`.
-- `EventBus` tipado (`on`, `off`, `emit`) con un mapa de eventos de [docs/05 §4](../../docs/05-arquitectura-y-contratos.md).
-- RNG con semilla (por ejemplo, mulberry32 o sfc32) en `shared/rng.ts`, con tests.
-- **Fixtures** en JSON: 5 estados de mesa de ejemplo y 3 `ShotResult` simulados, para que UI y render trabajen sin física.
-- `CHANGELOG` de contratos y versión `CONTRACT_VERSION`.
+**Lo más importante no es el código:** cuando lo tengas, explícaselo al equipo en diez minutos. Si la gente no lo entiende, no sirve.
 
-## Criterios de aceptación
-- [ ] El tipado no tiene `any`.
-- [ ] Con la misma semilla, el RNG da la misma secuencia (test).
-- [ ] `createRack` coloca 15 o 9 bolas sin solaparse (test).
-- [ ] Hay una presentación de 10 minutos al equipo explicando los contratos.
+**Sabrás que está bien cuando…** quien hace el HUD y quien hace la física puedan trabajar cada uno por su lado y, al juntarlo, encaje a la primera.
 
-## Regla tras la entrega
-Cualquier cambio en `packages/shared` necesita 2 revisiones y un aviso en el canal del club.
+**Una norma a partir de aquí:** cambiar este idioma común necesita el visto bueno de dos personas y avisar en el grupo del club.

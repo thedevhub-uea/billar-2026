@@ -1,28 +1,21 @@
-# T1-07 · Pantallas de tienda y cartas
+# 🛒 La tienda y la elección de cartas
 
-| Campo | Valor |
-|---|---|
-| Nivel | 1º |
-| Hito | H5 |
-| Tamaño | M |
-| Mentor | Responsable de T2-14 |
-| Depende de | T1-06 (catálogo), o datos falsos para empezar |
-| Requisitos | RF-10, RF-12, RF-25, HU-15, HU-17 |
-| Asignado a | |
+**Para:** alguien de 1º · **Te acompaña:** quien lleve las rondas y la economía · **Duración aproximada:** un par de semanas · *Ficha T1-07*
 
-## Pantallas
-1. **Elegir carta** (tras ganar una ronda): 3 cartas grandes con icono, nombre y descripción. Se hace clic en una y se confirma.
-2. **Tienda:** 2 bolas especiales y 1 amuleto, con precio, saldo de monedas, botón de sorteo (con su coste), inventario de amuletos equipados (3 ranuras, con la opción de vender o sustituir) y el botón "Siguiente ronda".
-3. **Tienda de Fichas** (en el menú principal): cosméticos y amuletos desbloqueables con Fichas.
+Entre ronda y ronda llega el momento de pensar: ¿me compro la bola explosiva o ahorro para la próxima? ¿Qué carta me llevo? Esos segundos de decisión son la mitad de la gracia de un roguelike, y tienen que sentirse como abrir un sobre de cromos. Tú diseñas y construyes esas pantallas.
 
-## Pasos guiados
-1. Diseña la "carta" como un componente reutilizable `<AbilityCard entry={...} />`, con el borde y la etiqueta de rareza (no solo color: añade texto y forma).
-2. Haz las pantallas con datos falsos.
-3. Los botones de compra se desactivan si no hay saldo, con un aviso "Te faltan X monedas".
-4. Pide al mentor la API del motor (`buy`, `reroll`, `chooseCard`) y conéctala.
-5. Añade animaciones pequeñas: la carta se gira al aparecer y las monedas bajan al comprar.
+**Las pantallas:**
+- **Elegir carta:** al ganar la ronda aparecen tres cartas grandes, cada una con su dibujo, nombre y descripción. El jugador elige una.
+- **Tienda:** dos bolas especiales y un amuleto a la venta, el dinero que tienes, un botón para cambiar lo que se ofrece (que cuesta un poco más cada vez) y tus amuletos equipados. Y el botón de "Siguiente ronda".
+- **Tienda de Fichas:** en el menú principal, donde se gastan las Fichas permanentes en cosméticos y amuletos.
 
-## Criterios de aceptación
-- [ ] No se puede comprar sin saldo (UI y test).
-- [ ] La rareza se distingue en escala de grises.
-- [ ] Se puede usar entera con el teclado.
+**Por dónde empezar:**
+1. Diseña primero **una carta**: cómo se ve, cómo se nota si es común o legendaria (no solo por el color, también con una etiqueta o un borde distinto).
+2. Con esa carta, monta las pantallas usando datos inventados.
+3. Si no tienes dinero suficiente, el botón de comprar se apaga y te dice cuánto te falta.
+4. Cuando esté bonito, pide a tu compañero de 2º las funciones de comprar y elegir, y conéctalas.
+5. Ponle un poco de alegría: que la carta gire al aparecer, que las monedas bajen al comprar.
+
+**Sabrás que está bien cuando…** alguien del club pase por la tienda y le cueste decidirse, no por no entender nada, sino porque todo le apetece.
+
+**Ojo con esto:** que nunca se pueda comprar algo sin dinero, ni con trucos como hacer doble clic muy rápido.

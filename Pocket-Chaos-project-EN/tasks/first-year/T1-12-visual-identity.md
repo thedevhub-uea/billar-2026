@@ -1,30 +1,21 @@
-# T1-12 · Visual identity: logo, palette and icons
+# 🎨 The face of the game: logo, colours and icons
 
-| Field | Value |
-|---|---|
-| Level | First year (or anyone interested in design) |
-| Milestone | H0 (icons in H5) |
-| Size | M |
-| Mentor | Owner of T2-06 |
-| Requirements | NFR-16, ART-01…ART-05 |
-| Assigned to | |
+**For:** a first-year student (or anyone with a good eye) · **Working with:** whoever owns the 3D graphics · **Roughly:** a couple of weeks at the start and some more time later on · *Card T1-12*
 
-## Important restriction
-If you use AI image generation, only someone who **already has** paid ChatGPT or Gemini may do it. Nobody has to pay. Without AI image tools, all of this can be done by hand in Figma, Penpot or Inkscape, which are free.
+Before we know whether a game is good, we judge it by how it looks. The logo, the colours and the icons are Pocket Chaos's first impression, and they also help the whole team: with a style guide, everyone building a screen knows which colours and fonts to use instead of inventing their own. The starting idea is **modern arcade with neon**: colourful, but without losing sight of the table.
 
-## Deliverables
-1. **Logo** "Pocket Chaos" in SVG (horizontal version and square icon version). If you start from an AI image, it must be **redrawn as vector**.
-2. **PWA icon** at 192 and 512 px.
-3. **Style guide** `docs/visual-style.md`: final palette (starting from the one in the [art direction](../../../Pocket-Chaos-docs/pocket-chaos-docs/docs/07-direccion-artistica.md), in Spanish), free fonts (Google Fonts with the OFL licence) and examples of a button, a panel and a card.
-4. **Icons** (SVG, consistent style): 8 special balls, 10 amulets, 6 cards, coins, Chips and 4 bosses.
-5. `assets/LICENCES.md` with each asset: author, tool, date, licence and, if AI was used, the prompt.
+**What we need:**
+1. **The logo** "Pocket Chaos", in a wide version and a square version for the icon.
+2. **A short style guide:** the final colour palette, the fonts (free to use) and what a button, a panel and a card look like.
+3. **Icons** in a matching style for the special balls, amulets, cards, coins, Chips and bosses.
 
-## Guided steps
-1. Make a *moodboard* with 10 references of arcade and neon aesthetics (without copying logos or brands).
-2. Propose 3 logo sketches and vote on them at the meeting.
-3. Develop the chosen one and then the icons in batches (balls first).
+**Where to start:**
+1. Gather about ten reference images that inspire you (arcade look, neon, retro machines…), without copying anyone's logo.
+2. Make three logo sketches and put them to a vote at the meeting.
+3. Develop the winner, then the icons bit by bit, starting with the special balls.
 
-## Acceptance criteria
-- [ ] The logo is readable at 32 px.
-- [ ] The icons are recognisable in greyscale.
-- [ ] Every asset has its licence recorded.
+**About tools:** you can do all of it for free with Figma, Penpot or Inkscape. If you use AI to generate images, only someone who already has paid ChatGPT or Gemini can do it (nobody has to pay anything), and the result must be redrawn as vector art to be usable.
+
+**Always note where everything comes from:** who made it, with which tool and, if AI was used, what you asked it for. Without that we can't publish the game.
+
+**You'll know it's right when…** the logo is recognisable at a tiny size, as a browser icon, and the icons make sense even in black and white.

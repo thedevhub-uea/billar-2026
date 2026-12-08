@@ -1,29 +1,18 @@
-# T2-14 · Run: rondas, objetivos y economía
+# 🗺️ El viaje de 20 rondas
 
-| Campo | Valor |
-|---|---|
-| Nivel | 2º |
-| Hito | H5 |
-| Tamaño | L |
-| Depende de | T2-12, T2-09 |
-| Bloquea | T2-15, T2-17, T2-22 |
-| Mentor de | T1-07, T1-09 |
-| Requisitos | RF-23, RF-24, RF-25, RF-32, HU-14, HU-15, HU-19 |
-| Asignado a | |
-| Revisor | |
+**Para:** alguien de 2º · **Duración aproximada:** tres o cuatro semanas · *Ficha T2-14* · **Serás mentor de** quienes hagan la tienda y las pantallas de resultado.
 
-## Objetivo
-El bucle roguelike de [docs/04 §3](../../docs/04-reglas-y-diseno.md) como lógica pura (`run/`) conectada al motor.
+Una run de Pocket Chaos es un viaje: veinte rondas, cada una más difícil, con una tienda entre medias y jefes que te ponen a prueba. La gracia está en que cada viaje sea distinto y en que las decisiones importen: ¿gasto ahora o ahorro para los intereses? Tu reto es construir ese viaje completo, de la primera ronda a la última.
 
-## Entregables
-- `RunState` y las funciones `startRun(seed, difficulty)`, `startRound`, `applyShot(score)`, `endRound`, `generateShop`, `buy`, `reroll` y `chooseCard`.
-- Tiros por mesa, objetivo por ronda (tabla en `run/config.ts`), victoria al alcanzar el objetivo y derrota sin tiros.
-- Recarga de la mesa cuando queda vacía.
-- Monedas: base, tiros sobrantes e interés. Precios por rareza. Sorteo de la tienda con coste creciente. Sin saldo negativo.
-- Toda la aleatoriedad con el RNG de la run.
-- Estadísticas de la run (mejor tiro, racha máxima, multi máximo, monedas ganadas) y récords locales por dificultad.
+**Lo que hay que conseguir** (las reglas están en `docs/04`, apartado 3):
+- Empezar una run, pasar de ronda en ronda y terminarla, ganando o perdiendo.
+- Cada ronda con su objetivo de puntos y sus tiros. Llegas al objetivo y ganas; te quedas sin tiros y se acabó. Si vacías la mesa y te quedan tiros, se vuelven a colocar las bolas.
+- Las monedas: las que ganas al superar la ronda, un extra por cada tiro que te sobre e intereses por ahorrar.
+- La tienda: qué se ofrece, cuánto cuesta, cambiar la oferta pagando un poco más cada vez y que nunca puedas quedarte en negativo.
+- Elegir una carta de tres al acabar cada ronda.
+- Que todo lo aleatorio dependa de la semilla, para que dos personas con la misma semilla vivan la misma run.
+- Las estadísticas de la partida y los récords.
 
-## Criterios de aceptación
-- [ ] Una run completa de 20 rondas se puede jugar de principio a fin (con los jefes como placeholder).
-- [ ] Con la misma semilla, la tienda y las cartas son idénticas.
-- [ ] Hay tests de compra sin saldo, sorteo repetido y fin de run.
+**Sabrás que está bien cuando…** puedas jugar una run entera de principio a fin, aunque los jefes aún sean de mentira, y cuando dos personas con la misma semilla vean exactamente la misma tienda.
+
+**Un consejo:** los números de las reglas son un punto de partida. Déjalos fáciles de cambiar, porque se van a ajustar mucho.

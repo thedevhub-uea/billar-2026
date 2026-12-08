@@ -1,36 +1,58 @@
-## 🎱 Group 1 — Physics and Table
----
+## 🎱 Group 1 — Ball, Cushion and Pocket Physics
+
 ## 📋 Overview
 
-A group of **second-year students**. It builds the heart of the game: how the balls move and collide. If the shot doesn't feel like real pool, nothing else will work. The group makes the balls roll, slow down, bounce off the cushions, drop into the pockets and respond to the spin put on the cue ball.
+This group of **second-year students** is in charge of the heart of the game: how the balls move and collide. If the shot doesn't feel like real pool, nothing else will work.
 
-The physics must work on its own, without depending on the graphics, because the CPU and other systems will use it too.
+The work covers how the balls move across the table, cue-ball spin, ball-to-ball collisions, cushion rebounds and balls dropping into the pockets.
 
 ## 🎯 Goal
 
-Pool that feels real: precise shots, believable collisions, natural rebounds and exciting pockets, with the same shot always giving the same result.
+Build a physics engine that makes the balls roll, slow down, rebound and drop into the pockets in a believable way, and that always gives the same result for the same shot.
 
-## 🗺️ Roadmap
+## ⚙️ How It Works
 
-| Phase | Description | Status |
-|-------|-------------|--------|
-| 1 | Ball movement: sliding, rolling and slowing down | 📋 Todo |
-| 2 | Cue-ball spin: draw, follow and side | 📋 Todo |
-| 3 | Ball-to-ball collisions | 📋 Todo |
-| 4 | Cushions and pockets (including the "close!") | 📋 Todo |
-| 5 | A log of what happens in each shot (collisions, cushions, balls potted) | 📋 Todo |
-| 6 | A set of test shots to catch errors | 📋 Todo |
-| 7 | A simple viewer to watch the physics without graphics | 📋 Todo |
+### Ball Movement
 
-## 🤝 Working with Other Groups
+When struck, the ball first slides, then rolls and gradually slows down until it stops. The calculation runs at a fixed rate (for example, 120 times per second) so the result doesn't depend on whether the computer is fast or slow.
+
+### Cue-Ball Spin
+
+Depending on where the cue ball is struck, it comes back (draw), keeps going after the collision (follow) or opens up when it bounces off the cushion (side).
+
+### Collisions, Cushions and Pockets
+
+Balls collide with each other and with the cushions without ever passing through. The pockets detect when a ball drops and when it stays on the edge, so the game can celebrate the "close!".
+
+### Shot Log
+
+Each shot is calculated in full until all the balls stop, and everything that happens along the way is logged: which balls collided, how many cushions each one touched and which ones were potted.
+
+### Links with Other Groups
 
 - Gives **Group 2** the ball positions to draw them.
-- Gives **Group 3** the log of what happened in each shot, for scoring and for the CPU.
-- Agrees with **Group 4** how special balls will affect the physics.
+- Gives **Group 3** the log of each shot, for scoring and for the CPU.
+- Agrees with **Group 4** how special balls affect the physics.
+
+## 📌 Technical Requirements
+
+- Implement the physics without depending on the graphics or the browser, because the CPU will use it to simulate thousands of shots without drawing anything
+- Use a fixed time step so the simulation is deterministic
+- Provide a way to take a shot by giving direction, power and contact point
+- Handle edge cases: balls touching at the start, very hard shots or simultaneous collisions
+
+## 💡 Suggestions
+
+- Start from the model explained in the technical study in the documentation folder, then improve it or propose another
+- Use methods such as `simulateShot()`, `step()` and `resolveCollision()`
+- Build a very simple debug viewer to watch the balls move without waiting for the 3D graphics
+- Create a set of test shots and run thousands of random shots to catch bugs
+- Ask the AI to derive the equations and check them with a worked example by hand
 
 ## ✅ Acceptance Criteria
 
 - [ ] Balls never pass through each other or through the cushions
 - [ ] The same shot always gives the same result
-- [ ] Draw and side spin work in a recognisable way
+- [ ] Draw, follow and side spin work in a recognisable way
+- [ ] Ten thousand random shots finish without any ball flying off
 - [ ] All test shots pass

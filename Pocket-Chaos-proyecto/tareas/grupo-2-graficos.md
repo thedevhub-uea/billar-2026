@@ -1,8 +1,8 @@
-## 🖼️ Grupo 2 — Gráficos, Cámaras y Control del Tiro
+## 🖼️ Gráficos, Cámaras y Control del Tiro
 
 ## 📋 Descripción General
 
-Este grupo, formado por **alumnos de 2º**, se encarga de todo lo que el jugador ve en la mesa y de cómo interactúa con ella. Dibuja la mesa y las bolas con un estilo arcade moderno, prepara las dos vistas del juego y construye el sistema para apuntar y tirar.
+Esta tarea abarca todo lo que el jugador ve en la mesa y cómo interactúa con ella: dibujar la mesa y las bolas con un estilo arcade moderno, preparar las dos vistas del juego y construir el sistema para apuntar y tirar.
 
 También incluye la cámara lenta que se activa en los grandes combos.
 
@@ -28,12 +28,6 @@ El jugador apunta con el ratón, mantiene pulsado el click para cargar la fuerza
 
 Cuando un tiro va a acabar en un gran combo, el juego se adelanta al momento en que entran las bolas, ralentiza la acción y mueve la cámara como en una película.
 
-### Conexión con Otros Grupos
-
-- Recibe del **Grupo 1** dónde está cada bola.
-- Recibe del **Grupo 7** la identidad visual, las texturas de las bolas y los efectos de celebración.
-- Avisa al **Grupo 7** de cuándo empieza la cámara lenta para sincronizar sonido y confeti.
-
 ## 📌 Requisitos Técnicos
 
 - Implementar el render con Three.js
@@ -45,7 +39,7 @@ Cuando un tiro va a acabar en un gran combo, el juego se adelanta al momento en 
 
 - Usar una sola escena con dos cámaras (ortográfica para 2D y en perspectiva para 3D)
 - Usar clases como `TableRenderer`, `CameraController` y `ShotInput`
-- Empezar con bolas de colores lisos y añadir las texturas del Grupo 7 cuando estén listas
+- Empezar con bolas de colores lisos y añadir las texturas definitivas cuando estén listas
 - Probar en los ordenadores más lentos del aula desde el principio, no al final
 
 ## ✅ Criterios de Aceptación

@@ -1,8 +1,8 @@
-## 🤖 Group 3 — Rules, Scoring and CPU
+## 🤖 Rules, Scoring and CPU
 
 ## 📋 Overview
 
-This group of **second-year students** decides what each shot means. It applies the rules of pool, calculates the arcade-mode score and builds the CPU-controlled opponent.
+This task decides what each shot means: applying the rules of pool, calculating the arcade-mode score and building the CPU-controlled opponent.
 
 The CPU plays with the same rules and the same physics as the player, without cheating, and with several difficulty levels.
 
@@ -23,12 +23,6 @@ Each shot scores points based on what happened: balls potted, cushions touched, 
 ### CPU Opponent
 
 The CPU looks for which balls can be potted and in which pockets, discards impossible shots, uses the physics to simulate several powers and spins for each possible shot, scores each outcome and keeps the best one. Then it adds a small deliberate error, larger the easier the level.
-
-### Links with Other Groups
-
-- Receives from **Group 1** what happens in each shot.
-- Gives **Group 4** the score so rounds can progress.
-- Gives **Group 6** the points breakdown to show on screen.
 
 ## 📌 Technical Requirements
 

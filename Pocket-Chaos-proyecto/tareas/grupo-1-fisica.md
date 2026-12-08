@@ -1,8 +1,8 @@
-## 🎱 Grupo 1 — Física de Bolas, Bandas y Troneras
+## 🎱 Física de Bolas, Bandas y Troneras
 
 ## 📋 Descripción General
 
-Este grupo, formado por **alumnos de 2º**, se encarga del corazón del juego: cómo se mueven y chocan las bolas. Si el tiro no se siente como un billar de verdad, nada de lo demás funcionará.
+Esta tarea se centra en el corazón del juego: cómo se mueven y chocan las bolas. Si el tiro no se siente como un billar de verdad, nada de lo demás funcionará.
 
 El trabajo incluye el movimiento de las bolas sobre la mesa, los efectos de la blanca, los choques entre bolas, los rebotes en las bandas y la entrada en las troneras.
 
@@ -27,12 +27,6 @@ Las bolas chocan entre sí y con las bandas sin atravesarse nunca. Las troneras 
 ### Registro del Tiro
 
 Cada tiro se calcula entero hasta que todas las bolas se paran, y se apunta lo que ha pasado por el camino: qué bolas han chocado, cuántas bandas ha tocado cada una y cuáles han entrado.
-
-### Conexión con Otros Grupos
-
-- Entrega al **Grupo 2** las posiciones de las bolas para dibujarlas.
-- Entrega al **Grupo 3** el registro de cada tiro para puntuar y para la CPU.
-- Acuerda con el **Grupo 4** cómo afectan las bolas especiales a la física.
 
 ## 📌 Requisitos Técnicos
 

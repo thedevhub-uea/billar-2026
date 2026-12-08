@@ -1,8 +1,8 @@
-## 🎨 Grupo 7 — Arte, Sonido y Efectos
+## 🎨 Arte, Sonido y Efectos
 
 ## 📋 Descripción General
 
-Este grupo, formado por **alumnos de 1º**, le da al juego su personalidad: el logo, los colores, los iconos y el aspecto de las bolas. También pone el espectáculo con sonidos y efectos de celebración.
+Esta tarea le da al juego su personalidad: el logo, los colores, los iconos y el aspecto de las bolas. También pone el espectáculo con sonidos y efectos de celebración.
 
 Además, se encarga de revisar la accesibilidad para que pueda jugar todo el mundo.
 
@@ -14,7 +14,7 @@ Conseguir que Pocket Chaos tenga una identidad reconocible y que meter una bola 
 
 ### Identidad Visual
 
-El grupo define el logo, la paleta de colores y las tipografías, y los recoge en una guía de estilo que usan los demás grupos.
+Se definen el logo, la paleta de colores y las tipografías, y se recogen en una guía de estilo que se usa en todo el juego.
 
 ### Bolas e Iconos
 
@@ -27,12 +27,6 @@ Cada acción importante tiene su sonido: el golpe del taco, los choques, los reb
 ### Efectos de Celebración
 
 Al meter bolas aparecen destellos en la tronera y números que flotan con los puntos. Al vaciar la mesa cae una lluvia de confeti, sincronizada con la cámara lenta.
-
-### Conexión con Otros Grupos
-
-- Entrega al **Grupo 2** la identidad visual, el aspecto de las bolas y los efectos.
-- Entrega al **Grupo 6** el estilo para menús y pantallas.
-- Se sincroniza con la cámara lenta del **Grupo 2**.
 
 ## 📌 Requisitos Técnicos
 

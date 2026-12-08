@@ -1,8 +1,8 @@
-## ✨ Group 4 — Roguelike Mode: Rounds, Shop and Powers
+## ✨ Roguelike Mode: Rounds, Shop and Powers
 
 ## 📋 Overview
 
-This group of **second-year students** builds what turns pool into Pocket Chaos. The main mode is a run of several rounds, where each round sets a points target with a limited number of shots.
+This task builds what turns pool into Pocket Chaos. The main mode is a run of several rounds, where each round sets a points target with a limited number of shots.
 
 Between rounds the player earns coins, visits a shop, picks cards and equips charms that change the way they play. Every few rounds a boss appears with special rules.
 
@@ -28,17 +28,10 @@ Special balls, cards and charms change the game: they multiply points, alter a b
 
 Every few rounds a boss appears that changes the rules of the round (for example, blocked pockets or fewer shots) and forces the player to adapt.
 
-### Links with Other Groups
-
-- Receives from **Group 3** the score of each shot.
-- Agrees with **Group 1** on the powers that change the physics.
-- Receives from **Group 6** the powers catalogue and gives it the data for the shop and card screens.
-- Gives **Group 5** the run state so it can be saved.
-
 ## 📌 Technical Requirements
 
 - Implement the run state (round, coins, equipped powers) separately from the display
-- Read powers from Group 6's data catalogue instead of hard-coding them
+- Read powers from the data catalogue instead of hard-coding them
 - Use a seed for random elements, so a run can be replayed
 - Handle powers that combine with each other without breaking the scoring
 

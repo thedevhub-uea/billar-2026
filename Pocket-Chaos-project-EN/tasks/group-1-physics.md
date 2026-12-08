@@ -1,8 +1,8 @@
-## 🎱 Group 1 — Ball, Cushion and Pocket Physics
+## 🎱 Ball, Cushion and Pocket Physics
 
 ## 📋 Overview
 
-This group of **second-year students** is in charge of the heart of the game: how the balls move and collide. If the shot doesn't feel like real pool, nothing else will work.
+This task covers the heart of the game: how the balls move and collide. If the shot doesn't feel like real pool, nothing else will work.
 
 The work covers how the balls move across the table, cue-ball spin, ball-to-ball collisions, cushion rebounds and balls dropping into the pockets.
 
@@ -27,12 +27,6 @@ Balls collide with each other and with the cushions without ever passing through
 ### Shot Log
 
 Each shot is calculated in full until all the balls stop, and everything that happens along the way is logged: which balls collided, how many cushions each one touched and which ones were potted.
-
-### Links with Other Groups
-
-- Gives **Group 2** the ball positions to draw them.
-- Gives **Group 3** the log of each shot, for scoring and for the CPU.
-- Agrees with **Group 4** how special balls affect the physics.
 
 ## 📌 Technical Requirements
 

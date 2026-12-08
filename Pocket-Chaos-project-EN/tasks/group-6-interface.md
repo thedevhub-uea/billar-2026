@@ -1,8 +1,8 @@
-## 🧭 Group 6 — Interface, Menus and Content
+## 🧭 Interface, Menus and Content
 
 ## 📋 Overview
 
-This group of **first-year students** is in charge of everything the player reads and touches off the table: the main menu, the settings, the on-screen information during play, the shop, the card selection and the win and lose screens.
+This task covers everything the player reads and touches off the table: the main menu, the settings, the on-screen information during play, the shop, the card selection and the win and lose screens.
 
 It also writes the game's content: the powers catalogue, the tutorial and the manual.
 
@@ -26,19 +26,11 @@ Between rounds, the shop shows the available powers with their price and descrip
 
 ### Powers Catalogue
 
-The group invents and describes the special balls, cards and charms: name, description, price and effect. The catalogue is written as data that Group 4 turns into mechanics.
+It involves inventing and describing the special balls, cards and charms: name, description, price and effect. The catalogue is written as data that the roguelike mode turns into mechanics.
 
 ### Tutorial and Manual
 
 A playable tutorial teaches step by step how to aim, shoot and use powers, and a short manual sums up the rules.
-
-### Links with Other Groups
-
-- Works with **test data** from day one, without waiting for the others.
-- Gives **Group 4** the powers catalogue and receives its round, shop and card data.
-- Receives from **Group 3** the points breakdown of each shot.
-- Uses **Group 7**'s visual style.
-- **Group 5** helps it connect its screens to the game.
 
 ## 📌 Technical Requirements
 
@@ -49,7 +41,7 @@ A playable tutorial teaches step by step how to aim, shoot and use powers, and a
 
 ## 💡 Suggestions
 
-- Design on paper or in a sketching tool first and show it to the other groups
+- Design on paper or in a sketching tool first and show it to the rest of the team
 - Create reusable components such as `Button`, `Panel` and `PowerCard`
 - Write power descriptions in short sentences with concrete numbers
 - Test the tutorial with people who don't know the game and note where they get stuck

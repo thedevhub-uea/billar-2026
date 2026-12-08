@@ -1,8 +1,8 @@
-## 🖼️ Group 2 — Graphics, Cameras and Shot Control
+## 🖼️ Graphics, Cameras and Shot Control
 
 ## 📋 Overview
 
-This group of **second-year students** is in charge of everything the player sees on the table and how they interact with it. It draws the table and balls in a modern arcade style, sets up the game's two views and builds the system for aiming and shooting.
+This task covers everything the player sees on the table and how they interact with it: drawing the table and balls in a modern arcade style, setting up the game's two views and building the system for aiming and shooting.
 
 It also covers the slow motion that kicks in on big combos.
 
@@ -28,12 +28,6 @@ The player aims with the mouse, holds the click to charge power and releases to 
 
 When a shot is about to end in a big combo, the game anticipates the moment the balls drop, slows the action down and moves the camera like in a film.
 
-### Links with Other Groups
-
-- Receives from **Group 1** where each ball is.
-- Receives from **Group 7** the visual identity, ball textures and celebration effects.
-- Tells **Group 7** when slow motion starts so sound and confetti stay in sync.
-
 ## 📌 Technical Requirements
 
 - Implement rendering with Three.js
@@ -45,7 +39,7 @@ When a shot is about to end in a big combo, the game anticipates the moment the 
 
 - Use a single scene with two cameras (orthographic for 2D and perspective for 3D)
 - Use classes such as `TableRenderer`, `CameraController` and `ShotInput`
-- Start with plain-coloured balls and add Group 7's textures when they're ready
+- Start with plain-coloured balls and add the final textures when they're ready
 - Test on the slowest classroom computers from the start, not at the end
 
 ## ✅ Acceptance Criteria

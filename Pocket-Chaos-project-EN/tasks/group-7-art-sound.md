@@ -1,8 +1,8 @@
-## 🎨 Group 7 — Art, Sound and Effects
+## 🎨 Art, Sound and Effects
 
 ## 📋 Overview
 
-This group of **first-year students** gives the game its personality: the logo, the colours, the icons and the look of the balls. It also brings the show with sounds and celebration effects.
+This task gives the game its personality: the logo, the colours, the icons and the look of the balls. It also brings the show with sounds and celebration effects.
 
 On top of that, it reviews accessibility so that everyone can play.
 
@@ -14,7 +14,7 @@ Give Pocket Chaos a recognisable identity, and make potting one ball feel good a
 
 ### Visual Identity
 
-The group defines the logo, the colour palette and the fonts, and gathers them in a style guide the other groups use.
+It defines the logo, the colour palette and the fonts, and gathers them in a style guide used across the whole game.
 
 ### Balls and Icons
 
@@ -27,12 +27,6 @@ Every important action has its sound: the cue strike, collisions, rebounds, a ba
 ### Celebration Effects
 
 When balls are potted, the pocket flashes and the points float up. When the table is cleared, confetti rains down, in sync with the slow motion.
-
-### Links with Other Groups
-
-- Gives **Group 2** the visual identity, the ball look and the effects.
-- Gives **Group 6** the style for menus and screens.
-- Syncs with **Group 2**'s slow motion.
 
 ## 📌 Technical Requirements
 

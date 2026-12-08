@@ -1,8 +1,8 @@
-## 🤖 Grupo 3 — Reglas, Puntuación y CPU
+## 🤖 Reglas, Puntuación y CPU
 
 ## 📋 Descripción General
 
-Este grupo, formado por **alumnos de 2º**, decide qué significa cada tiro. Aplica las reglas del billar, calcula la puntuación del modo arcade y construye el rival controlado por la CPU.
+Esta tarea decide qué significa cada tiro: aplicar las reglas del billar, calcular la puntuación del modo arcade y construir el rival controlado por la CPU.
 
 La CPU juega con las mismas reglas y la misma física que el jugador, sin trampas, y con varios niveles de dificultad.
 
@@ -23,12 +23,6 @@ Cada tiro suma puntos según lo ocurrido: bolas metidas, bandas tocadas, rachas 
 ### Rival de la CPU
 
 La CPU busca qué bolas se pueden meter y en qué troneras, descarta los tiros imposibles, simula con la física varias fuerzas y efectos para cada tiro posible, puntúa cada resultado y se queda con el mejor. Después le añade un pequeño error a propósito, mayor cuanto más fácil sea el nivel.
-
-### Conexión con Otros Grupos
-
-- Recibe del **Grupo 1** lo que ocurre en cada tiro.
-- Entrega al **Grupo 4** la puntuación para que avancen las rondas.
-- Entrega al **Grupo 6** el desglose de puntos para mostrarlo en pantalla.
 
 ## 📌 Requisitos Técnicos
 

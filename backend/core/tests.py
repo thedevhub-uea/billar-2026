@@ -8,7 +8,7 @@ from django.utils import timezone
 from .models import CloudSave, LedgerEntry, Run
 
 User = get_user_model()
-PASSWORD = "billar-chaos-2026"
+PASSWORD = "billar-chaos-2026"  # gitleaks:allow (fake password used only in tests)
 
 
 def envelope(revision=1, best=0):

@@ -1,0 +1,2 @@
+# False positives: fake credentials used only in tests.
+c51509a6ad2137540d577996c67e4ff7bee8bfb8:backend/core/tests.py:generic-api-key:11

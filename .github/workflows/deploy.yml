@@ -1,0 +1,66 @@
+# Publishes the game on the club server after CI passes on main.
+# Disabled until the server is ready: set the repository variable DEPLOY_ENABLED=true
+# and the secrets listed in deploy/README.md.
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  deploy:
+    if: >-
+      vars.DEPLOY_ENABLED == 'true' &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          echo "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+
+      - name: Upload web and backend
+        env:
+          TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          rsync -az --delete dist/ "$TARGET:$DEPLOY_PATH/web-new/"
+          rsync -az --delete --exclude '.env' --exclude 'db.sqlite3' --exclude '__pycache__' \
+            backend/ "$TARGET:$DEPLOY_PATH/backend/"
+          rsync -az deploy/remote-deploy.sh "$TARGET:$DEPLOY_PATH/remote-deploy.sh"
+
+      - name: Activate release
+        env:
+          TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: ssh "$TARGET" "bash $DEPLOY_PATH/remote-deploy.sh $DEPLOY_PATH"
+
+      - name: Smoke test
+        run: |
+          curl -fsS "${{ vars.PUBLIC_URL }}/" > /dev/null
+          curl -fsS "${{ vars.PUBLIC_URL }}/api/v1/health"

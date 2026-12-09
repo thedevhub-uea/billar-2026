@@ -1,0 +1,547 @@
+/**
+ * GameEngine: drives a game from the menu to the end and connects every part.
+ *
+ * - It owns the phase (state machine) and the game state (table, run, turn).
+ * - It calls physics, rules, scoring, run and CPU through the ports in ./ports.ts.
+ * - It publishes everything that happens on the EventBus so render/audio/FX/UI can react.
+ * - It never touches the DOM: the browser loop calls `update(dt)` every frame.
+ *
+ * Typical player turn:
+ *   beginRound() -> [placeCueBall()] -> startCharging() -> shoot(shot)
+ *   -> update(dt) every frame during playback -> evaluation happens automatically.
+ */
+import {
+  PHASE_TRANSITIONS,
+  PHYSICS_TICK_RATE,
+  isResumablePhase,
+  type CpuLevel,
+  type GameEventMap,
+  type GameMode,
+  type GamePhase,
+  type PhysicsEvent,
+  type PhysicsState,
+  type RuleResult,
+  type RunState,
+  type ShotInput,
+  type ShotResult,
+  type Vec2,
+} from '@shared';
+import { EventBus } from './event-bus';
+import type { EnginePorts, Shooter } from './ports';
+import { StateMachine } from './state-machine';
+
+/** Everything needed to resume a game. Plain JSON: this is what SaveManager stores. */
+export interface EngineSnapshot {
+  mode: GameMode;
+  cpuLevel: CpuLevel;
+  seed: string;
+  phase: GamePhase;
+  turn: Shooter;
+  ballInHand: boolean;
+  physics: PhysicsState;
+  run: RunState | null;
+  winner: Shooter | null;
+  shotCount: number;
+}
+
+/** Shot currently being played back. Render can use it to animate the balls. */
+export interface Playback {
+  shooter: Shooter;
+  shot: ShotInput;
+  before: PhysicsState;
+  result: ShotResult;
+  /** Current playback position, in physics ticks (fractional). */
+  tick: number;
+  /** Tick of the last event (shot_ended). */
+  endTick: number;
+}
+
+export interface GameEngineOptions {
+  ports: EnginePorts;
+  bus?: EventBus<GameEventMap>;
+  /** Seed generator for new games. Tests pass a fixed one. */
+  createSeed?: () => string;
+}
+
+type GameState = Omit<EngineSnapshot, 'phase'>;
+
+const clone = <T>(value: T): T => structuredClone(value);
+
+export class GameEngine {
+  readonly bus: EventBus<GameEventMap>;
+  private readonly ports: EnginePorts;
+  private readonly createSeed: () => string;
+  private readonly fsm: StateMachine<GamePhase>;
+
+  private game: GameState | null = null;
+  private playback: (Playback & { cursor: number }) | null = null;
+  private lastStable: EngineSnapshot | null = null;
+  private timeScale = 1;
+  /** Increases on every new game/restore so stale async CPU answers are ignored. */
+  private session = 0;
+
+  constructor(options: GameEngineOptions) {
+    this.ports = options.ports;
+    this.bus = options.bus ?? new EventBus<GameEventMap>();
+    this.createSeed = options.createSeed ?? (() => Math.random().toString(36).slice(2, 10));
+    this.fsm = new StateMachine<GamePhase>('menu', PHASE_TRANSITIONS, (from, to) => {
+      if (isResumablePhase(to) && this.game) this.lastStable = this.buildSnapshot(to);
+      this.bus.emit('phase_changed', { from, to });
+    });
+  }
+
+  // ---------------------------------------------------------------- read-only state
+
+  get phase(): GamePhase {
+    return this.fsm.state;
+  }
+
+  /** Table to draw. During playback this is still the state *before* the shot. */
+  get table(): PhysicsState | null {
+    return this.game?.physics ?? null;
+  }
+
+  get run(): RunState | null {
+    return this.game?.run ?? null;
+  }
+
+  get mode(): GameMode | null {
+    return this.game?.mode ?? null;
+  }
+
+  get turn(): Shooter | null {
+    return this.game?.turn ?? null;
+  }
+
+  get winner(): Shooter | null {
+    return this.game?.winner ?? null;
+  }
+
+  get ballInHand(): boolean {
+    return this.game?.ballInHand ?? false;
+  }
+
+  get currentPlayback(): Readonly<Playback> | null {
+    return this.playback;
+  }
+
+  get speed(): number {
+    return this.timeScale;
+  }
+
+  // ---------------------------------------------------------------- starting games
+
+  startRun(seed: string = this.createSeed()): void {
+    const run = this.ports.run.createRun(seed);
+    this.newGame({ mode: 'run', cpuLevel: 'normal', seed, run });
+  }
+
+  startDuel(cpuLevel: CpuLevel, seed: string = this.createSeed()): void {
+    this.newGame({ mode: 'duel', cpuLevel, seed, run: null });
+  }
+
+  private newGame(init: {
+    mode: GameMode;
+    cpuLevel: CpuLevel;
+    seed: string;
+    run: RunState | null;
+  }): void {
+    this.assertPhase('menu');
+    this.session++;
+    this.game = {
+      ...init,
+      turn: 'player',
+      ballInHand: init.mode === 'duel', // break with ball in hand behind the head string
+      physics: this.ports.physics.createRack(init.seed, init.mode),
+      winner: null,
+      shotCount: 0,
+    };
+    this.fsm.transition('round_intro');
+  }
+
+  /** Leaves the round intro screen. */
+  beginRound(): void {
+    this.assertPhase('round_intro');
+    this.fsm.transition(this.requireGame().ballInHand ? 'placing' : 'aiming');
+  }
+
+  // ---------------------------------------------------------------- player shot
+
+  /** Ball in hand: puts the cue ball at `pos`. Validation of the spot belongs to rules/UI. */
+  placeCueBall(pos: Vec2): void {
+    this.assertPhase('placing');
+    const game = this.requireGame();
+    const physics = clone(game.physics);
+    const cue = physics.balls.find((b) => b.id === 0);
+    if (!cue) throw new Error('Cue ball (id 0) missing from table');
+    cue.pos = { ...pos };
+    cue.v = { x: 0, z: 0 };
+    cue.r = { x: 0, z: 0 };
+    cue.sw = 0;
+    cue.potted = false;
+    game.physics = physics;
+    game.ballInHand = false;
+    this.fsm.transition('aiming');
+  }
+
+  startCharging(): void {
+    this.assertPhase('aiming');
+    this.fsm.transition('charging');
+  }
+
+  cancelCharging(): void {
+    this.assertPhase('charging');
+    this.fsm.transition('aiming');
+  }
+
+  /** Player shot (from `charging`). The CPU shot goes through the same code. */
+  shoot(shot: ShotInput): void {
+    this.assertPhase('charging');
+    this.simulateShot(shot, 'player');
+  }
+
+  private simulateShot(shot: ShotInput, shooter: Shooter): void {
+    const game = this.requireGame();
+    const resumePhase = this.fsm.state;
+    this.fsm.transition('simulating');
+
+    const before = clone(game.physics);
+    let result: ShotResult;
+    try {
+      // The whole shot is computed now, on a copy (docs/05, section 5).
+      result = this.ports.physics.simulate(clone(before), clone(shot));
+    } catch (error) {
+      console.error('[GameEngine] physics.simulate failed, shot cancelled', error);
+      this.fsm.force(resumePhase === 'charging' ? 'aiming' : resumePhase);
+      throw error;
+    }
+
+    const events = [...result.events].sort((a, b) => a.tick - b.tick);
+    const endTick = events.at(-1)?.tick ?? 0;
+    this.playback = {
+      shooter,
+      shot,
+      before,
+      result: { ...result, events },
+      tick: 0,
+      endTick,
+      cursor: 0,
+    };
+    game.shotCount++;
+    this.bus.emit('shot_started', { shot, by: shooter });
+    this.fsm.transition('playback');
+  }
+
+  // ---------------------------------------------------------------- frame loop
+
+  /**
+   * Call once per frame with the elapsed real time in seconds.
+   * During playback it advances the shot at the current time scale (slow motion).
+   */
+  update(dtSeconds: number): void {
+    if (!this.fsm.is('playback') || !this.playback) return;
+    const dt = Math.max(0, Math.min(dtSeconds, 0.25)); // ignore huge gaps (tab in background)
+    this.playback.tick += dt * PHYSICS_TICK_RATE * this.timeScale;
+    this.flushPlaybackEvents(this.playback.tick);
+    if (this.playback.tick >= this.playback.endTick) this.finishPlayback();
+  }
+
+  /** Jumps to the end of the current shot (e.g. the player clicks to skip). */
+  skipPlayback(): void {
+    if (!this.fsm.is('playback') || !this.playback) return;
+    this.playback.tick = this.playback.endTick;
+    this.flushPlaybackEvents(Number.POSITIVE_INFINITY);
+    this.finishPlayback();
+  }
+
+  /** 1 = normal speed, 0.25 = slow motion. Emits `slowmo` when entering/leaving it. */
+  setTimeScale(factor: number): void {
+    const next = Math.max(0.05, Math.min(factor, 4));
+    const wasSlow = this.timeScale < 1;
+    const isSlow = next < 1;
+    this.timeScale = next;
+    if (!wasSlow && isSlow) this.bus.emit('slowmo', { phase: 'start', factor: next });
+    if (wasSlow && !isSlow) this.bus.emit('slowmo', { phase: 'end', factor: next });
+  }
+
+  private flushPlaybackEvents(untilTick: number): void {
+    const pb = this.playback;
+    if (!pb) return;
+    const events = pb.result.events;
+    while (pb.cursor < events.length) {
+      const event = events[pb.cursor];
+      if (!event || event.tick > untilTick) break;
+      pb.cursor++;
+      this.emitPhysicsEvent(event);
+    }
+  }
+
+  private emitPhysicsEvent(event: PhysicsEvent): void {
+    switch (event.type) {
+      case 'ball_collision':
+        this.bus.emit('ball_collision', {
+          tick: event.tick,
+          a: event.a,
+          b: event.b,
+          speed: event.speed,
+        });
+        break;
+      case 'cushion_hit':
+        this.bus.emit('cushion_hit', { tick: event.tick, ball: event.ball, speed: event.speed });
+        break;
+      case 'ball_potted':
+        this.bus.emit('ball_potted', { tick: event.tick, ball: event.ball, pocket: event.pocket });
+        break;
+      case 'pocket_rattle':
+        this.bus.emit('pocket_rattle', {
+          tick: event.tick,
+          ball: event.ball,
+          pocket: event.pocket,
+        });
+        break;
+      case 'shot_ended':
+        this.bus.emit('shot_ended', { tick: event.tick });
+        break;
+    }
+  }
+
+  private finishPlayback(): void {
+    if (this.timeScale < 1) this.setTimeScale(1);
+    this.fsm.transition('evaluating');
+    this.evaluate();
+  }
+
+  // ---------------------------------------------------------------- evaluation
+
+  private evaluate(): void {
+    const game = this.requireGame();
+    const pb = this.playback;
+    if (!pb) throw new Error('evaluate() without a shot');
+    this.playback = null;
+
+    const { events, finalState } = pb.result;
+    const rule = this.ports.rules.evaluate({
+      mode: game.mode,
+      shooter: pb.shooter,
+      events,
+      before: pb.before,
+      after: finalState,
+    });
+    game.physics = clone(finalState);
+    if (rule.foul) this.bus.emit('foul', { type: rule.foul });
+
+    const tableCleared = finalState.balls.every((b) => b.id === 0 || b.potted);
+    if (tableCleared) this.bus.emit('table_cleared', {});
+
+    if (game.mode === 'run') this.evaluateRunShot(game, pb, rule, tableCleared);
+    else this.evaluateDuelShot(game, pb.shooter, rule);
+  }
+
+  private evaluateRunShot(
+    game: GameState,
+    pb: Playback,
+    rule: RuleResult,
+    tableCleared: boolean,
+  ): void {
+    const run = game.run;
+    if (!run) throw new Error('Run mode without RunState');
+
+    const score = this.ports.scoring.score({
+      events: pb.result.events,
+      before: pb.before,
+      after: game.physics,
+      run,
+      rule,
+    });
+    this.bus.emit('score_computed', score.breakdown);
+    const potted = score.breakdown.perBall.length;
+    if (score.breakdown.simultaneous >= 2 || potted >= 2) {
+      this.bus.emit('combo_detected', { n: potted });
+    }
+    if (score.breakdown.chaosClear) this.bus.emit('chaos_clear', {});
+    if (score.streak.k !== run.streak.k || score.streak.last !== run.streak.last) {
+      this.bus.emit('streak_changed', score.streak);
+    }
+
+    const nextRun = this.ports.run.applyShot(run, score, rule);
+    this.setRun(nextRun);
+
+    const status = this.ports.run.roundStatus(nextRun, game.physics);
+    if (status === 'won') {
+      this.bus.emit('round_won', this.roundSummary(nextRun));
+      this.fsm.transition('round_end');
+      return;
+    }
+    if (status === 'lost') {
+      this.bus.emit('round_lost', this.roundSummary(nextRun));
+      this.fsm.transition('game_over');
+      return;
+    }
+
+    // Round still going: re-rack if the table was emptied so the player can keep shooting.
+    if (tableCleared) {
+      game.physics = this.ports.physics.createRack(`${game.seed}:${game.shotCount}`, game.mode);
+    }
+    game.ballInHand = rule.ballInHand;
+    this.fsm.transition(rule.ballInHand ? 'placing' : 'aiming');
+  }
+
+  private evaluateDuelShot(game: GameState, shooter: Shooter, rule: RuleResult): void {
+    if (rule.winner) {
+      game.winner = rule.winner;
+      this.fsm.transition('game_over');
+      return;
+    }
+    const next: Shooter = rule.keepsTurn ? shooter : shooter === 'player' ? 'cpu' : 'player';
+    game.turn = next;
+    game.ballInHand = rule.ballInHand;
+    if (next === 'cpu') {
+      this.fsm.transition('cpu_turn');
+      void this.playCpuTurn();
+    } else {
+      this.fsm.transition(rule.ballInHand ? 'placing' : 'aiming');
+    }
+  }
+
+  private async playCpuTurn(): Promise<void> {
+    const session = this.session;
+    const game = this.requireGame();
+    let shot: ShotInput;
+    try {
+      shot = await this.ports.cpu.chooseShot(clone(game.physics), game.cpuLevel);
+    } catch (error) {
+      console.error('[GameEngine] CPU failed to choose a shot, using a safe default', error);
+      shot = { angle: 0, power: 0.3, spin: { x: 0, y: 0 } };
+    }
+    // The player may have gone back to the menu or loaded a game meanwhile.
+    if (session !== this.session || !this.fsm.is('cpu_turn')) return;
+    if (game.ballInHand && shot.cuePos) {
+      const cue = game.physics.balls.find((b) => b.id === 0);
+      if (cue) {
+        cue.pos = { ...shot.cuePos };
+        cue.potted = false;
+      }
+    }
+    game.ballInHand = false;
+    this.simulateShot(shot, 'cpu');
+  }
+
+  // ---------------------------------------------------------------- between rounds
+
+  /** From the round summary to the card reward screen. */
+  continueAfterRound(): void {
+    this.assertPhase('round_end');
+    const run = this.requireRun();
+    this.setRun(this.ports.run.grantRoundReward(run));
+    this.fsm.transition('reward');
+  }
+
+  finishReward(): void {
+    this.assertPhase('reward');
+    this.fsm.transition('shop');
+  }
+
+  /** Leaves the shop and prepares the next round with a fresh rack. */
+  leaveShop(): void {
+    this.assertPhase('shop');
+    const game = this.requireGame();
+    const next = this.ports.run.startNextRound(this.requireRun());
+    game.physics = this.ports.physics.createRack(`${game.seed}:r${next.round}`, game.mode);
+    game.ballInHand = false;
+    this.setRun(next);
+    this.fsm.transition('round_intro');
+  }
+
+  /**
+   * Lets the reward and shop screens change the run (pick a card, buy an amulet...).
+   * Only allowed in `reward` and `shop` so a shot can never be altered halfway.
+   */
+  updateRun(change: (run: RunState) => RunState): void {
+    this.assertPhase('reward', 'shop');
+    const next = change(clone(this.requireRun()));
+    this.setRun(next);
+    // Refresh the stable snapshot so purchases are saved.
+    this.lastStable = this.buildSnapshot(this.fsm.state);
+  }
+
+  /** Abandons the current game (from any phase except mid-shot). */
+  backToMenu(): void {
+    if (this.fsm.is('menu')) return;
+    if (this.fsm.is('simulating', 'playback', 'evaluating')) {
+      throw new Error(`Cannot leave the game during "${this.fsm.state}"`);
+    }
+    this.fsm.transition('menu');
+    this.session++;
+    this.game = null;
+    this.lastStable = null;
+    this.playback = null;
+  }
+
+  // ---------------------------------------------------------------- save / load
+
+  /**
+   * State to save, or null in the menu. Mid-shot it returns the last stable state,
+   * so a reload during a shot resumes just before that shot.
+   */
+  snapshot(): EngineSnapshot | null {
+    if (!this.game) return null;
+    const phase = this.fsm.state;
+    if (phase === 'charging') return this.buildSnapshot('aiming');
+    if (isResumablePhase(phase)) return this.buildSnapshot(phase);
+    return this.lastStable ? clone(this.lastStable) : null;
+  }
+
+  restore(snapshot: EngineSnapshot): void {
+    if (!isResumablePhase(snapshot.phase)) {
+      throw new Error(`Cannot restore into phase "${snapshot.phase}"`);
+    }
+    const { phase, ...state } = clone(snapshot);
+    this.session++;
+    this.playback = null;
+    this.game = state;
+    this.fsm.force(phase);
+    this.lastStable = clone(snapshot);
+    this.bus.emit('game_loaded', { phase });
+    if (state.run) this.bus.emit('run_updated', clone(state.run));
+    if (phase === 'cpu_turn') void this.playCpuTurn();
+  }
+
+  // ---------------------------------------------------------------- helpers
+
+  private setRun(next: RunState): void {
+    const game = this.requireGame();
+    const prevCoins = game.run?.coins ?? 0;
+    game.run = next;
+    if (next.coins !== prevCoins) {
+      this.bus.emit('coins_changed', { coins: next.coins, delta: next.coins - prevCoins });
+    }
+    this.bus.emit('run_updated', clone(next));
+  }
+
+  private roundSummary(run: RunState): { round: number; score: number; target: number } {
+    return { round: run.round, score: run.score, target: run.target };
+  }
+
+  private buildSnapshot(phase: GamePhase): EngineSnapshot {
+    return clone({ ...this.requireGame(), phase });
+  }
+
+  private requireGame(): GameState {
+    if (!this.game) throw new Error('No game in progress');
+    return this.game;
+  }
+
+  private requireRun(): RunState {
+    const run = this.requireGame().run;
+    if (!run) throw new Error('This action is only available in run mode');
+    return run;
+  }
+
+  private assertPhase(...allowed: GamePhase[]): void {
+    if (!this.fsm.is(...allowed)) {
+      throw new Error(
+        `Action not allowed in phase "${this.fsm.state}" (needs ${allowed.join('|')})`,
+      );
+    }
+  }
+}

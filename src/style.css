@@ -1,0 +1,71 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  background: #0b1a12;
+  color: #e8efe9;
+}
+body {
+  margin: 0;
+}
+.debug {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  flex-wrap: wrap;
+}
+.debug canvas {
+  border: 12px solid #4a2c17;
+  border-radius: 8px;
+  max-width: 100%;
+}
+.debug aside {
+  flex: 1;
+  min-width: 280px;
+  max-width: 460px;
+}
+.debug h1 {
+  font-size: 1.2rem;
+  margin: 0 0 0.5rem;
+}
+.debug h1 small {
+  font-weight: normal;
+  opacity: 0.6;
+}
+.debug dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.2rem 0.8rem;
+  margin: 0.5rem 0;
+}
+.debug dt {
+  opacity: 0.7;
+}
+.debug dd {
+  margin: 0;
+  font-weight: 600;
+}
+.debug button,
+.debug input {
+  margin: 0.2rem 0.2rem 0.2rem 0;
+  font: inherit;
+}
+.debug label {
+  display: block;
+  margin: 0.3rem 0;
+}
+.debug #notice {
+  min-height: 1.2em;
+  color: #f2c230;
+}
+.debug #log {
+  font:
+    12px ui-monospace,
+    monospace;
+  max-height: 240px;
+  overflow: auto;
+  padding-left: 1.2rem;
+  opacity: 0.85;
+}
+.debug details {
+  margin: 0.5rem 0;
+}

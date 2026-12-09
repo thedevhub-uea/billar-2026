@@ -58,26 +58,67 @@ Cómo se forman los grupos: [tareas/README.md](tareas/README.md)
     │   ├── abilities/      → Grupo 4
     │   ├── ui/             → Grupo 6
     │   ├── audio/          → Grupo 7
-    │   ├── engine/         → Grupo 5
-    │   └── storage/        → Grupo 5
+    │   ├── engine/         → Grupo 5 · motor, máquina de estados, bus de eventos, mocks
+    │   ├── storage/        → Grupo 5 · guardado local, migraciones, autoguardado
+    │   ├── api/            → Grupo 5 · cliente de la API y sincronización
+    │   ├── debug/          → panel provisional de desarrollo
+    │   ├── app.ts          → une todas las piezas (aquí se cambian los mocks por lo real)
+    │   └── main.ts         → punto de entrada del navegador
     ├── shared/             → Tipos y eventos comunes (todos)
-    ├── backend/            → Grupo 5
+    ├── backend/            → Grupo 5 · Django: cuentas y sincronización
+    ├── deploy/             → Grupo 5 · nginx, systemd y scripts del servidor
     ├── tests/
+    ├── public/             → iconos de la PWA y ficheros estáticos
     ├── assets/             → Grupo 7
     ├── docs/
     └── README.md
 
+Cómo se conecta cada grupo con el motor: [docs/motor-y-guardado.md](docs/motor-y-guardado.md) · Ramas, revisiones y CI: [docs/flujo-de-trabajo.md](docs/flujo-de-trabajo.md)
+
 ## 🚀 Instalación y Ejecución
 
-**Requisitos:** Node.js 20 o superior, pnpm y Git.
+**Requisitos:** [Node.js 20 o superior](https://nodejs.org/) (versión LTS), [Git](https://git-scm.com/) y pnpm.
 
-Instalar dependencias:
+1. Activa pnpm (viene con Node, solo hay que encenderlo una vez):
 
-    pnpm install
+        corepack enable
 
-Ejecutar el juego:
+   Si en Windows da error de permisos, abre la terminal como administrador, o usa `npm install -g pnpm`.
 
-    pnpm dev
+2. Clona el repositorio e instala las dependencias:
+
+        git clone <url-del-repositorio>
+        cd billar-2026
+        pnpm install
+
+3. Arranca el juego:
+
+        pnpm dev
+
+   Abre <http://localhost:5173>. De momento verás el panel de desarrollo con datos de prueba.
+
+El servidor de cuentas (Django) es opcional y solo hace falta para probar el inicio de sesión: [backend/README.md](backend/README.md).
+
+### Comandos
+
+| Comando | Qué hace |
+|---|---|
+| `pnpm dev` | Arranca el juego en modo desarrollo |
+| `pnpm test` | Ejecuta los tests una vez (`pnpm test:watch` los repite al guardar) |
+| `pnpm coverage` | Tests con informe de cobertura en `coverage/` |
+| `pnpm lint` | Revisa el estilo (`pnpm lint:fix` arregla lo que puede) |
+| `pnpm format` | Formatea el código con Prettier |
+| `pnpm typecheck` | Comprueba los tipos de TypeScript |
+| `pnpm check` | lint + tipos + tests: lo mismo que CI. Ejecútalo antes de hacer push |
+| `pnpm build` | Genera la versión publicable en `dist/` |
+| `pnpm preview` | Sirve `dist/` para probar el build y la PWA |
+
+### Problemas frecuentes
+
+- **`pnpm: command not found`**: falta el paso 1 (`corepack enable`).
+- **El puerto 5173 está ocupado**: Vite usa el siguiente libre y lo indica en la terminal.
+- **Tras cambiar de rama algo no compila**: vuelve a ejecutar `pnpm install`.
+- **La página sigue mostrando una versión vieja**: es la PWA. Recarga con Ctrl+Shift+R.
 
 ## 🧪 Ejecutar los Tests
 

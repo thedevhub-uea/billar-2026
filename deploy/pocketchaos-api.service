@@ -1,0 +1,29 @@
+# /etc/systemd/system/pocketchaos-api.service
+# Django API behind gunicorn. Resource limits so it cannot slow down other club services (RNF-18).
+[Unit]
+Description=Pocket Chaos API (gunicorn)
+After=network.target
+
+[Service]
+User=pocketchaos
+Group=pocketchaos
+WorkingDirectory=/srv/pocketchaos/backend
+EnvironmentFile=/srv/pocketchaos/backend/.env
+ExecStart=/srv/pocketchaos/venv/bin/gunicorn pocketchaos.wsgi:application \
+  --bind 127.0.0.1:8001 --workers 2 --timeout 30 --access-logfile - --error-logfile -
+Restart=on-failure
+RestartSec=5
+
+# Limits
+MemoryMax=256M
+CPUQuota=50%
+TasksMax=64
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/srv/pocketchaos/backend /srv/pocketchaos/backups
+
+[Install]
+WantedBy=multi-user.target

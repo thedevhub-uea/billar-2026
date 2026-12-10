@@ -1,37 +1,36 @@
 /**
  * GameView: builds and connects the whole graphics part on top of a container element.
+ * Top view (2D) only: one scene, one orthographic camera.
  *
- *   const view = createGameView({ container, game: engine, shots: engine, time: engine });
+ *   const view = createGameView({ container, game: engine, shots: engine, time: engine,
+ *                                 tickEngine: (dt) => engine.update(dt) });
  *   view.start();            // own requestAnimationFrame loop
  *   ...
- *   view.dispose();          // frees every GPU resource and listener
+ *   view.dispose();          // frees every GPU resource, DOM node and listener
  *
  * Per frame, in this order:
  *   1. slow motion decides the time scale for this instant of the precomputed shot
  *   2. the engine advances (`tickEngine`), using that time scale
  *   3. the frame source copies the ball positions
- *   4. cameras, table, labels, cue and guides are updated, and the scene is drawn
+ *   4. camera, table, labels, cue and guides are updated, and the scene is drawn
+ *   5. the quality manager measures the frame
+ *
+ * If the game loop lives elsewhere (no `tickEngine`), call `view.slowMotion.update()` right
+ * before `engine.update(dt)` and then `view.frame(dt)`.
  *
  * Nothing here writes to the game: decisions go out through `ShotSink`, slow motion
  * through `TimeScaleSink`.
  */
 import {
   Color,
-  Fog,
   Mesh,
   MeshBasicMaterial,
   NeutralToneMapping,
-  PCFShadowMap,
-  PMREMGenerator,
   Scene,
   SphereGeometry,
   WebGLRenderer,
-  type Camera,
-  type Texture,
-  Vector3,
 } from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { CameraController, type ViewMode } from '../cameras/camera-controller';
+import { CameraController } from '../cameras/camera-controller';
 import { ShotInputController } from '../input/shot-input-controller';
 import { HintMemory } from '../input/shot-overlays';
 import { SHOT_TEXTS } from '../input/strings';
@@ -39,8 +38,11 @@ import type { KeyValueStore } from '../storage/key-value-store';
 import type { GameView as GameReadView, ShotSink, TableFrame, TimeScaleSink } from './contracts';
 import { AimGuide } from './aim-guide';
 import type { GuideLevel, GuideStyle } from './aim-geometry';
+import { FPS_KEY, FpsMeter } from './fps-meter';
 import { FrameSource } from './frame-source';
 import { QUALITY_PRESETS, type QualitySettings, type QualityTier } from './quality';
+import { QualityManager } from './quality-manager';
+import { SlowMotionDirector, type SlowMotionOptions } from './slow-motion-director';
 import { TableRenderer } from './table-renderer';
 import { TABLE_THEME } from './table-theme';
 
@@ -51,10 +53,16 @@ export interface GameViewOptions {
   time: TimeScaleSink;
   /** Called with the real frame time when this view also drives the engine. */
   tickEngine?: (dt: number) => void;
-  quality?: QualityTier;
-  view?: ViewMode;
+  /** Starting preset; 'auto' (default) guesses from the computer. */
+  quality?: QualityTier | 'auto';
+  /** Adjust the preset from the measured FPS. Default true. */
+  adaptiveQuality?: boolean;
   /** Aim guide difficulty (docs/04 section 5). */
   difficulty?: GuideLevel;
+  /** Slow motion in big combos. `reducedMotion` defaults to `prefers-reduced-motion`. */
+  slowMotion?: SlowMotionOptions;
+  /** Show the FPS counter from the start (F3 toggles it anyway). */
+  showFps?: boolean;
   /** Where small flags (first-time hint seen...) are kept. Defaults to memory only. */
   store?: KeyValueStore;
 }
@@ -69,9 +77,11 @@ export class GameViewport {
   readonly input: ShotInputController;
   readonly hints: HintMemory;
   readonly guide: AimGuide;
+  readonly slowMotion: SlowMotionDirector;
+  readonly quality: QualityManager;
+  readonly fps: FpsMeter;
 
-  private quality: QualitySettings;
-  private envTexture: Texture | null = null;
+  private settings: QualitySettings;
   private running = false;
   private rafId = 0;
   private lastTime = 0;
@@ -80,11 +90,27 @@ export class GameViewport {
   private readonly resizeObserver: ResizeObserver;
   private readonly frameHooks: ((dt: number) => void)[] = [];
   private readonly ghost: Mesh;
+  private aimedOnce = false;
 
   constructor(private readonly options: GameViewOptions) {
-    this.quality = { ...QUALITY_PRESETS[options.quality ?? 'medium'] };
+    // The preset is chosen before the renderer exists: antialias cannot change later.
+    let applyLater = false;
+    this.quality = new QualityManager(
+      {
+        setQuality: (q) => {
+          if (applyLater) this.setQuality(q);
+        },
+      },
+      {
+        ...(options.quality && options.quality !== 'auto' ? { initial: options.quality } : {}),
+        adaptive: options.adaptiveQuality ?? true,
+      },
+    );
+    this.settings = { ...QUALITY_PRESETS[this.quality.tier] };
+    applyLater = true;
+
     this.renderer = new WebGLRenderer({
-      antialias: this.quality.antialias,
+      antialias: this.settings.antialias,
       powerPreference: 'high-performance',
     });
     this.renderer.toneMapping = NeutralToneMapping;
@@ -95,8 +121,8 @@ export class GameViewport {
     options.container.append(this.canvas);
 
     this.scene.background = new Color(TABLE_THEME.background);
-    this.cameras = new CameraController(options.view ?? '3d');
-    this.table = new TableRenderer(this.scene, this.quality);
+    this.cameras = new CameraController();
+    this.table = new TableRenderer(this.scene, this.settings);
     this.frames = new FrameSource(options.game);
     this.applyRendererQuality();
 
@@ -137,12 +163,44 @@ export class GameViewport {
     this.guide = new AimGuide(this.scene);
     this.guide.setLevel(options.difficulty ?? 'normal');
 
-    // V switches view instantly; it never touches the game.
-    this.listen(window, 'keydown', (event: KeyboardEvent) => {
-      if (event.code !== 'KeyV' || event.repeat || isTyping(event)) return;
-      this.cameras.toggle();
+    // Slow motion: reads the precomputed shot, sets the playback speed and the camera.
+    const reduced = matchMediaSafe('(prefers-reduced-motion: reduce)');
+    this.slowMotion = new SlowMotionDirector(game, options.time, this.cameras, {
+      reducedMotion: reduced?.matches ?? false,
+      ...options.slowMotion,
     });
-    // At the start of each turn, aim (and look) towards the balls.
+    if (reduced && options.slowMotion?.reducedMotion === undefined) {
+      this.listen(reduced, 'change', () => this.slowMotion.setReducedMotion(reduced.matches));
+    }
+
+    // FPS counter (developer): F3.
+    const quality = this.quality;
+    this.fps = new FpsMeter(
+      options.container,
+      {
+        get fps() {
+          return quality.fps;
+        },
+        get busyMs() {
+          return quality.busyMs;
+        },
+        get tier() {
+          return quality.tier;
+        },
+        get isAdaptive() {
+          return quality.isAdaptive;
+        },
+      },
+      () => this.renderer.getPixelRatio(),
+    );
+    if (options.showFps) this.fps.setVisible(true);
+    this.listen(window, 'keydown', (event: KeyboardEvent) => {
+      if (event.key !== FPS_KEY || event.repeat) return;
+      event.preventDefault();
+      this.fps.toggle();
+    });
+
+    // At the start of each turn, aim from the cue ball towards the balls.
     this.cleanups.push(
       game.bus.on('phase_changed', ({ from, to }) => {
         if ((to === 'aiming' && from !== 'charging') || to === 'placing') this.aimAtBalls();
@@ -160,12 +218,12 @@ export class GameViewport {
     });
     this.listen(this.canvas, 'webglcontextrestored', () => {
       this.contextLost = false;
-      this.setQuality(QUALITY_PRESETS.low);
+      this.quality.setTier('low');
     });
   }
 
   get currentQuality(): Readonly<QualitySettings> {
-    return this.quality;
+    return this.settings;
   }
 
   /** Runs `hook(dt)` every frame, before the scene is drawn. Returns an unsubscribe. */
@@ -201,11 +259,12 @@ export class GameViewport {
     this.table.setLabelsVisible(visible);
   }
 
+  /** Applies a preset. Use `quality.setTier()` for a manual choice from the settings. */
   setQuality(quality: QualitySettings): void {
-    const keepAntialias = this.quality.antialias;
-    this.quality = { ...quality, antialias: keepAntialias };
+    const keepAntialias = this.settings.antialias;
+    this.settings = { ...quality, antialias: keepAntialias };
     this.applyRendererQuality();
-    this.table.applyQuality(this.quality);
+    this.table.applyQuality(this.settings);
   }
 
   start(): void {
@@ -229,63 +288,49 @@ export class GameViewport {
 
   /** One frame. Public so an external loop can drive it instead of `start()`. */
   frame(dt: number): void {
+    const startedAt = performance.now();
     for (const hook of this.frameHooks) hook(dt);
-    this.options.tickEngine?.(dt);
+    if (this.options.tickEngine) {
+      this.slowMotion.update();
+      this.options.tickEngine(dt);
+    }
     const frame = this.frames.read();
     if (frame) this.followGame(frame);
     this.input.update(dt);
     this.cameras.update(dt);
-    const camera = this.cameras.active;
     if (frame) {
-      const sizing = {
-        is2D: this.cameras.is2D,
-        worldPerPixel: (p: Vector3, c: Camera) => this.cameras.worldPerPixel(p, c),
-      };
-      this.table.update(frame, camera, sizing, dt);
-      this.updateGuide(frame, camera);
+      this.table.update(frame, { worldPerPixel: this.cameras.worldPerPixel() }, dt);
+      this.updateGuide(frame);
     } else {
       this.guide.hide();
     }
-    this.scene.fog = this.cameras.is2D ? null : this.fog;
-    if (!this.contextLost) this.renderer.render(this.scene, camera);
+    if (!this.contextLost) this.renderer.render(this.scene, this.cameras.active);
+    this.quality.sample(dt, performance.now() - startedAt);
+    this.fps.update(dt);
   }
 
   dispose(): void {
     this.stop();
     this.resizeObserver.disconnect();
     for (const cleanup of this.cleanups.splice(0)) cleanup();
+    this.slowMotion.dispose();
     this.input.dispose();
     this.guide.dispose();
     this.ghost.geometry.dispose();
     (this.ghost.material as MeshBasicMaterial).dispose();
     this.table.dispose();
-    this.envTexture?.dispose();
+    this.fps.dispose();
     this.renderer.dispose();
     this.canvas.remove();
   }
 
   // ------------------------------------------------------------------ internals
 
-  private readonly fog = new Fog(TABLE_THEME.background, 3.2, 9);
-  private aimedOnce = false;
-
-  /** Camera phase, pivot and ball-in-hand ghost follow the game (read only). */
+  /** Table size and the ball-in-hand ghost follow the game (read only). */
   private followGame(frame: TableFrame): void {
-    const { phase } = this.options.game;
     this.cameras.setTableSize(frame.table.width, frame.table.height);
-    this.cameras.setPhase(
-      phase === 'charging'
-        ? 'charging'
-        : phase === 'aiming' || phase === 'placing'
-          ? 'aiming'
-          : phase === 'simulating' || phase === 'playback' || phase === 'evaluating'
-            ? 'moving'
-            : 'idle',
-    );
     const placing = this.input.placingPosition;
     const cue = frame.balls.find((b) => b.id === 0);
-    if (placing) this.cameras.setPivot(placing);
-    else if (cue && !cue.potted) this.cameras.setPivot(cue);
     if (!this.aimedOnce && cue) {
       this.aimedOnce = true;
       this.aimAtBalls();
@@ -298,17 +343,14 @@ export class GameViewport {
     }
   }
 
-  private readonly cuePoint = new Vector3();
-
-  private updateGuide(frame: TableFrame, camera: Camera): void {
+  private updateGuide(frame: TableFrame): void {
     const cue = frame.balls.find((b) => b.id === 0);
     if (!this.input.canShoot || !cue || cue.potted) {
       this.guide.hide();
       return;
     }
     const r = frame.table.ballRadius;
-    this.cuePoint.set(cue.x, r, cue.z);
-    const pixel = this.cameras.worldPerPixel(this.cuePoint, camera);
+    const pixel = this.cameras.worldPerPixel();
     this.guide.update(
       {
         cue,
@@ -324,7 +366,7 @@ export class GameViewport {
     );
   }
 
-  /** Points the aim and the 3D camera from the cue ball towards the remaining balls. */
+  /** Points the aim from the cue ball towards the remaining balls. */
   private aimAtBalls(): void {
     const frame = this.frames.read();
     if (!frame) return;
@@ -334,9 +376,7 @@ export class GameViewport {
     const cx = others.reduce((sum, b) => sum + b.x, 0) / others.length;
     const cz = others.reduce((sum, b) => sum + b.z, 0) / others.length;
     const from = cue.potted ? { x: -frame.table.width / 4, z: 0 } : cue;
-    const angle = Math.atan2(cz - from.z, cx - from.x);
-    this.input.resetAim(angle);
-    this.cameras.lookAlong(angle);
+    this.input.resetAim(Math.atan2(cz - from.z, cx - from.x));
   }
 
   private resize(): void {
@@ -350,20 +390,8 @@ export class GameViewport {
   }
 
   private applyRendererQuality(): void {
-    const q = this.quality;
+    const q = this.settings;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q.maxPixelRatio));
-    this.renderer.shadowMap.enabled = q.shadows !== 'blob';
-    this.renderer.shadowMap.type = PCFShadowMap;
-    if (q.envMap && !this.envTexture) {
-      const pmrem = new PMREMGenerator(this.renderer);
-      this.envTexture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-      pmrem.dispose();
-    }
-    this.scene.environment = q.envMap ? this.envTexture : null;
-    this.resizeIfReady();
-  }
-
-  private resizeIfReady(): void {
     if (this.resizeObserver) this.resize();
   }
 }
@@ -372,7 +400,8 @@ export function createGameView(options: GameViewOptions): GameViewport {
   return new GameViewport(options);
 }
 
-function isTyping(event: KeyboardEvent): boolean {
-  const target = event.target as HTMLElement | null;
-  return !!target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+function matchMediaSafe(query: string): MediaQueryList | null {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia(query)
+    : null;
 }

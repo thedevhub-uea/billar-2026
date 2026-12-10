@@ -30,6 +30,7 @@ const view = createGameView({
   shots: engine,
   time: engine,
   tickEngine: (dt) => engine.update(dt),
+  difficulty: (params.get('guia') as 'easy' | 'normal' | 'hard' | null) ?? 'easy',
 });
 view.start();
 

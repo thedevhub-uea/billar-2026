@@ -28,7 +28,7 @@ import {
   WebGLRenderer,
   type Camera,
   type Texture,
-  type Vector3,
+  Vector3,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { CameraController, type ViewMode } from '../cameras/camera-controller';
@@ -37,6 +37,8 @@ import { HintMemory } from '../input/shot-overlays';
 import { SHOT_TEXTS } from '../input/strings';
 import type { KeyValueStore } from '../storage/key-value-store';
 import type { GameView as GameReadView, ShotSink, TableFrame, TimeScaleSink } from './contracts';
+import { AimGuide } from './aim-guide';
+import type { GuideLevel, GuideStyle } from './aim-geometry';
 import { FrameSource } from './frame-source';
 import { QUALITY_PRESETS, type QualitySettings, type QualityTier } from './quality';
 import { TableRenderer } from './table-renderer';
@@ -51,6 +53,8 @@ export interface GameViewOptions {
   tickEngine?: (dt: number) => void;
   quality?: QualityTier;
   view?: ViewMode;
+  /** Aim guide difficulty (docs/04 section 5). */
+  difficulty?: GuideLevel;
   /** Where small flags (first-time hint seen...) are kept. Defaults to memory only. */
   store?: KeyValueStore;
 }
@@ -64,6 +68,7 @@ export class GameViewport {
   readonly canvas: HTMLCanvasElement;
   readonly input: ShotInputController;
   readonly hints: HintMemory;
+  readonly guide: AimGuide;
 
   private quality: QualitySettings;
   private envTexture: Texture | null = null;
@@ -129,6 +134,8 @@ export class GameViewport {
     );
     this.ghost.visible = false;
     this.scene.add(this.ghost);
+    this.guide = new AimGuide(this.scene);
+    this.guide.setLevel(options.difficulty ?? 'normal');
 
     // V switches view instantly; it never touches the game.
     this.listen(window, 'keydown', (event: KeyboardEvent) => {
@@ -182,6 +189,18 @@ export class GameViewport {
     this.cleanups.push(() => target.removeEventListener(type, listener, options));
   }
 
+  setDifficulty(level: GuideLevel): void {
+    this.guide.setLevel(level);
+  }
+
+  setGuidePresets(presets: Readonly<Record<GuideLevel, GuideStyle>>): void {
+    this.guide.setPresets(presets);
+  }
+
+  setLabelsVisible(visible: boolean): void {
+    this.table.setLabelsVisible(visible);
+  }
+
   setQuality(quality: QualitySettings): void {
     const keepAntialias = this.quality.antialias;
     this.quality = { ...quality, antialias: keepAntialias };
@@ -223,6 +242,9 @@ export class GameViewport {
         worldPerPixel: (p: Vector3, c: Camera) => this.cameras.worldPerPixel(p, c),
       };
       this.table.update(frame, camera, sizing, dt);
+      this.updateGuide(frame, camera);
+    } else {
+      this.guide.hide();
     }
     this.scene.fog = this.cameras.is2D ? null : this.fog;
     if (!this.contextLost) this.renderer.render(this.scene, camera);
@@ -233,6 +255,7 @@ export class GameViewport {
     this.resizeObserver.disconnect();
     for (const cleanup of this.cleanups.splice(0)) cleanup();
     this.input.dispose();
+    this.guide.dispose();
     this.ghost.geometry.dispose();
     (this.ghost.material as MeshBasicMaterial).dispose();
     this.table.dispose();
@@ -273,6 +296,32 @@ export class GameViewport {
       this.ghost.scale.setScalar(r);
       this.ghost.position.set(placing.x, r, placing.z);
     }
+  }
+
+  private readonly cuePoint = new Vector3();
+
+  private updateGuide(frame: TableFrame, camera: Camera): void {
+    const cue = frame.balls.find((b) => b.id === 0);
+    if (!this.input.canShoot || !cue || cue.potted) {
+      this.guide.hide();
+      return;
+    }
+    const r = frame.table.ballRadius;
+    this.cuePoint.set(cue.x, r, cue.z);
+    const pixel = this.cameras.worldPerPixel(this.cuePoint, camera);
+    this.guide.update(
+      {
+        cue,
+        balls: frame.balls.filter((b) => b.id !== 0 && !b.potted),
+        width: frame.table.width,
+        height: frame.table.height,
+        radius: r,
+        pockets: frame.table.pockets,
+      },
+      this.input.aimAngle,
+      this.input.currentSpin,
+      Math.min(Math.max(pixel * 3, 0.003), 0.012),
+    );
   }
 
   /** Points the aim and the 3D camera from the cue ball towards the remaining balls. */

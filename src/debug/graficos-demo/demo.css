@@ -1,0 +1,19 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #0d0a1a;
+  color: #f4f1ff;
+  font-family: system-ui, sans-serif;
+  overflow: hidden;
+}
+
+#graficos-demo {
+  position: fixed;
+  inset: 0;
+}
+
+.demo-stage {
+  position: absolute;
+  inset: 0;
+}

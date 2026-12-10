@@ -1,5 +1,6 @@
 /**
- * TableRenderer: the table (felt, cushions, pockets, rails, diamonds, lamp) and the 16 balls.
+ * TableRenderer: the table seen from above (felt, cushions, pockets, rails, diamonds) and
+ * the 16 balls. Top view (2D) only: one orthographic camera looks straight down.
  *
  * It owns Three.js objects only. Every frame `update()` copies the positions of a
  * `TableFrame` onto the meshes; it never writes to the game or physics state.
@@ -12,8 +13,9 @@ import {
   BufferGeometry,
   CanvasTexture,
   CircleGeometry,
+  AdditiveBlending,
   Color,
-  DoubleSide,
+  DirectionalLight,
   Float32BufferAttribute,
   Group,
   HemisphereLight,
@@ -23,13 +25,10 @@ import {
   MeshBasicMaterial,
   MeshLambertMaterial,
   MeshPhongMaterial,
-  MeshStandardMaterial,
   PlaneGeometry,
   RingGeometry,
   SphereGeometry,
-  SpotLight,
   SRGBColorSpace,
-  type Camera,
   type Material,
   type Object3D,
   type Scene,
@@ -43,10 +42,9 @@ import { disposeObject } from './dispose';
 import type { QualitySettings } from './quality';
 import { TABLE_SIZES, TABLE_THEME } from './table-theme';
 
-/** Camera layer for things only drawn in 3D (the lamp would block the top view). */
-export const LAYER_3D_ONLY = 1;
-
 const BALL_IDS: readonly BallId[] = Array.from({ length: 16 }, (_, i) => i);
+/** Where the key light comes from, on the table plane (top-left of the screen). */
+const LIGHT_DIR = { x: -0.45, z: -0.6 } as const;
 
 export type BallTextureFactory = (size: number) => BallTextureSource;
 
@@ -56,8 +54,6 @@ export class TableRenderer {
   private readonly ballGroup = new Group();
   private readonly labelGroup = new Group();
   private readonly lights = new Group();
-  private readonly spot: SpotLight;
-  private readonly lamp: Group;
   private sync: BallSync | null = null;
   private labels: BallLabels | null = null;
   private textures: BallTextureSource;
@@ -79,15 +75,11 @@ export class TableRenderer {
 
     this.lights.add(new HemisphereLight(TABLE_THEME.hemiSky, TABLE_THEME.hemiGround, 0.9));
     this.lights.add(new AmbientLight('#ffffff', 0.15));
-    this.spot = new SpotLight(TABLE_THEME.lamp, 2.6, 0, 0.75, 0.55, 0);
-    this.spot.position.set(0, TABLE_SIZES.lampHeight, 0);
-    this.spot.target.position.set(0, 0, 0);
-    this.spot.shadow.camera.near = 0.5;
-    this.spot.shadow.camera.far = 3;
-    this.spot.shadow.bias = -0.0004;
-    this.lights.add(this.spot, this.spot.target);
-    this.lamp = buildLamp();
-    this.lights.add(this.lamp);
+    // Light from the top-left so the highlight on every ball sits away from its number.
+    const key = new DirectionalLight(TABLE_THEME.lamp, 2.2);
+    key.position.set(LIGHT_DIR.x, 1, LIGHT_DIR.z);
+    key.target.position.set(0, 0, 0);
+    this.lights.add(key, key.target);
   }
 
   get ballRadius(): number {
@@ -104,15 +96,12 @@ export class TableRenderer {
     this.clearTable();
     buildTable(this.tableGroup, table, this.quality);
     this.buildBalls();
-    this.applyShadows();
   }
 
-  update(frame: TableFrame, camera: Camera, sizing: LabelSizing, dt: number): void {
+  update(frame: TableFrame, sizing: LabelSizing, dt: number): void {
     this.ensureTable(frame.table);
     this.sync?.apply(frame, dt);
-    this.labels?.update(frame, camera, sizing);
-    // The lamp is only drawn in 3D, and fades out of the way when the camera is high.
-    this.lamp.visible = !sizing.is2D && camera.position.y < TABLE_SIZES.lampHeight - 0.35;
+    this.labels?.update(frame, sizing);
   }
 
   setLabelsVisible(visible: boolean): void {
@@ -131,7 +120,6 @@ export class TableRenderer {
     const table = this.lastTable;
     this.tableKey = '';
     if (table) this.ensureTable(table);
-    this.applyShadows();
   }
 
   /** Position of a ball mesh (for cameras and effects). */
@@ -142,7 +130,6 @@ export class TableRenderer {
   dispose(): void {
     this.clearTable();
     this.textures.dispose();
-    this.spot.dispose();
     disposeObject(this.lights);
     this.root.removeFromParent();
   }
@@ -164,7 +151,7 @@ export class TableRenderer {
     const r = this.radius;
     const [ws, hs] = this.quality.sphereSegments;
     const sphere = new SphereGeometry(r, ws, hs);
-    const blobGeometry = new PlaneGeometry(r * 2.6, r * 2.6).rotateX(-Math.PI / 2);
+    const blobGeometry = new PlaneGeometry(r * 2.7, r * 2.7).rotateX(-Math.PI / 2);
     const blobMaterial = new MeshBasicMaterial({
       map: blobTexture(),
       transparent: true,
@@ -172,17 +159,16 @@ export class TableRenderer {
       color: '#000000',
       opacity: 0.55,
     });
-    this.sync = new BallSync(r);
+    this.sync = new BallSync(r, { x: -LIGHT_DIR.x * r * 0.35, z: -LIGHT_DIR.z * r * 0.35 });
     for (const id of BALL_IDS) {
       const ball = new Mesh(sphere, ballMaterial(this.quality, this.textures, id));
       ball.name = `ball-${id}`;
-      ball.castShadow = true;
       ball.visible = false;
       // Same random-looking start orientation for every game, numbers facing up-ish.
       ball.rotation.set(-Math.PI / 2 + id * 0.37, id * 1.3, 0);
       this.ballGroup.add(ball);
       let blob: Mesh | undefined;
-      if (this.quality.shadows === 'blob') {
+      if (this.quality.ballShadows) {
         blob = new Mesh(blobGeometry, blobMaterial);
         blob.position.y = 0.0012;
         blob.renderOrder = 1;
@@ -194,17 +180,6 @@ export class TableRenderer {
     this.labels = new BallLabels(this.labelGroup, r);
     this.labels.setVisible(this.labelsVisible);
   }
-
-  private applyShadows(): void {
-    const real = this.quality.shadows !== 'blob';
-    this.spot.castShadow = real;
-    this.spot.shadow.radius = this.quality.shadows === 'soft' ? 4 : 1;
-    if (real && this.spot.shadow.mapSize.x !== this.quality.shadowMapSize) {
-      this.spot.shadow.mapSize.set(this.quality.shadowMapSize, this.quality.shadowMapSize);
-      this.spot.shadow.map?.dispose();
-      this.spot.shadow.map = null;
-    }
-  }
 }
 
 // -------------------------------------------------------------------- materials
@@ -215,9 +190,7 @@ function ballMaterial(quality: QualitySettings, textures: BallTextureSource, id:
     case 'lambert':
       return new MeshLambertMaterial({ map });
     case 'phong':
-      return new MeshPhongMaterial({ map, shininess: 80, specular: new Color('#555555') });
-    case 'standard':
-      return new MeshStandardMaterial({ map, roughness: 0.14, metalness: 0, envMapIntensity: 0.9 });
+      return new MeshPhongMaterial({ map, shininess: 90, specular: new Color('#666666') });
   }
 }
 
@@ -225,9 +198,6 @@ function surfaceMaterial(
   quality: QualitySettings,
   params: { color?: string; map?: CanvasTexture; roughness?: number },
 ): Material {
-  if (quality.materials === 'standard') {
-    return new MeshStandardMaterial({ ...params, roughness: params.roughness ?? 0.8 });
-  }
   if (quality.materials === 'phong' && (params.roughness ?? 1) < 0.6) {
     return new MeshPhongMaterial({ ...params, shininess: 30 });
   }
@@ -243,39 +213,31 @@ function buildTable(
 ): void {
   const W = table.width;
   const H = table.height;
-  const { cushionWidth: cw, cushionHeight: ch, railWidth: rw, bodyDepth } = TABLE_SIZES;
+  const { cushionWidth: cw, cushionHeight: ch, railWidth: rw } = TABLE_SIZES;
+  const seg = quality.circleSegments;
 
   // Felt: covers the playing area and the area under the cushions.
   const felt = new Mesh(
     new PlaneGeometry(W + 2 * cw, H + 2 * cw).rotateX(-Math.PI / 2),
     surfaceMaterial(quality, {
-      map: feltTexture(quality.tier === 'low' ? 256 : 512),
+      map: feltTexture(quality.feltTextureSize),
       roughness: 1,
     }),
   );
   felt.name = 'felt';
-  felt.receiveShadow = true;
   group.add(felt);
-
-  // Body under the felt so the table has sides in 3D.
-  const body = new Mesh(
-    new BoxGeometry(W + 2 * cw, bodyDepth, H + 2 * cw),
-    surfaceMaterial(quality, { color: TABLE_THEME.frame, roughness: 0.7 }),
-  );
-  body.position.y = -bodyDepth / 2 - 0.0005;
-  group.add(body);
 
   // Pockets: black hole and a gold rim on the felt (cushions and rails cover the rest).
   const pocketMaterial = new MeshBasicMaterial({ color: TABLE_THEME.pocket });
   const rimMaterial = new MeshBasicMaterial({ color: TABLE_THEME.pocketRim });
   for (const pocket of table.pockets) {
     const hole = new Mesh(
-      new CircleGeometry(pocket.radius * 1.04, 40).rotateX(-Math.PI / 2),
+      new CircleGeometry(pocket.radius * 1.04, seg).rotateX(-Math.PI / 2),
       pocketMaterial,
     );
     hole.position.set(pocket.center.x, 0.0008, pocket.center.z);
     const rim = new Mesh(
-      new RingGeometry(pocket.radius * 1.04, pocket.radius * 1.16, 40).rotateX(-Math.PI / 2),
+      new RingGeometry(pocket.radius * 1.04, pocket.radius * 1.16, seg).rotateX(-Math.PI / 2),
       rimMaterial,
     );
     rim.position.set(pocket.center.x, 0.0009, pocket.center.z);
@@ -285,10 +247,17 @@ function buildTable(
   // Cushions (with jaws cut at each pocket) and a glowing strip along their nose.
   const cushionMaterial = surfaceMaterial(quality, { color: TABLE_THEME.cushion, roughness: 1 });
   const neonMaterial = new MeshBasicMaterial({ color: TABLE_THEME.neon });
+  const glowMaterial = quality.glow
+    ? new MeshBasicMaterial({
+        color: TABLE_THEME.neon,
+        transparent: true,
+        opacity: 0.22,
+        blending: AdditiveBlending,
+        depthWrite: false,
+      })
+    : null;
   for (const segment of cushionSegments(table, cw)) {
     const cushion = new Mesh(prism(segment.outline, 0, ch), cushionMaterial);
-    cushion.castShadow = quality.shadows !== 'blob';
-    cushion.receiveShadow = true;
     group.add(cushion);
     const [a, b] = segment.nose;
     const length = Math.hypot(b.x - a.x, b.z - a.z);
@@ -300,11 +269,23 @@ function buildTable(
     );
     neon.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x);
     group.add(neon);
+    if (glowMaterial) {
+      // Soft halo on the felt side of the luminous edge (high quality only).
+      const glow = new Mesh(new PlaneGeometry(length, 0.03).rotateX(-Math.PI / 2), glowMaterial);
+      glow.position.set(
+        (a.x + b.x) / 2 - segment.outward.x * 0.012,
+        ch + 0.002,
+        (a.z + b.z) / 2 - segment.outward.z * 0.012,
+      );
+      glow.rotation.y = neon.rotation.y;
+      glow.renderOrder = 2;
+      group.add(glow);
+    }
   }
 
   // Rails: four boxes around the cushions.
   const railMaterial = surfaceMaterial(quality, { color: TABLE_THEME.rail, roughness: 0.45 });
-  const railHeight = ch + bodyDepth;
+  const railHeight = ch;
   const outerW = W + 2 * cw + 2 * rw;
   const innerH = H + 2 * cw;
   const longRail = new BoxGeometry(outerW, railHeight, rw);
@@ -314,10 +295,7 @@ function buildTable(
     long.position.set(0, ch - railHeight / 2, side * (H / 2 + cw + rw / 2));
     const short = new Mesh(shortRail, railMaterial);
     short.position.set(side * (W / 2 + cw + rw / 2), ch - railHeight / 2, 0);
-    for (const rail of [long, short]) {
-      rail.receiveShadow = true;
-      group.add(rail);
-    }
+    group.add(long, short);
   }
   for (const filler of cornerFillers(table, cw)) {
     group.add(new Mesh(prism(filler, 0, ch), railMaterial));
@@ -470,7 +448,7 @@ function prism(outline: { x: number; z: number }[], y0: number, y1: number): Buf
   return geometry;
 }
 
-// -------------------------------------------------------------------- textures and lamp
+// -------------------------------------------------------------------- textures
 
 function feltTexture(size: number): CanvasTexture {
   const canvas = createCanvas(size * 2, size);
@@ -509,22 +487,4 @@ function blobTexture(): CanvasTexture {
   // Used as alpha through the colour: white = opaque, black material colour on top.
   const texture = new CanvasTexture(canvas);
   return texture;
-}
-
-function buildLamp(): Group {
-  const lamp = new Group();
-  lamp.name = 'lamp';
-  const shade = new Mesh(
-    new BoxGeometry(1.1, 0.07, 0.26),
-    new MeshLambertMaterial({ color: TABLE_THEME.rail }),
-  );
-  const glow = new Mesh(
-    new PlaneGeometry(1.0, 0.2).rotateX(Math.PI / 2),
-    new MeshBasicMaterial({ color: TABLE_THEME.lamp, side: DoubleSide }),
-  );
-  glow.position.y = -0.036;
-  lamp.add(shade, glow);
-  lamp.position.y = TABLE_SIZES.lampHeight;
-  lamp.traverse((node) => node.layers.set(LAYER_3D_ONLY));
-  return lamp;
 }

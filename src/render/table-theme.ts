@@ -3,7 +3,7 @@
  * (the playing area itself comes from physics: `TableGeometry`).
  *
  * Arcade style with a nod to Balatro: vivid felt with a soft vignette, dark rails with a
- * glowing edge, warm overhead lamp.
+ * glowing edge, warm key light from the top-left. Top view (2D) only.
  */
 import type { BallId } from '@shared';
 
@@ -34,10 +34,6 @@ export const TABLE_SIZES = {
   cushionHeight: 0.04,
   /** Width of the wooden rail around the cushions. */
   railWidth: 0.13,
-  /** How far the table body goes down under the felt. */
-  bodyDepth: 0.16,
-  /** Height of the overhead lamp. */
-  lampHeight: 1.6,
 } as const;
 
 /** Standard pool colours. 9..15 use the colour of (id - 8) on a white ball with a band. */

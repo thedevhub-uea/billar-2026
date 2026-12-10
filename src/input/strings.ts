@@ -3,7 +3,7 @@
  * TODO(group 6): move them to the localization system when it exists.
  */
 export const SHOT_TEXTS = {
-  hint: 'Mantén click para cargar, suelta para tirar · Click derecho: efecto · V: cambiar vista',
+  hint: 'Mantén click para cargar, suelta para tirar · Click derecho: efecto',
   hintPlacing: 'Bola en mano: mueve el ratón y haz click para colocar la blanca',
   hintFine: 'Shift: apuntar con precisión',
   power: 'Fuerza',
@@ -17,7 +17,5 @@ export const SHOT_TEXTS = {
     left: 'Lateral izquierdo',
     right: 'Lateral derecho',
   },
-  view2d: 'Vista 2D',
-  view3d: 'Vista 3D',
   canvasLabel: 'Mesa de billar',
 } as const;

@@ -2,20 +2,16 @@
  * BallLabels: the number of every ball, always readable.
  *
  * A disc with the number (white disc, black bold number, ring in the ball colour) that
- * always faces the camera, is drawn on top of everything and keeps the same size on
- * screen in 2D and 3D, even while the ball rolls.
- * - 2D (top view): centred on the ball, like the white circle of a real ball.
- * - 3D: floating just above the ball.
+ * never rotates with the ball, is drawn on top of everything and is centred on the ball,
+ * like the white circle of a real ball seen from above. Its size on screen follows the
+ * ball but never drops below a readable minimum, so it is legible on small screens too.
  * It can be switched off from the settings (`setVisible`).
  */
-import type {
-  Vector3} from 'three';
 import {
   CanvasTexture,
   SRGBColorSpace,
   Sprite,
   SpriteMaterial,
-  type Camera,
   type Object3D,
   type Texture,
 } from 'three';
@@ -25,12 +21,17 @@ import type { TableFrame } from './contracts';
 import { ballColor, isStripe } from './table-theme';
 
 export interface LabelSizing {
-  /** World units per screen pixel at a world position (depends on the active camera). */
-  worldPerPixel(position: Vector3, camera: Camera): number;
-  is2D: boolean;
+  /** World units per screen pixel with the current camera zoom. */
+  worldPerPixel: number;
 }
 
-const LABEL_PX = { top: 17, perspective: 21 } as const;
+/** On-screen diameter of a label: a share of the ball, within readable limits (CSS px). */
+export const LABEL_PX = { min: 16, max: 30, ofBall: 0.66 } as const;
+
+/** Label diameter in pixels for a ball that measures `ballPx` pixels across. */
+export function labelPixels(ballPx: number): number {
+  return Math.min(Math.max(ballPx * LABEL_PX.ofBall, LABEL_PX.min), LABEL_PX.max);
+}
 
 export class BallLabels {
   readonly group: Object3D;
@@ -72,10 +73,11 @@ export class BallLabels {
     return this.enabled;
   }
 
-  update(frame: TableFrame, camera: Camera, sizing: LabelSizing): void {
+  update(frame: TableFrame, sizing: LabelSizing): void {
     if (!this.enabled) return;
     const r = this.radius;
-    const px = sizing.is2D ? LABEL_PX.top : LABEL_PX.perspective;
+    const unit = sizing.worldPerPixel;
+    const size = unit * labelPixels((2 * r) / unit);
     const seen = new Set<BallId>();
     for (const pose of frame.balls) {
       const sprite = this.sprites.get(pose.id);
@@ -83,17 +85,8 @@ export class BallLabels {
       seen.add(pose.id);
       sprite.visible = !pose.potted;
       if (pose.potted) continue;
-      if (sizing.is2D) {
-        sprite.position.set(pose.x, 2 * r + 0.002, pose.z);
-      } else {
-        sprite.position.set(pose.x, r * 2, pose.z);
-      }
-      const unit = sizing.worldPerPixel(sprite.position, camera);
-      sprite.scale.setScalar(unit * px);
-      if (!sizing.is2D) {
-        // Lift it by its own half size plus a gap so it sits above the ball on screen.
-        sprite.position.y = r * 2 + unit * (px * 0.5 + 3);
-      }
+      sprite.position.set(pose.x, 2 * r + 0.002, pose.z);
+      sprite.scale.setScalar(size);
     }
     for (const [id, sprite] of this.sprites) if (!seen.has(id)) sprite.visible = false;
   }

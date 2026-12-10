@@ -4,15 +4,15 @@
  * It never applies forces. It reports decisions through callbacks (wired to the engine by
  * GameView): charge started, charge cancelled, shot released, cue ball placed.
  *
- * - Aim: ray from the mouse onto the table plane; direction = cue ball → that point.
- *   Same code in 2D and 3D. Shift = fine aim (turns much slower).
+ * - Aim: mouse position converted to table coordinates; direction = cue ball → that point.
+ *   Shift = fine aim (turns much slower).
  * - Hold left button = charge (smooth curve, capped), release = shoot.
  *   Esc or right button while charging = cancel.
  * - Right click (not charging) = spin picker. The browser context menu is blocked.
  * - Input is ignored while balls move or when it is not the player's turn.
  * - Ball in hand (`placing`): the cue ball follows the mouse; click to place it.
  */
-import { Plane, Raycaster, Vector2, Vector3, type Object3D } from 'three';
+import type { Object3D } from 'three';
 import type { ShotInput, Vec2 } from '@shared';
 import type { CameraController } from '../cameras/camera-controller';
 import type { GameView } from '../render/contracts';
@@ -65,11 +65,6 @@ export class ShotInputController {
   private pointer: Vec2 | null = null;
   private placePos: Vec2 | null = null;
   private hasAimed = false;
-  private readonly raycaster = new Raycaster();
-  private readonly ndc = new Vector2();
-  private readonly plane = new Plane(new Vector3(0, 1, 0), 0);
-  private readonly hit = new Vector3();
-  private readonly projected = new Vector3();
 
   constructor(
     private readonly deps: ShotInputDeps,
@@ -86,7 +81,6 @@ export class ShotInputController {
     listen(window, 'keydown', (e: KeyboardEvent) => this.onKey(e, true));
     listen(window, 'keyup', (e: KeyboardEvent) => this.onKey(e, false));
     listen(window, 'blur', () => this.cancel());
-    listen(canvas, 'wheel', (e: WheelEvent) => this.onWheel(e), { passive: false });
   }
 
   get aimAngle(): number {
@@ -176,7 +170,6 @@ export class ShotInputController {
     this.aim = nextAimAngle(this.aim, raw, this.lastRaw ?? raw, this.fine && this.hasAimed);
     this.lastRaw = raw;
     this.hasAimed = true;
-    this.deps.cameras.setAim(this.aim);
   }
 
   private onPointerDown(event: PointerEvent): void {
@@ -201,7 +194,6 @@ export class ShotInputController {
     this.charging = true;
     this.held = 0;
     this.power = powerFromHold(0);
-    this.deps.cameras.setAim(this.aim);
     this.callbacks.onChargeStart();
   }
 
@@ -225,14 +217,6 @@ export class ShotInputController {
       if (this.charging) this.cancel();
       else this.overlays.closeSpin();
     }
-    const orbit = { KeyQ: -1, ArrowLeft: -1, KeyE: 1, ArrowRight: 1 }[event.code];
-    if (orbit !== undefined) this.deps.cameras.setOrbitInput(down ? orbit : 0);
-  }
-
-  private onWheel(event: WheelEvent): void {
-    if (this.deps.cameras.is2D) return;
-    event.preventDefault();
-    this.deps.cameras.zoomBy(Math.sign(event.deltaY));
   }
 
   private cancel(): void {
@@ -248,29 +232,23 @@ export class ShotInputController {
   private pickTable(event: { clientX: number; clientY: number }): Vec2 | null {
     const rect = this.deps.canvas.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return null;
-    this.ndc.set(
-      ((event.clientX - rect.left) / rect.width) * 2 - 1,
-      -((event.clientY - rect.top) / rect.height) * 2 + 1,
+    return this.deps.cameras.screenToTable(
+      event.clientX - rect.left,
+      event.clientY - rect.top,
+      rect.width,
+      rect.height,
     );
-    this.raycaster.setFromCamera(this.ndc, this.deps.cameras.active);
-    // Plane at the height of the ball centres, so the aim passes through them.
-    this.plane.constant = -this.deps.ballRadius();
-    const point = this.raycaster.ray.intersectPlane(this.plane, this.hit);
-    return point ? { x: point.x, z: point.z } : null;
   }
 
   private placePowerBar(x: number, z: number): void {
     // Anchor next to the cue: a bit behind the cue ball along the cue.
     const back = 0.18 + this.power * 0.12;
-    this.projected.set(
-      x - Math.cos(this.aim) * back,
-      this.deps.ballRadius(),
-      z - Math.sin(this.aim) * back,
-    );
-    this.projected.project(this.deps.cameras.active);
     const rect = this.deps.canvas.getBoundingClientRect();
-    const sx = ((this.projected.x + 1) / 2) * rect.width;
-    const sy = ((1 - this.projected.y) / 2) * rect.height;
+    const { x: sx, y: sy } = this.deps.cameras.tableToScreen(
+      { x: x - Math.cos(this.aim) * back, z: z - Math.sin(this.aim) * back },
+      rect.width,
+      rect.height,
+    );
     this.overlays.showPower(
       Math.min(Math.max(sx + 34, 20), rect.width - 20),
       Math.min(Math.max(sy - 16, 140), rect.height - 10),

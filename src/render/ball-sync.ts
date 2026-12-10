@@ -31,7 +31,14 @@ const spin = new Quaternion();
 export class BallSync {
   private readonly tracked = new Map<BallId, Tracked>();
 
-  constructor(private readonly radius: number) {}
+  /**
+   * @param shadowOffset where the shadow sits relative to the ball, on the table plane
+   *   (away from the light, so the balls look lifted off the felt).
+   */
+  constructor(
+    private readonly radius: number,
+    private readonly shadowOffset: { x: number; z: number } = { x: 0, z: 0 },
+  ) {}
 
   register(id: BallId, ball: Object3D, shadow?: Object3D): void {
     const entry: Tracked = { ball, lastX: 0, lastZ: 0, known: false, sinking: -1 };
@@ -84,7 +91,11 @@ export class BallSync {
       ball.position.set(pose.x, r, pose.z);
       if (shadow) {
         shadow.visible = true;
-        shadow.position.set(pose.x, shadow.position.y, pose.z);
+        shadow.position.set(
+          pose.x + this.shadowOffset.x,
+          shadow.position.y,
+          pose.z + this.shadowOffset.z,
+        );
       }
       t.lastX = pose.x;
       t.lastZ = pose.z;

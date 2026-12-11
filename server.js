@@ -20,9 +20,14 @@ if (process.env.NODE_ENV === 'production' || process.env.PORT || !hasVite()) {
     console.error('Missing dist/index.html. Run pnpm build before starting the production server.');
     process.exitCode = 1;
   } else {
+    const base = process.env.PUBLIC_BASE_PATH ?? '/';
     const serve = sirv(fileURLToPath(dist), { etag: true });
     const server = createServer((request, response) => {
       if (request.method === 'GET' || request.method === 'HEAD') {
+        // The reverse proxy may forward the public path or strip its prefix.
+        if (base !== '/' && request.url.startsWith(base)) {
+          request.url = request.url.slice(base.length - 1);
+        }
         serve(request, response);
         return;
       }

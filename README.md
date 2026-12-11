@@ -101,6 +101,8 @@ El servidor de cuentas (Django) es opcional y solo hace falta para probar el ini
 
 Para desplegar el frontend con Node, ejecuta `pnpm install --frozen-lockfile --prod=false` y `pnpm build` durante la compilación. Conserva `dist/` en el entorno de ejecución, instala las dependencias de producción y arranca con `NODE_ENV=production node server.js`. El servidor estático escucha en `PORT` (5173 si no se define). La demo gráfica se ejecuta en desarrollo. Para servir también la API de Django, consulta [la configuración de despliegue](deploy/README.md).
 
+Si la web se publica bajo una subruta, configura `PUBLIC_BASE_PATH` con las dos barras (por ejemplo, `/proyectos/2026-2027/billar/web/`) tanto al compilar como al arrancar.
+
 ### Comandos
 
 | Comando | Qué hace |

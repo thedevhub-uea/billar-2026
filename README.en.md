@@ -81,6 +81,10 @@ Run the game:
 
 Open <http://localhost:5173> for the development panel or <http://localhost:5173/graficos.html> for the playable table demo. You can also start the server with `pnpm dev`.
 
+To deploy the frontend with Node, run `pnpm install --frozen-lockfile --prod=false` and `pnpm build` at build time. Keep `dist/` in the runtime environment, install the production dependencies, and start with `NODE_ENV=production node server.js`. The static server listens on `PORT` (5173 by default). The graphics demo runs in development. To serve the Django API as well, see the [deployment configuration](deploy/README.md).
+
+For deployments under a URL subpath, set `PUBLIC_BASE_PATH` with leading and trailing slashes (for example, `/proyectos/2026-2027/billar/web/`) at build time and at startup.
+
 ## 🧪 Running the Tests
 
     pnpm test

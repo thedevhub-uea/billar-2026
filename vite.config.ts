@@ -1,9 +1,11 @@
 /// <reference types="vitest/config" />
+import process from 'node:process';
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  base: process.env.PUBLIC_BASE_PATH ?? '/',
   resolve: {
     alias: {
       '@shared': fileURLToPath(new URL('./shared', import.meta.url)),
@@ -25,7 +27,7 @@ export default defineConfig({
         short_name: 'Pocket Chaos',
         description: 'Billar arcade con progresión roguelike',
         lang: 'es',
-        start_url: '/',
+        start_url: './',
         display: 'standalone',
         orientation: 'landscape',
         background_color: '#0b1a12',
@@ -45,7 +47,7 @@ export default defineConfig({
         // Everything needed to play is precached so the game works offline (RNF-11).
         globPatterns: ['**/*.{js,css,html,svg,png,ogg,mp3,woff2,glb,ktx2}'],
         // The account API must never be served from cache.
-        navigateFallbackDenylist: [/^\/api\//, /^\/admin\//],
+        navigateFallbackDenylist: [/\/(?:api|admin)\//],
       },
     }),
   ],

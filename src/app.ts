@@ -30,7 +30,7 @@ export async function createApp(ports: EnginePorts = createMockPorts()): Promise
   const store = createBrowserStore();
   const saves = new SaveManager({ store });
   const engine = new GameEngine({ ports });
-  const api = new ApiClient();
+  const api = new ApiClient(`${import.meta.env.BASE_URL}api/v1`);
   const sync = new SyncService(api, saves, store);
 
   // 1. Load the local save and continue the game if there was one.

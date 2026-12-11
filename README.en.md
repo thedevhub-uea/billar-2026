@@ -77,7 +77,9 @@ Install dependencies:
 
 Run the game:
 
-    pnpm dev
+    node server.js
+
+Open <http://localhost:5173> for the development panel or <http://localhost:5173/graficos.html> for the playable table demo. You can also start the server with `pnpm dev`.
 
 ## 🧪 Running the Tests
 

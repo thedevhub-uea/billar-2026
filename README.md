@@ -93,9 +93,9 @@ Cómo se conecta cada grupo con el motor: [docs/motor-y-guardado.md](docs/motor-
 
 3. Arranca el juego:
 
-        pnpm dev
+        node server.js
 
-   Abre <http://localhost:5173>. De momento verás el panel de desarrollo con datos de prueba.
+   Abre <http://localhost:5173> para ver el panel de desarrollo o <http://localhost:5173/graficos.html> para probar la mesa. Usa la URL que aparece en la terminal si el puerto cambia.
 
 El servidor de cuentas (Django) es opcional y solo hace falta para probar el inicio de sesión: [backend/README.md](backend/README.md).
 
@@ -103,7 +103,7 @@ El servidor de cuentas (Django) es opcional y solo hace falta para probar el ini
 
 | Comando | Qué hace |
 |---|---|
-| `pnpm dev` | Arranca el juego en modo desarrollo |
+| `node server.js` o `pnpm dev` | Arranca el juego en modo desarrollo |
 | `pnpm test` | Ejecuta los tests una vez (`pnpm test:watch` los repite al guardar) |
 | `pnpm coverage` | Tests con informe de cobertura en `coverage/` |
 | `pnpm lint` | Revisa el estilo (`pnpm lint:fix` arregla lo que puede) |

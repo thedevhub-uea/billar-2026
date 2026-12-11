@@ -1,0 +1,31 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #0d0a1a;
+  color: #f4f1ff;
+  font-family: system-ui, sans-serif;
+  overflow: hidden;
+}
+
+#graficos-demo {
+  position: fixed;
+  inset: 0;
+}
+
+.demo-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.demo-help {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  padding: 4px 10px;
+  font-size: 13px;
+  color: #cfc8ef;
+  background: rgba(13, 10, 26, 0.7);
+  border-radius: 6px;
+  pointer-events: none;
+}

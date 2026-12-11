@@ -99,6 +99,8 @@ Cómo se conecta cada grupo con el motor: [docs/motor-y-guardado.md](docs/motor-
 
 El servidor de cuentas (Django) es opcional y solo hace falta para probar el inicio de sesión: [backend/README.md](backend/README.md).
 
+Para desplegar el frontend con Node, ejecuta `pnpm install --frozen-lockfile --prod=false` y `pnpm build` durante la compilación. Conserva `dist/` en el entorno de ejecución, instala las dependencias de producción y arranca con `NODE_ENV=production node server.js`. El servidor estático escucha en `PORT` (5173 si no se define). La demo gráfica se ejecuta en desarrollo. Para servir también la API de Django, consulta [la configuración de despliegue](deploy/README.md).
+
 ### Comandos
 
 | Comando | Qué hace |

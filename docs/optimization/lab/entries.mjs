@@ -1,0 +1,195 @@
+import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
+import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { join, resolve, sep } from 'node:path';
+import { tmpdir, cpus } from 'node:os';
+import process from 'node:process';
+
+const { chromium } = createRequire(import.meta.url)(
+  process.env.PW_CORE || join(tmpdir(), 'pocket-audit-tools/node_modules/playwright-core'),
+);
+const channel = process.argv[2] || 'chrome',
+  browser = await chromium.launch({ channel });
+const root = resolve('dist'),
+  site = 'http://127.0.0.1/';
+const data = {
+  channel,
+  version: browser.version(),
+  commit: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+  cpu: cpus()[0].model,
+  viewport: { width: 1920, height: 1080 },
+  headless: true,
+  errors: [],
+};
+const dir = resolve('docs/optimization/evidence');
+mkdirSync(dir, { recursive: true });
+try {
+  const page = await browser.newPage({ viewport: data.viewport, serviceWorkers: 'block' });
+  page.setDefaultTimeout(15000);
+  await page.route('**/*', async (route) => {
+    const url = new URL(route.request().url()),
+      path = resolve(root, url.pathname.slice(1) || 'index.html');
+    if (!path.startsWith(root + sep) || !existsSync(path))
+      return route.fulfill({ status: 404, body: '' });
+    await route.fulfill({ path });
+  });
+  page.on('pageerror', (e) => data.errors.push(e.message.slice(0, 200)));
+  const dimensions = () =>
+    page.evaluate(() => {
+      const c = document.querySelector('canvas'),
+        g = c.getContext('webgl2');
+      return [c.clientWidth, c.clientHeight, c.width, c.height, g.isContextLost()];
+    });
+  const sequence = (n) =>
+    page.evaluate(async (n) => {
+      const c = document.querySelector('canvas');
+      const t = [],
+        sizes = [];
+      for (let i = 0; i < n; i++) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        t.push(performance.now());
+        const size = [c.clientWidth, c.clientHeight, c.width, c.height].join('x');
+        if (!sizes.length || sizes.at(-1)[1] !== size) sizes.push([i, size]);
+      }
+      const a = t
+        .slice(1)
+        .map((v, i) => v - t[i])
+        .sort((a, b) => a - b);
+      return {
+        n,
+        sizes,
+        span: t.at(-1) - t[0],
+        interval: [0.5, 0.95, 0.99].map((p) => a[Math.ceil(a.length * p) - 1]),
+      };
+    }, n);
+  const phase = () =>
+    page
+      .locator('#state')
+      .innerText()
+      .then((x) => x.split('\n').slice(0, 4));
+  const click = (name) => page.getByRole('button', { name, exact: true }).click();
+  async function loss() {
+    const a = await page.evaluate(async () => {
+      const c = document.querySelector('canvas'),
+        g = c.getContext('webgl2'),
+        ext = g.getExtension('WEBGL_lose_context');
+      if (!ext) return false;
+      window.testLoss = ext;
+      return new Promise((resolve) => {
+        c.addEventListener('webglcontextlost', () => resolve(true), { once: true });
+        ext.loseContext();
+      });
+    });
+    if (a) {
+      await page.waitForTimeout(250);
+      await page.evaluate(() => window.testLoss.restoreContext());
+    }
+    return a;
+  }
+  await page.goto(site);
+  await page.locator('#table').waitFor({ state: 'attached' });
+  data.menu = await sequence(90);
+  data.adapter = await page.evaluate(() => {
+    const gl = document.querySelector('canvas').getContext('webgl2'),
+      info = gl.getExtension('WEBGL_debug_renderer_info');
+    return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : 'hidden';
+  });
+  await click('New run');
+  await click('Start round');
+  data.aim = await sequence(90);
+  await page.locator('#fibers').check();
+  data.zones = await sequence(90);
+  await page.keyboard.press('F8');
+  data.f8 = !(await page.locator('#fibers').isChecked());
+  const cdp = await page.context().newCDPSession(page),
+    trace = [];
+  cdp.on('Tracing.dataCollected', (e) => {
+    for (const t of e.value)
+      if (
+        t.ph === 'X' &&
+        [
+          'MinorGC',
+          'MajorGC',
+          'EventDispatch',
+          'FireAnimationFrame',
+          'UpdateLayoutTree',
+          'Layout',
+        ].includes(t.name) &&
+        t.dur
+      )
+        trace.push([t.name, t.ts, t.dur, t.args?.data?.type ?? '']);
+  });
+  await cdp.send('Tracing.start', {
+    categories: 'devtools.timeline,v8',
+    transferMode: 'ReportEvents',
+  });
+  data.shotCallMs = await page
+    .getByRole('button', { name: 'Shoot', exact: true })
+    .evaluate((el) => {
+      const t = performance.now();
+      el.click();
+      return performance.now() - t;
+    });
+  data.playback = await sequence(180);
+  await click('Skip');
+  data.skipped = await phase();
+  const stopped = new Promise((resolve) => cdp.once('Tracing.tracingComplete', resolve));
+  await cdp.send('Tracing.end');
+  await stopped;
+  const start = Math.min(...trace.map((x) => x[1]));
+  data.trace = trace
+    .filter((x) => x[2] >= 1000 || x[0].includes('GC'))
+    .map(([name, t, d, type]) => [name, t - start, d, type]);
+  data.lost = await loss();
+  await page.waitForTimeout(900);
+  data.restored = await dimensions();
+  data.state = await phase();
+  await page.reload();
+  await page.locator('#state').waitFor();
+  data.reload = await phase();
+  await page.goto(site + 'sandbox.html?test=1');
+  await page.waitForFunction(() => window.app?.meter?.frames > 0);
+  data.sandbox = await sequence(90);
+  data.default = await page.evaluate(() => [
+    window.config.profile,
+    window.textile.preset,
+    window.w.live.length,
+    window.view.fibers.stats.drawn,
+  ]);
+  data.pause = await page.evaluate(async () => {
+    const app = window.app;
+    if (!window.config.paused) app.pause();
+    const t = app.w.time;
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const paused = app.w.time;
+    app.pause(true);
+    const step = app.w.time;
+    app.pause();
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    return [t, paused, step, app.w.time];
+  });
+  await page.keyboard.press('F8');
+  data.safe = await page.evaluate(() => window.textile.mode);
+  await page.evaluate(() => {
+    window.app.load(9);
+    window.app.shoot();
+  });
+  await page.waitForTimeout(500);
+  data.beforeLoss = await page.evaluate(() => window.w.time);
+  const nav = page.waitForEvent('load', { timeout: 10000 }).then(
+    () => true,
+    () => false,
+  );
+  data.sandboxLoss = await loss();
+  data.reloaded = await nav;
+  data.afterLoss = await page.evaluate(() => [
+    window.config?.profile,
+    window.textile?.preset,
+    window.w?.time,
+    !!window.w?.stroke,
+  ]);
+  data.canvas = await dimensions();
+} finally {
+  writeFileSync(join(dir, channel + '-entries.json'), JSON.stringify(data, null, 2) + '\n');
+  await browser.close();
+}

@@ -1,0 +1,398 @@
+{
+  "channel": "chrome",
+  "suite": "history",
+  "width": 1280,
+  "height": 800,
+  "reps": 1,
+  "frames": 1,
+  "warm": 12,
+  "commit": "9412be008959870ce24d5ed6cbade7ae259dc59f",
+  "node": "v24.14.0",
+  "os": "win32 10.0.26340",
+  "cpu": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+  "ramBytes": 34222280704,
+  "headless": true,
+  "version": "159.0.8154.58",
+  "list": [
+    "full",
+    "full",
+    "full"
+  ],
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Ti (0x00002489) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "versionGL": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "dpr": 1,
+  "three": "187",
+  "extensions": [
+    "EXT_clip_control",
+    "EXT_color_buffer_float",
+    "EXT_color_buffer_half_float",
+    "EXT_conservative_depth",
+    "EXT_depth_clamp",
+    "EXT_disjoint_timer_query_webgl2",
+    "EXT_float_blend",
+    "EXT_polygon_offset_clamp",
+    "EXT_render_snorm",
+    "EXT_texture_compression_bptc",
+    "EXT_texture_compression_rgtc",
+    "EXT_texture_filter_anisotropic",
+    "EXT_texture_mirror_clamp_to_edge",
+    "EXT_texture_norm16",
+    "KHR_parallel_shader_compile",
+    "NV_shader_noperspective_interpolation",
+    "OES_draw_buffers_indexed",
+    "OES_sample_variables",
+    "OES_shader_multisample_interpolation",
+    "OES_texture_float_linear",
+    "OVR_multiview2",
+    "WEBGL_blend_func_extended",
+    "WEBGL_clip_cull_distance",
+    "WEBGL_compressed_texture_s3tc",
+    "WEBGL_compressed_texture_s3tc_srgb",
+    "WEBGL_debug_renderer_info",
+    "WEBGL_debug_shaders",
+    "WEBGL_lose_context",
+    "WEBGL_multi_draw",
+    "WEBGL_polygon_mode",
+    "WEBGL_provoking_vertex",
+    "WEBGL_shader_pixel_local_storage",
+    "WEBGL_stencil_texturing"
+  ],
+  "timer": true,
+  "limits": {
+    "texture": 16384,
+    "vertexTextures": 16,
+    "samples": [
+      8,
+      4,
+      2,
+      1
+    ],
+    "points": [
+      1,
+      1024
+    ]
+  },
+  "playingArea": 3.2184932401044786,
+  "clothTiles": 19980,
+  "boundaryTiles": 52,
+  "cases": [
+    {
+      "id": "full",
+      "profile": "Custom",
+      "setupMs": 1.599999999627471,
+      "submittedMs": 9328.300000000745,
+      "drainMs": 9334.60000000149,
+      "cpu": 346.10000002384186,
+      "chunks": 1271,
+      "polls": 58,
+      "trace": [
+        [
+          100,
+          1090.1,
+          116666600
+        ],
+        [
+          200,
+          1784.5,
+          233333200
+        ],
+        [
+          300,
+          2506.9,
+          349999800
+        ],
+        [
+          400,
+          3251,
+          466666400
+        ],
+        [
+          500,
+          3951.7,
+          583333000
+        ],
+        [
+          600,
+          4653.8,
+          699999600
+        ],
+        [
+          700,
+          5347.4,
+          816666200
+        ],
+        [
+          800,
+          6049.3,
+          933332800
+        ],
+        [
+          900,
+          6750.4,
+          1049999400
+        ],
+        [
+          1000,
+          7445.7,
+          1166666000
+        ],
+        [
+          1100,
+          8139.9,
+          1283332600
+        ],
+        [
+          1200,
+          8834.5,
+          1399999200
+        ]
+      ],
+      "gpuTotal": 8506.195295999994,
+      "queries": 1271,
+      "invalid": 0,
+      "stats": {
+        "represented": 1482384097,
+        "expected": 1480506859.8787231,
+        "submitted": 1482384097,
+        "drawn": 1482384097,
+        "tiles": 19980,
+        "visibleTiles": 19980,
+        "area": 3.2184932401044786,
+        "coverage": 100,
+        "density": 459.99999050197255,
+        "hot": 228,
+        "contact": 16,
+        "high": 19980,
+        "relativeSpeed": 6.938893903907228e-18,
+        "planMs": 16.199999999254942,
+        "uploadMs": 2.300000000745058,
+        "draws": 1278
+      },
+      "info": {
+        "frame": 1350,
+        "calls": 1364,
+        "triangles": 14825065740,
+        "points": 0,
+        "lines": 0
+      },
+      "target": [
+        1280,
+        800,
+        4
+      ],
+      "error": 0
+    },
+    {
+      "id": "full",
+      "profile": "Custom",
+      "setupMs": 0.7999999988824129,
+      "submittedMs": 8973.299999998882,
+      "drainMs": 8980.099999999627,
+      "cpu": 232.79999997653067,
+      "chunks": 1271,
+      "polls": 14,
+      "trace": [
+        [
+          100,
+          784.9,
+          116666600
+        ],
+        [
+          200,
+          1479.7,
+          233333200
+        ],
+        [
+          300,
+          2173.9,
+          349999800
+        ],
+        [
+          400,
+          2868.4,
+          466666400
+        ],
+        [
+          500,
+          3563,
+          583333000
+        ],
+        [
+          600,
+          4278.8,
+          699999600
+        ],
+        [
+          700,
+          4986.9,
+          816666200
+        ],
+        [
+          800,
+          5695.1,
+          933332800
+        ],
+        [
+          900,
+          6389.6,
+          1049999400
+        ],
+        [
+          1000,
+          7084.7,
+          1166666000
+        ],
+        [
+          1100,
+          7778.8,
+          1283332600
+        ],
+        [
+          1200,
+          8473.4,
+          1399999200
+        ]
+      ],
+      "gpuTotal": 8483.948480000003,
+      "queries": 1271,
+      "invalid": 0,
+      "stats": {
+        "represented": 1482384097,
+        "expected": 1480506859.8787231,
+        "submitted": 1482384097,
+        "drawn": 1482384097,
+        "tiles": 19980,
+        "visibleTiles": 19980,
+        "area": 3.2184932401044786,
+        "coverage": 100,
+        "density": 459.99999050197255,
+        "hot": 228,
+        "contact": 16,
+        "high": 19980,
+        "relativeSpeed": 6.938893903907228e-18,
+        "planMs": 1.200000001117587,
+        "uploadMs": 1.099999999627471,
+        "draws": 1278
+      },
+      "info": {
+        "frame": 2646,
+        "calls": 1364,
+        "triangles": 14825065740,
+        "points": 0,
+        "lines": 0
+      },
+      "target": [
+        1280,
+        800,
+        4
+      ],
+      "error": 0
+    },
+    {
+      "id": "full",
+      "profile": "Custom",
+      "setupMs": 0.599999999627471,
+      "submittedMs": 8966.599999999627,
+      "drainMs": 8973.300000000745,
+      "cpu": 231.30000000819564,
+      "chunks": 1271,
+      "polls": 14,
+      "trace": [
+        [
+          100,
+          799,
+          116666600
+        ],
+        [
+          200,
+          1493.3,
+          233333200
+        ],
+        [
+          300,
+          2195.1,
+          349999800
+        ],
+        [
+          400,
+          2904,
+          466666400
+        ],
+        [
+          500,
+          3598.3,
+          583333000
+        ],
+        [
+          600,
+          4292.2,
+          699999600
+        ],
+        [
+          700,
+          4986.9,
+          816666200
+        ],
+        [
+          800,
+          5681.3,
+          933332800
+        ],
+        [
+          900,
+          6375.8,
+          1049999400
+        ],
+        [
+          1000,
+          7070.5,
+          1166666000
+        ],
+        [
+          1100,
+          7765,
+          1283332600
+        ],
+        [
+          1200,
+          8459.4,
+          1399999200
+        ]
+      ],
+      "gpuTotal": 8468.021504000004,
+      "queries": 1271,
+      "invalid": 0,
+      "stats": {
+        "represented": 1482384097,
+        "expected": 1480506859.8787231,
+        "submitted": 1482384097,
+        "drawn": 1482384097,
+        "tiles": 19980,
+        "visibleTiles": 19980,
+        "area": 3.2184932401044786,
+        "coverage": 100,
+        "density": 459.99999050197255,
+        "hot": 228,
+        "contact": 16,
+        "high": 19980,
+        "relativeSpeed": 6.938893903907228e-18,
+        "planMs": 1.299999998882413,
+        "uploadMs": 2.300000000745058,
+        "draws": 1278
+      },
+      "info": {
+        "frame": 3942,
+        "calls": 1364,
+        "triangles": 14825065740,
+        "points": 0,
+        "lines": 0
+      },
+      "target": [
+        1280,
+        800,
+        4
+      ],
+      "error": 0
+    }
+  ]
+}

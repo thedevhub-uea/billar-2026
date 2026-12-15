@@ -1,0 +1,1224 @@
+{
+  "channel": "chrome",
+  "suite": "soak",
+  "width": 1920,
+  "height": 1080,
+  "reps": 60,
+  "frames": 480,
+  "warm": 80,
+  "commit": "9412be008959870ce24d5ed6cbade7ae259dc59f",
+  "node": "v24.14.0",
+  "os": "win32 10.0.26340",
+  "cpu": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+  "ramBytes": 34222280704,
+  "headless": true,
+  "version": "159.0.8154.58",
+  "list": [
+    "soak"
+  ],
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Ti (0x00002489) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "versionGL": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "dpr": 1,
+  "three": "187",
+  "extensions": [
+    "EXT_clip_control",
+    "EXT_color_buffer_float",
+    "EXT_color_buffer_half_float",
+    "EXT_conservative_depth",
+    "EXT_depth_clamp",
+    "EXT_disjoint_timer_query_webgl2",
+    "EXT_float_blend",
+    "EXT_polygon_offset_clamp",
+    "EXT_render_snorm",
+    "EXT_texture_compression_bptc",
+    "EXT_texture_compression_rgtc",
+    "EXT_texture_filter_anisotropic",
+    "EXT_texture_mirror_clamp_to_edge",
+    "EXT_texture_norm16",
+    "KHR_parallel_shader_compile",
+    "NV_shader_noperspective_interpolation",
+    "OES_draw_buffers_indexed",
+    "OES_sample_variables",
+    "OES_shader_multisample_interpolation",
+    "OES_texture_float_linear",
+    "OVR_multiview2",
+    "WEBGL_blend_func_extended",
+    "WEBGL_clip_cull_distance",
+    "WEBGL_compressed_texture_s3tc",
+    "WEBGL_compressed_texture_s3tc_srgb",
+    "WEBGL_debug_renderer_info",
+    "WEBGL_debug_shaders",
+    "WEBGL_lose_context",
+    "WEBGL_multi_draw",
+    "WEBGL_polygon_mode",
+    "WEBGL_provoking_vertex",
+    "WEBGL_shader_pixel_local_storage",
+    "WEBGL_stencil_texturing"
+  ],
+  "timer": true,
+  "limits": {
+    "texture": 16384,
+    "vertexTextures": 16,
+    "samples": [
+      8,
+      4,
+      2,
+      1
+    ],
+    "points": [
+      1,
+      1024
+    ]
+  },
+  "playingArea": 3.2184932401044786,
+  "clothTiles": 19980,
+  "boundaryTiles": 52,
+  "cases": [
+    {
+      "id": "soak",
+      "elapsed": 202833.20000000112,
+      "cycles": [
+        {
+          "ms": 3346.5,
+          "frame": [
+            6.9,
+            7.4,
+            7.6,
+            9.5,
+            480
+          ],
+          "max": 15.4,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 118786484,
+          "error": 0
+        },
+        {
+          "ms": 3339.7,
+          "frame": [
+            6.9,
+            7.4,
+            7.7,
+            9.1,
+            480
+          ],
+          "max": 15.2,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 117638048,
+          "error": 0
+        },
+        {
+          "ms": 3340.1,
+          "frame": [
+            6.9,
+            7.4,
+            7.6,
+            8.1,
+            480
+          ],
+          "max": 22.4,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 129694020,
+          "error": 0
+        },
+        {
+          "ms": 3333.1,
+          "frame": [
+            6.9,
+            7.3,
+            7.6,
+            8,
+            480
+          ],
+          "max": 14.7,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 128229716,
+          "error": 0
+        },
+        {
+          "ms": 3333.1,
+          "frame": [
+            6.9,
+            7.4,
+            7.7,
+            8.2,
+            480
+          ],
+          "max": 13.9,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 139749584,
+          "error": 0
+        },
+        {
+          "ms": 3347.1,
+          "frame": [
+            6.9,
+            7.6,
+            8,
+            12.2,
+            480
+          ],
+          "max": 15.5,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 137780460,
+          "error": 0
+        },
+        {
+          "ms": 3381.3,
+          "frame": [
+            6.9,
+            7.5,
+            8,
+            12.9,
+            480
+          ],
+          "max": 21.7,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 148992352,
+          "error": 0
+        },
+        {
+          "ms": 3353.9,
+          "frame": [
+            6.9,
+            7.6,
+            7.9,
+            12.2,
+            480
+          ],
+          "max": 14.9,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 147069916,
+          "error": 0
+        },
+        {
+          "ms": 3339.8,
+          "frame": [
+            6.9,
+            7.4,
+            7.7,
+            9.3,
+            480
+          ],
+          "max": 15.8,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 144951104,
+          "error": 0
+        },
+        {
+          "ms": 3346.7,
+          "frame": [
+            6.9,
+            7.4,
+            7.7,
+            11.9,
+            480
+          ],
+          "max": 16.6,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 155576228,
+          "error": 0
+        },
+        {
+          "ms": 3339.8,
+          "frame": [
+            6.9,
+            7.3,
+            7.5,
+            7.9,
+            480
+          ],
+          "max": 21.9,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 152685952,
+          "error": 0
+        },
+        {
+          "ms": 3340.2,
+          "frame": [
+            7,
+            7.3,
+            7.7,
+            8.9,
+            480
+          ],
+          "max": 15.1,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 85059361,
+          "error": 0
+        },
+        {
+          "ms": 3332.9,
+          "frame": [
+            6.9,
+            7.4,
+            7.6,
+            8.3,
+            480
+          ],
+          "max": 14.2,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 95747073,
+          "error": 0
+        },
+        {
+          "ms": 3332.8,
+          "frame": [
+            6.9,
+            7.3,
+            7.6,
+            8,
+            480
+          ],
+          "max": 14.8,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 93478609,
+          "error": 0
+        },
+        {
+          "ms": 3374.7,
+          "frame": [
+            6.9,
+            7.4,
+            7.7,
+            12.9,
+            480
+          ],
+          "max": 21.3,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 85743785,
+          "error": 0
+        },
+        {
+          "ms": 3333.1,
+          "frame": [
+            6.9,
+            7.3,
+            7.6,
+            8.4,
+            480
+          ],
+          "max": 14.8,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 96279625,
+          "error": 0
+        },
+        {
+          "ms": 3332.9,
+          "frame": [
+            6.9,
+            7.3,
+            7.7,
+            8.9,
+            480
+          ],
+          "max": 14,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 93488429,
+          "error": 0
+        },
+        {
+          "ms": 3346.9,
+          "frame": [
+            6.9,
+            7.5,
+            7.8,
+            10,
+            480
+          ],
+          "max": 20.2,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 103883593,
+          "error": 0
+        },
+        {
+          "ms": 3354,
+          "frame": [
+            6.9,
+            7.4,
+            7.6,
+            8.3,
+            480
+          ],
+          "max": 21.2,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 89805021,
+          "error": 0
+        },
+        {
+          "ms": 3332.6,
+          "frame": [
+            6.9,
+            7.3,
+            7.5,
+            8.2,
+            480
+          ],
+          "max": 14.9,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 100495517,
+          "error": 0
+        },
+        {
+          "ms": 3333.4,
+          "frame": [
+            6.9,
+            7.3,
+            7.5,
+            7.9,
+            480
+          ],
+          "max": 15,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 97363561,
+          "error": 0
+        },
+        {
+          "ms": 3332.7,
+          "frame": [
+            6.9,
+            7.3,
+            7.6,
+            7.9,
+            480
+          ],
+          "max": 13.9,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 94410269,
+          "error": 0
+        },
+        {
+          "ms": 3353.6,
+          "frame": [
+            6.9,
+            7.3,
+            7.7,
+            12.3,
+            480
+          ],
+          "max": 22.3,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 91707417,
+          "error": 0
+        },
+        {
+          "ms": 3347,
+          "frame": [
+            6.9,
+            7.3,
+            7.5,
+            7.9,
+            480
+          ],
+          "max": 20.1,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 102293149,
+          "error": 0
+        },
+        {
+          "ms": 3333.1,
+          "frame": [
+            6.9,
+            7.3,
+            7.6,
+            8,
+            480
+          ],
+          "max": 14.2,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 88302213,
+          "error": 0
+        },
+        {
+          "ms": 3333.1,
+          "frame": [
+            7,
+            7.5,
+            7.8,
+            9.4,
+            480
+          ],
+          "max": 14.4,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 99029493,
+          "error": 0
+        },
+        {
+          "ms": 3353.7,
+          "frame": [
+            6.9,
+            7.5,
+            8,
+            10.4,
+            480
+          ],
+          "max": 22.4,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 93164537,
+          "error": 0
+        },
+        {
+          "ms": 3332.8,
+          "frame": [
+            6.9,
+            7.4,
+            7.7,
+            8.4,
+            480
+          ],
+          "max": 14.8,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 103920033,
+          "error": 0
+        },
+        {
+          "ms": 3332.8,
+          "frame": [
+            6.9,
+            7.4,
+            7.6,
+            7.9,
+            480
+          ],
+          "max": 14.2,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 89996761,
+          "error": 0
+        },
+        {
+          "ms": 3332.8,
+          "frame": [
+            6.9,
+            7.3,
+            7.5,
+            7.9,
+            480
+          ],
+          "max": 14.6,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 100569913,
+          "error": 0
+        },
+        {
+          "ms": 3347.3,
+          "frame": [
+            6.9,
+            7.3,
+            7.6,
+            8.5,
+            480
+          ],
+          "max": 22.1,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 89935253,
+          "error": 0
+        },
+        {
+          "ms": 3346.5,
+          "frame": [
+            6.9,
+            7.5,
+            7.8,
+            11.5,
+            480
+          ],
+          "max": 14.9,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 100392505,
+          "error": 0
+        },
+        {
+          "ms": 3332.8,
+          "frame": [
+            6.9,
+            7.3,
+            7.5,
+            7.9,
+            480
+          ],
+          "max": 13.9,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 110993533,
+          "error": 0
+        },
+        {
+          "ms": 3333.1,
+          "frame": [
+            7,
+            7.3,
+            7.5,
+            7.9,
+            480
+          ],
+          "max": 14.1,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 121635821,
+          "error": 0
+        },
+        {
+          "ms": 3340,
+          "frame": [
+            6.9,
+            7.5,
+            7.8,
+            8.9,
+            480
+          ],
+          "max": 21.1,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 111933309,
+          "error": 0
+        },
+        {
+          "ms": 3353.6,
+          "frame": [
+            6.9,
+            7.7,
+            8.6,
+            11.6,
+            480
+          ],
+          "max": 15.8,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 95848993,
+          "error": 0
+        },
+        {
+          "ms": 3334.8,
+          "frame": [
+            7,
+            7.7,
+            8.2,
+            9.4,
+            480
+          ],
+          "max": 15.2,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 106219133,
+          "error": 0
+        },
+        {
+          "ms": 3393.5,
+          "frame": [
+            6.9,
+            8,
+            9,
+            16,
+            480
+          ],
+          "max": 26,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 88800469,
+          "error": 0
+        },
+        {
+          "ms": 3340,
+          "frame": [
+            6.9,
+            7.4,
+            7.7,
+            9.7,
+            480
+          ],
+          "max": 21,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 99196989,
+          "error": 0
+        },
+        {
+          "ms": 3332.8,
+          "frame": [
+            6.9,
+            7.5,
+            7.7,
+            9.4,
+            480
+          ],
+          "max": 14.7,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 109735101,
+          "error": 0
+        },
+        {
+          "ms": 3332.9,
+          "frame": [
+            6.9,
+            7.3,
+            7.7,
+            8.5,
+            480
+          ],
+          "max": 15.6,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 89097509,
+          "error": 0
+        },
+        {
+          "ms": 3332.8,
+          "frame": [
+            6.9,
+            7.4,
+            7.7,
+            8.6,
+            480
+          ],
+          "max": 14.1,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 99440325,
+          "error": 0
+        },
+        {
+          "ms": 3340.1,
+          "frame": [
+            6.9,
+            7.7,
+            8.2,
+            9.3,
+            480
+          ],
+          "max": 22.3,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 109906073,
+          "error": 0
+        },
+        {
+          "ms": 3332.9,
+          "frame": [
+            6.9,
+            7.6,
+            7.8,
+            8.6,
+            480
+          ],
+          "max": 16.2,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 120182889,
+          "error": 0
+        },
+        {
+          "ms": 3333,
+          "frame": [
+            6.9,
+            7.7,
+            7.9,
+            8.7,
+            480
+          ],
+          "max": 14.6,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 87095661,
+          "error": 0
+        },
+        {
+          "ms": 3347,
+          "frame": [
+            6.9,
+            7.5,
+            7.8,
+            8.9,
+            480
+          ],
+          "max": 16.8,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 97652593,
+          "error": 0
+        },
+        {
+          "ms": 3353.5,
+          "frame": [
+            6.9,
+            7.6,
+            7.8,
+            12.4,
+            480
+          ],
+          "max": 21.9,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 108015885,
+          "error": 0
+        },
+        {
+          "ms": 3367.8,
+          "frame": [
+            6.9,
+            7.4,
+            7.7,
+            12.1,
+            480
+          ],
+          "max": 16,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 88167793,
+          "error": 0
+        },
+        {
+          "ms": 3332.8,
+          "frame": [
+            6.9,
+            7.4,
+            7.7,
+            9.2,
+            480
+          ],
+          "max": 16.4,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 98693845,
+          "error": 0
+        },
+        {
+          "ms": 3333,
+          "frame": [
+            6.9,
+            7.5,
+            7.8,
+            8.7,
+            480
+          ],
+          "max": 15,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 109242981,
+          "error": 0
+        },
+        {
+          "ms": 3339.9,
+          "frame": [
+            6.9,
+            7.4,
+            7.6,
+            8.2,
+            480
+          ],
+          "max": 22.9,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 119680869,
+          "error": 0
+        },
+        {
+          "ms": 3339.8,
+          "frame": [
+            6.9,
+            7.5,
+            7.8,
+            8.8,
+            480
+          ],
+          "max": 15.1,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 93104229,
+          "error": 0
+        },
+        {
+          "ms": 3333.1,
+          "frame": [
+            6.9,
+            7.6,
+            7.8,
+            9.5,
+            480
+          ],
+          "max": 14.8,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 103493161,
+          "error": 0
+        },
+        {
+          "ms": 3332.9,
+          "frame": [
+            6.9,
+            7.5,
+            7.8,
+            8.8,
+            480
+          ],
+          "max": 16.1,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 113948057,
+          "error": 0
+        },
+        {
+          "ms": 3341.1,
+          "frame": [
+            6.9,
+            7.4,
+            7.7,
+            8.3,
+            480
+          ],
+          "max": 21.7,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 91841129,
+          "error": 0
+        },
+        {
+          "ms": 3332.6,
+          "frame": [
+            7,
+            7.4,
+            7.6,
+            8.5,
+            480
+          ],
+          "max": 14.1,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 102245989,
+          "error": 0
+        },
+        {
+          "ms": 3345.5,
+          "frame": [
+            6.9,
+            7.4,
+            7.6,
+            9.1,
+            480
+          ],
+          "max": 16,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 112733393,
+          "error": 0
+        },
+        {
+          "ms": 3333.1,
+          "frame": [
+            6.9,
+            7.5,
+            7.7,
+            9.1,
+            480
+          ],
+          "max": 14.2,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 96128953,
+          "error": 0
+        },
+        {
+          "ms": 3339.8,
+          "frame": [
+            6.9,
+            7.6,
+            7.9,
+            10,
+            480
+          ],
+          "max": 21.9,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 86914749,
+          "error": 0
+        },
+        {
+          "ms": 3332.8,
+          "frame": [
+            6.9,
+            7.3,
+            7.6,
+            8.2,
+            480
+          ],
+          "max": 13.7,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 45242,
+          "trail": 1349,
+          "drops": 65,
+          "heap": 97416621,
+          "error": 0
+        }
+      ]
+    }
+  ]
+}

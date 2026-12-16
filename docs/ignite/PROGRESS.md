@@ -12,3 +12,4 @@ EN · Dependency order. Each block gives phases, status, evidence, risk and next
 - 10–11, 13, 15, 17–18, 20–21, 23–24 PARTIAL · Build the WebGL stage · graphics, assets, timing, input, platform, webgpu. 3/3 tests (control, clips, packet bounds). Next browser exercise. WebGPU, remote service unverified.
 - 25–26, 29, 31, 34 PARTIAL · Ship private ESM build · labs.html, src/labs, tests/browser/labs*, tsconfig.sdk, vite.labs. Chromium SwiftShader 9/9 including Pocket Chaos. City 719 calls, 12.50 fps in short sample. Next split optional physics, batch sectors and compare.
 - 17, 26, 29 IN_PROGRESS · Batch static city meshes · graphics, labs, labs.spec. Common chunk gzip 151.50 kB, optional Rapier 1669.29 kB. Context restoration and comparison pending.
+- 27–30 PARTIAL · Exercise scaling tiers · e724497 rendered 30/30 on 3 browsers, 141 city draws. Standard samples in reports/browser. Workers 3+3, Django 16. Four moderate dev advisories. Next CPU and longer D3D samples.

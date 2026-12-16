@@ -26,7 +26,9 @@ for (const demo of demos)
       { timeout: 25000 },
     );
     expect(errors).toEqual([]);
-    const data = await page.evaluate(async () => {
+    const data = await page.evaluate(async (extended) => {
+      const warmup = extended ? 60 : 4,
+        frames = extended ? 300 : 20;
       const { stage, physics } = window.lab;
       const r = stage.renderer,
         gl = r.getContext(),
@@ -34,9 +36,9 @@ for (const demo of demos)
       const times: number[] = [];
       const now = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
       let prev = await now();
-      for (let i = 0; i < 24; i++) {
+      for (let i = 0; i < warmup + frames; i++) {
         const t = await now();
-        if (i >= 4) times.push(t - prev);
+        if (i >= warmup) times.push(t - prev);
         prev = t;
       }
       const dt = times.reduce((a, b) => a + b, 0);
@@ -46,15 +48,15 @@ for (const demo of demos)
         width: r.domElement.width,
         height: r.domElement.height,
         dpr: devicePixelRatio,
-        warmup: 4,
+        warmup,
         profile: 'medium',
         backend: 'WebGL2',
         startMs: performance.getEntriesByName('ignite-first-frame')[0]?.startTime,
         dt,
-        fps: 20000 / dt,
-        p50: times[9],
-        p95: times[18],
-        p99: times[19],
+        fps: (frames * 1000) / dt,
+        p50: times[Math.ceil(frames * 0.5) - 1],
+        p95: times[Math.ceil(frames * 0.95) - 1],
+        p99: times[Math.ceil(frames * 0.99) - 1],
         calls: r.info.render.calls,
         triangles: r.info.render.triangles,
         memory: r.info.memory,
@@ -62,7 +64,7 @@ for (const demo of demos)
         times,
         tick: stage.tick,
       };
-    });
+    }, testInfo.project.name === 'd3d');
     console.info(demo, browserName, data.gpu, data.fps, data.calls);
     if (demo === 'city') expect(data.calls).toBeLessThan(250);
     if (demo === 'vfx' || demo === 'materials')
@@ -78,7 +80,7 @@ for (const demo of demos)
       const dest = 'docs/ignite/reports/browser';
       mkdirSync(dest, { recursive: true });
       writeFileSync(
-        dest + '/' + browserName + '-' + demo + '.json',
+        dest + '/' + testInfo.project.name + '-' + demo + '.json',
         JSON.stringify(
           {
             ...data,

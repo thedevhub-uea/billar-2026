@@ -11,7 +11,7 @@ const { chromium } = createRequire(import.meta.url)(
 const channel = process.argv[2] || 'chrome',
   browser = await chromium.launch({ channel });
 const root = resolve(process.env.AUDIT_BUILD || 'dist'),
-  site = 'http://127.0.0.1/';
+  site = 'http://127.0.0.1/club/pocket-chaos/';
 const data = {
   channel,
   version: browser.version(),
@@ -28,10 +28,17 @@ try {
   page.setDefaultTimeout(15000);
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url()),
-      path = resolve(root, url.pathname.slice(1) || 'index.html');
+      path = resolve(root, url.pathname.slice(new URL(site).pathname.length) || 'index.html');
+    if (!url.href.startsWith(site)) return route.fulfill({ status: 404, body: '' });
     if (!path.startsWith(root + sep) || !existsSync(path))
       return route.fulfill({ status: 404, body: '' });
     await route.fulfill({ path });
+  });
+  data.workers = [];
+  page.on('worker', (worker) => data.workers.push(new URL(worker.url()).pathname));
+  data.consoleErrors = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') data.consoleErrors.push(m.text().slice(0, 200));
   });
   page.on('pageerror', (e) => data.errors.push(e.message.slice(0, 200)));
   const dimensions = () =>

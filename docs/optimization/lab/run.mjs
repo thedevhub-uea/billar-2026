@@ -2,7 +2,7 @@ import { build } from 'vite';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, resolve, relative, sep, dirname } from 'node:path';
 import { cpus, totalmem, tmpdir, release, platform } from 'node:os';
 import process from 'node:process';
 import { Buffer } from 'node:buffer';
@@ -23,7 +23,29 @@ const settings = {
   frames: +frames,
   warm: +warm,
 };
+// Read the audited modules straight from Git without switching the working tree.
+const baseline = process.env.AUDIT_BASELINE === '1';
+const revision = baseline ? '29b535cb8225a98cb2c6a08eee8049c49bf6b4d8' : 'HEAD';
+const git = (...args) => execFileSync('git', args, { encoding: 'utf8' });
 const built = await build({
+  plugins: baseline
+    ? [
+        {
+          name: 'pocket-audit-reference',
+          enforce: 'pre',
+          resolveId(source, importer) {
+            if (!importer || !source.startsWith('.')) return;
+            const file = resolve(dirname(importer), source).split(sep).join('/');
+            if (file.includes('/src/reality/')) return file.endsWith('.ts') ? file : file + '.ts';
+          },
+          load(id) {
+            const path = relative(process.cwd(), id).split(sep).join('/');
+            if (/^(src|shared|docs\/optimization\/lab)\//.test(path))
+              return git('show', revision + ':' + path);
+          },
+        },
+      ]
+    : [],
   configFile: false,
   publicDir: false,
   logLevel: 'error',
@@ -40,7 +62,7 @@ const built = await build({
 });
 const meta = {
   ...settings,
-  commit: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+  commit: git('rev-parse', revision).trim(),
   node: process.version,
   os: platform() + ' ' + release(),
   cpu: cpus()[0].model,
@@ -85,8 +107,12 @@ try {
   if (process.env.AUDIT_CASES) data.list = process.env.AUDIT_CASES.split(',');
   for (const name of data.list) {
     const watchdog = setTimeout(() => browser.close(), 90000);
-    const row = await page.evaluate((id) => window.audit.run(id), name);
-    clearTimeout(watchdog);
+    let row;
+    try {
+      row = await page.evaluate((id) => window.audit.run(id), name);
+    } finally {
+      clearTimeout(watchdog);
+    }
     for (const [key, value] of Object.entries(row.images ?? {}))
       writeFileSync(join(dir, key + '.webp'), Buffer.from(value.split(',')[1], 'base64'));
     delete row.images;

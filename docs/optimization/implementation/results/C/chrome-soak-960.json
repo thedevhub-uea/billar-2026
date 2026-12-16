@@ -1,0 +1,236 @@
+{
+  "channel": "chrome",
+  "suite": "soak",
+  "width": 960,
+  "height": 540,
+  "reps": 8,
+  "frames": 180,
+  "warm": 16,
+  "commit": "02a3785b75ca20b901a6a5b7f2b3a8b7fbd0182b",
+  "node": "v24.21.0",
+  "os": "win32 10.0.26300",
+  "cpu": "AMD Ryzen 7 7730U with Radeon Graphics         ",
+  "ramBytes": 16539414528,
+  "headless": true,
+  "version": "158.0.8127.108",
+  "list": [
+    "soak"
+  ],
+  "renderer": "ANGLE (AMD, AMD Radeon (TM) Graphics (0x000015E7) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "versionGL": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "dpr": 1,
+  "three": "187",
+  "extensions": [
+    "EXT_clip_control",
+    "EXT_color_buffer_float",
+    "EXT_color_buffer_half_float",
+    "EXT_conservative_depth",
+    "EXT_depth_clamp",
+    "EXT_disjoint_timer_query_webgl2",
+    "EXT_float_blend",
+    "EXT_polygon_offset_clamp",
+    "EXT_render_snorm",
+    "EXT_texture_compression_bptc",
+    "EXT_texture_compression_rgtc",
+    "EXT_texture_filter_anisotropic",
+    "EXT_texture_mirror_clamp_to_edge",
+    "EXT_texture_norm16",
+    "KHR_parallel_shader_compile",
+    "NV_shader_noperspective_interpolation",
+    "OES_draw_buffers_indexed",
+    "OES_sample_variables",
+    "OES_shader_multisample_interpolation",
+    "OES_texture_float_linear",
+    "OVR_multiview2",
+    "WEBGL_blend_func_extended",
+    "WEBGL_clip_cull_distance",
+    "WEBGL_compressed_texture_s3tc",
+    "WEBGL_compressed_texture_s3tc_srgb",
+    "WEBGL_debug_renderer_info",
+    "WEBGL_debug_shaders",
+    "WEBGL_lose_context",
+    "WEBGL_multi_draw",
+    "WEBGL_polygon_mode",
+    "WEBGL_provoking_vertex",
+    "WEBGL_shader_pixel_local_storage",
+    "WEBGL_stencil_texturing"
+  ],
+  "timer": true,
+  "limits": {
+    "texture": 16384,
+    "vertexTextures": 16,
+    "samples": [
+      8,
+      4,
+      2,
+      1
+    ],
+    "points": [
+      1,
+      1024
+    ]
+  },
+  "playingArea": 3.2184932401044786,
+  "clothTiles": 19980,
+  "boundaryTiles": 52,
+  "cases": [
+    {
+      "id": "soak",
+      "elapsed": 36751,
+      "cycles": [
+        {
+          "ms": 5729.3,
+          "frame": [
+            17.4,
+            48.6,
+            49.9,
+            57.5,
+            180
+          ],
+          "max": 769.9,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 38920,
+          "trail": 1173,
+          "drops": 65,
+          "heap": 89294669,
+          "error": 0
+        },
+        {
+          "ms": 3676.5,
+          "frame": [
+            17.1,
+            28.4,
+            48.9,
+            53.5,
+            180
+          ],
+          "max": 54.7,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 38920,
+          "trail": 1173,
+          "drops": 65,
+          "heap": 89501121,
+          "error": 0
+        },
+        {
+          "ms": 3892.7,
+          "frame": [
+            17.3,
+            43.5,
+            47.9,
+            51.4,
+            180
+          ],
+          "max": 52,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 38920,
+          "trail": 1173,
+          "drops": 65,
+          "heap": 92157762,
+          "error": 0
+        },
+        {
+          "ms": 3946.3,
+          "frame": [
+            17.4,
+            39.3,
+            49.6,
+            55.3,
+            180
+          ],
+          "max": 57,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 38920,
+          "trail": 1173,
+          "drops": 65,
+          "heap": 90004858,
+          "error": 0
+        },
+        {
+          "ms": 3894.1,
+          "frame": [
+            17.4,
+            42.5,
+            49.2,
+            53.6,
+            180
+          ],
+          "max": 63.6,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 38920,
+          "trail": 1173,
+          "drops": 65,
+          "heap": 87697394,
+          "error": 0
+        },
+        {
+          "ms": 3960,
+          "frame": [
+            17.5,
+            41.4,
+            50,
+            54,
+            180
+          ],
+          "max": 54.5,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 38920,
+          "trail": 1173,
+          "drops": 65,
+          "heap": 98695138,
+          "error": 0
+        },
+        {
+          "ms": 3977.4,
+          "frame": [
+            17.4,
+            42.2,
+            49.8,
+            53.6,
+            180
+          ],
+          "max": 58,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 38920,
+          "trail": 1173,
+          "drops": 65,
+          "heap": 85042566,
+          "error": 0
+        },
+        {
+          "ms": 3843.9,
+          "frame": [
+            17.2,
+            39.7,
+            48.1,
+            51.1,
+            180
+          ],
+          "max": 51.9,
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "active": 38920,
+          "trail": 1173,
+          "drops": 65,
+          "heap": 95849986,
+          "error": 0
+        }
+      ]
+    }
+  ]
+}

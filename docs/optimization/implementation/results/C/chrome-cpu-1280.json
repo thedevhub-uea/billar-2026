@@ -1,0 +1,370 @@
+{
+  "channel": "chrome",
+  "suite": "cpu",
+  "width": 1280,
+  "height": 720,
+  "reps": 3,
+  "frames": 60,
+  "warm": 16,
+  "commit": "02a3785b75ca20b901a6a5b7f2b3a8b7fbd0182b",
+  "node": "v24.21.0",
+  "os": "win32 10.0.26300",
+  "cpu": "AMD Ryzen 7 7730U with Radeon Graphics         ",
+  "ramBytes": 16539414528,
+  "headless": true,
+  "version": "158.0.8127.108",
+  "list": [
+    "solve"
+  ],
+  "renderer": "ANGLE (AMD, AMD Radeon (TM) Graphics (0x000015E7) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "versionGL": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "dpr": 1,
+  "three": "187",
+  "extensions": [
+    "EXT_clip_control",
+    "EXT_color_buffer_float",
+    "EXT_color_buffer_half_float",
+    "EXT_conservative_depth",
+    "EXT_depth_clamp",
+    "EXT_disjoint_timer_query_webgl2",
+    "EXT_float_blend",
+    "EXT_polygon_offset_clamp",
+    "EXT_render_snorm",
+    "EXT_texture_compression_bptc",
+    "EXT_texture_compression_rgtc",
+    "EXT_texture_filter_anisotropic",
+    "EXT_texture_mirror_clamp_to_edge",
+    "EXT_texture_norm16",
+    "KHR_parallel_shader_compile",
+    "NV_shader_noperspective_interpolation",
+    "OES_draw_buffers_indexed",
+    "OES_sample_variables",
+    "OES_shader_multisample_interpolation",
+    "OES_texture_float_linear",
+    "OVR_multiview2",
+    "WEBGL_blend_func_extended",
+    "WEBGL_clip_cull_distance",
+    "WEBGL_compressed_texture_s3tc",
+    "WEBGL_compressed_texture_s3tc_srgb",
+    "WEBGL_debug_renderer_info",
+    "WEBGL_debug_shaders",
+    "WEBGL_lose_context",
+    "WEBGL_multi_draw",
+    "WEBGL_polygon_mode",
+    "WEBGL_provoking_vertex",
+    "WEBGL_shader_pixel_local_storage",
+    "WEBGL_stencil_texturing"
+  ],
+  "timer": true,
+  "limits": {
+    "texture": 16384,
+    "vertexTextures": 16,
+    "samples": [
+      8,
+      4,
+      2,
+      1
+    ],
+    "points": [
+      1,
+      1024
+    ]
+  },
+  "playingArea": 3.2184932401044786,
+  "clothTiles": 19980,
+  "boundaryTiles": 52,
+  "cases": [
+    {
+      "id": "solve",
+      "cases": [
+        {
+          "mode": "break",
+          "params": {
+            "angle": 0,
+            "power": 0.8,
+            "spin": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "times": [
+            46.200000047683716,
+            45,
+            44.10000002384186,
+            45.80000001192093,
+            45.89999997615814,
+            44.5,
+            44.39999997615814,
+            47.89999997615814,
+            48.39999997615814,
+            43.69999998807907,
+            46.59999996423721,
+            47.5
+          ],
+          "solve": [
+            45.8,
+            47.9,
+            48.4,
+            48.4,
+            12
+          ],
+          "digests": [
+            "96fd1dfc55a52b722d1017c56c2d955bbba4ae9e25bbcffdbf52f9939c6b2d17"
+          ],
+          "tick": 896,
+          "events": 37,
+          "playback": [
+            {
+              "fps": 30,
+              "cpu": [
+                0.2,
+                0.4,
+                0.4,
+                0.8,
+                224
+              ],
+              "hash": "3e4fc8779b95e3b1f3df57e14ff6be662f362ee78939ffbace9bc5e94fe46102",
+              "maxXZ": 0
+            },
+            {
+              "fps": 60,
+              "cpu": [
+                0.1,
+                0.2,
+                0.2,
+                0.3,
+                448
+              ],
+              "hash": "3e4fc8779b95e3b1f3df57e14ff6be662f362ee78939ffbace9bc5e94fe46102",
+              "maxXZ": 0
+            },
+            {
+              "fps": 144,
+              "cpu": [
+                0,
+                0.1,
+                0.1,
+                0.2,
+                1076
+              ],
+              "hash": "3e4fc8779b95e3b1f3df57e14ff6be662f362ee78939ffbace9bc5e94fe46102",
+              "maxXZ": 0
+            }
+          ]
+        },
+        {
+          "mode": "spin",
+          "params": {
+            "angle": 0,
+            "power": 0.8,
+            "spin": {
+              "x": 0.5,
+              "y": -0.25
+            }
+          },
+          "times": [
+            78.80000001192093,
+            79.19999998807907,
+            74.5,
+            80.90000003576279,
+            75.30000001192093,
+            75.60000002384186,
+            78.80000001192093,
+            78.30000001192093,
+            74.30000001192093,
+            70.80000001192093,
+            77.5,
+            74.5
+          ],
+          "solve": [
+            75.6,
+            79.2,
+            80.9,
+            80.9,
+            12
+          ],
+          "digests": [
+            "d935ab8b9b0ba63e2f6afb803f577171266dfe77c37f74e914da0f3c6f4f570a"
+          ],
+          "tick": 1396,
+          "events": 44,
+          "playback": [
+            {
+              "fps": 30,
+              "cpu": [
+                0.2,
+                0.3,
+                0.4,
+                0.7,
+                349
+              ],
+              "hash": "bf553a60c7b73014ce5a31251e13dc58842da4a6b21ff17a5d711fe15b11d838",
+              "maxXZ": 0
+            },
+            {
+              "fps": 60,
+              "cpu": [
+                0.1,
+                0.2,
+                0.3,
+                0.5,
+                698
+              ],
+              "hash": "bf553a60c7b73014ce5a31251e13dc58842da4a6b21ff17a5d711fe15b11d838",
+              "maxXZ": 0
+            },
+            {
+              "fps": 144,
+              "cpu": [
+                0,
+                0.1,
+                0.1,
+                0.2,
+                1676
+              ],
+              "hash": "bf553a60c7b73014ce5a31251e13dc58842da4a6b21ff17a5d711fe15b11d838",
+              "maxXZ": 0
+            }
+          ]
+        },
+        {
+          "mode": "single",
+          "params": {
+            "angle": 0,
+            "power": 0.25,
+            "spin": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "times": [
+            17.400000035762787,
+            10.100000023841858,
+            12.600000023841858,
+            9.5,
+            9.400000035762787,
+            10.100000023841858,
+            9.100000023841858,
+            9.299999952316284,
+            10.5,
+            11.600000023841858,
+            9.299999952316284,
+            9
+          ],
+          "solve": [
+            9.5,
+            12.6,
+            17.4,
+            17.4,
+            12
+          ],
+          "digests": [
+            "9db78793772393806c5c9789d59addffb1780f5a6c563bbc391cd3503bc0b0a3"
+          ],
+          "tick": 674,
+          "events": 2,
+          "playback": [
+            {
+              "fps": 30,
+              "cpu": [
+                0,
+                0.1,
+                0.1,
+                0.2,
+                169
+              ],
+              "hash": "81ff2213e2a5176d15d094642e83a604471176e9e2d851bd2dca3aaa1a9e4fa0",
+              "maxXZ": 0
+            },
+            {
+              "fps": 60,
+              "cpu": [
+                0,
+                0.1,
+                0.1,
+                0.1,
+                337
+              ],
+              "hash": "81ff2213e2a5176d15d094642e83a604471176e9e2d851bd2dca3aaa1a9e4fa0",
+              "maxXZ": 0
+            },
+            {
+              "fps": 144,
+              "cpu": [
+                0,
+                0,
+                0.1,
+                0.1,
+                809
+              ],
+              "hash": "81ff2213e2a5176d15d094642e83a604471176e9e2d851bd2dca3aaa1a9e4fa0",
+              "maxXZ": 0
+            }
+          ]
+        }
+      ],
+      "perturb": [
+        {
+          "key": "Low",
+          "profile": "Performance",
+          "white": [
+            0.2705003471103856,
+            0.028575,
+            -0.029191763955699817
+          ],
+          "hash": "7bec2f70288d9a300166bd69ccde3fef3d717961d05c43c38c0b076c2e78b9a4"
+        },
+        {
+          "key": "Low",
+          "profile": "Realistic",
+          "white": [
+            0.26999832604048896,
+            0.028575,
+            -0.029214279806887095
+          ],
+          "hash": "682fdc2fc4589375974c5535c329c6f196a15844ccdb30074b6d7cd30a41b04c"
+        },
+        {
+          "key": "Medium",
+          "profile": "Performance",
+          "white": [
+            0.27083333918844454,
+            0.028575,
+            -0.029189842750692918
+          ],
+          "hash": "8abbde7b7ea94b4eaaf868f5066263e87508ecbbf00c07531eec7cb9cc4382f4"
+        },
+        {
+          "key": "Medium",
+          "profile": "Realistic",
+          "white": [
+            0.2704074465167781,
+            0.028575,
+            -0.029209308454043754
+          ],
+          "hash": "164d87e3e33b3bdca01a370a35746117fd6e238d2da9cc5f980385d13a10ca30"
+        },
+        {
+          "key": "High",
+          "profile": "Performance",
+          "white": [
+            0.2715871448876182,
+            0.028575,
+            -0.02915653149754274
+          ],
+          "hash": "5e13ec657278efceacaff45bc55e883b23ff704ae27584594bd23c5bf57b83a9"
+        },
+        {
+          "key": "High",
+          "profile": "Realistic",
+          "white": [
+            0.27063614834955046,
+            0.028575,
+            -0.029219003030056503
+          ],
+          "hash": "22942159ff5b6893e52b8951ab82f6c70326d295debff9d8c10a9a18d5e5e86a"
+        }
+      ]
+    }
+  ]
+}

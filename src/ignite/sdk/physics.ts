@@ -149,6 +149,8 @@ export class PhysicsWorld implements PhysicsBackend {
       .setRestitution(bounce)
       .setSensor(spec.sensor ?? false)
       .setActiveEvents(R.ActiveEvents.COLLISION_EVENTS);
+    // Default Rapier pairs exclude kinematic actors crossing fixed sensors.
+    if (spec.sensor) c.setActiveCollisionTypes(R.ActiveCollisionTypes.ALL);
     if (spec.mass !== undefined) {
       positive([spec.mass]);
       c.setMass(spec.mass);

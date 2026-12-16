@@ -191,3 +191,94 @@ for (const name of ['first', 'physics', 'obby', 'adventure', 'drive', 'city'])
     if (name !== 'first') await expect(page.locator('#meter')).toContainText('fps');
     expect(errors).toEqual([]);
   });
+test('continuous city travel loads sectors, reaches the goal and allows exit', async ({ page }) => {
+  await page.goto('/labs/labs.html?demo=city&test&quality=medium');
+  await page.waitForFunction(() => window.lab?.stage.tick > 6);
+  await page.evaluate(() => window.lab.stage.stop());
+  await page.keyboard.press('e');
+  await page.keyboard.down('w');
+  const motion = await page.evaluate(() => {
+    const { world, stage } = window.lab;
+    let peakBodies = 0,
+      peakGeometry = 0;
+    const start = stage.camera.position.z;
+    for (let i = 0; i < 180; i++) {
+      stage.advance(0.1);
+      peakBodies = Math.max(peakBodies, world.raw.bodies.len());
+      peakGeometry = Math.max(peakGeometry, stage.renderer.info.memory.geometries);
+    }
+    return { distance: start - stage.camera.position.z, peakBodies, peakGeometry };
+  });
+  console.info('City traversal', motion);
+  expect(motion.distance).toBeGreaterThan(120);
+  expect(motion.peakBodies).toBeLessThan(180);
+  expect(motion.peakGeometry).toBeLessThan(100);
+  await expect(page.locator('#result')).toContainText('Destino alcanzado');
+  await page.keyboard.up('w');
+  await page.keyboard.press('e');
+  const enabled = await page.evaluate(() => {
+    window.lab.stage.advance(0.1);
+    let all = true;
+    window.lab.world.raw.forEachRigidBody((b) => {
+      if (!b.isEnabled()) all = false;
+    });
+    return all;
+  });
+  expect(enabled).toBe(true);
+});
+
+test('course reaches the last checkpoint with timed jumps', async ({ page }) => {
+  await page.goto('/labs/labs.html?demo=obby&test&quality=medium');
+  await page.waitForFunction(() => window.lab?.stage.tick > 35);
+  await page.evaluate(() => window.lab.stage.stop());
+  await page.keyboard.down('w');
+  await page.evaluate(() => window.lab.stage.advance(0.1));
+  for (let step = 0; step < 6; step++) {
+    await page.keyboard.press('Space');
+    const z = await page.evaluate(() => {
+      const { stage } = window.lab;
+      for (let i = 0; i < 8; i++) stage.advance(0.1);
+      stage.advance(2 / 60);
+      return stage.camera.position.z;
+    });
+    expect(z).toBeLessThan(2 - step * 5);
+  }
+  await page.keyboard.up('w');
+  await expect(page.locator('#result')).toHaveText('¡Meta!', { timeout: 1000 });
+  await page.keyboard.press('r');
+  expect(
+    await page.evaluate(() => {
+      window.lab.stage.advance(0.1);
+      return window.lab.stage.camera.position.z;
+    }),
+  ).toBeCloseTo(-25, 0);
+});
+
+test('fixed camera renders the same pixels after a round trip', async ({ page }) => {
+  await page.goto('/labs/labs.html?demo=materials&test&quality=medium');
+  await page.waitForFunction(() => window.lab?.stage.tick > 4);
+  const result = await page.evaluate(() => {
+    const { stage } = window.lab;
+    stage.stop();
+    const { camera, renderer, scene, canvas } = stage;
+    const capture = () => {
+      renderer.render(scene, camera);
+      const gl = renderer.getContext();
+      const rgba = new Uint8Array(canvas.width * canvas.height * 4);
+      gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
+      return rgba;
+    };
+    const start = camera.position.clone();
+    const base = capture();
+    camera.position.x += 1;
+    const changed = capture();
+    camera.position.copy(start);
+    const diff = (a: Uint8Array) =>
+      a.reduce((n, x, i) => n + Math.abs(x - base[i]!), 0) / base.length;
+    return { changes: diff(changed), stable: diff(capture()) };
+  });
+  console.info('pixel error', result);
+  expect(result.changes).toBeGreaterThan(1);
+  // Allow sub-LSB driver variation averaged over RGBA. A real camera move must exceed 1.
+  expect(result.stable).toBeLessThan(0.001);
+});

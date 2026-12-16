@@ -143,3 +143,18 @@ test('cleanup continues on errors and a failed system pauses only one instance',
   expect(n).toBe(1);
   other.dispose();
 });
+test('fixed triggers report kinematic capsules entering and leaving', async () => {
+  const w = await PhysicsWorld.create();
+  try {
+    w.add({ position: [0, 0, 0], shape: { box: [1, 3, 1] }, sensor: true });
+    const c = new Character(w, [0, 0, 0]);
+    const events: boolean[] = [];
+    w.contacts.on((e) => events.push(e.started));
+    w.step(dt);
+    c.respawn([3, 0, 0]);
+    w.step(dt);
+    expect(events).toEqual([true, false]);
+  } finally {
+    w.dispose();
+  }
+});

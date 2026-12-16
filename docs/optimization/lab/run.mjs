@@ -9,7 +9,7 @@ import { Buffer } from 'node:buffer';
 
 const [channel = 'chrome', suite = 'core', width = '1920', reps = '3', frames = '60', warm = '16'] =
   process.argv.slice(2);
-const dir = resolve('docs/optimization/evidence');
+const dir = resolve(process.env.AUDIT_OUT || 'docs/optimization/implementation/results/local');
 mkdirSync(dir, { recursive: true });
 const { chromium, firefox, webkit } = createRequire(import.meta.url)(
   process.env.PW_CORE || join(tmpdir(), 'pocket-audit-tools/node_modules/playwright-core'),
@@ -82,8 +82,11 @@ try {
       JSON.stringify(data, null, 2) + '\n',
     );
   console.info(data.version, data.renderer);
+  if (process.env.AUDIT_CASES) data.list = process.env.AUDIT_CASES.split(',');
   for (const name of data.list) {
+    const watchdog = setTimeout(() => browser.close(), 90000);
     const row = await page.evaluate((id) => window.audit.run(id), name);
+    clearTimeout(watchdog);
     for (const [key, value] of Object.entries(row.images ?? {}))
       writeFileSync(join(dir, key + '.webp'), Buffer.from(value.split(',')[1], 'base64'));
     delete row.images;

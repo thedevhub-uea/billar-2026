@@ -8,6 +8,8 @@
 
 ### Changed / Modificado
 
+- [2026-12-16-engine](docs/changes/2026-12-16-engine.md) — Optimización del motor 3D y mediciones reproducibles en GPU integrada. / 3D engine optimization and reproducible integrated GPU measurements.
+
 - [2026-12-15-compiled-dist](docs/changes/2026-12-15-compiled-dist.md) — La distribución incluye el juego y el sandbox listos para servir por HTTP. / The distribution includes the game and sandbox ready to serve over HTTP.
 
 ### Fixed / Corregido

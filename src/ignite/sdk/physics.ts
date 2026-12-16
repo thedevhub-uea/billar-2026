@@ -1,3 +1,4 @@
+import type { Water } from './fields.js';
 import R from '@dimforge/rapier3d-compat';
 import { Vector3, Quaternion } from 'three';
 import type { Object3D } from 'three';
@@ -377,4 +378,27 @@ export class Vehicle {
     this.world.raw.removeVehicleController(this.wheels);
     this.world.raw.removeRigidBody(this.body);
   }
+}
+/** Four displaced-volume probes, spring damping and drag relative to local flow. */
+export function buoyancy(
+  body: Body,
+  field: Water,
+  dt: number,
+  halfWidth: number,
+  halfLength: number,
+) {
+  const pos = body.translation(),
+    rotation = body.rotation(),
+    mass = body.mass();
+  for (const x of [-halfWidth, halfWidth])
+    for (const z of [-halfLength, halfLength]) {
+      const p = new Vector3(x, -0.25, z).applyQuaternion(rotation).add(pos);
+      const water = field.sample(p.x, p.z);
+      const h = Math.min(0.65, water.depth, water.height - p.y);
+      if (h <= 0) continue;
+      const velocity = body.velocityAtPoint(p);
+      const impulse = water.velocity.sub(velocity).multiplyScalar(h * 3);
+      impulse.y = (9.81 * h) / 0.23 - velocity.y * 5;
+      body.applyImpulseAtPoint(impulse.multiplyScalar(mass * dt * 0.25), p, true);
+    }
 }

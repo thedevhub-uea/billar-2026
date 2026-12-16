@@ -1,0 +1,159 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  font:
+    16px/1.35 'Segoe UI',
+    sans-serif;
+  color: #f6fbff;
+  background: #183352;
+  --navy: #102744ee;
+  --sun: #ffcf52;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+}
+canvas {
+  display: block;
+  width: 100vw;
+  height: 100dvh;
+  touch-action: none;
+}
+header,
+footer {
+  position: fixed;
+  left: 2vw;
+  right: 2vw;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+header {
+  top: max(2vh, env(safe-area-inset-top));
+  flex-wrap: wrap;
+}
+footer {
+  bottom: max(3vh, env(safe-area-inset-bottom));
+  align-items: flex-end;
+}
+nav,
+section,
+aside {
+  pointer-events: auto;
+  background: var(--navy);
+  box-shadow: 0 6px 26px #16224122;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  padding: 5px;
+}
+strong {
+  font:
+    bold italic 1.28rem/1 'Arial Black',
+    Arial;
+  letter-spacing: -0.04em;
+  padding: 0 16px;
+  color: var(--sun);
+  border-right: 1px solid #ffffff3b;
+}
+button,
+select {
+  cursor: pointer;
+  background: transparent;
+  color: inherit;
+  font: 600 0.92rem/1.2 inherit;
+  font-family: inherit;
+  font-size: 0.94rem;
+  border: none;
+  border-radius: 8px;
+  padding: 11px;
+  min-height: 42px;
+}
+button:hover,
+select:hover {
+  background: #ffffff1a;
+}
+button:focus-visible,
+select:focus-visible {
+  outline: 3px solid #41d5cc;
+}
+option {
+  background: #102744;
+}
+[aria-pressed='true'] {
+  background: #41d5cc;
+  color: #102744;
+}
+#demo {
+  font-weight: 700;
+  font-size: 1.04rem;
+}
+section {
+  display: block;
+  max-width: min(36rem, 70vw);
+  padding: 15px 20px;
+}
+#hint {
+  font-weight: 600;
+}
+#result {
+  color: var(--sun);
+  font-weight: bold;
+  font-size: 1.15rem;
+}
+small {
+  display: block;
+  color: #bddddf;
+  font-variant-numeric: tabular-nums;
+  margin-top: 5px;
+}
+aside {
+  display: none;
+  touch-action: none;
+  user-select: none;
+  flex-wrap: wrap;
+  max-width: 170px;
+}
+aside button {
+  width: 50px;
+  font-weight: bold;
+}
+#level {
+  accent-color: var(--sun);
+  width: 100%;
+}
+@media (pointer: coarse), (max-width: 720px) {
+  aside {
+    display: flex;
+  }
+  section {
+    font-size: 0.87rem;
+    max-width: 55vw;
+    padding: 9px;
+  }
+  button,
+  select {
+    padding: 7px;
+    font-size: 0.85rem;
+  }
+  strong {
+    padding: 0 9px;
+  }
+  nav {
+    padding: 2px;
+  }
+}
+@media (max-height: 500px) {
+  small {
+    display: none;
+  }
+  header {
+    gap: 2px;
+  }
+  section {
+    padding: 8px;
+  }
+}

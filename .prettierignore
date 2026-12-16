@@ -6,3 +6,6 @@ backend
 docs
 tareas
 *.md
+.ignite
+output/playwright
+test-results

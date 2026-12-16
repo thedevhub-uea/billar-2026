@@ -37,6 +37,9 @@ export default tseslint.config(
   {
     ignores: [
       'dist/**',
+      '.ignite/**',
+      'output/playwright/**',
+      'test-results/**',
       'dev-dist/**',
       '.worker-test-dist/**',
       'coverage/**',

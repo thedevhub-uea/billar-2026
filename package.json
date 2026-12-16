@@ -10,6 +10,11 @@
   },
   "scripts": {
     "dev": "vite",
+    "labs": "vite --config vite.labs.ts",
+    "build:labs": "vite build --config vite.labs.ts",
+    "build:sdk": "tsc -p tsconfig.sdk.json && node scripts/ignite-package.mjs",
+    "bench:ignite": "node scripts/ignite-bench.mjs",
+    "test:labs": "playwright test --config tests/browser/labs.config.ts",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",

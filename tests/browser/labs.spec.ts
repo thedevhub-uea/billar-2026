@@ -1,0 +1,134 @@
+import { test, expect } from '@playwright/test';
+import type { Lab } from '../../src/labs/lab';
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+declare global {
+  interface Window {
+    lab: Lab;
+  }
+}
+const demos = ['city', 'obby', 'drive', 'physics', 'water', 'materials', 'adventure', 'vfx'];
+for (const demo of demos)
+  test(demo, async ({ page, browser, browserName }, testInfo) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    page.on('console', (e) => {
+      if (e.type() === 'error') errors.push(e.text());
+    });
+    await page.goto('/labs/labs.html?demo=' + demo + '&test&quality=medium');
+    const hasGL = await page.evaluate(
+      () => !!document.createElement('canvas').getContext('webgl2'),
+    );
+    test.skip(!hasGL, 'WebGL2 unavailable');
+    await page.waitForFunction(
+      () => document.body.dataset.ready || document.body.dataset.failed,
+      null,
+      { timeout: 25000 },
+    );
+    expect(errors).toEqual([]);
+    const data = await page.evaluate(async () => {
+      const { stage, world } = window.lab;
+      const r = stage.renderer,
+        gl = r.getContext(),
+        ext = gl.getExtension('WEBGL_debug_renderer_info');
+      const times: number[] = [];
+      const now = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
+      let prev = await now();
+      for (let i = 0; i < 24; i++) {
+        const t = await now();
+        if (i >= 4) times.push(t - prev);
+        prev = t;
+      }
+      const dt = times.reduce((a, b) => a + b, 0);
+      times.sort((a, b) => a - b);
+      return {
+        gpu: ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'unknown',
+        width: r.domElement.width,
+        height: r.domElement.height,
+        dpr: devicePixelRatio,
+        warmup: 4,
+        profile: 'medium',
+        backend: 'WebGL2',
+        startMs: performance.getEntriesByType('navigation')[0]?.duration,
+        dt,
+        fps: 20000 / dt,
+        p50: times[9],
+        p95: times[18],
+        p99: times[19],
+        calls: r.info.render.calls,
+        triangles: r.info.render.triangles,
+        memory: r.info.memory,
+        bodies: world.raw.bodies.len(),
+        times,
+        tick: stage.tick,
+      };
+    });
+    console.info(demo, browserName, data.gpu, data.fps, data.calls);
+    expect(data.tick).toBeGreaterThan(1);
+    expect(data.calls).toBeGreaterThan(0);
+    expect(data.triangles).toBeGreaterThan(0);
+    if (process.env.IGNITE_REPORT) {
+      const dest = 'docs/ignite/reports/browser';
+      mkdirSync(dest, { recursive: true });
+      writeFileSync(
+        dest + '/' + browserName + '-' + demo + '.json',
+        JSON.stringify(
+          {
+            ...data,
+            errors,
+            demo,
+            browserName,
+            version: browser.version(),
+            commit: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+          },
+          null,
+          2,
+        ) + '\n',
+      );
+    }
+    await page.screenshot({
+      path: 'output/playwright/' + testInfo.project.name + '-' + demo + '.png',
+    });
+    if (demo === 'physics') {
+      await page.keyboard.press('Space');
+      await expect(page.locator('#result')).toContainText('1', { timeout: 8000 });
+    }
+    if (demo === 'city') {
+      await page.keyboard.press('e');
+      await page.waitForFunction(() => {
+        let disabled = false;
+        window.lab.world.raw.forEachRigidBody((b) => {
+          if (!b.isEnabled()) disabled = true;
+        });
+        return disabled;
+      });
+    }
+    if (demo === 'drive' || demo === 'obby' || demo === 'adventure') {
+      const before = await page.evaluate(() => window.lab.stage.camera.position.z);
+      await page.keyboard.down('w');
+      await page.waitForFunction((z) => window.lab.stage.camera.position.z < z - 0.65, before, {
+        timeout: 10000,
+      });
+      await page.keyboard.up('w');
+    }
+    if (demo === 'water' || demo === 'vfx' || demo === 'materials') {
+      const before = await page.locator('#result').innerText();
+      await page.locator('#level').fill('65');
+      await expect(page.locator('#result')).not.toHaveText(before);
+    }
+    await page.setViewportSize({ width: 480, height: 680 });
+    await page.waitForFunction(() => window.lab.stage.camera.aspect < 1);
+    expect(errors).toEqual([]);
+    await page.evaluate(() => window.lab.stage.dispose());
+  });
+test('Pocket Chaos sandbox', async ({ page }) => {
+  await page.goto('/game/index.html?test=1');
+  test.skip(
+    !(await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'))),
+    'WebGL2 unavailable',
+  );
+  await page.waitForFunction(() => 'app' in window || document.querySelector('#problem'));
+  await expect(page.locator('#problem')).toHaveCount(0);
+  await expect(page.locator('canvas').first()).toBeVisible();
+  await page.screenshot({ path: 'output/playwright/pocket.png' });
+});

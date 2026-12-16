@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>IGNITE</title>
+  </head>
+  <body>
+    <canvas id="view" aria-label="IGNITE 3D"></canvas>
+    <header>
+      <nav>
+        <strong>IGNITE</strong
+        ><select id="demo" aria-label="Demo"></select>
+      </nav>
+      <nav>
+        <select id="quality" aria-label="Calidad / Quality"></select
+        ><button id="adaptive" title="GPU">Auto</button
+        ><button id="debug" data-en="Colliders">Colisiones</button
+        ><button id="sound" aria-pressed="false" data-en="Audio">Sonido</button
+        ><button id="lang" data-en="ES">EN</button>
+      </nav>
+    </header>
+    <footer>
+      <section>
+        <div id="result" aria-live="polite"></div>
+        <div id="hint" data-en="Preparing scene…">Preparando escena…</div>
+        <input
+          hidden
+          type="range"
+          min="0"
+          max="100"
+          id="level"
+          aria-label="Intensidad / Intensity"
+        /><small id="meter"></small>
+      </section>
+      <aside>
+        <button data-key="action">E</button><button data-key="forward">↑</button
+        ><button data-key="jump">⤒</button><button data-key="left">←</button
+        ><button data-key="back">↓</button><button data-key="right">→</button>
+      </aside>
+    </footer>
+    <script type="module" src="./src/labs/main.ts"></script>
+  </body>
+</html>

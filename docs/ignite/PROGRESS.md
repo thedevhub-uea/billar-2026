@@ -66,3 +66,5 @@ EN · Join the phase number to the work log for tests, outcomes and decisions. S
 |33|PARTIAL|29 → validation, labs-profile|cec66fb, 5825895, 7d5170d|Prueba de memoria de 30 min / 30 minute memory run|
 |34|PARTIAL|31 → examples, consumers|a6d8197, 7d5170d|Sesión de uso independiente / external developer study|
 |35|PARTIAL|0–34 → reports/FINAL_REPORT.md|Summarize verified scope|Revisión independiente / independent review|
+
+- 35 PARTIAL · Record SDK, lab and audit contributions · docs/changes and RELEASE_NOTES. Local evidence in 44cffe8. Próxima acción tras el commit, protocolo de CONTRIBUTING y PR en borrador / run post-commit policy checks before draft submission.

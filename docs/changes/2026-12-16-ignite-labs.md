@@ -1,0 +1,22 @@
+- ID: 2026-12-16-ignite-labs
+- Date: 2026-12-16
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | demos, browser checks, templates and benchmarking
+- Roles: Santiago Fernández Sánchez definió el alcance y los criterios de aceptación / Santiago Fernández Sánchez defined the scope and acceptance criteria
+- Type: Added / Añadido
+- ES: Ocho demos y seis plantillas permiten probar el SDK con plataformas, vehículos, agua y una ciudad por sectores.
+- EN: Eight demos and six templates exercise the SDK with platforms, vehicles, water and a sector-based city.
+- Motivation: Verificar el uso real de las APIs fuera del billar / Verify practical use of the APIs beyond billiards
+- Components: labs.html, src/labs, examples/ignite, vite.labs.ts, tests/browser, tests/ignite/bench.ts, scripts/ignite-templates.mjs, scripts/ignite-bench.mjs, package.json, .gitignore, .prettierignore
+- Decisions: Compilación separada en .ignite y plantillas con dependencia local del SDK / Separate lab build and local SDK dependency for each project
+- Tests: pnpm prepare:labs, pnpm test:labs, IGNITE_D3D and IGNITE_PROFILE runs, pnpm bench:ignite, pnpm install --offline --ignore-scripts and pnpm build in six copies
+- Results: 60 pruebas en tres navegadores, 20 en D3D11 y cinco de perfil superadas. Seis compilaciones externas tras actualizar la caché / 60 browser, 20 D3D11 and five profiling tests passed. Six external projects built after refreshing the cache
+- Limitations: Mediciones de un PC. Tráfico e interiores sencillos. Chunks de física grandes / One PC measured. Simple traffic and interiors. Large physics chunks
+- Breaking: Sin cambios incompatibles / No breaking changes
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: docs/ignite/GETTING_STARTED.md, docs/ignite/BENCHMARKS.md, docs/ignite/PROVENANCE.md
+- Origin: none

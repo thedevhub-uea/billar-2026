@@ -4,6 +4,8 @@
 
 ### Added / Añadido
 
+- [2026-12-16-ignite-sdk](docs/changes/2026-12-16-ignite-sdk.md) — IGNITE incorpora un SDK 3D local con física opcional, escenas y recursos reutilizables. Pocket Chaos conserva su simulación de billar. / IGNITE gains a local 3D SDK with optional physics, reusable scenes and resources. Pocket Chaos keeps its billiard simulation.
+- [2026-12-16-ignite-labs](docs/changes/2026-12-16-ignite-labs.md) — Ocho demos y seis plantillas permiten probar el SDK con plataformas, vehículos, agua y una ciudad por sectores. / Eight demos and six templates exercise the SDK with platforms, vehicles, water and a sector-based city.
 - [2026-12-16-rules-scoring-cpu](docs/changes/2026-12-16-rules-scoring-cpu.md) — Se añaden reglas locales de bola 8, puntuación de Run y CPU basada en IGNITE con Worker; la integración de duelo espera la variante/rack de A1. / Add local 8-ball rules, Run scoring and an IGNITE-backed CPU Worker; duel integration awaits A1's table variant and rack.
 - [2026-12-16-jokers](docs/changes/2026-12-16-jokers.md) — Los diez comodines definidos se pueden probar en rondas del sandbox, con tres categorías y precios. / The ten defined jokers can be tried in sandbox rounds, with three tiers and prices.
 - [2026-12-15-reality](docs/changes/2026-12-15-reality.md) — El juego y el sandbox comparten la física y los gráficos 3D de Billiards Reality. / The game and sandbox share Billiards Reality physics and 3D graphics.
@@ -32,6 +34,7 @@
 
 ### Documentation / Documentación
 
+- [2026-12-16-ignite-audit](docs/changes/2026-12-16-ignite-audit.md) — Se documentan la arquitectura de IGNITE, los resultados reproducibles y los requisitos de validación que siguen abiertos. / Document IGNITE architecture, reproducible measurements and remaining validation requirements.
 - [2026-12-15-governance](docs/changes/2026-12-15-governance.md) — Se exige un registro bilingüe por PR con autoría, pruebas y uso de IA. / Each PR requires a bilingual record of authorship, tests and AI use.
 - [2026-12-15-rules-cpu-session](docs/changes/2026-12-15-rules-cpu-session.md) — Se documenta la sesión para terminar las reglas y jugar contra la CPU. / The session to finish the rules and play against the CPU is documented.
 

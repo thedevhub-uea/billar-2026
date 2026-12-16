@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "scanned": ["assets", "public", "src/assets"],
+  "ignored": [
+    "assets/README.md",
+    "assets/CREDITS.md",
+    "assets/licenses.json",
+    "assets/balls/.gitkeep",
+    "assets/icons/.gitkeep",
+    "assets/sounds/.gitkeep",
+    "assets/music/.gitkeep",
+    "assets/effects/.gitkeep"
+  ],
+  "assets": [
+    {
+      "file": "public/THREE-LICENSE.txt",
+      "kind": "license-text",
+      "author": "three.js authors",
+      "source": "https://github.com/mrdoob/three.js/blob/r187/LICENSE",
+      "license": "MIT",
+      "obtained": "2026-12-15",
+      "modifications": "none (identical to node_modules/three/LICENSE)",
+      "attribution": "Copyright © 2010-2025 three.js authors",
+      "addedIn": "509f70b",
+      "status": "verified"
+    },
+    {
+      "file": "public/icons/favicon.svg",
+      "kind": "image",
+      "author": "unknown",
+      "source": "unknown",
+      "license": "unknown",
+      "obtained": "unknown",
+      "modifications": "unknown",
+      "attribution": "unknown",
+      "addedIn": "c51509a",
+      "status": "pending"
+    },
+    {
+      "file": "public/icons/icon-192.png",
+      "kind": "image",
+      "author": "unknown",
+      "source": "unknown",
+      "license": "unknown",
+      "obtained": "unknown",
+      "modifications": "unknown",
+      "attribution": "unknown",
+      "addedIn": "c51509a",
+      "status": "pending"
+    },
+    {
+      "file": "public/icons/icon-512.png",
+      "kind": "image",
+      "author": "unknown",
+      "source": "unknown",
+      "license": "unknown",
+      "obtained": "unknown",
+      "modifications": "unknown",
+      "attribution": "unknown",
+      "addedIn": "c51509a",
+      "status": "pending"
+    },
+    {
+      "file": "public/icons/icon-512-maskable.png",
+      "kind": "image",
+      "author": "unknown",
+      "source": "unknown",
+      "license": "unknown",
+      "obtained": "unknown",
+      "modifications": "unknown",
+      "attribution": "unknown",
+      "addedIn": "c51509a",
+      "status": "pending"
+    },
+    {
+      "file": "src/assets/table.webp",
+      "kind": "image",
+      "author": "unknown",
+      "source": "unknown",
+      "license": "unknown",
+      "obtained": "unknown",
+      "modifications": "unknown",
+      "attribution": "unknown",
+      "addedIn": "e0557d1",
+      "status": "pending"
+    },
+    {
+      "file": "src/assets/cue.webp",
+      "kind": "image",
+      "author": "unknown",
+      "source": "unknown",
+      "license": "unknown",
+      "obtained": "unknown",
+      "modifications": "unknown",
+      "attribution": "unknown",
+      "addedIn": "e0557d1",
+      "status": "pending"
+    }
+  ]
+}

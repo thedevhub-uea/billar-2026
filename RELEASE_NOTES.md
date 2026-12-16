@@ -5,6 +5,7 @@
 ### Added / Añadido
 
 - [2026-12-15-reality](docs/changes/2026-12-15-reality.md) — El juego y el sandbox comparten la física y los gráficos 3D de Billiards Reality. / The game and sandbox share Billiards Reality physics and 3D graphics.
+- [2026-12-16-asset-manifest](docs/changes/2026-12-16-asset-manifest.md) — Cada recurso del juego queda registrado con su origen y licencia, y hay una guía de estilo. / Every game asset is recorded with its origin and licence, and there is a style guide.
 
 ### Changed / Modificado
 

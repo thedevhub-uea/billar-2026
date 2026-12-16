@@ -1,0 +1,22 @@
+- ID: 2026-12-16-asset-manifest
+- Date: 2026-12-16
+- Human: unknown
+- GitHub: unknown
+- Collaborators: none
+- AI: Claude | Anthropic | claude-opus-5-5 | unknown | repository review, asset manifest, test, style guide, contrast and colour-blindness measurements, change record
+- Roles: unknown (grupo 7) definió el alcance y revisa el PR / defined scope and reviews the PR
+- Type: Added / Añadido
+- ES: Cada recurso del juego queda registrado con su origen y licencia, y hay una guía de estilo.
+- EN: Every game asset is recorded with its origin and licence, and there is a style guide.
+- Motivation: RNF-16 y la tarea 07 exigen registrar origen y licencia antes de publicar / RNF-16 and task 07 require recording origin and licence before release
+- Components: assets/ (README, CREDITS, licenses.json, carpetas fuente / source folders), tests/assets, docs/guia-de-estilo.md, docs/guia-de-estilo.en.md
+- Decisions: El manifiesto cubre assets/, public/ y src/assets/ / The manifest covers assets/, public/ and src/assets/. Los seis archivos de origen desconocido quedan sin verificar y el test solo avisa; los nuevos deben entrar como verified / The six files of unknown origin stay unverified and the test only warns; new files must enter as verified. Contraste WCAG y simulación de daltonismo de Machado 2009 calculados con un script local fuera del repositorio / WCAG contrast and Machado 2009 colour-blindness simulation computed with a local script outside the repository.
+- Tests: pnpm check, pnpm format:check, python3 -B -m unittest discover -s scripts, python3 -B scripts/contributions.py origin/main
+- Results: 149 pruebas frontend superadas, 7 nuevas / 149 frontend tests passed, 7 new. 7 pruebas de gobernanza superadas; el validador solo falla por el campo Human aún sin rellenar / 7 governance tests passed; the validator only fails on the Human field not yet filled
+- Limitations: Seis archivos siguen sin origen ni licencia verificados / Six files still lack a verified origin and licence. Logo, tipografía y tokens de juego son provisionales / Logo, typography and game tokens are provisional. Sin capturas del simulador todavía / No simulator screenshots yet.
+- Breaking: none
+- SemVer: none
+- Commits: git
+- PR: github
+- References: tareas/07-arte-sonido.md, docs/02-requisitos-no-funcionales.md (RNF-08, RNF-09, RNF-16)
+- Origin: none

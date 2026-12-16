@@ -1,0 +1,38 @@
+{
+  "commit": "7d5170d82c5cdbb6eb80e7434037b55edc05bba3",
+  "cpu": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+  "os": "win32 10.0.26340",
+  "version": "160.0.8195.19",
+  "data": [
+    {
+      "name": "first",
+      "ms": 223.19999999925494,
+      "errors": []
+    },
+    {
+      "name": "physics",
+      "ms": 135.59999999962747,
+      "errors": []
+    },
+    {
+      "name": "obby",
+      "ms": 129.69999999925494,
+      "errors": []
+    },
+    {
+      "name": "adventure",
+      "ms": 139,
+      "errors": []
+    },
+    {
+      "name": "drive",
+      "ms": 134.8999999994412,
+      "errors": []
+    },
+    {
+      "name": "city",
+      "ms": 125.1000000005588,
+      "errors": []
+    }
+  ]
+}

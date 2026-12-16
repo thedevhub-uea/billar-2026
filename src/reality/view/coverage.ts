@@ -70,6 +70,9 @@ function emptyStats() {
 }
 export class Coverage {
   stats = emptyStats();
+  reused = false;
+  private key = '';
+  private previousMask = new Uint8Array(cells);
   private vp = new T.Matrix4();
   private frustum = new T.Frustum();
   private mask = new Uint8Array(cells);
@@ -130,15 +133,30 @@ export class Coverage {
       }
     }
   }
-  update(w: World, camera: T.PerspectiveCamera, focus: T.Vector3) {
+  update(w: World, camera: T.PerspectiveCamera, focus: T.Vector3, height = 0, budget = Infinity) {
+    const previous = this.stats;
+    this.reused = false;
     const start = performance.now(),
       { field, mask, g, sizes } = this,
       stats = (this.stats = emptyStats());
     const zones = s.mode === 'Dynamic Ball Zones',
       adaptive = s.mode === 'Adaptive LOD',
       none = s.mode === 'Texture Only';
-    const peak = s.density * areaMM,
-      base = Math.min(peak, 0.055 * areaMM);
+    // Conservative distance to the cloth rectangle. Keep diagnostic and capture paths intact.
+    const eye = camera.position;
+    const distance = Math.hypot(
+      Math.max(0, Math.abs(eye.x) - X),
+      eye.y,
+      Math.max(0, Math.abs(eye.z) - Z),
+    );
+    const pixels =
+      (s.length * 1e-6 * height * camera.projectionMatrix.elements[5] * 0.5) /
+      Math.max(1e-6, distance);
+    const scale =
+      adaptive && s.lod && !s.view && height > 0 ? smooth(clamp((pixels - 0.25) / 0.4)) : 1;
+    g.rootScale.value = scale;
+    const peak = s.density * areaMM * scale,
+      base = Math.min(peak, 0.055 * areaMM * scale);
     const startFade = s.distance * (0.94 - 0.05 * s.transition);
     const region = s.region * 0.001,
       exponent = 1 + s.transition * 0.45;
@@ -146,16 +164,15 @@ export class Coverage {
     const edge = Math.max(side * 0.8, s.zone * 0.001 * (0.21 + 0.08 * s.transition));
     g.population.value.set(focus.x, focus.z, zones ? s.zone * 0.001 : region, peak);
     g.detailRange.value.set(s.near, s.far, s.lod ? exponent : 0, zones ? edge : ramp);
-    g.renderPolicy.value = none ? 0 : adaptive ? 1 : zones ? 2 : 3;
+    g.renderPolicy.value = none || !scale ? 0 : adaptive ? 1 : zones ? 2 : 3;
     g.liveZones.value = 0;
     g.drawRangeM.value.set(startFade, s.unlimited ? 0 : s.distance);
-    sizes.fill(0);
     mask.fill(0);
-    field.fill(0);
-    this.visible.fill(0);
-    this.counts.fill(0);
-    this.zoneMask.fill(0);
-    this.zoneMax.fill(0);
+    if (zones) {
+      field.fill(0);
+      this.zoneMask.fill(0);
+      this.zoneMax.fill(0);
+    }
     if (zones) for (let a = 2; a < field.length; a += 4) field[a] = (-side * Math.SQRT2) / edge;
     const cloth = w.cloth,
       sim = cloth.settings,
@@ -188,7 +205,65 @@ export class Coverage {
           );
       }
     // Corner integration estimates density. Bounds below are conservative for the entire tile.
-    const eye = camera.position;
+    const key =
+      adaptive && scale
+        ? [
+            height,
+            budget,
+            focus.x,
+            focus.z,
+            eye.x,
+            eye.y,
+            eye.z,
+            ...camera.projectionMatrix.elements,
+            ...camera.matrixWorldInverse.elements,
+            s.length,
+            s.thickness,
+            s.density,
+            s.near,
+            s.far,
+            s.transition,
+            s.region,
+            s.lod,
+            s.unlimited,
+            s.distance,
+            s.view,
+          ].join('|')
+        : '';
+    if (key && key === this.key) {
+      let same = true;
+      for (let i = 0; i < cells; i++)
+        if (mask[i] !== (this.previousMask[i]! & (Flags.Direct | Flags.History))) {
+          same = false;
+          break;
+        }
+      if (same) {
+        mask.set(this.previousMask);
+        this.stats = {
+          ...previous,
+          contact: stats.contact,
+          relativeSpeed: stats.relativeSpeed,
+          drawn: 0,
+          draws: 0,
+          planMs: performance.now() - start,
+          uploadMs: 0,
+        };
+        this.reused = true;
+        return;
+      }
+    }
+    this.key = key;
+    sizes.fill(0);
+    this.visible.fill(0);
+    this.counts.fill(0);
+    if (!zones) {
+      field.fill(0);
+      this.zoneMask.fill(0);
+    }
+    if (none || !scale) {
+      stats.planMs = performance.now() - start;
+      return;
+    }
     const vp = this.vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     this.frustum.setFromProjectionMatrix(vp);
     const extent = s.length * 0.000001 * 3.4 + s.thickness * 0.000001;
@@ -197,10 +272,6 @@ export class Coverage {
       ({ normal: n, constant }) =>
         constant + (side * 0.5 + extent) * (Math.abs(n.x) + Math.abs(n.z)) + extent * Math.abs(n.y),
     );
-    if (none) {
-      stats.planMs = performance.now() - start;
-      return;
-    }
     for (let j = 0; j <= NZ; j++)
       for (let i = 0; i <= NX; i++) {
         const a = (j * stride + i) * 4;
@@ -332,6 +403,34 @@ export class Coverage {
         bits ^= 1 << e;
       }
     }
+    if ((adaptive || zones) && stats.submitted > budget) {
+      // Apportion prefixes by cumulative demand so the final sum equals the budget.
+      const total = stats.submitted;
+      let demand = 0,
+        used = 0;
+      sizes.fill(0);
+      stats.visibleTiles = 0;
+      for (let k = 0; k < cells; k++) {
+        if (!this.visible[k]) continue;
+        demand += this.counts[k]!;
+        const next = Math.floor((demand * budget) / total);
+        let bits = next - used;
+        used = next;
+        this.counts[k] = bits;
+        if (!bits) {
+          this.visible[k] = 0;
+          continue;
+        }
+        stats.visibleTiles++;
+        while (bits) {
+          const e = 31 - Math.clz32(bits);
+          this.buckets[e]![sizes[e]!++] = k;
+          bits ^= 1 << e;
+        }
+      }
+      stats.submitted = used;
+    }
+    if (key) this.previousMask.set(mask);
     stats.coverage = (stats.area / playingArea) * 100;
     stats.density = stats.expected / (playingArea * 1e6);
     stats.planMs = performance.now() - start;

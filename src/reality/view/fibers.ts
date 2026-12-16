@@ -79,7 +79,8 @@ export class Fibers extends T.Group {
     this.segments = s.segments;
   }
   update(w: World, camera: T.PerspectiveCamera, target: T.Vector3, height: number) {
-    this.plan.update(w, camera, target);
+    this.budget = Math.floor((7000000 / (s.segments + 1)) * (s.optimize ? this.tuning : 1));
+    this.plan.update(w, camera, target, height, this.budget);
     const start = performance.now();
     const { stats, plan, material } = this;
     this.geometry.instanceCount = stats.submitted;
@@ -114,10 +115,10 @@ export class Fibers extends T.Group {
       this.descriptors = buffer(2 ** Math.ceil(Math.log2(Math.max(1, rows))));
       u.descriptors!.value = this.descriptors;
     }
-    plan.pack(this.descriptors.image.data as unknown as Float32Array, this.starts);
-    this.descriptors.needsUpdate = true;
-    // Bound a single GPU submission, never the number of roots in the completed frame.
-    this.budget = Math.floor((7000000 / (s.segments + 1)) * (s.optimize ? this.tuning : 1));
+    if (!plan.reused) {
+      plan.pack(this.descriptors.image.data as unknown as Float32Array, this.starts);
+      this.descriptors.needsUpdate = true;
+    }
     this.chunk();
     stats.uploadMs = performance.now() - start;
   }

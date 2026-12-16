@@ -68,6 +68,7 @@ export function globals(w: World) {
     drawRangeM: { value: new T.Vector2() },
     population: { value: new T.Vector4() },
     detailRange: { value: new T.Vector4() },
+    rootScale: { value: 1 },
     renderPolicy: { value: 0 },
     liveZones: { value: 0 },
     now: { value: 0 },

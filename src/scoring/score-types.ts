@@ -1,3 +1,4 @@
+
 /**
  * Types of bonuses available in the arcade scoring system.
  * Tipos de bonificaciones disponibles en el sistema de puntuación arcade.

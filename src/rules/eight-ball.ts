@@ -47,14 +47,55 @@ export interface EightBallResult {
  * Evaluates the result of an 8-ball shot.
  * Evalúa el resultado de un tiro de bola 8.
  */
-export function evaluateEightBall(input: EightBallInput): EightBallResult {
-    if (!Number.isInteger(input.remainingGroupBalls) || input.remainingGroupBalls < 0) {
-        throw new Error("Remaining group balls must be a non-negative integer.");
+export function evaluateEightBall(
+    input: EightBallInput,
+): EightBallResult {
+
+    // Validate the input boolean fields.
+    // Valida los campos booleanos de entrada.
+    const booleanFields = [
+        input.eightBallPocketed,
+        input.eightBallPocketCalled,
+        input.eightBallOffTable,
+        input.isFoul,
+        input.isBreakShot,
+    ];
+
+    if (booleanFields.some((value) => typeof value !== "boolean")) {
+        throw new Error("Eight-ball status fields must be boolean values.");
+    }
+
+    // Validate the remaining group balls.
+    // Valida las bolas restantes del grupo.
+    if (
+        !Number.isInteger(input.remainingGroupBalls) ||
+        input.remainingGroupBalls < 0
+    ) {
+        throw new Error(
+            "Remaining group balls must be a non-negative integer.",
+        );
+    }
+
+    // Validate the player ball group.
+    // Valida el grupo de bolas del jugador.
+    if (!Object.values(BallGroup).includes(input.playerGroup)) {
+        throw new Error("Invalid player ball group.");
+    }
+
+    // Prevent contradictory 8-ball states.
+    // Evita estados contradictorios de la bola 8.
+    if (input.eightBallPocketed && input.eightBallOffTable) {
+        throw new Error(
+            "The eight ball cannot be pocketed and off the table simultaneously.",
+        );
     }
 
     // Handle special situations involving the 8-ball on the break.
     // Gestiona las situaciones especiales de la bola 8 durante la salida.
-    if (input.isBreakShot && (input.eightBallPocketed || input.eightBallOffTable)) {
+    if (
+        input.isBreakShot &&
+        (input.eightBallPocketed || input.eightBallOffTable)
+    ) {
         return {
             outcome: EightBallOutcome.BreakSpecialCase,
             isFoul: input.isFoul,
@@ -67,7 +108,7 @@ export function evaluateEightBall(input: EightBallInput): EightBallResult {
     if (input.eightBallOffTable) {
         return {
             outcome: EightBallOutcome.Loss,
-            isFoul: input.isFoul,
+            isFoul: true,
             reason: "The eight ball was driven off the table.",
         };
     }
@@ -84,8 +125,8 @@ export function evaluateEightBall(input: EightBallInput): EightBallResult {
         };
     }
 
-    // Check whether the player pocketed the 8-ball too early.
-    // Comprueba si el jugador introdujo la bola 8 antes de tiempo.
+    // Check whether the 8-ball was pocketed before clearing the group.
+    // Comprueba si la bola 8 entró antes de eliminar las bolas del grupo.
     if (input.remainingGroupBalls > 0) {
         return {
             outcome: EightBallOutcome.Loss,

@@ -208,14 +208,16 @@ export class Post {
       this.blend.uniforms[key] = this.quad.material.uniforms[key]!;
     }
   }
+  resolutionFactor = 1;
   resize() {
     const { renderer: r, target: t } = this;
     this.warnings = this.warnings.filter((x) => !x.startsWith('GPU ·'));
     const { clientWidth: innerWidth, clientHeight: innerHeight } = r.domElement;
-    const scale = Math.min(config.scale, this.maxSize / Math.max(innerWidth, innerHeight));
+    const requested = config.scale * this.resolutionFactor;
+    const scale = Math.min(requested, this.maxSize / Math.max(innerWidth, innerHeight));
     const w = Math.max(1, Math.round(innerWidth * scale)),
       h = Math.max(1, Math.round(innerHeight * scale));
-    if (scale !== config.scale) this.warnings.push('GPU · resolución limitada a ' + w + ' × ' + h);
+    if (scale !== requested) this.warnings.push('GPU · resolución limitada a ' + w + ' × ' + h);
     r.setSize(w, h, false);
     const samples = Math.max(0, ...this.sampleCounts.filter((s) => s <= config.aa));
     if (samples !== config.aa)

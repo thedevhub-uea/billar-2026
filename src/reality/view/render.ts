@@ -15,6 +15,7 @@ import type { Stick } from './stick.ts';
 import { resin } from './resin.ts';
 import { Fibers } from './fibers.ts';
 import { ClothUpload } from './cloth-upload';
+import { ShadowChanges } from './shadow-changes';
 import { Dust } from './particles.ts';
 import { Debug } from './debug.ts';
 
@@ -82,6 +83,13 @@ export class View {
     r.info.autoReset = false;
     r.shadowMap.enabled = true;
     r.shadowMap.type = T.PCFShadowMap;
+    const shadows = new ShadowChanges();
+    scene.onBeforeRender = () => {
+      if (!r.shadowMap.enabled) return;
+      r.shadowMap.autoUpdate = false;
+      if (!this.studio.sun.shadow.map || shadows.changed(scene, this.studio.sun))
+        r.shadowMap.needsUpdate = true;
+    };
     this.post = new Post(this.renderer, this.rig, world);
     this.g = globals(world);
     r.debug.onShaderError = (gl, program, vertex, fragment) => {
@@ -125,6 +133,7 @@ export class View {
   private restore = () => {
     this.post.cancel();
     this.studio.restore();
+    this.renderer.shadowMap.needsUpdate = true;
     this.g.nap.value.clearUpdateRanges();
     this.g.nap.value.needsUpdate = true;
     this.post.resize();
@@ -205,7 +214,7 @@ export class View {
     this.guide.update(w, shot);
     this.scene.environmentIntensity = config.studio ? 0.68 : 0;
     this.debug.update();
-    this.particles.update();
+    this.particles.update(this.post.target.height);
     this.post.render(this.scene, this.fibers);
   }
 }

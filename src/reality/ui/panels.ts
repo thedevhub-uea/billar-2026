@@ -308,6 +308,7 @@ export function panel(id: string, app: App) {
       return (
         textileShortcut() +
         select('Calidad', 'profile', config.profile, [...profileKeys, 'Custom']) +
+        toggle('Resolución adaptativa (60 FPS)', 'adaptive') +
         range('Escala de render', 'scale', config.scale, 0.5, 2.5, 0.05, '×') +
         select('Antialiasing MSAA', 'aa', config.aa, [0, 2, 4]) +
         select('Sombras', 'shadow', config.shadow, [512, 1024, 2048, 4096]) +

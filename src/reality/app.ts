@@ -2,6 +2,7 @@ import { World } from './sim/world.ts';
 import { initialShot } from './sim/cue.ts';
 import { Director } from './sim/scenarios.ts';
 import { View } from './view/render.ts';
+import { ResolutionController } from './resolution-controller';
 import { Meter } from './view/metrics.ts';
 import { Sound } from './audio.ts';
 import {
@@ -22,6 +23,7 @@ export class App {
   shot = { ...initialShot };
   director = new Director(this.w, this.view.rig, this.shot);
   meter = new Meter(this.view);
+  private resolution = new ResolutionController();
   sound = new Sound();
   selected = 0;
   moving = false;
@@ -210,6 +212,18 @@ export class App {
       this.view.frame(this.shot, dt);
       this.sendTime += performance.now() - start;
       this.meter.end(q, this.sendTime, real);
+      if (!post.pending && !post.accum && !this.saving) {
+        const enabled = config.adaptive && textile.mode !== 'Full Table Geometry';
+        const factor = !enabled
+          ? this.resolution.reset()
+          : config.paused || document.hidden
+            ? post.resolutionFactor
+            : this.resolution.sample(real * 1000, this.meter.cpu, this.meter.gpu);
+        if (post.resolutionFactor !== factor) {
+          post.resolutionFactor = factor;
+          post.resize();
+        }
+      }
       if (this.verifyAllocation) {
         this.verifyAllocation = false;
         const gl = this.meter.gl;

@@ -45,6 +45,7 @@ export const config = {
   ...quality.High,
   hz: 600,
   iterations: 4,
+  adaptive: false,
   profile: 'High',
   exposure: 0,
   focal: 48,

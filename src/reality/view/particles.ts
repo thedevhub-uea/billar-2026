@@ -67,14 +67,14 @@ export class Dust extends T.Points<T.BufferGeometry, T.ShaderMaterial> {
       });
     }
   }
-  update() {
+  update(height = innerHeight * config.scale) {
     if (this.last > this.w.time) this.reset();
     if (!this.drops.length) {
       this.geometry.setDrawRange(0, 0);
       return;
     }
     this.last = this.w.time;
-    this.material.uniforms.height!.value = innerHeight * config.scale * 0.5;
+    this.material.uniforms.height!.value = height * 0.5;
     let i = 0;
     for (const d of this.drops) {
       if (!d.landed) {

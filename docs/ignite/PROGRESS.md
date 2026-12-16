@@ -14,3 +14,4 @@ EN · Dependency order. Each block gives phases, status, evidence, risk and next
 - 17, 26, 29 IN_PROGRESS · Batch static city meshes · graphics, labs, labs.spec. Common chunk gzip 151.50 kB, optional Rapier 1669.29 kB. Context restoration and comparison pending.
 - 27–30 PARTIAL · Exercise scaling tiers · e724497 rendered 30/30 on 3 browsers, 141 city draws. Standard samples in reports/browser. Workers 3+3, Django 16. Four moderate dev advisories. Next CPU and longer D3D samples.
 - 27–30 PARTIAL · Serve a local lab icon · ce2b4ec CPU hash unchanged, median 40.60 ms. D3D run had 8 console 404 failures, added local icon. Re-run without filtering errors.
+- 22, 27, 31, 34 PARTIAL · Extract PhysicsScene · game.ts, labs/lab, examples, scripts, reports. 6 consumer builds without aliases incl. 15-line first scene. 07714c9 D3D11 RTX 3060 Ti 10/10. 60 warmup + 300 sampled, close to refresh cap. Next regression and SDK browser checks.

@@ -1,7 +1,8 @@
 import { Actions, AudioMixer, Particles } from '@ignite/sdk';
 import { Stage, Three as T, adaptive, Resolution, type Quality } from '@ignite/sdk/graphics';
-import type { followBody, PhysicsWorld, Body, BodySpec, XYZ } from '@ignite/sdk/physics';
+import type { Body, BodySpec, XYZ } from '@ignite/sdk/physics';
 
+import type { PhysicsScene } from '@ignite/sdk/game';
 export const params = new URLSearchParams(location.search);
 export const en = params.get('lang') === 'en';
 export const tr = (es: string, english: string) => (en ? english : es);
@@ -15,12 +16,10 @@ export class Lab {
   x = 0;
   z = 0;
   time = 0;
-  private bindings = new Set<ReturnType<typeof followBody>>();
   constructor(
     readonly stage: Stage,
-    readonly physics?: { world: PhysicsWorld; follow: typeof followBody },
+    readonly physics?: PhysicsScene,
   ) {
-    if (physics) stage.simulate(physics.world);
     this.keys = stage.own(
       new Actions({
         left: ['KeyA', 'ArrowLeft'],
@@ -45,12 +44,6 @@ export class Lab {
       this.time += dt;
       this.spark.step(dt);
     });
-    stage.on('physics', () => {
-      for (const b of this.bindings) b.capture();
-    });
-    stage.on('animation', (_, alpha) => {
-      for (const b of this.bindings) b.draw(alpha);
-    });
     el('sound').onclick = async () => {
       const mixer = (this.music ??= stage.own(new AudioMixer()));
       await mixer.unlock();
@@ -67,10 +60,7 @@ export class Lab {
   }
   bind(body: Body, node: T.Object3D) {
     if (!this.physics) throw Error('Physics not enabled');
-    const b = this.physics.follow(body, node);
-    this.bindings.add(b);
-    b.draw(1);
-    return () => this.bindings.delete(b);
+    return this.physics.bind(body, node);
   }
   block(
     position: XYZ,
@@ -78,11 +68,8 @@ export class Lab {
     color: number,
     opts: Partial<Omit<BodySpec, 'shape' | 'position'>> = {},
   ) {
-    const mesh = this.stage.box(position, size, color);
-    if (opts.rotation) mesh.quaternion.copy(opts.rotation);
-    const body = this.world.add({ ...opts, position, shape: { box: size } });
-    if (opts.kind && opts.kind !== 'fixed') this.bind(body, mesh);
-    return { body, mesh };
+    if (!this.physics) throw Error('Physics not enabled');
+    return this.physics.block(position, size, color, opts);
   }
   burst(p: T.Vector3) {
     for (let i = 0; i < 55; i++)
@@ -111,11 +98,14 @@ export class Lab {
   }
 }
 export async function makeLab(quality: Quality, simulate: boolean) {
-  const mod = simulate ? await import('@ignite/sdk/physics') : undefined;
-  const physics = mod
-    ? { world: await mod.PhysicsWorld.create(), follow: mod.followBody }
-    : undefined;
   const stage = new Stage(el<HTMLCanvasElement>('view'), { quality });
+  let physics: PhysicsScene | undefined;
+  try {
+    if (simulate) physics = await (await import('@ignite/sdk/game')).PhysicsScene.create(stage);
+  } catch (e) {
+    stage.dispose();
+    throw e;
+  }
   const lab = new Lab(stage, physics);
   const auto = params.has('adaptive') ? adaptive(stage, new Resolution()) : undefined;
   const debug = params.has('debug');

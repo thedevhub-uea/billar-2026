@@ -1,0 +1,106 @@
+import { mkdirSync, cpSync, writeFileSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { build } from 'vite';
+import ts from 'typescript';
+const text = (path) => readFileSync(path, 'utf8');
+const { devDependencies, dependencies } = JSON.parse(text('package.json'));
+const dest = '.ignite/templates';
+const report = [];
+const json = (path, value) => writeFileSync(path, JSON.stringify(value, null, 2) + '\n');
+const scenes = ['physics', 'obby', 'adventure', 'drive', 'city', 'first'];
+// Install the exact built directory locally. No Vite alias or workspace TS paths.
+cpSync('.ignite/sdk', dest + '/node_modules/@ignite/sdk', { recursive: true });
+for (const name of scenes) {
+  const root = resolve(dest, name);
+  mkdirSync(root, { recursive: true });
+  cpSync('.ignite/sdk', root + '/vendor/sdk', { recursive: true });
+  json(root + '/package.json', {
+    name: 'ignite-' + name,
+    type: 'module',
+    private: true,
+    scripts: { dev: 'vite', build: 'tsc --noEmit && vite build --base=./' },
+    dependencies: {
+      '@ignite/sdk': 'file:vendor/sdk',
+      three: dependencies.three,
+      '@dimforge/rapier3d-compat': dependencies['@dimforge/rapier3d-compat'],
+    },
+    devDependencies: {
+      vite: devDependencies.vite,
+      typescript: devDependencies.typescript,
+      '@types/three': devDependencies['@types/three'],
+    },
+  });
+  const config = {
+    compilerOptions: {
+      strict: true,
+      module: 'ESNext',
+      moduleResolution: 'Bundler',
+      noEmit: true,
+      types: ['vite/client'],
+      target: 'ES2022',
+      skipLibCheck: true,
+    },
+    include: ['*.ts'],
+  };
+  json(root + '/tsconfig.json', config);
+  const first = name === 'first';
+  const files = first
+    ? []
+    : ['lab.ts', 'style.css', name + '.ts', ...(name === 'physics' ? [] : ['actors.ts'])];
+  for (const file of [...files, 'ignite.svg']) cpSync('src/labs/' + file, root + '/' + file);
+  const html = first
+    ? '<html><head><link rel="icon" href="./ignite.svg"></head><body style="margin:0"><canvas style="width:100vw;height:100vh;display:block"></canvas><script type="module" src="./main.ts"></script></body></html>'
+    : text('labs.html')
+        .replaceAll('./src/labs/', './')
+        .replace('<select id="demo" aria-label="Demo"></select>', name);
+  writeFileSync(root + '/index.html', html);
+  const main = first
+    ? text('examples/ignite/first.ts')
+    : [
+        "import { makeLab } from './lab';",
+        "import { run } from './" + name + "';",
+        "import './style.css';",
+        "document.querySelectorAll<HTMLElement>('header nav:last-child').forEach(n => n.style.display='none');",
+        "const lab = await makeLab('medium',true);",
+        'run(lab);',
+        'lab.stage.start();',
+        "window.addEventListener('pagehide', e => { if (!e.persisted) lab.stage.dispose() });",
+      ].join('\n');
+  writeFileSync(root + '/main.ts', main);
+  const parsed = ts.parseJsonConfigFileContent(config, ts.sys, root);
+  const program = ts.createProgram(parsed.fileNames, parsed.options);
+  const diagnostics = ts.getPreEmitDiagnostics(program);
+  if (diagnostics.length)
+    throw Error(
+      diagnostics.map((d) => ts.flattenDiagnosticMessageText(d.messageText, ' ')).join('\n'),
+    );
+  const start = performance.now();
+  const result = await build({
+    configFile: false,
+    root,
+    base: './',
+    logLevel: 'error',
+    build: { target: 'es2022' },
+  });
+  const chunks = (Array.isArray(result) ? result : [result]).flatMap((b) =>
+    b.output.filter((o) => o.type === 'chunk'),
+  );
+  for (const chunk of chunks)
+    for (const id of Object.keys(chunk.modules))
+      if (/\/src\/(ignite|adapters)\//.test(id)) throw Error('Source path escaped into build');
+  const lines = (file) =>
+    text(root + '/' + file)
+      .trim()
+      .split('\n').length;
+  report.push({
+    name,
+    sceneLines: lines(first ? 'main.ts' : name + '.ts'),
+    totalTS: [...files, 'main.ts']
+      .filter((f) => f.endsWith('.ts'))
+      .reduce((n, f) => n + lines(f), 0),
+    buildMs: Math.round(performance.now() - start),
+    jsBytes: chunks.reduce((n, c) => n + new TextEncoder().encode(c.code).length, 0),
+  });
+}
+console.info(report);
+json(dest + '/sizes.json', report);

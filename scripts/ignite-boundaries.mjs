@@ -22,6 +22,24 @@ for (const file of files) {
     if (literal && ts.isStringLiteral(literal)) {
       const name = literal.text;
       const local = name.startsWith('.');
+      if (
+        file.startsWith('src/labs/') &&
+        !local &&
+        !/^@ignite\/sdk(\/(graphics|game|physics|assets|webgpu))?$/.test(name)
+      )
+        problems.push(file + ' -> ' + name);
+      if (
+        file.startsWith('src/labs/') &&
+        local &&
+        !path.join(path.dirname(file), name).startsWith('src/labs/')
+      )
+        problems.push(file + ' -> ' + name);
+      if (
+        file.startsWith('src/ignite/sdk/') &&
+        /\/(runtime|fields|world|entities|platform)\.ts$/.test(file) &&
+        /(physics|graphics|webgpu|game|assets|timing|@dimforge)/.test(name)
+      )
+        problems.push(file + ' -> ' + name);
       const base = local ? path.join(path.dirname(file), name).replace(/\.[jt]s$/, '') : name;
       const target = files.includes(base + '.ts') ? base + '.ts' : base + '/index.ts';
       const sdk = 'src/ignite/sdk/';
@@ -38,7 +56,7 @@ for (const file of files) {
         file.startsWith('src/labs/') &&
         local &&
         target.startsWith('src/ignite/') &&
-        !/^src\/ignite\/sdk\/(index|physics|graphics|webgpu|assets)\.ts$/.test(target)
+        !/^src\/ignite\/sdk\/(index|physics|graphics|webgpu|assets|game)\.ts$/.test(target)
       )
         problems.push(file + ' -> ' + name);
       if (

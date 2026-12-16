@@ -1,0 +1,44 @@
+[
+  {
+    "name": "physics",
+    "sceneLines": 69,
+    "totalTS": 227,
+    "buildMs": 214,
+    "jsBytes": 4908924
+  },
+  {
+    "name": "obby",
+    "sceneLines": 80,
+    "totalTS": 337,
+    "buildMs": 155,
+    "jsBytes": 4924978
+  },
+  {
+    "name": "adventure",
+    "sceneLines": 74,
+    "totalTS": 331,
+    "buildMs": 163,
+    "jsBytes": 4935297
+  },
+  {
+    "name": "drive",
+    "sceneLines": 66,
+    "totalTS": 323,
+    "buildMs": 157,
+    "jsBytes": 4909768
+  },
+  {
+    "name": "city",
+    "sceneLines": 184,
+    "totalTS": 441,
+    "buildMs": 202,
+    "jsBytes": 4935263
+  },
+  {
+    "name": "first",
+    "sceneLines": 15,
+    "totalTS": 15,
+    "buildMs": 200,
+    "jsBytes": 4890222
+  }
+]

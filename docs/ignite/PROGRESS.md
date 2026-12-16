@@ -8,3 +8,4 @@ EN · Dependency order. Each block gives phases, status, evidence, risk and next
 - 2 IMPLEMENTED · Inject Pocket Chaos feedback · 5d58f0d baseline. app/main/sandbox, ESLint, package. AST guard and TypeScript. Revalidar visuales / browser parity pending.
 - 3, 4, 15, 22 PARTIAL · Add fixed-step runtime · sdk/{runtime,index,entities}, runtime.test. tsc clean, 3/3 tests. Grafos de entidades sin persistencia completa / no full graph persistence. Next physics and browser ownership.
 - 5–7 PARTIAL · Integrate Rapier · physics.ts + physics-sdk.test. 6/6 Vitest, tsc. CCD, stack, sensor, snapshot, momentum, capsule, chassis. Validar superficies y mandos / validate handling in demos. Same runtime only.
+- 8–9, 12, 14, 16, 19 PARTIAL · Add conservative grid flow · fields/world and fields.test. Dry front originally exhausted budget, fixed subnormal flux. 4/4 incl. 1000 steps. Next connect meshes and probes. A* grid only.

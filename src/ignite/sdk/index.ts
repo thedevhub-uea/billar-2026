@@ -12,3 +12,5 @@ export {
   CatmullRomCurve3,
 } from 'three';
 export { OBB } from 'three/addons/math/OBB.js';
+export * from './fields.js';
+export * from './world.js';

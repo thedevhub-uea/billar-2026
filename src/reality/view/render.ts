@@ -144,8 +144,6 @@ export class View {
       b.geometry = geo;
       b.castShadow = true;
     }
-    this.world.hz = config.hz;
-    this.world.iterations = config.iterations;
     this.post.resize();
     if (resolution !== config.shadow)
       this.post.warnings.push('GPU · sombras limitadas a ' + resolution + ' px.');

@@ -7,7 +7,7 @@ import { Sound } from './audio.ts';
 import {
   textileConfig as textile,
   validate,
-  preset,
+  visualPreset,
   type Preset,
   type FiberSettings,
 } from './fiber-settings.ts';
@@ -33,6 +33,8 @@ export class App {
   last = 0;
   lastStats = 0;
   constructor() {
+    this.w.hz = config.hz;
+    this.w.iterations = config.iterations;
     this.w.cloth.configure(textile, 0);
     this.load(9);
     this.w.onImpact = (e) => {
@@ -74,7 +76,7 @@ export class App {
     this.ui.sync();
   }
   safe() {
-    this.configureFibers(preset('Performance'), 'Performance');
+    this.configureFibers(visualPreset('Performance', textile), 'Performance');
     textile.view = 0;
     this.ui.close();
     this.ui.notice('Performance · textura sin geometría. Se conserva el estado de la mesa.', 4600);

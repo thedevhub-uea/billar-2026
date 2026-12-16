@@ -7,7 +7,8 @@ import { SyncService, type SyncOutcome } from './api/sync-service';
 import { GameEngine } from './engine/game-engine';
 import { createMockPorts } from './engine/mocks';
 import type { EnginePorts } from './engine/ports';
-import { gamePhysics, realityVersion } from './reality/game-physics';
+import { browserPhysics } from './reality/browser-physics';
+import { realityVersion } from './reality/game-physics';
 import { attachAutosave } from './storage/autosave';
 import { createBrowserStore, type KeyValueStore } from './storage/key-value-store';
 import { SaveManager, type LoadResult } from './storage/save-manager';
@@ -95,7 +96,7 @@ export async function createApp(ports: EnginePorts = createAppPorts()): Promise<
 }
 
 function createAppPorts(): EnginePorts {
-  return { ...createMockPorts(), physics: gamePhysics };
+  return { ...createMockPorts(), physics: browserPhysics() };
 }
 
 function restoreGame(engine: GameEngine, data: SaveData | null): void {

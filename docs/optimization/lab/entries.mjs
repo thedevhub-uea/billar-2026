@@ -127,9 +127,12 @@ try {
     .getByRole('button', { name: 'Shoot', exact: true })
     .evaluate((el) => {
       const t = performance.now();
+      window.clickStart=t;
       el.click();
       return performance.now() - t;
     });
+  await page.waitForFunction(()=>document.querySelector('#state').textContent.includes('playback'));
+  data.playbackObservedMs = await page.evaluate(()=>performance.now()-window.clickStart);
   data.playback = await sequence(180);
   await click('Skip');
   data.skipped = await phase();

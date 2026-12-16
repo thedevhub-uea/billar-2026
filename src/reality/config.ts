@@ -6,8 +6,6 @@ export const quality = {
     shadow: 512,
     reflection: 1,
     particles: 25,
-    hz: 480,
-    iterations: 3,
   },
   Medium: {
     scale: 1,
@@ -16,8 +14,6 @@ export const quality = {
     shadow: 1024,
     reflection: 1,
     particles: 50,
-    hz: 600,
-    iterations: 4,
   },
   High: {
     scale: 1,
@@ -26,8 +22,6 @@ export const quality = {
     shadow: 2048,
     reflection: 2,
     particles: 75,
-    hz: 720,
-    iterations: 5,
   },
   Ultra: {
     scale: 1.35,
@@ -36,8 +30,6 @@ export const quality = {
     shadow: 2048,
     reflection: 2,
     particles: 100,
-    hz: 960,
-    iterations: 7,
   },
   Extreme: {
     scale: 2,
@@ -46,13 +38,13 @@ export const quality = {
     shadow: 4096,
     reflection: 2,
     particles: 150,
-    hz: 1440,
-    iterations: 10,
   },
 };
 export type Quality = typeof quality.High;
 export const config = {
   ...quality.High,
+  hz: 600,
+  iterations: 4,
   profile: 'High',
   exposure: 0,
   focal: 48,

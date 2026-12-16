@@ -195,6 +195,10 @@ function setup(id) {
   for (const b of v.fibers.batches) b.material = v.fibers.material;
   const gear = id === 'vintage' ? 'vintage' : 'studio';
   if (v.gear.table !== gear) v.equip({ table: gear, cue: gear }, false);
+  // Match historical benchmark physics explicitly after separating visual quality.
+  [w.hz,w.iterations] = {Low:[480,3],Medium:[600,4],High:[720,5],Ultra:[960,7]}[profile];
+  config.hz=w.hz;
+  config.iterations=w.iterations;
   v.apply();
   v.rig.home();
   if (macro) v.rig.macro(['contact', 'follow'].includes(id) ? 6 : 1, w);

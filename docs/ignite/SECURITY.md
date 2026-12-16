@@ -1,0 +1,12 @@
+# Seguridad / Security
+
+ES · 2026-12-16. `pnpm audit --prod` no encontró avisos conocidos en las dependencias de ejecución. La auditoría completa devolvió cuatro moderados en glob y minimatch de desarrollo. Entre los caminos está vite-plugin-pwa → workbox-build → glob. No se forzaron versiones mayores transitivas. Mantener patrones y rutas del build bajo control del repositorio. Validar al actualizar con instalación congelada, auditoría completa, PWA y prueba offline.
+EN · The production audit returned no known advisories. Four moderate development advisories remain. Avoid feeding external globs to build tools. Test upstream updates against frozen installation, PWA precaching and offline use before changing major versions.
+
+[minimatch amplification](https://github.com/advisories/GHSA-g3hv-75wg-m249) · [escape](https://github.com/advisories/GHSA-c859-jr93-m5j4) · [glob cancellation](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4) · [ignore](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g)
+
+ES · Procesa solo GLB locales de confianza. El cargador rechaza redirecciones y referencias externas, y limita la transferencia a 32 MiB. El tamaño descomprimido y la memoria de texturas requieren validación previa. No cargues snapshots WASM externos. El formato de red limita longitud a 1024 caracteres, IDs y posición. El cliente no determina recompensas. Limita también el tamaño, frecuencia y permisos en el servidor.
+EN · The trusted GLB path rejects redirects, bounds transferred bytes and allows internal blob/data references. It cannot bound the decoded scene. Do not deserialize untrusted Rapier snapshots. Validate IDs, coordinates, rate and authority server-side even when the input passes client checks.
+
+ES · Sirve por HTTPS o localhost. Limita scripts y conexiones al origen y endpoints aprobados. Prueba [wasm-unsafe-eval](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/script-src) solo donde uses WASM. Evita permisos generales de evaluación. No se necesita SharedArrayBuffer para este SDK. No se certifica una CSP completa de producción.
+EN · Serve via HTTPS or localhost. Allow only approved script and connection origins. Scope the WebAssembly CSP permission narrowly. No new eval or dynamic Function is used. The SDK avoids [shared memory](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/SharedArrayBuffer) and does not change isolation or CORS headers. A deployed CSP still requires site validation.

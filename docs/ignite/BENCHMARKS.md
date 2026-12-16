@@ -64,9 +64,9 @@ EN · Sector batching reduced city draw calls by about 80.5%. The short software
 ## Recorrido continuo / Continuous travel · 7d5170d
 
 ES · Misma máquina y parámetros D3D11. Al menos 60 ticks de calentamiento. Entrada real de teclado E y W. Se mantuvo la simulación en tiempo real con presentación activa y sin intervención. Distancia por desplazamiento Z de cámara. Las rutas cortas exploran el radio y la larga mide continuidad.
-EN · Same hardware and D3D11 settings. After at least 60 warmup ticks, press E and hold W. The real-time run samples resource counts every five seconds. Distance is camera Z displacement. Shorter paths have different observation windows.
+EN · Same hardware and D3D11 settings. After at least 60 warmup ticks, press E and hold W. The real-time run samples resource counts every five seconds. Sector counts are initial windows only. Hysteresis retains some neighbors in motion. Distance is camera Z displacement. Shorter paths have different observation windows.
 
-|Radio / Radius|Sectors|Frames|Seconds|FPS|p95 ms|Distance m|Max bodies|Max geometry|Max calls|
+|Radio / Radius|Initial sectors|Frames|Seconds|FPS|p95 ms|Distance m|Max bodies|Max geometry|Max calls|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 |[1](reports/travel-1.json)|9|720|5.001|143.98|7.0|61.3|102|28|114|
 |[2](reports/travel-2.json)|25|8640|60.006|143.99|7.0|1584.4|108|34|130|

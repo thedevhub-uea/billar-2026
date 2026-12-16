@@ -27,7 +27,7 @@ for (const demo of demos)
     );
     expect(errors).toEqual([]);
     const data = await page.evaluate(async () => {
-      const { stage, world } = window.lab;
+      const { stage, physics } = window.lab;
       const r = stage.renderer,
         gl = r.getContext(),
         ext = gl.getExtension('WEBGL_debug_renderer_info');
@@ -49,7 +49,7 @@ for (const demo of demos)
         warmup: 4,
         profile: 'medium',
         backend: 'WebGL2',
-        startMs: performance.getEntriesByType('navigation')[0]?.duration,
+        startMs: performance.getEntriesByName('ignite-first-frame')[0]?.startTime,
         dt,
         fps: 20000 / dt,
         p50: times[9],
@@ -58,12 +58,19 @@ for (const demo of demos)
         calls: r.info.render.calls,
         triangles: r.info.render.triangles,
         memory: r.info.memory,
-        bodies: world.raw.bodies.len(),
+        bodies: physics?.world.raw.bodies.len() ?? 0,
         times,
         tick: stage.tick,
       };
     });
     console.info(demo, browserName, data.gpu, data.fps, data.calls);
+    if (demo === 'city') expect(data.calls).toBeLessThan(250);
+    if (demo === 'vfx' || demo === 'materials')
+      expect(
+        await page.evaluate(() =>
+          performance.getEntriesByType('resource').some((e) => /\/(physics|rapier)-/.test(e.name)),
+        ),
+      ).toBe(false);
     expect(data.tick).toBeGreaterThan(1);
     expect(data.calls).toBeGreaterThan(0);
     expect(data.triangles).toBeGreaterThan(0);
@@ -131,4 +138,30 @@ test('Pocket Chaos sandbox', async ({ page }) => {
   await expect(page.locator('#problem')).toHaveCount(0);
   await expect(page.locator('canvas').first()).toBeVisible();
   await page.screenshot({ path: 'output/playwright/pocket.png' });
+});
+
+test('restore WebGL context and resume simulation', async ({ page }) => {
+  await page.goto('/labs/labs.html?demo=vfx&test&quality=low');
+  const supported = await page.evaluate(
+    () =>
+      !!document.createElement('canvas').getContext('webgl2')?.getExtension('WEBGL_lose_context'),
+  );
+  test.skip(!supported, 'Context loss extension unavailable');
+  await page.waitForFunction(() => window.lab?.stage.tick > 1);
+  const tick = await page.evaluate(async () => {
+    const { stage } = window.lab;
+    const ext = stage.renderer.getContext().getExtension('WEBGL_lose_context')!;
+    const lost = new Promise<void>((resolve) =>
+      stage.canvas.addEventListener('webglcontextlost', () => resolve(), { once: true }),
+    );
+    ext.loseContext();
+    await lost;
+    const tick = stage.tick;
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    if (stage.tick !== tick) throw Error('Simulation ran while context lost');
+    ext.restoreContext();
+    return tick;
+  });
+  await page.waitForFunction((t) => window.lab.stage.tick > t + 2, tick);
+  expect(await page.evaluate(() => window.lab.stage.renderer.info.render.calls)).toBeGreaterThan(0);
 });

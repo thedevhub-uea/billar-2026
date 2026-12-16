@@ -11,3 +11,4 @@ EN · Dependency order. Each block gives phases, status, evidence, risk and next
 - 8–9, 12, 14, 16, 19 PARTIAL · Add conservative grid flow · fields/world and fields.test. Dry front originally exhausted budget, fixed subnormal flux. 4/4 incl. 1000 steps. Next connect meshes and probes. A* grid only.
 - 10–11, 13, 15, 17–18, 20–21, 23–24 PARTIAL · Build the WebGL stage · graphics, assets, timing, input, platform, webgpu. 3/3 tests (control, clips, packet bounds). Next browser exercise. WebGPU, remote service unverified.
 - 25–26, 29, 31, 34 PARTIAL · Ship private ESM build · labs.html, src/labs, tests/browser/labs*, tsconfig.sdk, vite.labs. Chromium SwiftShader 9/9 including Pocket Chaos. City 719 calls, 12.50 fps in short sample. Next split optional physics, batch sectors and compare.
+- 17, 26, 29 IN_PROGRESS · Batch static city meshes · graphics, labs, labs.spec. Common chunk gzip 151.50 kB, optional Rapier 1669.29 kB. Context restoration and comparison pending.

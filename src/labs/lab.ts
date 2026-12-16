@@ -1,6 +1,6 @@
 import { Actions, AudioMixer, Particles } from '@ignite/sdk';
 import { Stage, Three as T, adaptive, Resolution, type Quality } from '@ignite/sdk/graphics';
-import { followBody, PhysicsWorld, type Body, type BodySpec, type XYZ } from '@ignite/sdk/physics';
+import type { followBody, PhysicsWorld, Body, BodySpec, XYZ } from '@ignite/sdk/physics';
 
 export const params = new URLSearchParams(location.search);
 export const en = params.get('lang') === 'en';
@@ -18,9 +18,9 @@ export class Lab {
   private bindings = new Set<ReturnType<typeof followBody>>();
   constructor(
     readonly stage: Stage,
-    readonly world: PhysicsWorld,
+    readonly physics?: { world: PhysicsWorld; follow: typeof followBody },
   ) {
-    stage.simulate(world);
+    if (physics) stage.simulate(physics.world);
     this.keys = stage.own(
       new Actions({
         left: ['KeyA', 'ArrowLeft'],
@@ -61,8 +61,13 @@ export class Lab {
       el('sound').blur();
     };
   }
+  get world() {
+    if (!this.physics) throw Error('Physics not enabled');
+    return this.physics.world;
+  }
   bind(body: Body, node: T.Object3D) {
-    const b = followBody(body, node);
+    if (!this.physics) throw Error('Physics not enabled');
+    const b = this.physics.follow(body, node);
     this.bindings.add(b);
     b.draw(1);
     return () => this.bindings.delete(b);
@@ -105,13 +110,17 @@ export class Lab {
     cam.lookAt(target);
   }
 }
-export async function makeLab(quality: Quality) {
-  const world = await PhysicsWorld.create();
+export async function makeLab(quality: Quality, simulate: boolean) {
+  const mod = simulate ? await import('@ignite/sdk/physics') : undefined;
+  const physics = mod
+    ? { world: await mod.PhysicsWorld.create(), follow: mod.followBody }
+    : undefined;
   const stage = new Stage(el<HTMLCanvasElement>('view'), { quality });
-  const lab = new Lab(stage, world);
+  const lab = new Lab(stage, physics);
   const auto = params.has('adaptive') ? adaptive(stage, new Resolution()) : undefined;
   const debug = params.has('debug');
-  if (debug) {
+  el('debug').hidden = !simulate;
+  if (debug && physics) {
     const geometry = new T.BufferGeometry();
     const lines = new T.LineSegments(
       geometry,
@@ -121,7 +130,7 @@ export async function makeLab(quality: Quality) {
     lines.renderOrder = 10;
     stage.scene.add(lines);
     stage.on('late', () => {
-      const { vertices, colors } = world.raw.debugRender();
+      const { vertices, colors } = physics.world.raw.debugRender();
       geometry.dispose();
       geometry.setAttribute('position', new T.BufferAttribute(vertices, 3));
       geometry.setAttribute('color', new T.BufferAttribute(colors, 4));
@@ -138,8 +147,8 @@ export async function makeLab(quality: Quality) {
         Math.round((count * 1000) / (now - last)) +
         ' fps · ' +
         info.render.calls +
-        ' draws · ' +
-        world.raw.bodies.len() +
+        tr(' llamadas · ', ' draws · ') +
+        (physics?.world.raw.bodies.len() ?? 0) +
         ' ' +
         tr('cuerpos', 'bodies') +
         (auto ? ' · ' + Math.round(100 * auto.scale) + '%' : '');

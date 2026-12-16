@@ -242,6 +242,32 @@ export class Stage extends Runtime {
     parent.add(mesh);
     return mesh;
   }
+  /** Replace direct, static Stage.box children by one colored instance batch. */
+  batch(parent: T.Group) {
+    const boxes = parent.children.filter(
+      (node): node is T.Mesh<T.BoxGeometry, T.MeshStandardMaterial> =>
+        node instanceof T.Mesh &&
+        node.geometry === this.cube &&
+        !node.children.length &&
+        node.material instanceof T.MeshStandardMaterial &&
+        this.colors.has(node.material.color.getHex()),
+    );
+    const finish = new T.MeshStandardMaterial({ roughness: 0.72 });
+    const batch = new T.InstancedMesh(this.cube, finish, boxes.length);
+    boxes.forEach((box, i) => {
+      box.updateMatrix();
+      batch.setMatrixAt(i, box.matrix);
+      batch.setColorAt(i, box.material.color);
+      box.removeFromParent();
+    });
+    batch.castShadow = batch.receiveShadow = true;
+    parent.add(batch);
+    return () => {
+      batch.removeFromParent();
+      batch.dispose();
+      finish.dispose();
+    };
+  }
   points(pool: Particles, color: number, size = 0.12) {
     const geo = new T.BufferGeometry(),
       positions = new T.BufferAttribute(pool.position, 3).setUsage(T.DynamicDrawUsage);

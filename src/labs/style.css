@@ -64,7 +64,7 @@ select {
   cursor: pointer;
   background: transparent;
   color: inherit;
-  font: 600 0.92rem/1.2 inherit;
+  font-weight: 600;
   font-family: inherit;
   font-size: 0.94rem;
   border: none;

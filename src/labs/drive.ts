@@ -29,6 +29,18 @@ export function run(lab: Lab) {
     lab,
     Array.from({ length: 44 }, (_, i) => [Math.sin(i * 2.7) * 10, 0, i * 2 - 42]),
   );
+  trees(
+    lab,
+    Array.from({ length: 54 }, (_, i) => [-30 - 3 * Math.cos(i), 0, 3 * i - 75]),
+  );
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 42; i++)
+      s.box([-18 + side * 6, 0.1, i * 2 - 41], [0.36, 0.15, 2], i % 2 ? 0xf05742 : 0xfff8ea);
+    lab.block([-18 + side * 5.5, 2, 7], [0.3, 4, 0.3], 0x234567);
+  }
+  for (let i = 0; i < 22; i++)
+    for (let j = 0; j < 2; j++)
+      s.box([-23.25 + 0.5 * i, 4 + 0.5 * j, 7], [0.5, 0.5, 0.3], (i + j) % 2 ? 0x14274b : 0xfafafa);
   const v = car(lab, [-18, 1, 26]);
   lab.hint(
     'WASD para conducir. Espacio frena. R vuelve a la salida.',

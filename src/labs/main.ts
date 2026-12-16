@@ -59,7 +59,7 @@ for (const node of document.querySelectorAll<HTMLElement>('[data-en]'))
 document.title = 'IGNITE · ' + demos[demo][0];
 async function boot() {
   const module = await demos[demo][1]();
-  const lab = await makeLab(q);
+  const lab = await makeLab(q, demo !== 'vfx' && demo !== 'materials');
   const stage = lab.stage;
   window.addEventListener('pagehide', (e) => {
     if (!e.persisted) stage.dispose();
@@ -68,7 +68,10 @@ async function boot() {
     module.run(lab);
     stage.errors.on(({ cause }) => showError(cause));
     stage.on('maintenance', () => {
-      if (!document.body.dataset.ready) document.body.dataset.ready = demo;
+      if (!document.body.dataset.ready) {
+        performance.mark('ignite-first-frame');
+        document.body.dataset.ready = demo;
+      }
     });
     if (params.has('test')) Object.assign(window, { lab });
     stage.start();

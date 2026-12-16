@@ -68,6 +68,8 @@ export function run(lab: Lab) {
           s.box([px - a * 5, 2.15, pz - b * 4.9], [0.1, 4, 0.1], 0x223751, details);
           s.box([px - a * 5, 4.2, pz - b * 4.9], [0.42, 0.58, 0.42], 0xffdf88, details);
         }
+      const releaseShell = s.batch(group),
+        releaseDetails = s.batch(details);
       const forest = trees(lab, plants);
       details.add(...forest);
       return {
@@ -80,6 +82,8 @@ export function run(lab: Lab) {
         },
         dispose() {
           for (const body of bodies) w.raw.removeRigidBody(body);
+          releaseShell();
+          releaseDetails();
           group.removeFromParent();
           for (const mesh of forest) {
             mesh.dispose();
@@ -143,7 +147,8 @@ export function run(lab: Lab) {
       position.set(0, 1, 6);
     }
     city.update(position.x, position.z, v.body.linvel().x, v.body.linvel().z);
-    v.body.setEnabled(driving || position.distanceTo(v.body.translation()) < 36);
+    const active = driving || position.distanceTo(v.body.translation()) < 36;
+    if (v.body.isEnabled() !== active) v.body.setEnabled(active);
     const block = Math.round(position.z / 32) * 32,
       street = Math.round(position.x / 32) * 32;
     const angle = lab.time * 0.24;

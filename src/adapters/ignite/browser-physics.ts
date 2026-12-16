@@ -1,4 +1,4 @@
-import type { PhysicsPort } from '../engine/ports';
+import type { PhysicsPort } from '../../engine/ports';
 import type { ShotResult } from '@shared';
 import { gamePhysics } from './game-physics';
 

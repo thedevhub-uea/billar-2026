@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import * as T from 'three';
-import { ClothUpload } from '../src/reality/view/cloth-upload';
+import { ClothUpload } from '../src/ignite/view/cloth-upload';
 it('uploads ordered, bounded contiguous RGBA spans, including first and last rows', () => {
   const data = Float32Array.from({ length: 8 * 4 * 6 }, (_, i) => i);
   const calls: number[][] = [];

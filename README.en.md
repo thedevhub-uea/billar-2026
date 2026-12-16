@@ -46,24 +46,28 @@ How groups are formed: [tasks/README.md](tareas/README.en.md)
 
     pocket-chaos/
     ├── src/
-    │   ├── physics/        → Group 1
-    │   ├── render/         → Group 2
-    │   ├── cameras/        → Group 2
-    │   ├── effects/        → Groups 2 and 7
-    │   ├── input/          → Group 2
-    │   ├── rules/          → Group 3
-    │   ├── scoring/        → Group 3
-    │   ├── ai/             → Group 3
-    │   ├── run/            → Group 4
-    │   ├── abilities/      → Group 4
-    │   ├── ui/             → Group 6
-    │   ├── audio/          → Group 7
+    │   ├── ignite/         → IGNITE: the physics and 3D graphics engine in use, self-contained and reusable
+    │   ├── adapters/ignite/→ connects IGNITE to the game ports (the only place that knows both)
+    │   ├── physics/        → Group 1 · not connected yet (only rack.ts is used)
+    │   ├── render/         → Group 2 · only in the graficos.html demo
+    │   ├── cameras/        → Group 2 · demo only
+    │   ├── input/          → Group 2 · demo only
+    │   ├── effects/        → Groups 2 and 7 · pending
+    │   ├── rules/          → Group 3 · pending (mocks in engine/mocks today)
+    │   ├── scoring/        → Group 3 · pending
+    │   ├── ai/             → Group 3 · pending
+    │   ├── run/            → Group 4 · pending
+    │   ├── abilities/      → Group 4 · pending
+    │   ├── ui/             → Group 6 · pending
+    │   ├── audio/          → Group 7 · pending (IGNITE sound lives in ignite/audio.ts)
     │   ├── engine/         → Group 5
-    │   └── storage/        → Group 5
+    │   ├── storage/        → Group 5
+    │   ├── api/            → Group 5
+    │   └── debug/          → temporary development panel
     ├── shared/             → Common types and events (everyone)
     ├── backend/            → Group 5
     ├── tests/
-    ├── assets/             → Group 7
+    ├── public/             → PWA icons and static files
     ├── docs/
     └── README.md
 

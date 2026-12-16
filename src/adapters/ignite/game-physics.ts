@@ -1,22 +1,22 @@
 import {
+  ENGINE_VERSION,
   PHYSICS_TICK_RATE as rate,
   type PhysicsEvent,
   type PhysicsState,
   type ShotInput,
 } from '@shared';
-import type { PhysicsPort } from '../engine/ports';
-import { createRack } from '../physics/rack';
-import { preset } from './fiber-settings';
-import { Cloth } from './sim/cloth';
-import { World } from './sim/world';
-import { initialShot } from './sim/cue';
-import { M, R } from './sim/table';
+import type { PhysicsPort } from '../../engine/ports';
+import { createRack } from '../../physics/rack';
+import { preset } from '../../ignite/fiber-settings';
+import { Cloth } from '../../ignite/sim/cloth';
+import { World } from '../../ignite/sim/world';
+import { initialShot } from '../../ignite/sim/cue';
+import { M, R } from '../../ignite/sim/table';
 
-export const realityVersion = '0.2.0';
 export function gameWorld() {
   return new World(new Cloth(preset('Performance')));
 }
-// Reality orders pockets from +Z, middle first. Pocket Chaos starts at the top left.
+// IGNITE orders pockets from +Z, middle first. Pocket Chaos starts at the top left.
 const pocketIds = [4, 3, 5, 1, 0, 2];
 export function loadTable(world: World, state: PhysicsState, shot?: ShotInput) {
   world.reset();
@@ -46,7 +46,7 @@ export function loadTable(world: World, state: PhysicsState, shot?: ShotInput) {
 }
 
 export const gamePhysics: PhysicsPort = {
-  createRack: (seed, mode) => ({ ...createRack(seed, mode), engineVersion: realityVersion }),
+  createRack: (seed, mode) => ({ ...createRack(seed, mode), engineVersion: ENGINE_VERSION }),
   simulate(state, shot) {
     if (![shot.angle, shot.power, shot.spin.x, shot.spin.y].every(Number.isFinite))
       throw Error('Invalid shot');
@@ -88,7 +88,7 @@ export const gamePhysics: PhysicsPort = {
     );
     events.push({ tick, type: 'shot_ended' });
     const finalState = structuredClone(state);
-    finalState.engineVersion = realityVersion;
+    finalState.engineVersion = ENGINE_VERSION;
     finalState.tick += tick;
     for (const b of finalState.balls) {
       if (b.potted) continue;

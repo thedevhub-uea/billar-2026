@@ -45,7 +45,7 @@ export type Kind = keyof typeof inventory;
 export type Gear = { [K in Kind]: keyof (typeof inventory)[K] };
 export type Model = Gear[Kind];
 export const defaults: Gear = { table: 'studio', cue: 'studio' };
-const equipmentStorageName = 'billiards.equipment.v1';
+const equipmentStorageName = 'ignite.equipment.v1';
 export function preferences(): Gear {
   const result = { ...defaults };
   try {

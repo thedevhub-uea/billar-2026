@@ -1,3 +1,5 @@
+> **Nota de nombre / Name note** · ES: este directorio conserva sin cambios los documentos del proyecto original **Billiards Reality**. Desde el 16 de diciembre de 2026 su motor se integra en Pocket Chaos como **IGNITE** (`src/ignite`). EN: this directory keeps the original **Billiards Reality** documents unchanged. Since 16 December 2026 its engine is integrated into Pocket Chaos as **IGNITE** (`src/ignite`).
+
 # Billiards Reality
 
 ## Integración local del 14 de diciembre de 2026

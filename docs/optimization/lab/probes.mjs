@@ -1,7 +1,7 @@
 import * as T from 'three';
-import { gamePhysics, gameWorld, loadTable } from '../../../src/reality/game-physics';
-import { config, quality } from '../../../src/reality/config';
-import { textileConfig as s, preset } from '../../../src/reality/fiber-settings';
+import { gamePhysics, gameWorld, loadTable } from '../../../src/adapters/ignite/game-physics';
+import { config, quality } from '../../../src/ignite/config';
+import { textileConfig as s, preset } from '../../../src/ignite/fiber-settings';
 
 export function diagnose(v, draw, step) {
   const r = v.renderer,

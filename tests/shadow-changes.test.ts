@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest';
 import * as T from 'three';
-import { ShadowChanges } from '../src/reality/view/shadow-changes';
+import { ShadowChanges } from '../src/ignite/view/shadow-changes';
 it('invalidates directional depth on movement, deformation, lighting or removal', () => {
   const scene = new T.Scene(),
     sun = new T.DirectionalLight(),

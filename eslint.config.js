@@ -17,6 +17,25 @@ const PURE_FOLDERS = [
   'src/engine/**/*.ts',
 ];
 
+// IGNITE is a self-contained engine that other projects can reuse: it must not know the game.
+const IGNITE_INDEPENDENCE = {
+  group: [
+    '@shared',
+    '@shared/*',
+    '**/shared/**',
+    '**/adapters/**',
+    '**/engine/**',
+    '**/storage/**',
+    '**/api/**',
+    '**/debug/**',
+    '**/physics/**',
+    '**/render/**',
+    '**/cameras/**',
+    '**/input/**',
+  ],
+  message: 'IGNITE must not depend on Pocket Chaos. Connect it from src/adapters/ignite.',
+};
+
 export default tseslint.config(
   {
     ignores: ['dist/**', 'dev-dist/**', 'coverage/**', 'node_modules/**', 'backend/**'],
@@ -52,6 +71,32 @@ export default tseslint.config(
             {
               group: ['**/render/**', '**/ui/**', '**/cameras/**', '**/audio/**', '**/storage/**'],
               message: 'Pure core cannot depend on browser-only folders.',
+            },
+          ],
+        },
+      ],
+      'no-restricted-globals': ['error', 'window', 'document', 'localStorage', 'indexedDB'],
+    },
+  },
+  {
+    files: ['src/ignite/**/*.ts'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [IGNITE_INDEPENDENCE] }] },
+  },
+  {
+    // The simulation uses Three.js maths only (Vector3): no DOM, no browser APIs, no scene code.
+    files: ['src/ignite/sim/**/*.ts'],
+    // Director also drives the camera Rig, so it is not pure simulation yet.
+    ignores: ['src/ignite/sim/scenarios.ts'],
+    languageOptions: { globals: { ...globals.es2022 } },
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            IGNITE_INDEPENDENCE,
+            {
+              group: ['**/view/**', '**/ui/**', '**/audio'],
+              message: 'The simulation cannot depend on rendering, interface or sound.',
             },
           ],
         },

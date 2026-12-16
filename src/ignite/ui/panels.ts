@@ -22,7 +22,7 @@ const button = (id: string, label: string, img = id) =>
 const selector = (id: string, img: string) =>
   '<button id="' + id + '">' + icon(img) + '<span></span>' + arrow + '</button>';
 export const ui = `
-<div class="brand">${logo}Billiards Reality</div>
+<div class="brand">${logo}IGNITE</div>
 <nav class="selectors glass">${selector('scenes', 'scene')}${sep}${selector('cameras', 'camera')}</nav>
 <div class="tools glass">${button('equipment', 'Equipment', 'cue')}${button('volume', 'Sonido')}${button('settings', 'Configuración')}${button('full', 'Pantalla completa · F')}${button('help', 'Controles · ?')}</div>
 <nav class="rail glass">${button('aim', 'Ajustar tiro · T')}${button('move', 'Colocar bolas · M')}${sep}${button('fibers', 'Fiber Rendering · B')}${button('photo', 'Fotografía · P')}${button('stats', 'Diagnóstico · D')}</nav>

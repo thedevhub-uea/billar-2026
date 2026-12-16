@@ -1,7 +1,7 @@
 import { it, expect } from 'vitest';
-import { quality } from '../src/reality/config';
-import { presets, visualPreset, preset } from '../src/reality/fiber-settings';
-import { Cloth } from '../src/reality/sim/cloth';
+import { quality } from '../src/ignite/config';
+import { presets, visualPreset, preset } from '../src/ignite/fiber-settings';
+import { Cloth } from '../src/ignite/sim/cloth';
 it('keeps solver and active cloth calibration independent of every visual preset', () => {
   for (const profile of Object.values(quality)) {
     expect(profile).not.toHaveProperty('hz');

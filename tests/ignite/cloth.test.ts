@@ -1,12 +1,12 @@
 import { test } from 'vitest';
-import { World } from '../src/reality/sim/world.ts';
-import { R } from '../src/reality/sim/table.ts';
-import { snapshot } from '../src/reality/sim/replay.ts';
-import { initialShot } from '../src/reality/sim/cue.ts';
-import { validate, preset, limitDensity, presets } from '../src/reality/fiber-settings.ts';
-import { playingArea, clothTiles } from '../src/reality/view/coverage.ts';
+import { World } from '../../src/ignite/sim/world.ts';
+import { R } from '../../src/ignite/sim/table.ts';
+import { snapshot } from '../../src/ignite/sim/replay.ts';
+import { initialShot } from '../../src/ignite/sim/cue.ts';
+import { validate, preset, limitDensity, presets } from '../../src/ignite/fiber-settings.ts';
+import { playingArea, clothTiles } from '../../src/ignite/view/coverage.ts';
 
-test('reality-cloth.test', () => {
+test('ignite-cloth.test', () => {
   let passed = 0;
   function check(condition: boolean, label: string, observed: unknown = '') {
     if (!condition) throw Error(label + ' ' + JSON.stringify(observed));

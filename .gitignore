@@ -25,3 +25,6 @@ backend/staticfiles/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local Claude Code scratch output
+Claude outputs/

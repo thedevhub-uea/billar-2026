@@ -3,24 +3,21 @@
 ## 1. Repository structure (monorepo)
 ```text
 pocket-chaos/
-  apps/web/src/
-    physics/      # State, integrator, collisions (pure TS)
-    rules/        # 8-ball, 9-ball, fouls (pure TS)
-    scoring/      # Streak, multipliers, Chaos Clear (pure TS)
-    run/          # Rounds, economy, shop, RNG (pure TS)
-    abilities/    # Special balls, amulets, cards (pure TS)
-    ai/           # CPU (Worker)
-    engine/       # State machine, loop, event bus
-    render/       # Three.js: scene, table, balls, materials
-    cameras/  input/  effects/  audio/
-    storage/      # IndexedDB / Dexie
-    api/          # HTTP client (H7)
-    ui/           # React: menus, HUD, shop, settings
-  packages/shared/ # Shared types and contracts
-  backend/         # Django (H7)
+  src/
+    ignite/       # IGNITE: physics and 3D graphics in use, self-contained and reusable
+    adapters/ignite/  # Connects IGNITE to the game ports (the only place that knows both)
+    engine/       # State machine, loop, event bus, ports and mocks (pure TS)
+    storage/      # Local saving (localStorage today, swappable for IndexedDB), migrations and autosave
+    api/          # HTTP client and sync
+    debug/        # Temporary development panel and graphics demo
+    physics/  render/  cameras/  input/   # Group 1 and 2 proposals, not connected to the game yet
+    rules/  scoring/  run/  abilities/  ai/  effects/  audio/  ui/   # Pending: mocks today
+    app.ts  main.ts   # Composition root and entry point
+  shared/         # Shared types and contracts
+  backend/        # Django (H7)
   docs/  .github/workflows/
 ```
-Rule: anything marked **pure TS** may not import DOM, React or Three.js (enforced by the `no-restricted-imports` lint rule).
+Rule: anything marked **pure TS** (`shared`, `physics`, `engine` and the pending folders) may not import DOM, React or Three.js (enforced by the `no-restricted-imports` lint rule). `src/ignite` may not import anything from the game, and its simulation (`ignite/sim`) may not use the DOM either, though it may use Three.js maths.
 
 ## 2. Flow
 ```mermaid
@@ -36,7 +33,7 @@ flowchart LR
   AI[CPU Worker] -->|uses| Physics & Rules & Scoring
 ```
 
-## 3. Contracts (`packages/shared`) — version 0, frozen by the [infrastructure](../tareas/05-infraestructura.en.md) task
+## 3. Contracts (`shared/`) — version 0, frozen by the [infrastructure](../tareas/05-infraestructura.en.md) task
 ```ts
 type BallId = number;            // 0 = cue ball, 1..15
 interface Vec2 { x: number; z: number }
@@ -79,6 +76,8 @@ interface SaveEnvelope { schemaVersion: number; engineVersion: string; revision:
 `simulating` computes the whole shot instantly on a copy of the state. `playback` replays it using the slow-motion time scale. This lets slow motion start early without changing the result.
 
 ## 6. Physics (technical summary)
+The physics in use is [IGNITE](../src/ignite/README.md), connected through `src/adapters/ignite/game-physics.ts`. IGNITE simulates at 480 Hz and the adapter emits events at 120 Hz. What follows describes the original design from group 1.
+
 Works on the XZ plane in metres. Uses a fixed 1/120 s step, with adaptive sub-steps so no ball moves more than 0.1R per sub-step (minimum 4). The ball model is v/r/sw. Starting restitution: 0.95 ball–ball and 0.78 ball–cushion. Cushions are polylines with rounded ends; pockets are circles. Details are in the technical study ([estudio-tecnico-billar-3d.md](estudio-tecnico-billar-3d.md), in Spanish).
 
 ## 7. API (H7) — draft

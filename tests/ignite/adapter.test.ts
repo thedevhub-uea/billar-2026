@@ -1,5 +1,9 @@
 import { expect, test } from 'vitest';
-import { gamePhysics as physics, gameWorld, loadTable } from '../src/reality/game-physics';
+import {
+  gamePhysics as physics,
+  gameWorld,
+  loadTable,
+} from '../../src/adapters/ignite/game-physics';
 const shot = { angle: 0, power: 0.8, spin: { x: 0, y: 0 } };
 test('replays a break deterministically without mutating a save', () => {
   const rack = physics.createRack('club', 'duel');

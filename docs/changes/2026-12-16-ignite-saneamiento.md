@@ -1,0 +1,22 @@
+- ID: 2026-12-16-ignite-saneamiento
+- Date: 2026-12-16
+- Human: Héctor López García
+- GitHub: @HectorLopGar-Dev
+- Collaborators: none
+- AI: Claude Code | Anthropic | Claude Sonnet 5.5 | unknown | analysis, rename, lint rules, documentation and tests
+- Roles: Héctor López García definió el alcance y las decisiones / defined the scope and decisions
+- Type: Changed / Modificado
+- ES: El motor de Billiards Reality pasa a llamarse IGNITE, queda autocontenido en src/ignite y se conecta al juego solo desde src/adapters/ignite.
+- EN: The Billiards Reality engine is renamed IGNITE, kept self-contained in src/ignite and connected to the game only from src/adapters/ignite.
+- Motivation: Dejar un único motor oficial y reutilizable en otros proyectos, y alinear documentación, versiones y lint con la estructura real / Keep one official engine reusable in other projects and align documentation, versions and lint with the real structure
+- Components: src/ignite, src/adapters/ignite, src/app.ts, src/debug/debug-panel.ts, sandbox.html, shared/version.ts, eslint.config.js, tests/ignite, README.md, README.en.md, HANDOFF.md, docs/05, docs/compiled-dist.md, docs/origin/README.md, tareas/sesion-reglas-y-duelo-cpu.md, .mailmap, .gitignore
+- Decisions: git mv conserva el historial. game-physics.ts y game-view.ts salen de ignite para que no dependa del juego. ENGINE_VERSION pasa a 0.2.0 y el adaptador la usa, de modo que los guardados llevan la versión oficial. Nuevas reglas de lint: src/ignite no importa el juego y ignite/sim no usa el DOM; scenarios.ts queda excluido porque dirige la cámara. docs/origin conserva el texto original con una nota de nombre, por la regla de procedencia de CONTRIBUTING.md. dist/, src/physics, src/render, src/cameras y src/input no se tocan. Los tres clamp y los dos PRNG repetidos pertenecen a grupos distintos y se dejan / git mv keeps history. game-physics.ts and game-view.ts leave ignite so it does not depend on the game. ENGINE_VERSION becomes 0.2.0 and the adapter uses it so saves carry the official version. New lint rules: src/ignite does not import the game and ignite/sim uses no DOM; scenarios.ts is excluded because it drives the camera. docs/origin keeps the original text with a name note, per the provenance rule in CONTRIBUTING.md. dist/, src/physics, src/render, src/cameras and src/input are untouched. The three clamp and two PRNG copies belong to different groups and stay
+- Tests: pnpm check, pnpm format:check, pnpm build, python3 -B -m unittest discover -s scripts, backend tests
+- Results: 142 pruebas frontend, 7 de gobernanza, lint, tipos, formato y build superados / 142 frontend tests, 7 governance tests, lint, types, format and build passed. Backend tests blocked: Django is not installed on this machine and the backend is unchanged. Not run in a browser
+- Limitations: dist/ sigue compilado con el nombre anterior y hay que regenerarlo según docs/compiled-dist.md. El renombrado cambia las claves de almacenamiento del sandbox (preferencia de equipamiento y marca de recuperación). IGNITE no tiene index.ts ni se publica como paquete. sim/scenarios.ts depende de la cámara de view / dist/ is still built with the previous name and must be regenerated per docs/compiled-dist.md. The rename changes the sandbox storage keys (equipment preference and recovery flag). IGNITE has no index.ts and is not a published package. sim/scenarios.ts depends on the view camera
+- Breaking: Las claves billiards.equipment.v1 y billiards-recovery pasan a ignite.equipment.v1 y ignite-recovery, y ENGINE_VERSION pasa de 0.1.0 a 0.2.0. No existen partidas guardadas, así que no hace falta migración / The keys billiards.equipment.v1 and billiards-recovery become ignite.equipment.v1 and ignite-recovery, and ENGINE_VERSION goes from 0.1.0 to 0.2.0. No saves exist, so no migration is needed
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: docs/changes/2026-12-15-reality.md, src/ignite/README.md, docs/origin/MANIFEST.md
+- Origin: docs/origin/MANIFEST.md

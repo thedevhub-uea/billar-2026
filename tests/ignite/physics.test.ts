@@ -1,15 +1,15 @@
-import { snapshot } from '../src/reality/sim/replay.ts';
-import { pockets, X } from '../src/reality/sim/table.ts';
-import { Director } from '../src/reality/sim/scenarios.ts';
-import { Rig } from '../src/reality/view/camera.ts';
-import { config } from '../src/reality/config.ts';
+import { snapshot } from '../../src/ignite/sim/replay.ts';
+import { pockets, X } from '../../src/ignite/sim/table.ts';
+import { Director } from '../../src/ignite/sim/scenarios.ts';
+import { Rig } from '../../src/ignite/view/camera.ts';
+import { config } from '../../src/ignite/config.ts';
 import { test } from 'vitest';
 import { Vector3 as V } from 'three';
-import { Ball } from '../src/reality/sim/ball.ts';
-import { collide, World } from '../src/reality/sim/world.ts';
-import { initialShot, strike } from '../src/reality/sim/cue.ts';
-import { G, R, Z, M, random } from '../src/reality/sim/table.ts';
-test('reality-physics.test', () => {
+import { Ball } from '../../src/ignite/sim/ball.ts';
+import { collide, World } from '../../src/ignite/sim/world.ts';
+import { initialShot, strike } from '../../src/ignite/sim/cue.ts';
+import { G, R, Z, M, random } from '../../src/ignite/sim/table.ts';
+test('ignite-physics.test', () => {
   let count = 0;
   function check(condition: boolean, label: string, ...values: unknown[]) {
     if (!condition) throw Error(label + ' ' + JSON.stringify(values));

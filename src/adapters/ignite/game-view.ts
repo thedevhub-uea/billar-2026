@@ -1,15 +1,15 @@
 import { PHYSICS_TICK_RATE, type PhysicsState } from '@shared';
-import type { GameEngine, Playback } from '../engine/game-engine';
+import type { GameEngine, Playback } from '../../engine/game-engine';
 import { loadTable, gameWorld } from './game-physics';
 
-import { initialShot } from './sim/cue';
-import { View } from './view/render';
-import { Sound } from './audio';
-import { config, quality } from './config';
-import { textileConfig, preset } from './fiber-settings';
+import { initialShot } from '../../ignite/sim/cue';
+import { View } from '../../ignite/view/render';
+import { Sound } from '../../ignite/audio';
+import { config, quality } from '../../ignite/config';
+import { textileConfig, preset } from '../../ignite/fiber-settings';
 
 /** One document owns one scene. Replay follows GameEngine, never the display frame rate. */
-export function mountReality(
+export function mountIgnite(
   canvas: HTMLCanvasElement,
   engine: GameEngine,
   fibers: HTMLInputElement,

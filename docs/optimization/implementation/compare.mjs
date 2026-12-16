@@ -74,7 +74,7 @@ for (const [i, x] of b.cases.entries()) {
       ].join(','),
     );
   }
-  console.log(
+  console.info(
     x.id,
     'P95 ms',
     x.frame[2],

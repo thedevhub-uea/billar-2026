@@ -1,11 +1,11 @@
 import * as T from 'three';
-import { Celebrations } from '../../../src/reality/view/celebrations';
-import { gamePhysics, gameWorld, loadTable } from '../../../src/reality/game-physics';
-import { config, quality } from '../../../src/reality/config';
-import { textileConfig as s, preset } from '../../../src/reality/fiber-settings';
-import { View } from '../../../src/reality/view/render';
-import { initialShot } from '../../../src/reality/sim/cue';
-import { playingArea, clothTiles, boundaryTiles } from '../../../src/reality/view/coverage';
+import { Celebrations } from '../../../src/ignite/view/celebrations';
+import { gamePhysics, gameWorld, loadTable } from '../../../src/adapters/ignite/game-physics';
+import { config, quality } from '../../../src/ignite/config';
+import { textileConfig as s, preset } from '../../../src/ignite/fiber-settings';
+import { View } from '../../../src/ignite/view/render';
+import { initialShot } from '../../../src/ignite/sim/cue';
+import { playingArea, clothTiles, boundaryTiles } from '../../../src/ignite/view/coverage';
 import { diagnose, formats, visual, physics, stress } from './probes.mjs';
 
 let opt, v, w, r, gl, ext, cloud, original, flat;

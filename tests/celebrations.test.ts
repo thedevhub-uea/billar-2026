@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest';
 import { Vector3 } from 'three';
-import { Celebrations } from '../src/reality/view/celebrations';
+import { Celebrations } from '../src/ignite/view/celebrations';
 it('caps and replays local bursts without allocating per particle', () => {
   const fx = new Celebrations();
   fx.emit('coins', 100000, 5, 0, new Vector3());

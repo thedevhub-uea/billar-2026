@@ -56,7 +56,7 @@ export class App {
         config.paused = true;
         this.view.post.cancel();
         try {
-          sessionStorage.setItem('billiards-recovery', 'true');
+          sessionStorage.setItem('ignite-recovery', 'true');
         } catch {
           /* Storage is optional. */
         }
@@ -76,7 +76,7 @@ export class App {
         this.saving = false;
         this.last = this.elapsed = 0;
         try {
-          sessionStorage.removeItem('billiards-recovery');
+          sessionStorage.removeItem('ignite-recovery');
         } catch {
           /* Optional storage. */
         }
@@ -185,7 +185,7 @@ export class App {
   private download() {
     this.saving = false;
     const a = document.createElement('a');
-    a.download = 'Billiards-Reality-' + Date.now() + '.png';
+    a.download = 'IGNITE-' + Date.now() + '.png';
     a.href = this.view.renderer.domElement.toDataURL();
     a.click();
   }

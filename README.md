@@ -46,18 +46,20 @@ Cómo se forman los grupos: [tareas/README.md](tareas/README.md)
 
     pocket-chaos/
     ├── src/
-    │   ├── physics/        → Grupo 1
-    │   ├── render/         → Grupo 2
-    │   ├── cameras/        → Grupo 2
-    │   ├── effects/        → Grupos 2 y 7
-    │   ├── input/          → Grupo 2
-    │   ├── rules/          → Grupo 3
-    │   ├── scoring/        → Grupo 3
-    │   ├── ai/             → Grupo 3
-    │   ├── run/            → Grupo 4
-    │   ├── abilities/      → Grupo 4
-    │   ├── ui/             → Grupo 6
-    │   ├── audio/          → Grupo 7
+    │   ├── ignite/         → IGNITE: motor de física y gráficos 3D en uso, autocontenido y reutilizable
+    │   ├── adapters/ignite/→ conecta IGNITE con los puertos del juego (única zona que conoce a ambos)
+    │   ├── physics/        → Grupo 1 · aún sin conectar (solo se usa rack.ts)
+    │   ├── render/         → Grupo 2 · solo en la demo graficos.html
+    │   ├── cameras/        → Grupo 2 · solo en la demo
+    │   ├── effects/        → Grupos 2 y 7 · pendiente
+    │   ├── input/          → Grupo 2 · solo en la demo
+    │   ├── rules/          → Grupo 3 · pendiente (hoy son mocks en engine/mocks)
+    │   ├── scoring/        → Grupo 3 · pendiente
+    │   ├── ai/             → Grupo 3 · pendiente
+    │   ├── run/            → Grupo 4 · pendiente
+    │   ├── abilities/      → Grupo 4 · pendiente
+    │   ├── ui/             → Grupo 6 · pendiente
+    │   ├── audio/          → Grupo 7 · pendiente (el sonido de IGNITE vive en ignite/audio.ts)
     │   ├── engine/         → Grupo 5 · motor, máquina de estados, bus de eventos, mocks
     │   ├── storage/        → Grupo 5 · guardado local, migraciones, autoguardado
     │   ├── api/            → Grupo 5 · cliente de la API y sincronización
@@ -69,7 +71,6 @@ Cómo se forman los grupos: [tareas/README.md](tareas/README.md)
     ├── deploy/             → Grupo 5 · nginx, systemd y scripts del servidor
     ├── tests/
     ├── public/             → iconos de la PWA y ficheros estáticos
-    ├── assets/             → Grupo 7
     ├── docs/
     └── README.md
 

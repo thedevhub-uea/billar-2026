@@ -1,9 +1,9 @@
 import * as T from 'three';
 import { it, expect } from 'vitest';
-import { Coverage } from '../src/reality/view/coverage';
-import type { Globals } from '../src/reality/view/uniforms';
-import { gameWorld } from '../src/reality/game-physics';
-import { textileConfig as s } from '../src/reality/fiber-settings';
+import { Coverage } from '../src/ignite/view/coverage';
+import type { Globals } from '../src/ignite/view/uniforms';
+import { gameWorld } from '../src/adapters/ignite/game-physics';
+import { textileConfig as s } from '../src/ignite/fiber-settings';
 it('bounds complete frames, invalidates on contact and retains full experiments', () => {
   const g = {
     layoutTex: { value: new T.DataTexture(new Float32Array(201 * 101 * 4), 201, 101) },

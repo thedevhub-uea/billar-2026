@@ -2,13 +2,13 @@
  * Composition root: builds every piece and wires them together.
  * When a group finishes its real implementation, swap the mock here (only here).
  */
+import { ENGINE_VERSION } from '@shared';
 import { ApiClient } from './api/api-client';
 import { SyncService, type SyncOutcome } from './api/sync-service';
 import { GameEngine } from './engine/game-engine';
 import { createMockPorts } from './engine/mocks';
 import type { EnginePorts } from './engine/ports';
-import { browserPhysics } from './reality/browser-physics';
-import { realityVersion } from './reality/game-physics';
+import { browserPhysics } from './adapters/ignite/browser-physics';
 import { attachAutosave } from './storage/autosave';
 import { createBrowserStore, type KeyValueStore } from './storage/key-value-store';
 import { SaveManager, type LoadResult } from './storage/save-manager';
@@ -30,7 +30,7 @@ export interface App {
 
 export async function createApp(ports: EnginePorts = createAppPorts()): Promise<App> {
   const store = createBrowserStore();
-  const saves = new SaveManager({ store, engineVersion: realityVersion });
+  const saves = new SaveManager({ store, engineVersion: ENGINE_VERSION });
   const engine = new GameEngine({ ports });
   const api = new ApiClient(import.meta.env.VITE_API_BASE_URL);
   const sync = new SyncService(api, saves, store);

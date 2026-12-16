@@ -1,0 +1,22 @@
+- ID: 2026-12-15-rules-cpu-session
+- Date: 2026-12-15
+- Human: Héctor López García
+- GitHub: @HectorLopGar-Dev
+- Collaborators: none
+- AI: Claude Code | Anthropic | Claude Sonnet 5.5 | unknown | code audit, test runs and drafting of the session document
+- Roles: Héctor López García defined the session scope and reviewed the document
+- Type: Documentation / Documentación
+- ES: Se documenta la sesión para terminar las reglas y jugar contra la CPU.
+- EN: The session to finish the rules and play against the CPU is documented.
+- Motivation: Define what is done, what is missing and what each area needs to play a full match against the CPU
+- Components: tareas/sesion-reglas-y-duelo-cpu.md
+- Decisions: Split the work in a playable duel delivery and a complete rules delivery, list open decisions as proposals that the team must confirm
+- Tests: pnpm check, pnpm format:check, python3 -B -m unittest discover -s scripts, Django tests in a virtual environment with Django only
+- Results: 142 frontend tests, 7 script tests and 16 Django tests passed, psycopg and gunicorn were not installed so PostgreSQL mode was not tested
+- Limitations: Shot simulation time and Web Worker compatibility of the physics are not verified, open decisions are proposals
+- Breaking: none
+- SemVer: none
+- Commits: git
+- PR: github
+- References: docs/04-reglas-y-diseno.md, tareas/03-reglas-cpu.md, HANDOFF.md
+- Origin: none

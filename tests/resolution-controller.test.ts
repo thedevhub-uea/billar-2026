@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { ResolutionController } from '../src/reality/resolution-controller';
+import { ResolutionController } from '../src/ignite/resolution-controller';
 it('ignores vsync, CPU pressure and absent queries, lowers gradually and recovers slowly', () => {
   const controller = new ResolutionController();
   function run(frames: number, ms: number, cpu: number, gpu: number) {

@@ -1,6 +1,6 @@
 import { Water } from '@ignite/sdk';
 import { Three as T, grid, material } from '@ignite/sdk/graphics';
-import { buoyancy } from '@ignite/sdk/physics';
+
 import { trees } from './actors';
 import { el, tr, type Lab } from './lab';
 
@@ -35,7 +35,7 @@ export function run(lab: Lab) {
       mass: 300,
       damping: 0.4,
     }).body;
-    s.on('fixed', (dt) => buoyancy(crate, field, dt, 0.4, 0.4));
+    s.on('fixed', () => lab.world.buoyancy(crate, field, 0.45, 0.45, 0.5));
   }
   const input = el<HTMLInputElement>('level');
   input.hidden = false;
@@ -54,7 +54,7 @@ export function run(lab: Lab) {
     const p = boat.translation();
     if (lab.keys.take('jump')) field.pour(p.x + 1, p.z, 340);
     field.step(dt);
-    buoyancy(boat, field, dt, 0.64, 1.35);
+    lab.world.buoyancy(boat, field, 0.64, 1.35, 0.31);
     const force = new T.Vector3(0, 0, lab.z * dt * 2400).applyQuaternion(boat.rotation());
     boat.applyImpulse(force, true);
     boat.applyTorqueImpulse({ x: 0, y: -lab.x * dt * 950, z: 0 }, true);

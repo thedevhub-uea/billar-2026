@@ -139,7 +139,11 @@ export class PhysicsWorld implements PhysicsBackend {
       .setGravityScale(gravity)
       .setLinearDamping(damping)
       .setCanSleep(spec.sleep ?? true);
-    if (spec.rotation) desc.setRotation(spec.rotation);
+    if (spec.rotation) {
+      const q = new Quaternion().copy(spec.rotation);
+      positive([q.lengthSq()]);
+      desc.setRotation(q.normalize());
+    }
     const c = collider(shape)
       .setFriction(friction)
       .setRestitution(bounce)
@@ -159,11 +163,59 @@ export class PhysicsWorld implements PhysicsBackend {
       throw e;
     }
   }
+  private transient: { body: Body; force: Vector3; torque: Vector3 }[] = [];
+  /** Four vertical probes over a rectangular waterplane, with linear relative drag. */
+  buoyancy(
+    body: Body,
+    field: Water,
+    halfWidth: number,
+    halfLength: number,
+    halfHeight: number,
+    density = 1000,
+  ) {
+    this.check();
+    positive([halfWidth, halfLength, halfHeight, density]);
+    const pos = body.translation(),
+      rotation = body.rotation(),
+      mass = body.mass();
+    const force = new Vector3(),
+      torque = new Vector3();
+    for (const x of [-halfWidth, halfWidth])
+      for (const z of [-halfLength, halfLength]) {
+        const p = new Vector3(x, -halfHeight, z).applyQuaternion(rotation).add(pos);
+        if (Math.max(Math.abs(p.x), Math.abs(p.z)) >= (field.size * field.spacing) / 2) continue;
+        const water = field.sample(p.x, p.z);
+        const h = Math.min(2 * halfHeight, water.depth, water.height - p.y);
+        if (h <= 0) continue;
+        const displaced = density * halfWidth * halfLength * h;
+        const velocity = body.velocityAtPoint(p);
+        const f = water.velocity
+          .sub(velocity)
+          .multiplyScalar(Math.min(mass * 0.25, displaced) * 1.5);
+        f.y = -this.raw.gravity.y * displaced - velocity.y * Math.min(mass * 0.25, displaced) * 5;
+        force.add(f);
+        torque.add(p.sub(body.worldCom()).cross(f));
+      }
+    if (force.lengthSq() + torque.lengthSq() === 0) return;
+    body.addForce(force, true);
+    body.addTorque(torque, true);
+    this.transient.push({ body, force, torque });
+  }
   step(dt: number) {
     this.check();
     positive([dt]);
     this.raw.timestep = dt;
-    this.raw.step(this.queue);
+    try {
+      this.raw.step(this.queue);
+    } finally {
+      // Remove only this tick's fluid contribution, preserving any other user forces.
+      for (const { body, force, torque } of this.transient)
+        if (body.isValid()) {
+          body.addForce(force.negate(), false);
+          body.addTorque(torque.negate(), false);
+        }
+      this.transient.length = 0;
+    }
     const events: { a: number; b: number; started: boolean }[] = [];
     this.queue.drainCollisionEvents((a, b, started) => events.push({ a, b, started }));
     for (const event of events) this.contacts.emit(event);
@@ -201,12 +253,14 @@ export class PhysicsWorld implements PhysicsBackend {
   }
   snapshot() {
     this.check();
+    if (this.transient.length) throw Error('Snapshot between steps only');
     return this.raw.takeSnapshot();
   }
   dispose() {
     if (this.closed) return;
     this.closed = true;
     this.contacts.clear();
+    this.transient.length = 0;
     this.queue.free();
     this.raw.free();
   }
@@ -378,27 +432,4 @@ export class Vehicle {
     this.world.raw.removeVehicleController(this.wheels);
     this.world.raw.removeRigidBody(this.body);
   }
-}
-/** Four displaced-volume probes, spring damping and drag relative to local flow. */
-export function buoyancy(
-  body: Body,
-  field: Water,
-  dt: number,
-  halfWidth: number,
-  halfLength: number,
-) {
-  const pos = body.translation(),
-    rotation = body.rotation(),
-    mass = body.mass();
-  for (const x of [-halfWidth, halfWidth])
-    for (const z of [-halfLength, halfLength]) {
-      const p = new Vector3(x, -0.25, z).applyQuaternion(rotation).add(pos);
-      const water = field.sample(p.x, p.z);
-      const h = Math.min(0.65, water.depth, water.height - p.y);
-      if (h <= 0) continue;
-      const velocity = body.velocityAtPoint(p);
-      const impulse = water.velocity.sub(velocity).multiplyScalar(h * 3);
-      impulse.y = (9.81 * h) / 0.23 - velocity.y * 5;
-      body.applyImpulseAtPoint(impulse.multiplyScalar(mass * dt * 0.25), p, true);
-    }
 }

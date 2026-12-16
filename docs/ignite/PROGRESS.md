@@ -1,0 +1,7 @@
+# IGNITE · Progreso / Progress
+
+Base 5580c530a6e0906f4c7fca6dab4f354a1b59bbb0 · codex/ignite-general-purpose-engine · 2026-12-16.
+ES · Orden por dependencias. Cada bloque indica fases, estado, prueba, riesgo y próximo paso. Para obtener SHA y archivos exactos usa `git log --reverse --name-status origin/main..HEAD` y el asunto indicado. Fases sin entrada siguen NOT_STARTED.
+EN · Dependency order. Each block gives phases, status, evidence, risk and next step. Resolve commit subjects and paths with the log above. Unlisted phases remain NOT_STARTED.
+
+- 0 PARTIAL · 1 PARTIAL · Record IGNITE baseline and technology decisions · audit/, reports/baseline.*, research/, scripts/ignite-*.mjs. 135/135. CPU only. Tres importaciones del juego, separar efectos antes de extender / Three game imports, isolate feedback before extending. Browser and GPU comparison pending.

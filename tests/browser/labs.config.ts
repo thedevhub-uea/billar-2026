@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: '.',
-  testMatch: 'labs.spec.ts',
+  testMatch: process.env.IGNITE_PROFILE ? 'labs-profile.spec.ts' : 'labs.spec.ts',
   workers: 1,
   timeout: 60000,
   use: { baseURL: 'http://127.0.0.1:4189', viewport: { width: 960, height: 540 } },

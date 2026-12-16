@@ -81,6 +81,8 @@ export function route(
 ) {
   type Node = { x: number; z: number; g: number; f: number; prev?: Node };
   const path: [number, number][] = [];
+  if (![...start, ...goal, budget].every(Number.isSafeInteger) || budget < 1 || budget > 100000)
+    throw RangeError('Route bounds');
   const frontier: Node[] = [{ x: start[0], z: start[1], g: 0, f: 0 }],
     cost = new Map<string, number>();
   if (!openCell(...start) || !openCell(...goal)) return path;

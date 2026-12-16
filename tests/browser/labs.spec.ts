@@ -143,7 +143,7 @@ test('Pocket Chaos sandbox', async ({ page }) => {
 });
 
 test('restore WebGL context and resume simulation', async ({ page }) => {
-  await page.goto('/labs/labs.html?demo=vfx&test&quality=low');
+  await page.goto('/labs/labs.html?demo=vfx&test&quality=medium&adaptive');
   const supported = await page.evaluate(
     () =>
       !!document.createElement('canvas').getContext('webgl2')?.getExtension('WEBGL_lose_context'),
@@ -167,3 +167,27 @@ test('restore WebGL context and resume simulation', async ({ page }) => {
   await page.waitForFunction((t) => window.lab.stage.tick > t + 2, tick);
   expect(await page.evaluate(() => window.lab.stage.renderer.info.render.calls)).toBeGreaterThan(0);
 });
+test('SDK GLB loading, repeated stages and compute parity', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto('/templates/probe/dist/index.html');
+  await page.waitForFunction(
+    () => document.body.dataset.result || document.body.dataset.error,
+    null,
+    { timeout: 30000 },
+  );
+  const state = await page.evaluate(() => ({ ...document.body.dataset }));
+  console.info('SDK probe', state);
+  expect(state.error).toBeUndefined();
+  expect(state.result).toMatch(/^(webgpu|webgl2)\/(gpu|cpu)$/);
+  expect(errors).toEqual([]);
+});
+for (const name of ['first', 'physics', 'obby', 'adventure', 'drive', 'city'])
+  test('consumer ' + name, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto('/templates/' + name + '/dist/index.html');
+    await page.waitForFunction(() => document.querySelector('canvas')?.hasAttribute('data-engine'));
+    if (name !== 'first') await expect(page.locator('#meter')).toContainText('fps');
+    expect(errors).toEqual([]);
+  });

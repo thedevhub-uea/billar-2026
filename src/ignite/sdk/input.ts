@@ -11,7 +11,12 @@ export class Actions {
     target.addEventListener(
       'keydown',
       (e) => {
-        if (e.target instanceof HTMLElement && e.target.matches('input,button,select,textarea'))
+        if (
+          e.target instanceof HTMLElement &&
+          (e.target.matches('button,select,textarea') ||
+            (e.target.matches('input') &&
+              (!e.target.matches('[type=range]') || e.code.startsWith('Arrow'))))
+        )
           return;
         if (e.repeat) return;
         for (const [action, codes] of Object.entries(this.map))

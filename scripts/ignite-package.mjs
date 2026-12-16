@@ -21,3 +21,8 @@ const manifest = {
   peerDependenciesMeta: { '@dimforge/rapier3d-compat': { optional: true } },
 };
 writeFileSync('.ignite/sdk/package.json', JSON.stringify(manifest, null, 2) + '\n');
+for (const name of ['three', '@dimforge/rapier3d-compat'])
+  writeFileSync(
+    '.ignite/sdk/' + name.split('/').pop() + '-LICENSE.txt',
+    readFileSync('node_modules/' + name + '/LICENSE'),
+  );

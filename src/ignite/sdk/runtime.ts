@@ -53,6 +53,7 @@ export class Runtime extends Lifetime {
   readonly errors = new Events<{ phase: Phase; cause: unknown }>();
   private systems = new Map<Phase, System[]>();
   private accumulated = 0;
+  private running = false;
   tick = 0;
   droppedSeconds = 0;
   paused = false;
@@ -123,6 +124,15 @@ export class Runtime extends Lifetime {
     }
   }
   advance(elapsed: number) {
+    if (this.running) throw Error('Reentrant frame');
+    this.running = true;
+    try {
+      this.updateFrame(elapsed);
+    } finally {
+      this.running = false;
+    }
+  }
+  private updateFrame(elapsed: number) {
     if (this.destroyed || this.paused) return;
     const scaled = elapsed * this.scale;
     if (!Number.isFinite(scaled) || elapsed < 0 || this.scale < 0) throw RangeError('Invalid time');

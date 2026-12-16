@@ -15,6 +15,7 @@
     "templates": "pnpm build:sdk && node scripts/ignite-templates.mjs",
     "build:sdk": "tsc -p tsconfig.sdk.json && node scripts/ignite-package.mjs",
     "bench:ignite": "node scripts/ignite-bench.mjs",
+    "prepare:labs": "pnpm templates && pnpm build:labs && vite build --outDir .ignite/game",
     "test:labs": "playwright test --config tests/browser/labs.config.ts",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",

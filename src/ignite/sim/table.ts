@@ -53,6 +53,4 @@ export const segments = rails.flatMap((r, index) => {
   });
 });
 export const clamp = (x: number, min = 0, max = 1) => Math.max(min, Math.min(x, max));
-export function random(seed = 87) {
-  return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-}
+export { random } from '../sdk/runtime.js';

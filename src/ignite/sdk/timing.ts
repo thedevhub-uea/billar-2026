@@ -3,7 +3,7 @@ import type { Resolution, Stage } from './graphics.js';
 /** Discard all outstanding samples when the GPU clock changes. */
 export function adaptive(stage: Stage, control: Resolution) {
   const gl = stage.renderer.getContext() as WebGL2RenderingContext;
-  const ext = gl.getExtension('EXT_disjoint_timer_query_webgl2');
+  let ext = gl.getExtension('EXT_disjoint_timer_query_webgl2');
   if (!ext) return;
   const pending: { query: WebGLQuery; cpu: number }[] = [];
   let start = 0,
@@ -17,8 +17,13 @@ export function adaptive(stage: Stage, control: Resolution) {
     pending.length = 0;
     query = null;
   };
+  const restored = () => {
+    ext = gl.getExtension('EXT_disjoint_timer_query_webgl2');
+  };
+  stage.canvas.addEventListener('webglcontextrestored', restored);
   stage.canvas.addEventListener('webglcontextlost', lost);
   const before = stage.on('input', () => {
+    if (!ext) return;
     if (gl.getParameter(ext.GPU_DISJOINT_EXT)) reset();
     while (pending.length && gl.getQueryParameter(pending[0]!.query, gl.QUERY_RESULT_AVAILABLE)) {
       const p = pending.shift()!,
@@ -43,6 +48,7 @@ export function adaptive(stage: Stage, control: Resolution) {
     before();
     after();
     stage.canvas.removeEventListener('webglcontextlost', lost);
+    stage.canvas.removeEventListener('webglcontextrestored', restored);
     if (query) {
       gl.endQuery(ext.TIME_ELAPSED_EXT);
       gl.deleteQuery(query);

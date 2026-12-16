@@ -104,3 +104,32 @@ for (const name of scenes) {
 }
 console.info(report);
 json(dest + '/sizes.json', report);
+const probe = resolve(dest, 'probe');
+mkdirSync(probe, { recursive: true });
+cpSync('tests/browser/sdk-probe.ts', probe + '/main.ts');
+writeFileSync(
+  probe + '/index.html',
+  '<html><body><canvas></canvas><script type="module" src="./main.ts"></script></body></html>',
+);
+await build({
+  configFile: false,
+  root: probe,
+  base: './',
+  logLevel: 'error',
+  build: { target: 'es2022' },
+});
+// Generate a minimal independent GLB containing one named node.
+const payload = JSON.stringify({
+  asset: { version: '2.0' },
+  scene: 0,
+  scenes: [{ nodes: [0] }],
+  nodes: [{ name: 'marker', translation: [1, 2, 3] }],
+});
+const padded = payload.padEnd(Math.ceil(payload.length / 4) * 4);
+const data = new Uint8Array(20 + padded.length),
+  view = new DataView(data.buffer);
+[0x46546c67, 2, data.length, padded.length, 0x4e4f534a].forEach((v, i) =>
+  view.setUint32(i * 4, v, true),
+);
+data.set(new TextEncoder().encode(padded), 20);
+writeFileSync(probe + '/dist/marker.glb', data);

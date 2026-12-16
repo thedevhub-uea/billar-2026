@@ -99,6 +99,9 @@ export class Stage extends Runtime {
   readonly sky = new T.HemisphereLight(0xfff9f2, 0xa3bdd9, 1.8);
   readonly renderer: T.WebGLRenderer;
   private ratio: number;
+  get scaleRatio() {
+    return this.ratio;
+  }
   private started = false;
   private frame = 0;
   private previous?: number;
@@ -138,17 +141,23 @@ export class Stage extends Runtime {
     this.scene.background = new T.Color(0x9addf7);
     this.scene.fog = new T.FogExp2(0xbde2ef, 0.012);
     this.day(0.32);
-    if (q.environment) {
+    let studio: T.WebGLRenderTarget | undefined;
+    const restoreStudio = () => {
+      if (!q.environment) return;
+      studio?.dispose();
       const generator = new T.PMREMGenerator(r),
         room = new RoomEnvironment();
       try {
-        this.scene.environment = this.own(generator.fromScene(room)).texture;
+        studio = generator.fromScene(room);
+        this.scene.environment = studio.texture;
         this.scene.environmentIntensity = 0.48;
       } finally {
         generator.dispose();
         room.dispose();
       }
-    }
+    };
+    restoreStudio();
+    this.defer(() => studio?.dispose());
     const observer = new ResizeObserver(this.resize);
     observer.observe(canvas);
     this.resize();
@@ -172,6 +181,7 @@ export class Stage extends Runtime {
     canvas.addEventListener(
       'webglcontextrestored',
       () => {
+        restoreStudio();
         this.lost = false;
         this.previous = undefined;
         this.resize();
@@ -250,7 +260,7 @@ export class Stage extends Runtime {
         node.geometry === this.cube &&
         !node.children.length &&
         node.material instanceof T.MeshStandardMaterial &&
-        this.colors.has(node.material.color.getHex()),
+        this.colors.get(node.material.color.getHex()) === node.material,
     );
     const finish = new T.MeshStandardMaterial({ roughness: 0.72 });
     const batch = new T.InstancedMesh(this.cube, finish, boxes.length);
@@ -310,6 +320,14 @@ export class Stage extends Runtime {
 }
 
 export function grid(cells: number, width: number, finish: T.Material) {
+  if (
+    !Number.isSafeInteger(cells) ||
+    cells < 1 ||
+    cells > 1024 ||
+    !Number.isFinite(width) ||
+    width <= 0
+  )
+    throw RangeError('Grid dimensions');
   const g = new T.PlaneGeometry(width, width, cells, cells).rotateX(-Math.PI / 2);
   const mesh = new T.Mesh(g, finish);
   mesh.receiveShadow = true;

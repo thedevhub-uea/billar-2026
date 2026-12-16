@@ -108,7 +108,11 @@ export class InputLink {
     this.socket.onclose = (e) => this.disconnected.emit(e.code);
   }
   send(tick: number, x: number, z: number) {
-    if (!Number.isSafeInteger(tick) || tick < 0 || ![x, z].every((v) => Math.abs(v) <= 1))
+    if (
+      !Number.isSafeInteger(tick) ||
+      tick < 0 ||
+      ![x, z].every((v) => Number.isFinite(v) && Math.abs(v) <= 1)
+    )
       throw Error('Invalid input');
     if (this.socket.readyState !== WebSocket.OPEN || this.socket.bufferedAmount > 4096)
       return false;

@@ -107,7 +107,19 @@ export async function makeLab(quality: Quality, simulate: boolean) {
     throw e;
   }
   const lab = new Lab(stage, physics);
-  const auto = params.has('adaptive') ? adaptive(stage, new Resolution()) : undefined;
+  const auto = params.has('adaptive')
+    ? adaptive(
+        stage,
+        new Resolution(stage.scaleRatio, 60, Math.min(0.6, stage.scaleRatio), stage.scaleRatio),
+      )
+    : undefined;
+  if (params.has('adaptive') && !auto) {
+    el('adaptive').textContent = tr('Auto no disponible', 'Auto unavailable');
+    el('adaptive').setAttribute('aria-pressed', 'false');
+  }
+  stage.defer(() => {
+    el('sound').onclick = null;
+  });
   const debug = params.has('debug');
   el('debug').hidden = !simulate;
   if (debug && physics) {

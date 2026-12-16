@@ -127,12 +127,14 @@ try {
     .getByRole('button', { name: 'Shoot', exact: true })
     .evaluate((el) => {
       const t = performance.now();
-      window.clickStart=t;
+      window.clickStart = t;
       el.click();
       return performance.now() - t;
     });
-  await page.waitForFunction(()=>document.querySelector('#state').textContent.includes('playback'));
-  data.playbackObservedMs = await page.evaluate(()=>performance.now()-window.clickStart);
+  await page.waitForFunction(() =>
+    document.querySelector('#state').textContent.includes('playback'),
+  );
+  data.playbackObservedMs = await page.evaluate(() => performance.now() - window.clickStart);
   data.playback = await sequence(180);
   await click('Skip');
   data.skipped = await phase();
@@ -191,7 +193,12 @@ try {
     window.w?.time,
     !!window.w?.stroke,
   ]);
-  data.preserved=await page.evaluate(()=>[window.w?.time,window.config?.paused,window.app?.lost,window.view?.renderer.getContext().getError()]);
+  data.preserved = await page.evaluate(() => [
+    window.w?.time,
+    window.config?.paused,
+    window.app?.lost,
+    window.view?.renderer.getContext().getError(),
+  ]);
   data.canvas = await dimensions();
 } finally {
   writeFileSync(join(dir, channel + '-entries.json'), JSON.stringify(data, null, 2) + '\n');

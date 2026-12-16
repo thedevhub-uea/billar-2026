@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { Celebrations } from '../../../src/reality/view/celebrations';
 import { gamePhysics, gameWorld, loadTable } from '../../../src/reality/game-physics';
 import { config, quality } from '../../../src/reality/config';
 import { textileConfig as s, preset } from '../../../src/reality/fiber-settings';
@@ -23,6 +24,16 @@ export function dist(xs) {
     : null;
 }
 const lists = {
+  celebration: [
+    'coins1000',
+    'confetti1000',
+    'confetti5000',
+    'confetti10000',
+    'sparks5000',
+    'chips1000',
+    'smoke256',
+    'mixed',
+  ],
   core: [
     'game',
     'game-zones',
@@ -191,14 +202,27 @@ function setup(id) {
     w.balls[0].w.y = 90;
   }
   v.particles.reset();
+  if (opt.suite === 'celebration') {
+    effects ??= new Celebrations();
+    v.scene.add(effects);
+    effects.reset();
+    const counts =
+      id === 'mixed'
+        ? { coins: 512, confetti: 5000, sparks: 2000, chips: 512, smoke: 128, ring: 1 }
+        : { [id.replace(/\d+$/, '')]: parseInt(id.match(/\d+/)[0]) };
+    for (const [family, count] of Object.entries(counts))
+      effects.emit(family, count, 42, 0, new T.Vector3(0, 0.06, 0));
+  }
   v.fibers.material = id === 'macro-flat' ? flat : original;
   for (const b of v.fibers.batches) b.material = v.fibers.material;
   const gear = id === 'vintage' ? 'vintage' : 'studio';
   if (v.gear.table !== gear) v.equip({ table: gear, cue: gear }, false);
   // Match historical benchmark physics explicitly after separating visual quality.
-  [w.hz,w.iterations] = {Low:[480,3],Medium:[600,4],High:[720,5],Ultra:[960,7]}[profile];
-  config.hz=w.hz;
-  config.iterations=w.iterations;
+  [w.hz, w.iterations] = { Low: [480, 3], Medium: [600, 4], High: [720, 5], Ultra: [960, 7] }[
+    profile
+  ];
+  config.hz = w.hz;
+  config.iterations = w.iterations;
   v.apply();
   v.rig.home();
   if (macro) v.rig.macro(['contact', 'follow'].includes(id) ? 6 : 1, w);
@@ -217,6 +241,7 @@ function setup(id) {
   if (['dust', 'burst'].includes(id))
     for (let i = 0; i < 30; i++) v.particles.puff(w.balls[i % 16].p, 1.6);
 }
+let effects;
 function advance(id, i) {
   if (['still', 'reuse', 'noRibbons'].includes(id)) return;
   if (id === 'switch') {
@@ -225,6 +250,7 @@ function advance(id, i) {
   }
   if (id === 'burst') for (let j = 0; j < 4; j++) v.particles.puff(w.balls[j].p, 1.6);
   w.advance(config.rate / 60);
+  effects?.update(w.time);
   if (cloud) cloud.material.uniforms.t.value = w.time;
 }
 function draw() {
@@ -409,6 +435,7 @@ async function series(id) {
     st = v.fibers.stats;
   const result = {
     id,
+    effects: effects?.counts(),
     profile: config.profile,
     mode: s.mode,
     density: s.density,

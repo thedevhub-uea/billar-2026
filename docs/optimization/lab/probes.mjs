@@ -222,7 +222,7 @@ export async function physics(dist) {
     for (const profile of ['Performance', 'Realistic']) {
       const world = gameWorld();
       loadTable(world, rack, shot);
-      [world.hz,world.iterations] = {Low:[480,3],Medium:[600,4],High:[720,5]}[key];
+      [world.hz, world.iterations] = { Low: [480, 3], Medium: [600, 4], High: [720, 5] }[key];
       world.cloth.configure(preset(profile), 0);
       for (let j = 0; j < 120; j++) world.advance(1 / 60);
       perturb.push({

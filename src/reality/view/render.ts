@@ -109,6 +109,7 @@ export class View {
     this.rig.home();
     this.apply();
     addEventListener('resize', this.resize);
+    r.domElement.addEventListener('webglcontextrestored', this.restore);
   }
   private resize = () => {
     const wasPortrait = this.rig.camera.aspect < 0.86;
@@ -120,7 +121,40 @@ export class View {
     )
       this.rig.home();
   };
+  private disposed = false;
+  private restore = () => {
+    this.post.cancel();
+    this.studio.restore();
+    this.g.nap.value.clearUpdateRanges();
+    this.g.nap.value.needsUpdate = true;
+    this.post.resize();
+  };
   dispose() {
+    if (this.disposed) return;
+    this.disposed = true;
+    this.renderer.domElement.removeEventListener('webglcontextrestored', this.restore);
+    this.debug.set(0);
+    const resources = new Set<{ dispose(): void }>([
+      this.debug.normal,
+      this.debug.wire,
+      this.post.blend,
+      this.studio.env,
+      this.studio.sun.shadow,
+      ...this.wearMaps.values(),
+    ]);
+    for (const u of Object.values(this.g)) if (u.value instanceof T.Texture) resources.add(u.value);
+    resources.add(this.fibers.descriptors);
+    const collect = (o: T.Object3D) => {
+      if (!(o instanceof T.Mesh || o instanceof T.Line || o instanceof T.Points)) return;
+      resources.add(o.geometry);
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+        resources.add(m);
+        for (const v of Object.values(m)) if (v instanceof T.Texture) resources.add(v);
+      }
+    };
+    this.scene.traverse(collect);
+    for (const stick of this.sticks.values()) stick.traverse(collect);
+    for (const resource of resources) resource.dispose();
     removeEventListener('resize', this.resize);
     this.world.onImpact = undefined;
     this.post.cancel();
@@ -138,17 +172,19 @@ export class View {
       sun.shadow.map = null;
       sun.shadow.mapSize.setScalar(resolution);
     }
-    const geo = new T.SphereGeometry(R, config.detail, Math.round(config.detail * 0.68));
-    for (const b of this.balls) {
-      b.geometry.dispose();
-      b.geometry = geo;
-      b.castShadow = true;
+    if (this.balls[0]!.geometry.parameters.widthSegments !== config.detail) {
+      const geo = new T.SphereGeometry(R, config.detail, Math.round(config.detail * 0.68));
+      const old = new Set(this.balls.map((b) => b.geometry));
+      for (const b of this.balls) b.geometry = geo;
+      for (const geometry of old) geometry.dispose();
     }
+    for (const b of this.balls) b.castShadow = true;
     this.post.resize();
     if (resolution !== config.shadow)
       this.post.warnings.push('GPU · sombras limitadas a ' + resolution + ' px.');
   }
   frame(shot: Shot, dt: number) {
+    if (this.disposed || this.renderer.getContext().isContextLost()) return;
     if (this.post.pending) {
       this.post.render(this.scene, this.fibers);
       return;

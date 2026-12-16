@@ -191,6 +191,7 @@ try {
     window.w?.time,
     !!window.w?.stroke,
   ]);
+  data.preserved=await page.evaluate(()=>[window.w?.time,window.config?.paused,window.app?.lost,window.view?.renderer.getContext().getError()]);
   data.canvas = await dimensions();
 } finally {
   writeFileSync(join(dir, channel + '-entries.json'), JSON.stringify(data, null, 2) + '\n');

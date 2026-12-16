@@ -25,6 +25,10 @@ export class Meter {
     const info = gl.getExtension('WEBGL_debug_renderer_info');
     this.name = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : 'Adaptador no disponible';
   }
+  dispose() {
+    for (const { query } of this.pending) this.gl.deleteQuery(query);
+    this.pending.length = 0;
+  }
   begin() {
     const { gl, ext, pending } = this;
     if (!ext) return;

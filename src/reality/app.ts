@@ -43,24 +43,49 @@ export class App {
       if (e.kind === 'cue') this.shot.chalk = Math.max(0, this.shot.chalk - 0.14);
     };
     input(this);
-    this.view.renderer.domElement.addEventListener('webglcontextlost', (e) => {
-      e.preventDefault();
-      this.lost = true;
-      config.paused = true;
-      this.view.post.cancel();
-      try {
-        sessionStorage.setItem('billiards-recovery', 'true');
-      } catch {
-        /* Storage is optional. */
-      }
-      this.ui.notice(
-        'Contexto gráfico perdido. Al recuperarlo se reiniciará en Performance.',
-        30000,
-      );
-    });
-    this.view.renderer.domElement.addEventListener('webglcontextrestored', () => location.reload());
+    const events = new AbortController();
+    const options = { signal: events.signal };
+    this.view.renderer.domElement.addEventListener(
+      'webglcontextlost',
+      (e) => {
+        e.preventDefault();
+        this.lost = true;
+        cancelAnimationFrame(this.animation);
+        config.paused = true;
+        this.view.post.cancel();
+        try {
+          sessionStorage.setItem('billiards-recovery', 'true');
+        } catch {
+          /* Storage is optional. */
+        }
+        this.ui.notice(
+          'Contexto gráfico perdido. Al recuperarlo se conservará la mesa en pausa.',
+          30000,
+        );
+      },
+      options,
+    );
+    this.view.renderer.domElement.addEventListener(
+      'webglcontextrestored',
+      () => {
+        this.meter = new Meter(this.view);
+        this.safe();
+        this.lost = false;
+        this.saving = false;
+        this.last = this.elapsed = 0;
+        try {
+          sessionStorage.removeItem('billiards-recovery');
+        } catch {
+          /* Optional storage. */
+        }
+        this.animation = requestAnimationFrame(this.frame);
+      },
+      options,
+    );
     window.addEventListener('pagehide', (e) => {
       if (e.persisted) return;
+      events.abort();
+      this.meter.dispose();
       cancelAnimationFrame(this.animation);
       void this.sound.ctx?.close();
       this.view.dispose();

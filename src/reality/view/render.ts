@@ -14,6 +14,7 @@ import { Basket } from './basket.ts';
 import type { Stick } from './stick.ts';
 import { resin } from './resin.ts';
 import { Fibers } from './fibers.ts';
+import { ClothUpload } from './cloth-upload';
 import { Dust } from './particles.ts';
 import { Debug } from './debug.ts';
 
@@ -28,6 +29,7 @@ export class View {
     canvas: document.querySelector('canvas')!,
     antialias: false,
   });
+  upload = new ClothUpload(this.renderer);
   post: Post;
   mats = materials();
   studio = studio(this.scene, this.renderer, this.mats);
@@ -155,7 +157,7 @@ export class View {
     }
     const w = this.world;
     this.renderer.info.reset();
-    sync(this.g, w);
+    sync(this.g, w, this.upload);
     this.rig.frame(w, shot, dt);
     this.studio.cutaway(this.rig.camera.position);
     this.bags.forEach((b) => b.update());

@@ -10,7 +10,7 @@ const { chromium } = createRequire(import.meta.url)(
 );
 const channel = process.argv[2] || 'chrome',
   browser = await chromium.launch({ channel });
-const root = resolve('dist'),
+const root = resolve(process.env.AUDIT_BUILD || 'dist'),
   site = 'http://127.0.0.1/';
 const data = {
   channel,
@@ -21,7 +21,7 @@ const data = {
   headless: true,
   errors: [],
 };
-const dir = resolve('docs/optimization/evidence');
+const dir = resolve(process.env.AUDIT_OUT || 'docs/optimization/implementation/results/local');
 mkdirSync(dir, { recursive: true });
 try {
   const page = await browser.newPage({ viewport: data.viewport, serviceWorkers: 'block' });

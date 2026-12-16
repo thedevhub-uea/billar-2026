@@ -6,3 +6,4 @@ EN · Dependency order. Each block gives phases, status, evidence, risk and next
 
 - 0 PARTIAL · 1 PARTIAL · Record IGNITE baseline and technology decisions · audit/, reports/baseline.*, research/, scripts/ignite-*.mjs. 135/135. CPU only. Tres importaciones del juego, separar efectos antes de extender / Three game imports, isolate feedback before extending. Browser and GPU comparison pending.
 - 2 IMPLEMENTED · Inject Pocket Chaos feedback · 5d58f0d baseline. app/main/sandbox, ESLint, package. AST guard and TypeScript. Revalidar visuales / browser parity pending.
+- 3, 4, 15, 22 PARTIAL · Add fixed-step runtime · sdk/{runtime,index,entities}, runtime.test. tsc clean, 3/3 tests. Grafos de entidades sin persistencia completa / no full graph persistence. Next physics and browser ownership.

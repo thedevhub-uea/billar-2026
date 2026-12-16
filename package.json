@@ -18,7 +18,7 @@
     "test:browser:production": "playwright test --config tests/browser/playwright.production.config.ts",
     "build:worker-test": "vite build --config tests/browser/vite.config.ts",
     "coverage": "vitest run --coverage",
-    "lint": "eslint .",
+    "lint": "eslint . && node scripts/ignite-boundaries.mjs",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -43,6 +43,7 @@
     "workbox-window": "^7.4.1"
   },
   "dependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0",
     "sirv": "^3.0.2",
     "three": "^0.187.0",
     "zod": "^4.6.7"

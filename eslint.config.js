@@ -27,6 +27,8 @@ const IGNITE_INDEPENDENCE = {
     '**/storage/**',
     '**/api/**',
     '**/debug/**',
+    '**/effects/**',
+    '**/audio/**',
   ],
   message: 'IGNITE must not depend on Pocket Chaos. Connect it from src/adapters/ignite.',
 };

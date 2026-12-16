@@ -18,9 +18,13 @@ import { UI } from './ui/interface.ts';
 import { input } from './ui/input.ts';
 import { Vector3 } from 'three';
 import { pockets } from './sim/table.ts';
-import { ShotTracker, type Feedback } from '../effects/shot-tracker.ts';
-import { FeedbackOverlay, type EffectLevel } from '../effects/feedback-overlay.ts';
-import { GameAudio } from '../audio/game-audio.ts';
+import type { Impact } from './sim/world.ts';
+
+export interface TableFeedback {
+  reset(): void;
+  impact(event: Impact): void;
+  update(time: number, resting: boolean, left: number, elapsed: number): void;
+}
 
 const projected = new Vector3();
 
@@ -31,14 +35,7 @@ export class App {
   director = new Director(this.w, this.view.rig, this.shot);
   meter = new Meter(this.view);
   sound = new Sound();
-  tracker = new ShotTracker();
-  feedbackAudio = new GameAudio(() => this.sound.ctx);
-  overlay = new FeedbackOverlay(
-    document.body,
-    (i) => this.pocketOnScreen(i),
-    () => this.effectLevel(),
-    () => matchMedia('(prefers-reduced-motion: reduce)').matches,
-  );
+  private readonly feedback?: TableFeedback;
   selected = 0;
   moving = false;
   lost = false;
@@ -49,13 +46,14 @@ export class App {
   private animation = 0;
   last = 0;
   lastStats = 0;
-  constructor() {
+  constructor(connect?: (app: App) => TableFeedback) {
+    this.feedback = connect?.(this);
     this.w.cloth.configure(textile, 0);
     this.load(9);
     this.w.onImpact = (e) => {
       this.sound.impact(e);
       this.view.particles.hit(e);
-      this.feedback(this.tracker.contact(e, e.impulse));
+      this.feedback?.impact(e);
       if (e.kind === 'cue') this.shot.chalk = Math.max(0, this.shot.chalk - 0.14);
     };
     input(this);
@@ -97,16 +95,6 @@ export class App {
     this.ui.close();
     this.ui.notice('Performance · textura sin geometría. Se conserva el estado de la mesa.', 4600);
   }
-  /** Sound and 2D effects for potting, near misses, combos and a cleared table. */
-  feedback(list: Feedback[]) {
-    for (const f of list) {
-      this.feedbackAudio.play(f);
-      this.overlay.show(f);
-    }
-  }
-  effectLevel(): EffectLevel {
-    return config.particles <= 0 ? 'off' : 'full';
-  }
   pocketOnScreen(i: number) {
     const q = pockets[i];
     if (!q) return null;
@@ -130,8 +118,7 @@ export class App {
     return { resting, left };
   }
   load(index: number) {
-    this.tracker.reset();
-    this.overlay.clear();
+    this.feedback?.reset();
     this.view.post.cancel();
     this.view.particles.reset();
     this.selected = 0;
@@ -176,8 +163,7 @@ export class App {
     }
     this.manual();
     this.view.particles.reset();
-    this.tracker.reset();
-    this.overlay.clear();
+    this.feedback?.reset();
     this.replay();
     const sim = this.w.cloth.settings;
     if (
@@ -265,9 +251,7 @@ export class App {
       if (!post.pending && this.saving) this.download();
       this.sound.update(this.view.rig.camera, this.w);
       const { resting, left } = this.settle();
-      this.feedback(this.tracker.update(this.w.time, resting, left));
-      this.feedbackAudio.update(config);
-      this.overlay.update(real);
+      this.feedback?.update(this.w.time, resting, left, real);
     } else this.meter.elapsed += real;
     if (now - this.lastStats > 220) {
       this.lastStats = now;

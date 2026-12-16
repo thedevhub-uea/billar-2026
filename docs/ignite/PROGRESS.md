@@ -5,3 +5,4 @@ ES · Orden por dependencias. Cada bloque indica fases, estado, prueba, riesgo y
 EN · Dependency order. Each block gives phases, status, evidence, risk and next step. Resolve commit subjects and paths with the log above. Unlisted phases remain NOT_STARTED.
 
 - 0 PARTIAL · 1 PARTIAL · Record IGNITE baseline and technology decisions · audit/, reports/baseline.*, research/, scripts/ignite-*.mjs. 135/135. CPU only. Tres importaciones del juego, separar efectos antes de extender / Three game imports, isolate feedback before extending. Browser and GPU comparison pending.
+- 2 IMPLEMENTED · Inject Pocket Chaos feedback · 5d58f0d baseline. app/main/sandbox, ESLint, package. AST guard and TypeScript. Revalidar visuales / browser parity pending.

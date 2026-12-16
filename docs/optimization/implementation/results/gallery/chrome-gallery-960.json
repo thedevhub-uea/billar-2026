@@ -1,0 +1,131 @@
+{
+  "channel": "chrome",
+  "suite": "gallery",
+  "width": 960,
+  "height": 540,
+  "reps": 1,
+  "frames": 1,
+  "warm": 1,
+  "raw": false,
+  "commit": "4c1c934d886fe815b59123822771533931e59f18",
+  "node": "v24.21.0",
+  "os": "win32 10.0.26300",
+  "cpu": "AMD Ryzen 7 7730U with Radeon Graphics         ",
+  "ramBytes": 16539414528,
+  "headless": true,
+  "version": "158.0.8127.108",
+  "list": [
+    "coins1000",
+    "mixed",
+    "smoke256",
+    "confetti5000",
+    "chips1000",
+    "sparks5000"
+  ],
+  "renderer": "ANGLE (AMD, AMD Radeon (TM) Graphics (0x000015E7) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "versionGL": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "dpr": 1,
+  "three": "187",
+  "extensions": [
+    "EXT_clip_control",
+    "EXT_color_buffer_float",
+    "EXT_color_buffer_half_float",
+    "EXT_conservative_depth",
+    "EXT_depth_clamp",
+    "EXT_disjoint_timer_query_webgl2",
+    "EXT_float_blend",
+    "EXT_polygon_offset_clamp",
+    "EXT_render_snorm",
+    "EXT_texture_compression_bptc",
+    "EXT_texture_compression_rgtc",
+    "EXT_texture_filter_anisotropic",
+    "EXT_texture_mirror_clamp_to_edge",
+    "EXT_texture_norm16",
+    "KHR_parallel_shader_compile",
+    "NV_shader_noperspective_interpolation",
+    "OES_draw_buffers_indexed",
+    "OES_sample_variables",
+    "OES_shader_multisample_interpolation",
+    "OES_texture_float_linear",
+    "OVR_multiview2",
+    "WEBGL_blend_func_extended",
+    "WEBGL_clip_cull_distance",
+    "WEBGL_compressed_texture_s3tc",
+    "WEBGL_compressed_texture_s3tc_srgb",
+    "WEBGL_debug_renderer_info",
+    "WEBGL_debug_shaders",
+    "WEBGL_lose_context",
+    "WEBGL_multi_draw",
+    "WEBGL_polygon_mode",
+    "WEBGL_provoking_vertex",
+    "WEBGL_shader_pixel_local_storage",
+    "WEBGL_stencil_texturing"
+  ],
+  "timer": true,
+  "limits": {
+    "texture": 16384,
+    "vertexTextures": 16,
+    "samples": [
+      8,
+      4,
+      2,
+      1
+    ],
+    "points": [
+      1,
+      1024
+    ]
+  },
+  "playingArea": 3.2184932401044786,
+  "clothTiles": 19980,
+  "boundaryTiles": 52,
+  "cases": [
+    {
+      "id": "coins1000",
+      "counts": {
+        "coins": 1000
+      },
+      "error": 0
+    },
+    {
+      "id": "mixed",
+      "counts": {
+        "coins": 512,
+        "confetti": 5000,
+        "sparks": 2000,
+        "chips": 512,
+        "smoke": 128,
+        "ring": 1
+      },
+      "error": 0
+    },
+    {
+      "id": "smoke256",
+      "counts": {
+        "smoke": 256
+      },
+      "error": 0
+    },
+    {
+      "id": "confetti5000",
+      "counts": {
+        "confetti": 5000
+      },
+      "error": 0
+    },
+    {
+      "id": "chips1000",
+      "counts": {
+        "chips": 1000
+      },
+      "error": 0
+    },
+    {
+      "id": "sparks5000",
+      "counts": {
+        "sparks": 5000
+      },
+      "error": 0
+    }
+  ]
+}

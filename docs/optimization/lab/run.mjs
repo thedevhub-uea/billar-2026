@@ -22,6 +22,7 @@ const settings = {
   reps: +reps,
   frames: +frames,
   warm: +warm,
+  raw: process.env.AUDIT_RAW === '1',
 };
 // Read the audited modules straight from Git without switching the working tree.
 const baseline = process.env.AUDIT_BASELINE === '1';

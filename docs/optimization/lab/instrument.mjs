@@ -24,6 +24,7 @@ export function dist(xs) {
     : null;
 }
 const lists = {
+  gallery: ['coins1000', 'mixed', 'smoke256', 'confetti5000', 'chips1000', 'sparks5000'],
   celebration: [
     'coins1000',
     'confetti1000',
@@ -202,7 +203,7 @@ function setup(id) {
     w.balls[0].w.y = 90;
   }
   v.particles.reset();
-  if (opt.suite === 'celebration') {
+  if (opt.suite === 'celebration' || opt.suite === 'gallery') {
     effects ??= new Celebrations();
     v.scene.add(effects);
     effects.reset();
@@ -445,6 +446,9 @@ async function series(id) {
     shadow: config.shadow,
     hz: w.hz,
     ...metrics,
+    samples: opt.raw
+      ? samples.map((row) => [row.frame, row.cpu, row.gpu, row.plan, row.drawn])
+      : undefined,
     passGPU,
     invalidQueries: q.invalid,
     fps: round((samples.length * 1000) / runs.reduce((a, b) => a + b.duration, 0)),
@@ -726,6 +730,24 @@ export async function run(id) {
       ]);
     }
     return { id, counts, error: gl.getError() };
+  }
+  if (opt.suite === 'gallery') {
+    setup(id);
+    v.rig.radius = 3.2;
+    v.rig.target.y=.16;
+    for (let i = 0; i < 18; i++) advance(id, i);
+    draw();
+    if (v.post.pending || gl.isContextLost()) throw Error('Incomplete VFX capture');
+    const result = {
+      id,
+      counts: effects.counts(),
+      images: { [id]: r.domElement.toDataURL('image/webp', 0.9) },
+      error: gl.getError(),
+    };
+    effects.dispose();
+    effects.removeFromParent();
+    effects = undefined;
+    return result;
   }
   return series(id);
 }

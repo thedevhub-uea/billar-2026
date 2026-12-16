@@ -18,7 +18,7 @@ function emitter(family: Family) {
     geometry.setAttribute(name, attribute);
   const material = new T.ShaderMaterial({
     transparent: true,
-    depthWrite: false,
+    depthWrite: family === 'coins' || family === 'chips',
     side: T.DoubleSide,
     forceSinglePass: true,
     blending: family === 'sparks' || family === 'ring' ? T.AdditiveBlending : T.NormalBlending,
@@ -46,28 +46,32 @@ function emitter(family: Family) {
     coord=p.xy;
     vec3 color=vec3(1.,.53,.08);
     #if defined(COINS)||defined(CHIPS)
+      coord=position.xz;
       float vy=1.3+b*1.65;
       float hit=(vy+sqrt(vy*vy+19.62*max(0.,origin.y-.02)))/9.81;
-      center.xz+=vec2(cos(a),sin(a))*(.2+.65*c)*min(t,hit+.22);
+      center.xz+=vec2(cos(a),sin(a))*(.25+1.15*c)*min(t,hit+.22);
       float dt=max(0.,t-hit);
       center.y=t<hit?origin.y+t*(vy-4.905*t):.02+max(0.,dt*(.4*vy-4.905*dt));
-      mat2 spin=rot((a+min(t,hit+.22)*13.)*(1.-smoothstep(hit,hit+.23,t)));
+      mat2 spin=rot((b*6.28+min(t,hit+.22)*(7.+12.*c))*(1.-smoothstep(hit,hit+.23,t)));
       vec3 n=normal;
       n.xy=spin*n.xy;
       p.xy=spin*p.xy;
+      mat2 axis=rot(a);
+      n.xz=axis*n.xz;
+      p.xz=axis*p.xz;
       p*=.012+.006*c;
       #ifdef CHIPS
         color=mix(vec3(.05,.46,.54),vec3(.48,.96,1.),c);
         p*=.5;
       #endif
       float shine=pow(abs(dot(n,normalize(vec3(.3,1.,.4)))),18.);
-      color=color*(.5+.45*abs(n.y))+shine;
+      color=color*(.18+.82*abs(dot(n,normalize(vec3(-.4,.8,.44)))))+shine*1.7;
     #elif defined(CONFETTI)
-      center.xz+=vec2(cos(a),sin(a))*(.12+.72*b)*min(t,1.)+.04*sin(a+t*9.);
-      center.y+=max(0.,(.45+c)*sin(min(1.5708,3.*t))-.65*t);
+      center.xz+=vec2(cos(a),sin(a))*(.15+1.28*b)*min(t,1.)+.04*sin(a+t*9.);
+      center.y+=max(0.,(.35+.62*c)*sin(min(1.5708,3.*t))-.65*t);
       p.xy=rot(a+t*7.)*(p.xy*vec2(.004,.012));
       p.xz=rot(t*11.+b)*p.xz;
-      color=.56+.44*cos(vec3(0.,2.,4.)+a);
+      color=.48+.46*cos(vec3(0.,2.,4.)+6.283*b);
     #elif defined(SPARKS)
       center+=vec3(cos(a),.6+b,sin(a))*(.3+c)*t;
       center.y-=1.4*t*t;
@@ -94,6 +98,12 @@ function emitter(family: Family) {
    varying vec2 coord;
    void main(){
      gl_FragColor=tint;
+     #ifdef COINS
+       float r=length(coord);
+       float edge=smoothstep(.71,.81,r)*(1.-smoothstep(.88,.96,r));
+       float diamond=1.-smoothstep(.28,.4,abs(coord.x)+abs(coord.y));
+       gl_FragColor.rgb*=.78+.95*edge+.7*diamond;
+     #endif
      #ifdef SMOKE
        gl_FragColor.a*=1.-smoothstep(.05,1.,length(coord));
      #endif

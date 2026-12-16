@@ -22,7 +22,7 @@ for (const file of files) {
     if (literal && ts.isStringLiteral(literal)) {
       const name = literal.text;
       const local = name.startsWith('.');
-      const base = local ? path.join(path.dirname(file), name).replace(/\.ts$/, '') : name;
+      const base = local ? path.join(path.dirname(file), name).replace(/\.[jt]s$/, '') : name;
       const target = files.includes(base + '.ts') ? base + '.ts' : base + '/index.ts';
       const sdk = 'src/ignite/sdk/';
       if (
@@ -38,7 +38,7 @@ for (const file of files) {
         file.startsWith('src/labs/') &&
         local &&
         target.startsWith('src/ignite/') &&
-        !/^src\/ignite\/sdk\/(index|physics|graphics|webgpu)\.ts$/.test(target)
+        !/^src\/ignite\/sdk\/(index|physics|graphics|webgpu|assets)\.ts$/.test(target)
       )
         problems.push(file + ' -> ' + name);
       if (

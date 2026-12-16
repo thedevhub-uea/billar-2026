@@ -14,3 +14,5 @@ export {
 export { OBB } from 'three/addons/math/OBB.js';
 export * from './fields.js';
 export * from './world.js';
+export * from './input.js';
+export * from './platform.js';

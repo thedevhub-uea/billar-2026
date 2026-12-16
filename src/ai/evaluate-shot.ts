@@ -21,6 +21,16 @@ export interface ShotEvaluation {
 }
 
 /**
+ * Defines the weights used to evaluate a shot.
+ * Define los pesos utilizados para evaluar un tiro.
+ */
+const EVALUATION_WEIGHTS = {
+    pocketedBall: 100,
+    cueBallPosition: 0.5,
+    winningShot: 1000,
+} as const;
+
+/**
  * Validates the input received from a shot simulation.
  * Valida los datos recibidos de una simulación de tiro.
  */
@@ -50,6 +60,10 @@ function validateShotInput(input: ShotEvaluationInput): void {
     ) {
         throw new Error("Shot result flags must be boolean values.");
     }
+
+    if (input.isFoul && input.isWinningShot) {
+        throw new Error("A winning shot cannot also be a foul.");
+    }
 }
 
 /**
@@ -61,6 +75,8 @@ export function evaluateShot(
 ): ShotEvaluation {
     validateShotInput(input);
 
+    // Reject shots that result in a foul.
+    // Rechaza los tiros que provocan una falta.
     if (input.isFoul) {
         return {
             score: 0,
@@ -69,19 +85,26 @@ export function evaluateShot(
         };
     }
 
+    // Give the highest priority to a legal winning shot.
+    // Da la máxima prioridad a un tiro ganador legal.
     if (input.isWinningShot) {
         return {
-            score: 1000,
+            score: EVALUATION_WEIGHTS.winningShot,
             isValid: true,
             isWinningShot: true,
         };
     }
 
-    const pocketedBallScore = input.pocketedBalls * 100;
-    const positionScore = input.cueBallPositionScore * 0.5;
+    const pocketedBallScore =
+        input.pocketedBalls * EVALUATION_WEIGHTS.pocketedBall;
+
+    const positionScore =
+        input.cueBallPositionScore * EVALUATION_WEIGHTS.cueBallPosition;
+
+    const totalScore = pocketedBallScore + positionScore;
 
     return {
-        score: pocketedBallScore + positionScore,
+        score: totalScore,
         isValid: true,
         isWinningShot: false,
     };

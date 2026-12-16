@@ -29,18 +29,46 @@ interface SimulationResponse {
  */
 self.onmessage = (event: MessageEvent<SimulationRequest>) => {
     try {
-        const { candidates } = event.data;
+        const request = event.data;
 
-        if (!Array.isArray(candidates)) {
-            throw new Error("Candidates must be an array.");
+        if (
+            !request ||
+            typeof request !== "object" ||
+            !Array.isArray(request.candidates)
+        ) {
+            throw new Error("Invalid simulation request.");
         }
 
-        const results: ShotSelection[] = candidates
-            .map((shot) => ({
-                shot,
-                evaluation: evaluateShot(shot.evaluation),
-            }))
-            .filter((result) => result.evaluation.isValid);
+        const results: ShotSelection[] = [];
+        const processedIds = new Set<string>();
+
+        for (const candidate of request.candidates) {
+            if (
+                !candidate ||
+                typeof candidate.id !== "string" ||
+                candidate.id.trim().length === 0 ||
+                !candidate.evaluation
+            ) {
+                continue;
+            }
+
+            const candidateId = candidate.id.trim();
+
+            if (processedIds.has(candidateId)) {
+                continue;
+            }
+
+            processedIds.add(candidateId);
+
+            const evaluation = evaluateShot(candidate.evaluation);
+
+            if (evaluation.isValid) {
+                results.push({
+                    shot: candidate,
+                    evaluation,
+                });
+            }
+        }
 
         const response: SimulationResponse = {
             results,

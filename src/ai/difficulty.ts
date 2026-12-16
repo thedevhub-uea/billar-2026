@@ -21,32 +21,45 @@ export interface DifficultyConfig {
 }
 
 /**
+ * Stores the configuration for each CPU difficulty level.
+ * Almacena la configuración de cada nivel de dificultad de la CPU.
+ */
+const DIFFICULTY_CONFIGURATIONS: Record<
+    DifficultyLevel,
+    Readonly<DifficultyConfig>
+> = {
+    [DifficultyLevel.Easy]: {
+        level: DifficultyLevel.Easy,
+        errorRate: 0.35,
+        simulationCount: 10,
+        thinkingTimeMs: 2000,
+    },
+    [DifficultyLevel.Medium]: {
+        level: DifficultyLevel.Medium,
+        errorRate: 0.15,
+        simulationCount: 30,
+        thinkingTimeMs: 2000,
+    },
+    [DifficultyLevel.Hard]: {
+        level: DifficultyLevel.Hard,
+        errorRate: 0.05,
+        simulationCount: 60,
+        thinkingTimeMs: 2000,
+    },
+};
+
+/**
  * Returns the configuration for a CPU difficulty level.
  * Devuelve la configuración correspondiente a un nivel de dificultad de la CPU.
  */
 export function getDifficultyConfig(
     level: DifficultyLevel,
 ): DifficultyConfig {
-    const configurations: Record<DifficultyLevel, DifficultyConfig> = {
-        [DifficultyLevel.Easy]: {
-            level: DifficultyLevel.Easy,
-            errorRate: 0.35,
-            simulationCount: 10,
-            thinkingTimeMs: 2000,
-        },
-        [DifficultyLevel.Medium]: {
-            level: DifficultyLevel.Medium,
-            errorRate: 0.15,
-            simulationCount: 30,
-            thinkingTimeMs: 2000,
-        },
-        [DifficultyLevel.Hard]: {
-            level: DifficultyLevel.Hard,
-            errorRate: 0.05,
-            simulationCount: 60,
-            thinkingTimeMs: 2000,
-        },
-    };
+    const configuration = DIFFICULTY_CONFIGURATIONS[level];
 
-    return configurations[level];
+    if (!configuration) {
+        throw new Error("Invalid CPU difficulty level.");
+    }
+
+    return { ...configuration };
 }

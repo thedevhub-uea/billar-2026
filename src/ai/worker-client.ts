@@ -25,6 +25,29 @@ function createSimulationWorker(): Worker {
 }
 
 /**
+ * Validates the simulation response.
+ * Valida la respuesta de simulación.
+ */
+function validateSimulationResponse(
+    response: SimulationResponse,
+): void {
+    if (
+        !response ||
+        typeof response !== "object" ||
+        !Array.isArray(response.results)
+    ) {
+        throw new Error("Invalid simulation worker response.");
+    }
+
+    if (
+        response.error !== undefined &&
+        typeof response.error !== "string"
+    ) {
+        throw new Error("Invalid simulation worker error response.");
+    }
+}
+
+/**
  * Requests shot evaluations from the simulation worker.
  * Solicita evaluaciones de tiros al worker de simulación.
  */
@@ -32,9 +55,9 @@ export function requestShotSimulations(
     candidates: ShotCandidate[],
     timeoutMs = 2000,
 ): Promise<ShotSelection[]> {
-    if (!Array.isArray(candidates)) {
+    if (!Array.isArray(candidates) || candidates.length === 0) {
         return Promise.reject(
-            new Error("Candidates must be an array."),
+            new Error("Candidates must be a non-empty array."),
         );
     }
 
@@ -50,40 +73,90 @@ export function requestShotSimulations(
         try {
             worker = createSimulationWorker();
         } catch (error) {
-            reject(error);
+            reject(
+                error instanceof Error
+                    ? error
+                    : new Error("Failed to create simulation worker."),
+            );
             return;
         }
 
-        const timeout = setTimeout(() => {
-            worker.terminate();
-            reject(new Error("Simulation worker timed out."));
-        }, timeoutMs);
+        let settled = false;
 
         const cleanup = (): void => {
             clearTimeout(timeout);
             worker.terminate();
         };
 
-        worker.onmessage = (
-            event: MessageEvent<SimulationResponse>,
-        ) => {
-            cleanup();
-
-            if (event.data.error) {
-                reject(new Error(event.data.error));
+        const finish = (
+            callback: () => void,
+        ): void => {
+            if (settled) {
                 return;
             }
 
-            resolve(event.data.results);
+            settled = true;
+            cleanup();
+            callback();
+        };
+
+        const timeout = setTimeout(() => {
+            finish(() => {
+                reject(new Error("Simulation worker timed out."));
+            });
+        }, timeoutMs);
+
+        worker.onmessage = (
+            event: MessageEvent<SimulationResponse>,
+        ) => {
+            finish(() => {
+                try {
+                    validateSimulationResponse(event.data);
+
+                    if (event.data.error) {
+                        reject(new Error(event.data.error));
+                        return;
+                    }
+
+                    resolve(event.data.results);
+                } catch (error) {
+                    reject(
+                        error instanceof Error
+                            ? error
+                            : new Error("Invalid simulation response."),
+                    );
+                }
+            });
         };
 
         worker.onerror = (event: ErrorEvent) => {
-            cleanup();
-            reject(
-                new Error(event.message || "Simulation worker failed."),
-            );
+            finish(() => {
+                reject(
+                    new Error(
+                        event.message || "Simulation worker failed.",
+                    ),
+                );
+            });
         };
 
-        worker.postMessage({ candidates });
+        worker.onmessageerror = () => {
+            finish(() => {
+                reject(
+                    new Error("Failed to deserialize worker message."),
+                );
+            });
+        };
+
+        try {
+            worker.postMessage({ candidates });
+        } catch (error) {
+            finish(() => {
+                reject(
+                    error instanceof Error
+                        ? error
+                        : new Error("Failed to send simulation request."),
+                );
+            });
+        }
     });
 }

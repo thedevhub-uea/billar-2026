@@ -52,19 +52,42 @@ function validateBounds(bounds: TableBounds): void {
 }
 
 /**
- * Restricts a position to the table boundaries.
- * Limita una posición a los límites de la mesa.
+ * Validates the safety margin against the table dimensions.
+ * Valida el margen de seguridad según las dimensiones de la mesa.
+ */
+function validateMargin(margin: number, bounds: TableBounds): void {
+    if (
+        !Number.isFinite(margin) ||
+        margin < 0 ||
+        margin * 2 >= bounds.maxX - bounds.minX ||
+        margin * 2 >= bounds.maxY - bounds.minY
+    ) {
+        throw new Error("Placement margin is invalid.");
+    }
+}
+
+/**
+ * Restricts a position to the playable table boundaries.
+ * Limita una posición a los límites jugables de la mesa.
  */
 export function clampPosition(
     position: TablePosition,
     bounds: TableBounds,
+    margin = 0,
 ): TablePosition {
     validatePosition(position);
     validateBounds(bounds);
+    validateMargin(margin, bounds);
 
     return {
-        x: Math.max(bounds.minX, Math.min(position.x, bounds.maxX)),
-        y: Math.max(bounds.minY, Math.min(position.y, bounds.maxY)),
+        x: Math.max(
+            bounds.minX + margin,
+            Math.min(position.x, bounds.maxX - margin),
+        ),
+        y: Math.max(
+            bounds.minY + margin,
+            Math.min(position.y, bounds.maxY - margin),
+        ),
     };
 }
 
@@ -79,27 +102,29 @@ export function calculateDistance(
     validatePosition(first);
     validatePosition(second);
 
-    const deltaX = second.x - first.x;
-    const deltaY = second.y - first.y;
-
-    return Math.sqrt(deltaX ** 2 + deltaY ** 2);
+    return Math.hypot(
+        second.x - first.x,
+        second.y - first.y,
+    );
 }
 
 /**
- * Checks whether a position is inside the table boundaries.
- * Comprueba si una posición está dentro de los límites de la mesa.
+ * Checks whether a position is inside the playable table boundaries.
+ * Comprueba si una posición está dentro de los límites jugables de la mesa.
  */
 export function isInsideTable(
     position: TablePosition,
     bounds: TableBounds,
+    margin = 0,
 ): boolean {
     validatePosition(position);
     validateBounds(bounds);
+    validateMargin(margin, bounds);
 
     return (
-        position.x >= bounds.minX &&
-        position.x <= bounds.maxX &&
-        position.y >= bounds.minY &&
-        position.y <= bounds.maxY
+        position.x >= bounds.minX + margin &&
+        position.x <= bounds.maxX - margin &&
+        position.y >= bounds.minY + margin &&
+        position.y <= bounds.maxY - margin
     );
 }

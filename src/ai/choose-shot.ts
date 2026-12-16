@@ -43,12 +43,43 @@ function validateCandidates(candidates: ShotCandidate[]): void {
             throw new Error("Every shot candidate must have a valid ID.");
         }
 
-        if (candidateIds.has(candidate.id)) {
+        const normalizedId = candidate.id.trim();
+
+        if (candidateIds.has(normalizedId)) {
             throw new Error("Shot candidate IDs must be unique.");
         }
 
-        candidateIds.add(candidate.id);
+        candidateIds.add(normalizedId);
     }
+}
+
+/**
+ * Evaluates candidates and ignores those with invalid evaluation data.
+ * Evalúa los candidatos e ignora aquellos con datos de evaluación inválidos.
+ */
+function evaluateCandidates(
+    candidates: ShotCandidate[],
+): ShotSelection[] {
+    const evaluatedCandidates: ShotSelection[] = [];
+
+    for (const shot of candidates) {
+        try {
+            const evaluation = evaluateShot(shot.evaluation);
+
+            if (evaluation.isValid) {
+                evaluatedCandidates.push({
+                    shot,
+                    evaluation,
+                });
+            }
+        } catch {
+            // Skip candidates with invalid evaluation data.
+            // Omite los candidatos con datos de evaluación inválidos.
+            continue;
+        }
+    }
+
+    return evaluatedCandidates;
 }
 
 /**
@@ -60,14 +91,7 @@ export function chooseShot(
 ): ShotSelection {
     validateCandidates(candidates);
 
-    const evaluatedCandidates = candidates.map((shot) => ({
-        shot,
-        evaluation: evaluateShot(shot.evaluation),
-    }));
-
-    const validCandidates = evaluatedCandidates.filter(
-        (candidate) => candidate.evaluation.isValid,
-    );
+    const validCandidates = evaluateCandidates(candidates);
 
     if (validCandidates.length === 0) {
         throw new Error("No valid shot candidates are available.");

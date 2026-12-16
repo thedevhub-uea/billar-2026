@@ -2,15 +2,13 @@ import type { PhysicsPort } from '../../engine/ports';
 import type { ShotResult } from '@shared';
 import { gamePhysics } from './game-physics';
 
-// One warm worker per document. Only the authoritative solver runs here.
+class Cancelled extends Error {}
+
+// One worker for the document. Restoration cancels obsolete computation without
+// retrying it on the main thread. Only transport failures trigger a fallback.
 export function browserPhysics(): PhysicsPort {
   if (typeof Worker === 'undefined') return gamePhysics;
-  let worker: Worker;
-  try {
-    worker = new Worker(new URL('./solver.worker.ts', import.meta.url), { type: 'module' });
-  } catch {
-    return gamePhysics;
-  }
+  let worker: Worker | undefined;
   let serial = 0;
   let failed = false;
   let pending:
@@ -21,38 +19,62 @@ export function browserPhysics(): PhysicsPort {
         timer: number;
       }
     | undefined;
-  function stop() {
-    failed = true;
-    worker.terminate();
+  const stop = (reason: Error) => {
+    worker?.terminate();
+    worker = undefined;
     if (pending) {
       clearTimeout(pending.timer);
-      pending.reject(new Error('Solver worker unavailable'));
+      pending.reject(reason);
       pending = undefined;
     }
-  }
-  worker.onmessage = ({ data }: MessageEvent<{ id: number; result: ShotResult }>) => {
-    if (!pending || data.id !== pending.id) return;
-    clearTimeout(pending.timer);
-    pending.resolve(data.result);
-    pending = undefined;
   };
-  worker.onerror = worker.onmessageerror = stop;
+  const cancelSimulation = () => {
+    if (pending) stop(new Cancelled());
+  };
+  function start() {
+    try {
+      const current = new Worker(new URL('./solver.worker.ts', import.meta.url), {
+        type: 'module',
+      });
+      worker = current;
+      current.onmessage = ({ data }: MessageEvent<{ id: number; result: ShotResult }>) => {
+        if (!pending || data.id !== pending.id || current !== worker) return;
+        clearTimeout(pending.timer);
+        pending.resolve(data.result);
+        pending = undefined;
+      };
+      current.onerror = current.onmessageerror = () => {
+        if (current !== worker) return;
+        failed = true;
+        stop(new Error('Solver worker unavailable'));
+      };
+    } catch {
+      failed = true;
+    }
+  }
+  start();
   window.addEventListener('pagehide', (e) => {
-    if (!e.persisted) stop();
+    if (!e.persisted) stop(new Cancelled());
   });
   return {
     ...gamePhysics,
+    cancelSimulation,
     async simulateAsync(state, shot) {
-      if (pending) stop();
-      if (!failed) {
+      cancelSimulation();
+      if (!worker && !failed) start();
+      const current = worker;
+      if (current) {
         try {
           return await new Promise<ShotResult>((resolve, reject) => {
             const id = ++serial;
-            pending = { id, resolve, reject, timer: window.setTimeout(stop, 5000) };
-            worker.postMessage({ state, shot, id });
+            const timer = window.setTimeout(() => stop(new Error('Solver timeout')), 5000);
+            pending = { id, resolve, reject, timer };
+            current.postMessage({ id, state, shot });
           });
         } catch (error) {
-          stop();
+          if (error instanceof Cancelled) throw error;
+          if (current === worker) stop(new Error('Solver dispatch failed'));
+          failed = true;
           console.warn('Using synchronous shot solver', error);
         }
       }

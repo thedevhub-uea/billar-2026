@@ -518,6 +518,7 @@ export class GameEngine {
     }
     const { phase, ...state } = clone(snapshot);
     this.session++;
+    this.ports.physics.cancelSimulation?.();
     this.playback = null;
     this.game = state;
     this.fsm.force(phase);

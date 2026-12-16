@@ -34,6 +34,11 @@ try {
       return route.fulfill({ status: 404, body: '' });
     await route.fulfill({ path });
   });
+  data.missing = [];
+  page.on('response', (response) => {
+    if (response.status() >= 400)
+      data.missing.push([response.status(), new URL(response.url()).pathname]);
+  });
   data.workers = [];
   page.on('worker', (worker) => data.workers.push(new URL(worker.url()).pathname));
   data.consoleErrors = [];
@@ -83,7 +88,14 @@ try {
       if (!ext) return false;
       window.testLoss = ext;
       return new Promise((resolve) => {
-        c.addEventListener('webglcontextlost', () => resolve(true), { once: true });
+        c.addEventListener(
+          'webglcontextlost',
+          () => {
+            window.timeAtLoss = window.w?.time;
+            resolve(true);
+          },
+          { once: true },
+        );
         ext.loseContext();
       });
     });
@@ -194,6 +206,7 @@ try {
   );
   data.sandboxLoss = await loss();
   data.reloaded = await nav;
+  data.atLoss = await page.evaluate(() => window.timeAtLoss);
   data.afterLoss = await page.evaluate(() => [
     window.config?.profile,
     window.textile?.preset,
@@ -207,6 +220,60 @@ try {
     window.view?.renderer.getContext().getError(),
   ]);
   data.canvas = await dimensions();
+  if (data.workers.length) {
+    const { build } = await import('vite');
+    const built = await build({
+      configFile: false,
+      publicDir: false,
+      logLevel: 'error',
+      resolve: { alias: { '@shared': resolve('shared') } },
+      build: {
+        write: false,
+        lib: {
+          entry: resolve('src/adapters/ignite/game-physics.ts'),
+          formats: ['iife'],
+          name: 'reference',
+        },
+      },
+    });
+    await page.addScriptTag({
+      content: (Array.isArray(built) ? built[0] : built).output.find((f) => f.type === 'chunk')
+        .code,
+    });
+    data.workerChecks = await page.evaluate(async (path) => {
+      const worker = new Worker(path, { type: 'module' });
+      const results = [];
+      try {
+        for (let id = 1; id <= 3; id++) {
+          const state = window.reference.gamePhysics.createRack('club', 'duel');
+          const shot = {
+            angle: 0,
+            power: id === 3 ? 0.25 : 0.8,
+            spin: id === 2 ? { x: 0.5, y: -0.25 } : { x: 0, y: 0 },
+          };
+          if (id === 3) state.balls = state.balls.slice(0, 1);
+          const expected = window.reference.gamePhysics.simulate(state, shot);
+          const start = performance.now();
+          const reply = await new Promise((resolve, reject) => {
+            const timeout = setTimeout(() => reject(Error('worker timeout')), 5000);
+            worker.onmessage = (e) => {
+              clearTimeout(timeout);
+              resolve(e.data);
+            };
+            worker.onerror = () => reject(Error('worker failed'));
+            worker.postMessage({ id, state, shot });
+          });
+          const ms = performance.now() - start;
+          if (reply.id !== id || JSON.stringify(reply.result) !== JSON.stringify(expected))
+            throw Error('worker mismatch');
+          results.push({ id, ms, events: expected.events.length, tick: expected.finalState.tick });
+        }
+        return results;
+      } finally {
+        worker.terminate();
+      }
+    }, data.workers[0]);
+  }
 } finally {
   writeFileSync(join(dir, channel + '-entries.json'), JSON.stringify(data, null, 2) + '\n');
   await browser.close();

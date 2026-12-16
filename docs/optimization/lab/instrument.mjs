@@ -70,7 +70,7 @@ const lists = {
   cpu: ['solve'],
   visual: ['visual'],
   test: ['formats', 'plan', 'lifecycle'],
-  rows: ['slice', 'native', 'whole', 'reverseSlice'],
+  rows: ['bands', 'slice', 'native', 'whole', 'reverseSlice'],
   quick: ['formats', 'game', 'orbital', 'macro', 'break'],
   vfx: [
     ...[1000, 5000, 10000, 25000, 50000, 100000].flatMap((n) => ['points' + n, 'wide' + n]),
@@ -459,6 +459,8 @@ async function series(id) {
 }
 // Diagnostic only. Restrict changes to the exact full-row uploads used by r187.
 async function transfer(id) {
+  const upload = v.upload;
+  if (id !== 'bands') v.upload = undefined;
   const subs = gl.texSubImage2D,
     store = gl.pixelStorei,
     update = v.fibers.update;
@@ -475,7 +477,7 @@ async function transfer(id) {
   };
   gl.texSubImage2D = function (...args) {
     const src = args[8];
-    if (src !== w.cloth.data) return subs.apply(this, args);
+    if (src?.buffer !== w.cloth.data.buffer) return subs.apply(this, args);
     const start = now(),
       size = 4 * w.cloth.cols;
     if ((id === 'slice' || id === 'reverseSlice') && args[5] === 1) {
@@ -551,6 +553,7 @@ async function transfer(id) {
       error: gl.getError(),
     });
   }
+  v.upload = upload;
   gl.texSubImage2D = subs;
   gl.pixelStorei = store;
   v.fibers.update = update;

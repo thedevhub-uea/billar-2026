@@ -10,6 +10,9 @@ export class Ball {
   supported = false;
   slip = 0;
   active = false;
+  /** Cushion restitution and rolling resistance multipliers. 1 is the plain ball. */
+  bounce = 1;
+  glide = 1;
   constructor(public id: number) {}
   reset(x: number, z: number, y = R) {
     this.active = true;

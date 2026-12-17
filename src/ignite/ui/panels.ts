@@ -22,7 +22,7 @@ const button = (id: string, label: string, img = id) =>
 const selector = (id: string, img: string) =>
   '<button id="' + id + '">' + icon(img) + '<span></span>' + arrow + '</button>';
 export const ui = `
-<div class="brand">${logo}IGNITE</div>
+<div class="brand">${logo}Pocket Chaos</div>
 <nav class="selectors glass">${selector('scenes', 'scene')}${sep}${selector('cameras', 'camera')}</nav>
 <div class="tools glass">${button('equipment', 'Equipment', 'cue')}${button('volume', 'Sonido')}${button('settings', 'Configuración')}${button('full', 'Pantalla completa · F')}${button('help', 'Controles · ?')}</div>
 <nav class="rail glass">${button('aim', 'Ajustar tiro · T')}${button('move', 'Colocar bolas · M')}${sep}${button('fibers', 'Fiber Rendering · B')}${button('photo', 'Fotografía · P')}${button('stats', 'Diagnóstico · D')}</nav>
@@ -139,7 +139,11 @@ const controls = [
   ['Ajustar efecto', 'Arrastrar la blanca del panel'],
   ['Colocar bolas', 'M · arrastrar'],
   ['Pausar · paso', 'Espacio · .'],
-  ['Cámaras', '1 a 5'],
+  ['Cámaras', '1 a 6'],
+  ['Vista cenital (2D)', '6 · V'],
+  ['Tirar en 2D', 'Mover para apuntar · mantener y soltar clic'],
+  ['Tirar en 2D (táctil)', 'Tocar para apuntar · mantener y soltar'],
+  ['Fijar dirección en 2D', 'Clic corto'],
   ['Seguir el contacto', 'C'],
   ['Inspeccionar paño', 'Alt + clic'],
   ['Fiber Rendering', 'B'],
@@ -150,7 +154,7 @@ const controls = [
   ['Reiniciar escena', 'R'],
   ['Volver', 'Esc'],
 ];
-export const profileKeys = Object.keys(quality) as (keyof typeof quality)[];
+const profileKeys = Object.keys(quality) as (keyof typeof quality)[];
 export const qualityFields = Object.keys(quality.High) as (keyof Quality)[];
 export function panel(id: string, app: App) {
   if (id === 'equipment')
@@ -235,7 +239,10 @@ export function panel(id: string, app: App) {
         focus
       );
     case 'help':
-      return controls
+      return [
+        ...controls,
+        ...(app.extension ? [[app.extension.title, app.extension.key.toUpperCase()]] : []),
+      ]
         .map(([label, key]) => '<div class="helpRow">' + label + '<kbd>' + key + '</kbd></div>')
         .join('');
     case 'volume':
@@ -346,6 +353,6 @@ export function panel(id: string, app: App) {
         '<br>Rasterización PBR · reflejos analíticos · paño instanciado. Memoria aproximada sin texturas auxiliares ni geometría.</p>'
       );
     default:
-      return '';
+      return app.extension?.id === id ? app.extension.panel() : '';
   }
 }

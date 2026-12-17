@@ -2,11 +2,11 @@ import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
-import { tmpdir, cpus } from 'node:os';
+import { cpus } from 'node:os';
 import process from 'node:process';
 
 const { chromium } = createRequire(import.meta.url)(
-  process.env.PW_CORE || join(tmpdir(), 'pocket-audit-tools/node_modules/playwright-core'),
+  process.env.PW_CORE || '@playwright/test',
 );
 const channel = process.argv[2] || 'chrome',
   browser = await chromium.launch({ channel });
@@ -105,7 +105,7 @@ try {
     }
     return a;
   }
-  await page.goto(site);
+  await page.goto(site+'debug.html');
   await page.locator('#table').waitFor({ state: 'attached' });
   data.menu = await sequence(90);
   data.adapter = await page.evaluate(() => {
@@ -171,7 +171,7 @@ try {
   await page.reload();
   await page.locator('#state').waitFor();
   data.reload = await phase();
-  await page.goto(site + 'sandbox.html?test=1');
+  await page.goto(site + '?test=1');
   await page.waitForFunction(() => window.app?.meter?.frames > 0);
   data.sandbox = await sequence(90);
   data.default = await page.evaluate(() => [
@@ -272,7 +272,7 @@ try {
       } finally {
         worker.terminate();
       }
-    }, data.workers[0]);
+    }, data.workers.find(path=>path.includes('solver')));
   }
 } finally {
   writeFileSync(join(dir, channel + '-entries.json'), JSON.stringify(data, null, 2) + '\n');

@@ -31,7 +31,7 @@ describe('SaveManager', () => {
     await saves.save({ game: sampleSnapshot() });
     const second = await saves.save({ profile: { ...emptyProfile(), bestRound: 3 } });
     expect(second.revision).toBe(2);
-    expect(second.schemaVersion).toBe(1);
+    expect(second.schemaVersion).toBe(2);
     expect(second.data.game).not.toBeNull(); // kept from the first save
 
     const reloaded = new SaveManager({ store });
@@ -117,6 +117,26 @@ describe('SaveManager', () => {
     const result = await saves.load();
     expect(result).toMatchObject({ status: 'ok', migratedFrom: 1 });
     expect(saves.profile.bestRound).toBe(4);
+    expect(JSON.parse(store.data.get(KEY)!).schemaVersion).toBe(2);
+  });
+
+  it('migrates v1 game snapshots with unassigned groups', async () => {
+    const { rulesState, ...snapshot } = sampleSnapshot();
+    void rulesState;
+    const store = new MemoryStore();
+    store.data.set(
+      KEY,
+      JSON.stringify({
+        schemaVersion: 1,
+        engineVersion: '0.1.0',
+        revision: 3,
+        data: { savedAt: '2026-01-01T00:00:00.000Z', game: snapshot, profile: emptyProfile() },
+      }),
+    );
+    const saves = new SaveManager({ store });
+    const result = await saves.load();
+    expect(result).toMatchObject({ status: 'ok', migratedFrom: 1 });
+    expect(saves.data?.game?.rulesState).toEqual({ groups: { player: null, cpu: null } });
     expect(JSON.parse(store.data.get(KEY)!).schemaVersion).toBe(2);
   });
 

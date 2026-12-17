@@ -17,7 +17,7 @@ export function mountDebugPanel(root: HTMLElement, app: App): void {
         <p id="notice" role="status"></p>
         <dl id="state"></dl>
         <div id="actions"></div>
-        <a href="./sandbox.html">IGNITE · Sandbox</a><br>
+        <a href="./">Pocket Chaos</a><br>
 <label><input id="fibers" type="checkbox"> Dynamic fibers (F8 to reset)</label><br>
         <label>Angle ° <input id="angle" type="number" step="1" value="0"></label><br><label>Power <input id="power" type="range" min="0" max="1" step="0.01" value="0.8"></label>
         <label>Speed <input id="speed" type="range" min="0.1" max="1" step="0.05" value="1"></label>

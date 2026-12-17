@@ -22,7 +22,7 @@ Input/UI ──────> GameEngine (máquina de estados) ──emite──>
 
 | Grupo | Puerto | Archivo del puerto | Dónde va tu código |
 |---|---|---|---|
-| 1 Física | `PhysicsPort`: `createRack(seed, mode)`, `simulate(state, shot)` | `src/engine/ports.ts` | `src/physics/` |
+| 1 Física | `PhysicsPort`: `createRack(seed, mode)`, `simulate(state, shot)` | `src/engine/ports.ts` | `src/adapters/ignite/` |
 | 3 Reglas | `RulesPort`: `evaluate({mode, shooter, events, before, after})` | | `src/rules/` |
 | 3 Puntuación | `ScoringPort`: `score({events, before, after, run, rule})` | | `src/scoring/` |
 | 3 CPU | `CpuPort`: `chooseShot(state, level)` (async, puede ir en un Worker) | | `src/ai/` |

@@ -2,6 +2,8 @@ import { Plane, Raycaster, Vector2, Vector3 as V } from 'three';
 import { R, clamp } from '../sim/table.ts';
 import type { App } from '../app.ts';
 import { $ } from './interface.ts';
+import { TOP_DOWN } from '../view/camera.ts';
+import { CHARGE, aimAt, chargePower, nextAim } from '../view/top-down.ts';
 
 export function input(app: App) {
   const { w, ui, view, shot } = app,
@@ -24,6 +26,50 @@ export function input(app: App) {
     ray.setFromCamera(ndc, rig.camera);
     return ray.ray.intersectPlane(plane, point);
   };
+  // Bird's-eye (2D) shot control: move to aim, hold to charge, release to shoot.
+  // A short click locks the aim (to use the power slider and Tirar); another unlocks it.
+  const top = {
+    pressing: false,
+    charging: false,
+    locked: false,
+    since: 0,
+    powerBefore: shot.power,
+    last: null as number | null,
+    raf: 0,
+  };
+  const isTop = () => rig.mode === TOP_DOWN;
+  function aimTop(e: PointerEvent) {
+    if (!w.canShoot() || !hit(e)) return;
+    const target = aimAt(w.balls[0]!.p, point);
+    if (target === null) return;
+    const next = nextAim(shot.angle, target, top.last, e.shiftKey);
+    top.last = target;
+    if (Math.abs(next - shot.angle) < 1e-7) return;
+    app.manual();
+    shot.angle = next;
+  }
+  function chargeTick() {
+    if (!top.pressing) return;
+    const held = (performance.now() - top.since) / 1000;
+    if (held >= CHARGE.delay) {
+      top.charging = true;
+      shot.power = chargePower(held);
+      ui.sync();
+    }
+    top.raf = requestAnimationFrame(chargeTick);
+  }
+  /** Stops a press in progress. Returns true if it was already charging. */
+  function cancelTop() {
+    if (!top.pressing) return false;
+    const wasCharging = top.charging;
+    top.pressing = top.charging = false;
+    cancelAnimationFrame(top.raf);
+    if (wasCharging) {
+      shot.power = top.powerBefore;
+      ui.sync();
+    }
+    return wasCharging;
+  }
   function interact() {
     if (!app.sound.ctx || app.sound.ctx.state === 'suspended')
       app.sound.start().catch(() => ui.notice('Audio no disponible.'));
@@ -62,6 +108,20 @@ export function input(app: App) {
       return;
     }
     if (!['move', 'aim', 'stats', 'photo', 'fibers'].includes(ui.opened)) ui.close();
+    if (isTop() && !app.moving) {
+      if (e.button === 2) {
+        if (cancelTop()) ui.notice('Tiro cancelado', 1200);
+      } else if (e.button === 0 && w.canShoot()) {
+        canvas.setPointerCapture(e.pointerId);
+        top.pressing = true;
+        top.charging = false;
+        top.since = performance.now();
+        top.powerBefore = shot.power;
+        if (!top.locked) aimTop(e);
+        top.raf = requestAnimationFrame(chargeTick);
+      }
+      return;
+    }
     canvas.setPointerCapture(e.pointerId);
     lastX = e.clientX;
     lastY = e.clientY;
@@ -85,6 +145,10 @@ export function input(app: App) {
     }
   };
   canvas.onpointermove = (e) => {
+    if (isTop() && !app.moving) {
+      if (!top.locked) aimTop(e);
+      return;
+    }
     if (!drag) return;
     const dx = e.clientX - lastX,
       dy = e.clientY - lastY;
@@ -106,8 +170,37 @@ export function input(app: App) {
   };
   canvas.onlostpointercapture = () => {
     drag = false;
+    cancelTop();
   };
   canvas.onpointerup = (e) => {
+    if (isTop() && top.pressing) {
+      // Use the clock, not the frame loop: frames can be slow or throttled.
+      const held = (performance.now() - top.since) / 1000;
+      top.pressing = top.charging = false;
+      cancelAnimationFrame(top.raf);
+      if (held >= CHARGE.delay) {
+        shot.power = chargePower(held);
+        ui.sync();
+        top.locked = false;
+        app.shoot();
+      } else {
+        if (e.pointerType === 'touch') {
+          // No hover on a touch screen: a tap aims at the touched point.
+          top.locked = false;
+          aimTop(e);
+          drag = false;
+          return;
+        }
+        top.locked = !top.locked;
+        if (!top.locked) aimTop(e);
+        ui.notice(
+          top.locked ? 'Dirección fijada · clic para soltarla' : 'Apuntas con el ratón',
+          1400,
+        );
+      }
+      drag = false;
+      return;
+    }
     if (drag && dist < 4 && !pan && hit(e)) {
       if (place) {
         if (!w.place(app.selected, point.x, point.z))
@@ -123,6 +216,7 @@ export function input(app: App) {
   };
   canvas.onwheel = (e) => {
     e.preventDefault();
+    if (isTop()) return;
     app.takeCamera();
     rig.zoom(e.deltaY);
   };
@@ -173,11 +267,14 @@ export function input(app: App) {
       return;
     }
     if (e.repeat) return;
-    if (k === 'escape') {
+    if (k === 'escape' && cancelTop()) {
+      ui.notice('Tiro cancelado', 1200);
+    } else if (k === 'escape') {
       ui.root.classList.remove('invisible');
       ui.close();
       view.post.cancel();
-    } else if (['1', '2', '3', '4', '5'].includes(k)) ui.action('camera-' + (Number(k) - 1));
+    } else if (['1', '2', '3', '4', '5', '6'].includes(k)) ui.action('camera-' + (Number(k) - 1));
+    else if (k === 'v') ui.action('camera-' + (isTop() ? 0 : TOP_DOWN));
     else {
       const actions: Record<string, string> = {
         ' ': 'pause',
@@ -194,15 +291,17 @@ export function input(app: App) {
         '?': 'help',
         t: 'aim',
       };
-      if (actions[k]!) {
+      const command = k === app.extension?.key ? app.extension.id : actions[k];
+      if (command) {
         e.preventDefault();
-        ui.action(actions[k]);
+        ui.action(command);
       }
     }
   });
   window.addEventListener('keyup', (e) => rig.keys.delete(e.key.toLowerCase()));
   window.addEventListener('blur', () => {
     drag = false;
+    cancelTop();
     rig.keys.clear();
   });
 }

@@ -4,24 +4,26 @@
  * The engine only knows these interfaces, never the concrete code. Until a group's real
  * implementation is ready, the mocks in ./mocks are used so nobody is blocked.
  *
- *   PhysicsPort  -> group 1 (src/physics)
+ *   PhysicsPort  -> group 1 (IGNITE, connected from src/adapters/ignite)
  *   RulesPort    -> group 3 (src/rules)
  *   ScoringPort  -> group 3 (src/scoring)
  *   CpuPort      -> group 3 (src/ai)
  *   RunPort      -> group 4 (src/run)
  */
 import type {
-  CpuLevel,
   GameMode,
   PhysicsEvent,
   PhysicsState,
   RuleResult,
   RunState,
-  ScoreBreakdown,
   ShotInput,
   ShotResult,
   Streak,
+  Vec2,
 } from '@shared';
+import type { DetailedScoreBreakdown } from '../scoring/types';
+import type { LegalTargetsInput, RuleEvaluation, RuleInput } from '../rules/types';
+import type { CpuDecision, CpuDecisionContext } from '../ai/types';
 
 export type Shooter = 'player' | 'cpu';
 
@@ -35,18 +37,13 @@ export interface PhysicsPort {
   cancelSimulation?(): void;
   simulateAsync?(state: PhysicsState, shot: ShotInput): Promise<ShotResult>;
   simulate(state: PhysicsState, shot: ShotInput): ShotResult;
-}
-
-export interface RuleInput {
-  mode: GameMode;
-  shooter: Shooter;
-  events: PhysicsEvent[];
-  before: PhysicsState;
-  after: PhysicsState;
+  /** Validates and places the cue ball, returning a detached state. */
+  placeCueBall(state: PhysicsState, pos: Vec2): PhysicsState;
 }
 
 export interface RulesPort {
-  evaluate(input: RuleInput): RuleResult;
+  evaluate(input: RuleInput): RuleEvaluation;
+  getLegalTargets(input: LegalTargetsInput): number[];
 }
 
 export interface ScoreInput {
@@ -58,7 +55,7 @@ export interface ScoreInput {
 }
 
 export interface ScoreOutput {
-  breakdown: ScoreBreakdown;
+  breakdown: DetailedScoreBreakdown;
   streak: Streak;
 }
 
@@ -80,8 +77,8 @@ export interface RunPort {
 }
 
 export interface CpuPort {
-  /** May run in a Web Worker, so it is async. Must answer in 2 s or less (RNF-04). */
-  chooseShot(state: PhysicsState, level: CpuLevel): Promise<ShotInput>;
+  /** Must resolve within two seconds or return an executable fallback. */
+  chooseDecision(context: CpuDecisionContext): Promise<CpuDecision>;
 }
 
 export interface EnginePorts {

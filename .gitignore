@@ -4,6 +4,9 @@ dist/
 !/dist/
 dev-dist/
 coverage/
+.worker-test-dist/
+test-results/
+playwright-report/
 *.log
 
 # Python / Django

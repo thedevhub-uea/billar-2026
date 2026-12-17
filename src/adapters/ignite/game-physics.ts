@@ -4,14 +4,15 @@ import {
   type PhysicsEvent,
   type PhysicsState,
   type ShotInput,
+  type Vec2,
 } from '@shared';
 import type { PhysicsPort } from '../../engine/ports';
-import { createRack } from '../../physics/rack';
+import { createRack } from './rack';
 import { preset } from '../../ignite/fiber-settings';
 import { Cloth } from '../../ignite/sim/cloth';
 import { World } from '../../ignite/sim/world';
 import { initialShot } from '../../ignite/sim/cue';
-import { M, R } from '../../ignite/sim/table';
+import { M, R, X, Z, holeRadius, pockets } from '../../ignite/sim/table';
 
 export function gameWorld() {
   return new World(new Cloth(preset('Performance')));
@@ -100,5 +101,32 @@ export const gamePhysics: PhysicsPort = {
       b.sw = 0;
     }
     return { events, finalState };
+  },
+  placeCueBall(state, pos: Vec2) {
+    if (![pos.x, pos.z].every(Number.isFinite)) throw new Error('Invalid cue-ball position');
+    if (Math.abs(pos.x) > X - R || Math.abs(pos.z) > Z - R)
+      throw new Error('Cue-ball position is outside the playable table');
+    if (
+      state.balls.some(
+        (ball) =>
+          ball.id !== 0 &&
+          !ball.potted &&
+          Math.hypot(ball.pos.x - pos.x, ball.pos.z - pos.z) < 2 * R,
+      )
+    )
+      throw new Error('Cue-ball position overlaps another ball');
+    if (
+      pockets.some((pocket) => Math.hypot(pocket.x - pos.x, pocket.z - pos.z) < holeRadius + 0.002)
+    )
+      throw new Error('Cue-ball position overlaps a pocket');
+    const next = structuredClone(state);
+    const cue = next.balls.find((ball) => ball.id === 0);
+    if (!cue) throw new Error('Physics state is missing the cue ball (id 0).');
+    cue.pos = { ...pos };
+    cue.v = { x: 0, z: 0 };
+    cue.r = { x: 0, z: 0 };
+    cue.sw = 0;
+    cue.potted = false;
+    return next;
   },
 };

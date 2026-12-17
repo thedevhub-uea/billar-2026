@@ -4,13 +4,22 @@
 
 ### Added / Añadido
 
+- [2026-12-17-vista-cenital-2d](docs/changes/2026-12-17-vista-cenital-2d.md) — Se puede jugar en vista cenital 2D, la vista de inicio en móviles y tabletas (en ordenador se empieza en 3D y se cambia con 6 o V): toda la mesa desde arriba, se apunta con el ratón o tocando y se tira manteniendo y soltando. / The game can be played in a 2D top-down view, the starting view on phones and tablets (computers start in 3D and switch with 6 or V): the whole table from above, aim with the mouse or by touch and shoot by holding and releasing.
+- [2026-12-16-rules-scoring-cpu](docs/changes/2026-12-16-rules-scoring-cpu.md) — Se añaden reglas locales de bola 8, puntuación de Run y CPU basada en IGNITE con Worker; la integración de duelo espera la variante/rack de A1. / Add local 8-ball rules, Run scoring and an IGNITE-backed CPU Worker; duel integration awaits A1's table variant and rack.
+- [2026-12-16-jokers](docs/changes/2026-12-16-jokers.md) — Los diez comodines definidos se pueden probar en rondas del sandbox, con tres categorías y precios. / The ten defined jokers can be tried in sandbox rounds, with three tiers and prices.
 - [2026-12-15-reality](docs/changes/2026-12-15-reality.md) — El juego y el sandbox comparten la física y los gráficos 3D de Billiards Reality. / The game and sandbox share Billiards Reality physics and 3D graphics.
+- [2026-12-16-sandbox-feedback](docs/changes/2026-12-16-sandbox-feedback.md) — En el sandbox, meter bolas, rozar la tronera, hacer combos y vaciar la mesa tienen sonido, destellos, textos flotantes y confeti. / In the sandbox, potting balls, touching the pocket lip, combos and clearing the table have sound, flashes, floating labels and confetti.
+- [2026-12-16-game-feedback](docs/changes/2026-12-16-game-feedback.md) — En el juego, meter bolas, rozar la tronera, las faltas, los combos, vaciar la mesa y Chaos Clear tienen sonido, destellos, puntos flotantes y confeti. / In the game, potting balls, touching the pocket lip, fouls, combos, clearing the table and Chaos Clear have sound, flashes, floating points and confetti.
 
 ### Changed / Modificado
 
-- [2026-12-16-engine](docs/changes/2026-12-16-engine.md) — Optimización del motor 3D y mediciones reproducibles en GPU integrada. / 3D engine optimization and reproducible integrated GPU measurements.
+- [2026-12-17-ignite-reconcile](docs/changes/2026-12-17-ignite-reconcile.md) — Se reconcilia el Worker de tiros con las reglas, la CPU y la cámara cenital. / Reconcile the shot Worker with rules, CPU and the overhead camera.
 
+- [2026-12-16-engine](docs/changes/2026-12-16-engine.md) — Optimización del motor 3D y mediciones reproducibles en GPU integrada. / 3D engine optimization and reproducible integrated GPU measurements.
+- [2026-12-16-dist-sandbox-oficial](docs/changes/2026-12-16-dist-sandbox-oficial.md) — La distribución compilada abre directamente la mesa de Pocket Chaos con los comodines y los efectos, y el panel de desarrollo queda en debug.html. / The compiled distribution opens the Pocket Chaos table directly with the jokers and effects, and the development panel stays in debug.html.
+- [2026-12-16-sandbox-oficial](docs/changes/2026-12-16-sandbox-oficial.md) — Al abrir la URL se entra directamente en la mesa de IGNITE, que ahora se llama Pocket Chaos, y el panel de desarrollo pasa a debug.html. / Opening the URL goes straight into the IGNITE table, now named Pocket Chaos, and the development panel moves to debug.html.
 - [2026-12-16-ignite-saneamiento](docs/changes/2026-12-16-ignite-saneamiento.md) — El motor de Billiards Reality pasa a llamarse IGNITE, queda autocontenido en src/ignite y se conecta al juego solo desde src/adapters/ignite. / The Billiards Reality engine is renamed IGNITE, kept self-contained in src/ignite and connected to the game only from src/adapters/ignite.
+- [2026-12-16-dist-jokers](docs/changes/2026-12-16-dist-jokers.md) — La distribución compilada incluye los comodines, los efectos del sandbox y el motor IGNITE. / The compiled distribution includes the jokers, the sandbox effects and the IGNITE engine.
 - [2026-12-15-compiled-dist](docs/changes/2026-12-15-compiled-dist.md) — La distribución incluye el juego y el sandbox listos para servir por HTTP. / The distribution includes the game and sandbox ready to serve over HTTP.
 
 ### Fixed / Corregido
@@ -19,6 +28,8 @@
 
 ### Removed / Eliminado
 
+- [2026-12-16-remove-unused-engines](docs/changes/2026-12-16-remove-unused-engines.md) — Se retiran el motor de física propio, el render 2D, las cámaras, el input y la demo de gráficos, que el juego no usaba. / The own physics engine, the 2D render, cameras, input and graphics demo that the game did not use are removed.
+- [2026-12-16-ignite-dead-code](docs/changes/2026-12-16-ignite-dead-code.md) — Se elimina código sin uso en IGNITE y en el motor del juego. / Unused code is removed from IGNITE and the game engine.
 ### Security / Seguridad
 
 ### Performance / Rendimiento

@@ -5,7 +5,7 @@ import { config, quality } from '../../../src/ignite/config';
 import { textileConfig as s, preset } from '../../../src/ignite/fiber-settings';
 import { View } from '../../../src/ignite/view/render';
 import { initialShot } from '../../../src/ignite/sim/cue';
-import { playingArea, clothTiles, boundaryTiles } from '../../../src/ignite/view/coverage';
+import { playingArea, clothTiles } from '../../../src/ignite/view/coverage';
 import { diagnose, formats, visual, physics, stress } from './probes.mjs';
 
 let opt, v, w, r, gl, ext, cloud, original, flat;
@@ -138,7 +138,7 @@ export function init(options) {
     },
     playingArea,
     clothTiles,
-    boundaryTiles,
+    css: [innerWidth,innerHeight],
   };
 }
 const shot = { ...initialShot, angle: 0, power: 0.8 };
@@ -436,6 +436,8 @@ async function series(id) {
     st = v.fibers.stats;
   const result = {
     id,
+    framebuffer: [gl.drawingBufferWidth, gl.drawingBufferHeight],
+    heap: performance.memory?.usedJSHeapSize ?? null,
     effects: effects?.counts(),
     profile: config.profile,
     mode: s.mode,

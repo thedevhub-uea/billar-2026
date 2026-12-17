@@ -1,3 +1,5 @@
+> 17-12-2026 · Integración de main e20f455 con #19 7c7b821. Ver [plan](../../ignite/integration/INTEGRATION_PLAN.md). Las referencias del 16 son históricas. / See integration plan. Earlier results are historical.
+
 # Estado compartido · 16-12-2026
 
 Rama codex/full-optimization. [PR #19](https://github.com/thedevhub-uea/billar-2026/pull/19) en borrador. Último punto publicado anterior al cierre documental 1a0f81f. [Informe](FINAL-REPORT.md) y [reanudación](RESUME.md).

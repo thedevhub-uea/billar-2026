@@ -5,7 +5,7 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
-  build: { rollupOptions: { input: ['index.html', 'sandbox.html'] } },
+  build: { rollupOptions: { input: ['index.html', 'debug.html'] } },
   base: process.env.PUBLIC_BASE_PATH ?? './',
   resolve: {
     alias: {
@@ -48,7 +48,7 @@ export default defineConfig({
         // Everything needed to play is precached so the game works offline (RNF-11).
         globPatterns: ['**/*.{js,css,html,svg,png,webp,ogg,mp3,woff2,glb,ktx2}'],
         // The account API must never be served from cache.
-        navigateFallbackDenylist: [/sandbox\.html(?:\?|$)/, /\/(?:api|admin)\//],
+        navigateFallbackDenylist: [/debug\.html(?:\?|$)/, /\/(?:api|admin)\//],
       },
     }),
   ],

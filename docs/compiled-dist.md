@@ -1,6 +1,6 @@
 # Pocket Chaos · dist/
 
-[The Dev Hub · Pocket Chaos](https://thedevhub.santiagof.dev/proyectos/2026-2027/billar/web/) · [IGNITE · Sandbox](https://thedevhub.santiagof.dev/proyectos/2026-2027/billar/web/sandbox.html)
+[The Dev Hub · Pocket Chaos](https://thedevhub.santiagof.dev/proyectos/2026-2027/billar/web/) · [Debug](https://thedevhub.santiagof.dev/proyectos/2026-2027/billar/web/debug.html)
 
 ## Ejecutar sin compilar / Run without building
 
@@ -10,7 +10,7 @@ Desde la raíz del repositorio / From the repository root
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
-[Local · Pocket Chaos](http://localhost:8080/) · [Local · Sandbox](http://localhost:8080/sandbox.html)
+[Local · Pocket Chaos](http://localhost:8080/) · [Local · Debug](http://localhost:8080/debug.html)
 
 ## Despliegue / Deployment
 

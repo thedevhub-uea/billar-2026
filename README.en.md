@@ -48,10 +48,6 @@ How groups are formed: [tasks/README.md](tareas/README.en.md)
     ├── src/
     │   ├── ignite/         → IGNITE: the physics and 3D graphics engine in use, self-contained and reusable
     │   ├── adapters/ignite/→ connects IGNITE to the game ports (the only place that knows both)
-    │   ├── physics/        → Group 1 · not connected yet (only rack.ts is used)
-    │   ├── render/         → Group 2 · only in the graficos.html demo
-    │   ├── cameras/        → Group 2 · demo only
-    │   ├── input/          → Group 2 · demo only
     │   ├── effects/        → Groups 2 and 7 · pending
     │   ├── rules/          → Group 3 · pending (mocks in engine/mocks today)
     │   ├── scoring/        → Group 3 · pending
@@ -83,7 +79,7 @@ Run the game:
 
     node server.js
 
-Open <http://localhost:5173> for the development panel or <http://localhost:5173/graficos.html> for the playable table demo. You can also start the server with `pnpm dev`.
+Open <http://localhost:5173> to go straight into Pocket Chaos or <http://localhost:5173/debug.html> for the development panel. You can also start the server with `pnpm dev`.
 
 To deploy the frontend with Node, run `pnpm install --frozen-lockfile --prod=false` and `pnpm build` at build time. Keep `dist/` in the runtime environment, install the production dependencies, and start with `NODE_ENV=production node server.js`. The static server listens on `PORT` (5173 by default). The graphics demo runs in development. To serve the Django API as well, see the [deployment configuration](deploy/README.md).
 
@@ -127,4 +123,4 @@ The [portable distribution](docs/compiled-dist.md) supports root and nested path
 - [ ] The README is complete and up to date
 - [ ] All tests pass
 
-[Shared engine and sandbox](HANDOFF.md) · Run `pnpm dev` and open `/` or `/sandbox.html`.
+[Shared engine and sandbox](HANDOFF.md) · Run `pnpm dev` and open `/` or `/debug.html`.

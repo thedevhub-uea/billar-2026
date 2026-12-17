@@ -14,6 +14,11 @@
 | D-10 | El backend se pospone a H7; antes de eso, todo se guarda en local | Recomendado | Reduce el riesgo; el juego tiene que ser divertido antes de sincronizarlo |
 | D-12 | Dos monedas: Monedas (de la run, se pierden) y Fichas (permanentes, se sincronizan) | Recomendado | Cumple RF-18 (conservar monedas) sin que el progreso permanente rompa el equilibrio de las runs |
 | D-11 | El equipo es de 16 (10 de 2º y 6 de 1º); las tareas de 1º llevan mentor | Confirmado | Información del coordinador |
+| D-13 | El primer contacto simultáneo se resuelve por el tick mínimo: se consideran todas las bolas contactadas en ese tick y una ilegal hace falta | Confirmado para A2 | El resultado no depende del orden de eventos o arrays |
+| D-14 | Run: un tiro con falta puntúa cero y reinicia racha; conserva los hechos físicos en el desglose | Confirmado para B1 | Mantiene el historial del tiro sin conceder puntos |
+| D-15 | La bola 8 embocada en el saque queda pendiente de decisión; no se declara ganador automáticamente | Confirmado como comportamiento provisional | Evita inventar una regla de saque; el engine pausa con decisión pendiente |
+| D-16 | El fallback CPU indica `executable`, `simulated` o `rules-legal`; solo simulación evaluada por Rules puede afirmar legalidad | Confirmado para A4 | Ejecutabilidad física no equivale a tiro sin falta |
+| D-17 | Chaos Clear y multiplicadores definidos se multiplican con los puntos base; racha se expresa por factor de orden de cada bola y no añade un multiplicador global | Confirmado para B1 | Evita contar dos veces el efecto de la secuencia |
 
 ## Pendiente de confirmar con el promotor
 1. Que se acepte D-03 (regla de racha) frente al ejemplo original.

@@ -1,0 +1,22 @@
+- ID: 2026-12-16-dist-sandbox-oficial
+- Date: 2026-12-16
+- Human: Héctor López García
+- GitHub: @HectorLopGar-Dev
+- Collaborators: none
+- AI: Claude Code | Anthropic | Claude Sonnet 5.5 | unknown | merge with main, conflict resolution, build and checks
+- Roles: Héctor López García pidió regenerar la distribución con los cambios aplicados / requested the rebuild with the changes applied
+- Type: Changed / Modificado
+- ES: La distribución compilada abre directamente la mesa de Pocket Chaos con los comodines y los efectos, y el panel de desarrollo queda en debug.html.
+- EN: The compiled distribution opens the Pocket Chaos table directly with the jokers and effects, and the development panel stays in debug.html.
+- Motivation: La distribución de main aún tenía sandbox.html como página del sandbox y no reflejaba la nueva página principal / The main distribution still had sandbox.html as the sandbox page and did not reflect the new main page
+- Components: dist/, src/main.ts, src/ignite/README.md, docs/08-modo-roguelike.md
+- Decisions: Se fusionó main (incluidos los PR 24, 25 y 26) en la rama antes de compilar para no perder el trabajo de otros grupos. src/main.ts carga src/adapters/ignite/sandbox.ts, que es la entrada con comodines, en lugar de src/ignite/main.ts. El dist/ en conflicto se descartó y se regeneró desde el código fusionado. Compilación sin PUBLIC_BASE_PATH ni VITE_API_BASE_URL / main (including PRs 24, 25 and 26) was merged into the branch before building so other groups' work is kept. src/main.ts loads src/adapters/ignite/sandbox.ts, the entry with jokers, instead of src/ignite/main.ts. The conflicting dist/ was discarded and regenerated from the merged source. Build without PUBLIC_BASE_PATH or VITE_API_BASE_URL
+- Tests: pnpm check, pnpm format:check, pnpm build, python3 -B -m unittest discover -s scripts
+- Results: 96 pruebas, lint, tipos, formato, build y 7 pruebas de scripts superados / 96 tests, lint, types, format, build and 7 script tests passed. Not opened in a browser, so WebGL rendering, the jokers and the service worker were not exercised
+- Limitations: Fusionar no actualiza la web, hay que desplegar dist/. La URL /sandbox.html deja de existir. Sin Django se espera el 404 de CSRF. Hay que regenerar dist/ tras cada cambio de código / Merging does not update the site, dist/ must be deployed. The /sandbox.html URL no longer exists. Without Django the CSRF 404 is expected. dist/ must be regenerated after every code change
+- Breaking: none
+- SemVer: none
+- Commits: git
+- PR: github
+- References: docs/changes/2026-12-16-sandbox-oficial.md, docs/changes/2026-12-16-dist-jokers.md, docs/compiled-dist.md
+- Origin: none

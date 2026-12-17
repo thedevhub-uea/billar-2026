@@ -1,0 +1,22 @@
+- ID: 2026-12-16-sandbox-oficial
+- Date: 2026-12-16
+- Human: Héctor López García
+- GitHub: @HectorLopGar-Dev
+- Collaborators: none
+- AI: Claude Code | Anthropic | Claude Sonnet 5.5 | unknown | entry points, rename, documentation, build and tests
+- Roles: Héctor López García decidió que el sandbox sea la entrada oficial y el nombre visible / decided that the sandbox is the official entry and the visible name
+- Type: Changed / Modificado
+- ES: Al abrir la URL se entra directamente en la mesa de IGNITE, que ahora se llama Pocket Chaos, y el panel de desarrollo pasa a debug.html.
+- EN: Opening the URL goes straight into the IGNITE table, now named Pocket Chaos, and the development panel moves to debug.html.
+- Motivation: Que quien entra vea el juego real y no el panel de depuración, y que no aparezca el nombre del proyecto original / Whoever opens the site sees the real game and not the debug panel, and the original project name does not show
+- Components: index.html, debug.html, sandbox.html, src/main.ts, src/debug/main.ts, vite.config.ts, src/ignite/ui/panels.ts, src/ignite/main.ts, src/ignite/app.ts, src/debug/debug-panel.ts, scripts/test_distribution.py, dist/, HANDOFF.md, README.md, README.en.md, docs/compiled-dist.md, src/ignite/README.md
+- Decisions: sandbox.html se convierte en index.html y el panel anterior se conserva en debug.html para no perder el trabajo de infraestructura. El registro del service worker pasa a src/main.ts. La exclusión del fallback de navegación del service worker pasa de sandbox.html a debug.html. Se regenera dist/ según docs/compiled-dist.md. docs/origin conserva el nombre original por procedencia / sandbox.html becomes index.html and the previous panel stays in debug.html so the infrastructure work is not lost. Service worker registration moves to src/main.ts. The service worker navigation fallback exclusion moves from sandbox.html to debug.html. dist/ is regenerated per docs/compiled-dist.md. docs/origin keeps the original name for provenance
+- Tests: pnpm check, pnpm format:check, pnpm build, python3 -B -m unittest discover -s scripts
+- Results: 51 pruebas, lint, tipos, formato, build y pruebas de distribución superados / 51 tests, lint, types, format, build and distribution tests passed. Not opened in a browser, so WebGL rendering and the service worker were not exercised
+- Limitations: La URL /sandbox.html deja de existir y quien la tenga guardada recibirá un 404. Los textos de la interfaz de IGNITE siguen en inglés y español mezclados, sin pasar por el sistema de localización / The /sandbox.html URL no longer exists and saved links will get a 404. IGNITE interface texts remain a mix of English and Spanish outside the localization system
+- Breaking: Se elimina la URL /sandbox.html y / deja de mostrar el panel de desarrollo, que pasa a /debug.html / The /sandbox.html URL is removed and / no longer shows the development panel, which moves to /debug.html
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: docs/changes/2026-12-15-compiled-dist.md, docs/changes/2026-12-16-ignite-saneamiento.md
+- Origin: none

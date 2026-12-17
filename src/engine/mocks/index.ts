@@ -27,6 +27,7 @@ import type {
   ScoreOutput,
   ScoringPort,
 } from '../ports';
+import type { CpuDecision } from '../../ai/types';
 
 /** Tiny seeded PRNG (mulberry32) so mocks are reproducible. */
 export function seededRandom(seed: string): () => number {
@@ -111,10 +112,40 @@ export class MockPhysics implements PhysicsPort {
     next.tick = tick;
     return { events, finalState: next };
   }
+
+  placeCueBall(state: PhysicsState, pos: { x: number; z: number }): PhysicsState {
+    const radius = state.table.ballRadius;
+    if (
+      Math.abs(pos.x) > state.table.width / 2 - radius ||
+      Math.abs(pos.z) > state.table.height / 2 - radius
+    )
+      throw new Error('Cue-ball position is outside the table');
+    if (
+      state.balls.some(
+        (b) => b.id !== 0 && !b.potted && Math.hypot(b.pos.x - pos.x, b.pos.z - pos.z) < radius * 2,
+      )
+    )
+      throw new Error('Cue-ball position overlaps another ball');
+    if (
+      state.table.pockets.some(
+        (p) => Math.hypot(p.center.x - pos.x, p.center.z - pos.z) < p.radius + radius,
+      )
+    )
+      throw new Error('Cue-ball position overlaps a pocket');
+    const next = structuredClone(state);
+    const cue = next.balls.find((b) => b.id === 0);
+    if (!cue) throw new Error('Cue ball missing');
+    cue.pos = { ...pos };
+    cue.potted = false;
+    cue.v = { x: 0, z: 0 };
+    cue.r = { x: 0, z: 0 };
+    cue.sw = 0;
+    return next;
+  }
 }
 
 export class MockRules implements RulesPort {
-  evaluate({ events, after, shooter, mode }: Parameters<RulesPort['evaluate']>[0]): RuleResult {
+  evaluate({ events, after, shooter, mode, state }: Parameters<RulesPort['evaluate']>[0]) {
     const potted = events.filter((e) => e.type === 'ball_potted');
     const scratch = potted.some((e) => e.ball === 0);
     const objectPotted = potted.some((e) => e.ball !== 0);
@@ -128,7 +159,18 @@ export class MockRules implements RulesPort {
     };
     if (mode === 'duel' && allDown)
       result.winner = foul ? (shooter === 'player' ? 'cpu' : 'player') : shooter;
-    return result;
+    return { result, nextState: state };
+  }
+
+  getLegalTargets({
+    table,
+    state: rulesState,
+    shooter,
+  }: Parameters<RulesPort['getLegalTargets']>[0]): number[] {
+    const group = rulesState.groups[shooter];
+    return table.balls
+      .filter((b) => !b.potted && b.id !== 0 && (group === null || b.id !== 8))
+      .map((b) => b.id);
   }
 }
 
@@ -145,11 +187,22 @@ export class MockScoring implements ScoringPort {
       : { last: potted.at(-1) ?? run.streak.last, k: run.streak.k + potted.length };
     return {
       breakdown: {
-        perBall,
+        perBall: perBall.map((item) => ({
+          ...item,
+          basePoints: item.base,
+          pointsAwarded: item.base,
+          factorApplied: true,
+        })),
         simultaneous,
         abilityMultipliers: [],
         chaosClear: false,
         total: base * simultaneous,
+        pottedCount: potted.length,
+        streak: { before: run.streak, continuations: 0, after: streak },
+        multipliers: { cards: [], amulets: [], specialBalls: [] },
+        chaosClearMultiplier: 1,
+        subtotal: base,
+        scoringSuppressedByFoul: rule.foul !== null,
       },
       streak,
     };
@@ -199,10 +252,19 @@ export class MockRun implements RunPort {
 export class MockCpu implements CpuPort {
   constructor(private readonly delayMs = 400) {}
 
-  async chooseShot(state: PhysicsState): Promise<ShotInput> {
-    const rand = seededRandom(`cpu:${state.tick}`);
+  async chooseDecision(context: Parameters<CpuPort['chooseDecision']>[0]): Promise<CpuDecision> {
+    const rand = seededRandom(`cpu:${context.state.tick}`);
     await new Promise((resolve) => setTimeout(resolve, this.delayMs));
-    return { angle: rand() * Math.PI * 2, power: 0.4 + rand() * 0.4, spin: { x: 0, y: 0 } };
+    const cuePos = context.ballInHand ? { x: -0.5, z: 0 } : undefined;
+    return {
+      action: {
+        kind: context.ballInHand ? 'place-and-shot' : 'shot',
+        cuePos,
+        shot: { angle: rand() * Math.PI * 2, power: 0.4 + rand() * 0.4, spin: { x: 0, y: 0 } },
+      },
+      validation: 'executable',
+      score: null,
+    };
   }
 }
 

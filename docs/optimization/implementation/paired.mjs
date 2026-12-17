@@ -14,8 +14,8 @@ if (
   !folder ||
   existsSync(folder) ||
   !['BC', 'CB'].includes(order) ||
-  !['chrome', 'msedge', 'firefox', 'webkit'].includes(channel) ||
-  !['960', '1280', '1920', '2560'].includes(width) ||
+  !['chromium', 'chrome', 'msedge', 'firefox', 'webkit'].includes(channel) ||
+  !['960', '1280', '1920', '2560', '3840'].includes(width) ||
   !cases
     .split(',')
     .every((x) =>
@@ -51,7 +51,9 @@ for (const stage of order) {
         ...process.env,
         AUDIT_OUT: resolve(folder, stage),
         AUDIT_CASES: cases,
-        AUDIT_BASELINE: stage === 'B' ? '1' : '0',
+        AUDIT_RAW: '1',
+        AUDIT_REV: stage === 'B' ? process.env.PAIR_BEFORE ?? '' : process.env.PAIR_AFTER ?? '',
+        AUDIT_BASELINE: stage === 'B' && !process.env.PAIR_BEFORE ? '1' : '0',
       },
     },
   );

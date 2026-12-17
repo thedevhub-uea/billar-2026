@@ -9,7 +9,7 @@
 import { z } from 'zod';
 import { PHASES, RESUMABLE_PHASES } from '@shared';
 
-export const CURRENT_SCHEMA_VERSION = 1;
+export const CURRENT_SCHEMA_VERSION = 2;
 
 const vec2 = z.object({ x: z.number().finite(), z: z.number().finite() });
 
@@ -52,6 +52,12 @@ const runState = z.object({
 });
 
 const shooter = z.enum(['player', 'cpu']);
+const eightBallRulesState = z.object({
+  groups: z.object({
+    player: z.enum(['solids', 'stripes']).nullable(),
+    cpu: z.enum(['solids', 'stripes']).nullable(),
+  }),
+});
 
 export const engineSnapshotSchema = z.object({
   mode: z.enum(['run', 'duel']),
@@ -63,6 +69,7 @@ export const engineSnapshotSchema = z.object({
   turn: shooter,
   ballInHand: z.boolean(),
   physics: physicsState,
+  rulesState: eightBallRulesState,
   run: runState.nullable(),
   winner: shooter.nullable(),
   shotCount: z.number().int().nonnegative(),

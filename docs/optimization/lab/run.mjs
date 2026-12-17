@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve, relative, sep, dirname } from 'node:path';
-import { cpus, totalmem, tmpdir, release, platform } from 'node:os';
+import { cpus, totalmem, arch, release, platform } from 'node:os';
 import process from 'node:process';
 import { Buffer } from 'node:buffer';
 
@@ -12,7 +12,7 @@ const [channel = 'chrome', suite = 'core', width = '1920', reps = '3', frames = 
 const dir = resolve(process.env.AUDIT_OUT || 'docs/optimization/implementation/results/local');
 mkdirSync(dir, { recursive: true });
 const { chromium, firefox, webkit } = createRequire(import.meta.url)(
-  process.env.PW_CORE || join(tmpdir(), 'pocket-audit-tools/node_modules/playwright-core'),
+  process.env.PW_CORE || '@playwright/test',
 );
 const settings = {
   channel,
@@ -26,10 +26,12 @@ const settings = {
 };
 // Read the audited modules straight from Git without switching the working tree.
 const baseline = process.env.AUDIT_BASELINE === '1';
-const revision = baseline ? '29b535cb8225a98cb2c6a08eee8049c49bf6b4d8' : 'HEAD';
+const ref = process.env.AUDIT_REV;
+if (ref && !/^[a-f0-9]{7,40}$/.test(ref)) throw Error('Expected Git SHA');
+const revision = ref || (baseline ? '29b535cb8225a98cb2c6a08eee8049c49bf6b4d8' : 'HEAD');
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' });
 const built = await build({
-  plugins: baseline
+  plugins: baseline || ref
     ? [
         {
           name: 'pocket-audit-reference',
@@ -37,11 +39,13 @@ const built = await build({
           resolveId(source, importer) {
             if (!importer || !source.startsWith('.')) return;
             const file = resolve(dirname(importer), source).split(sep).join('/');
-            if (file.includes('/src/reality/')) return file.endsWith('.ts') ? file : file + '.ts';
+            if (file.includes('/src/reality/') || file.endsWith('/src/physics/rack')) return file.endsWith('.ts') ? file : file + '.ts';
           },
           load(id) {
             const path = relative(process.cwd(), id).split(sep).join('/');
-            if (/^(src|shared|docs\/optimization\/lab)\//.test(path))
+            // The harness stays fixed. Older game trees have no lab-only emitters.
+            if (ref && path === 'src/ignite/view/celebrations.ts' && !['gallery','celebration'].includes(suite)) return;
+            if (/^(src|shared)\//.test(path) || (baseline && path.startsWith('docs/optimization/lab/')))
               return git('show', revision + ':' + path);
           },
         },
@@ -63,6 +67,8 @@ const built = await build({
 });
 const meta = {
   ...settings,
+  schema: 2, arch: arch(), harness: git('rev-parse','HEAD').trim(),
+  driver: process.env.AUDIT_DRIVER ?? null,
   commit: git('rev-parse', revision).trim(),
   node: process.version,
   os: platform() + ' ' + release(),
@@ -96,6 +102,13 @@ try {
   const data = {
     ...meta,
     version: browser.version(),
+    capabilities: await page.evaluate(async () => {
+      const stamps = [];
+      for(let i=0;i<32;i++) stamps.push(await new Promise(resolve=>requestAnimationFrame(resolve)));
+      const intervals = stamps.slice(1).map((t,i)=>t-stamps[i]).sort((a,b)=>a-b);
+      const adapter = await navigator.gpu?.requestAdapter().catch(()=>null);
+      return { rafMedianMs: intervals[15], webgpu: adapter ? { features: [...adapter.features], maxTextureDimension2D: adapter.limits.maxTextureDimension2D } : null };
+    }),
     ...(await page.evaluate((opts) => window.audit.init(opts), settings)),
     cases: [],
   };
@@ -104,6 +117,7 @@ try {
       join(dir, [channel, suite, width].join('-') + '.json'),
       JSON.stringify(data, null, 2) + '\n',
     );
+  data.rendering = /swiftshader|llvmpipe|software|basic render/i.test(data.renderer) ? 'software' : data.renderer === 'hidden' ? 'unknown' : 'hardware';
   console.info(data.version, data.renderer);
   if (process.env.AUDIT_CASES) data.list = process.env.AUDIT_CASES.split(',');
   for (const name of data.list) {

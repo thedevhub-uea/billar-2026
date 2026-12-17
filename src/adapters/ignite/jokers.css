@@ -1,0 +1,57 @@
+.panel.jokers {
+  width: 340px;
+}
+.panel .joker + .joker {
+  margin-top: 2px;
+}
+.joker b {
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 600;
+}
+.joker em {
+  color: var(--gold);
+  font-size: 11px;
+  font-style: normal;
+}
+.panel .jokerTier {
+  margin: 0 0 4px;
+}
+#jokerHud {
+  left: 50%;
+  bottom: var(--outer);
+  transform: translateX(-50%);
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 20px;
+  font-size: 13px;
+  text-align: center;
+}
+#jokerHud div {
+  display: flex;
+  gap: 16px;
+  white-space: nowrap;
+}
+#jokerHud b {
+  color: var(--gold);
+}
+#jokerHud p {
+  margin: 0;
+  color: var(--mute);
+}
+#jokerHud button {
+  height: 32px;
+  padding: 0 14px;
+  margin-top: 4px;
+}
+#ui:has(#jokerHud:not([hidden])) #notice {
+  bottom: calc(var(--outer) + 112px);
+}
+@media (max-width: 980px) {
+  #jokerHud {
+    bottom: calc(var(--outer) + 74px);
+  }
+  #ui:has(#jokerHud:not([hidden])) #notice {
+    bottom: calc(var(--outer) + 170px);
+  }
+}

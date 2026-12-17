@@ -8,6 +8,7 @@ const [b, c] = ['B', 'C'].map((stage) =>
   JSON.parse(readFileSync(join(folder, stage, name + '.json'), 'utf8')),
 );
 for (const k of [
+  'arch', 'driver', 'rendering', 'harness',
   'cpu',
   'os',
   'renderer',
@@ -31,6 +32,7 @@ for (const [i, x] of b.cases.entries()) {
   const y = c.cases[i];
   for (const k of [
     'id',
+    'framebuffer',
     'profile',
     'target',
     'camera',

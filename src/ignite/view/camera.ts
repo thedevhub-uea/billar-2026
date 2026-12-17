@@ -3,8 +3,19 @@ import { config } from '../config.ts';
 import type { World } from '../sim/world.ts';
 import { R, clamp } from '../sim/table.ts';
 import type { Shot } from '../sim/cue.ts';
+import { TOP_DOWN_FOCAL, mainPointer, startsTopDown, topDownFrame } from './top-down.ts';
 const V = T.Vector3;
-export const modes = ['Orbital', 'Primera persona', 'Cine', 'Macro', 'Libre'] as const;
+export const modes = [
+  'Orbital',
+  'Primera persona',
+  'Cine',
+  'Macro',
+  'Libre',
+  'Cenital (2D)',
+] as const;
+/** Index of the bird's-eye camera in `modes`. */
+export const TOP_DOWN = 5;
+const UP = new V(0, 1, 0);
 export const macroTargets = [
   'Bola',
   'Tejido',
@@ -27,6 +38,16 @@ export class Rig {
   retainEV = false;
   contactFollow = false;
   offset = 0;
+  /**
+   * Bird's-eye view: it survives scene loads and resets. Touch devices start in it,
+   * computers start in 3D; the player can switch with 6 or V either way.
+   */
+  topDown = startsTopDown(mainPointer());
+  /** Where sound is heard from. In the bird's-eye view it stays close to the table. */
+  private readonly ear = new T.PerspectiveCamera(42, 1, 0.01, 35);
+  get listener(): T.PerspectiveCamera {
+    return this.mode === TOP_DOWN ? this.ear : this.camera;
+  }
   private contactAim(p: T.Vector3) {
     // Stay below the tangent of the sphere, including at a working distance of 3 mm.
     const inset = 0.00235;
@@ -52,6 +73,7 @@ export class Rig {
     );
   }
   inspect(point: T.Vector3) {
+    this.leaveTop();
     this.follow = -1;
     this.mode = 3;
     this.retainEV = false;
@@ -64,6 +86,10 @@ export class Rig {
   }
   keys = new Set<string>();
   home() {
+    if (this.topDown) {
+      this.top();
+      return;
+    }
     this.retainEV = false;
     this.contactFollow = false;
     this.mode = 0;
@@ -86,6 +112,12 @@ export class Rig {
     this.follow = -1;
     this.retainEV = false;
     this.contactFollow = false;
+    if (index === TOP_DOWN) {
+      this.topDown = true;
+      this.top();
+      return;
+    }
+    this.leaveTop();
     this.mode = index;
     if (index === 0) this.home();
     else if (index === 1) {
@@ -111,6 +143,7 @@ export class Rig {
     this.updateProjection();
   }
   macro(index: number, w: World) {
+    this.leaveTop();
     this.mode = 3;
     this.contactFollow = index === 6;
     this.retainEV = this.contactFollow;
@@ -164,7 +197,40 @@ export class Rig {
     }
     this.updateProjection();
   }
+  /** Bird's-eye view: straight down at the whole table. Framed again every frame. */
+  private top() {
+    this.mode = TOP_DOWN;
+    this.follow = -1;
+    this.retainEV = false;
+    this.contactFollow = false;
+    this.target.set(0, 0, 0);
+    config.focal = TOP_DOWN_FOCAL;
+    this.updateProjection();
+  }
+  /** Leaves the bird's-eye view: every other camera expects +y up. */
+  private leaveTop() {
+    this.topDown = false;
+    this.camera.up.copy(UP);
+  }
+  private frameTop() {
+    const cam = this.camera;
+    config.focal = TOP_DOWN_FOCAL;
+    this.updateProjection();
+    const { distance, portrait } = topDownFrame(cam.fov, cam.aspect, innerWidth, innerHeight);
+    this.radius = distance;
+    this.target.set(0, 0, 0);
+    // Landscape: the long side across the screen (+x right). Portrait: up the screen.
+    cam.up.set(portrait ? -1 : 0, 0, portrait ? 0 : -1);
+    cam.position.set(0, distance, 0);
+    cam.lookAt(this.target);
+    cam.updateMatrixWorld();
+    this.ear.position.set(0, 1.2, 0);
+    this.ear.quaternion.copy(cam.quaternion);
+    this.ear.updateMatrixWorld();
+    if (config.auto) config.focus = distance;
+  }
   orbit(dx: number, dy: number) {
+    if (this.mode === TOP_DOWN) return;
     this.yaw -= dx * 0.005;
     this.pitch = clamp(this.pitch + dy * 0.004, -1.56, 1.56);
     if (this.mode === 4)
@@ -173,6 +239,7 @@ export class Rig {
         .sub(new V().setFromSphericalCoords(this.radius, Math.PI / 2 - this.pitch, this.yaw));
   }
   pan(dx: number, dy: number) {
+    if (this.mode === TOP_DOWN) return;
     this.contactFollow = false;
     this.follow = -1;
     const c = this.camera;
@@ -182,6 +249,7 @@ export class Rig {
       .addScaledVector(new V().setFromMatrixColumn(c.matrix, 1), dy * k);
   }
   zoom(delta: number) {
+    if (this.mode === TOP_DOWN) return;
     if (this.mode === 4) {
       this.target.addScaledVector(this.camera.getWorldDirection(new V()), -delta * 0.00048);
     } else
@@ -193,7 +261,13 @@ export class Rig {
     this.updateProjection();
   }
   frame(w: World, shot: Shot, dt: number) {
+    if (this.mode === TOP_DOWN) {
+      this.frameTop();
+      return;
+    }
     const cam = this.camera;
+    // Scenes may switch the mode straight from the bird's-eye view, which tilts `up`.
+    if (!cam.up.equals(UP)) cam.up.copy(UP);
     if (this.mode === 1) {
       this.yaw = -Math.PI / 2 - shot.angle;
       this.target.copy(w.balls[0]!.p);

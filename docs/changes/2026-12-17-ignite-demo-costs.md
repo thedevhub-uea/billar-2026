@@ -1,0 +1,22 @@
+- ID: 2026-12-17-ignite-demo-costs
+- Date: 2026-12-17
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | integration, engineering, tests, measurement and documentation
+- Roles: Responsable de revisión según CONTRIBUTING / Review owner per CONTRIBUTING. Implementation by Codex.
+- Type: Performance / Rendimiento
+- ES: Se separan los intervalos de presentación, el envío CPU y las consultas GPU en las demos.
+- EN: Separate presentation intervals, CPU submission and GPU queries for built demos.
+- Motivation: Evitar atribuir el límite de refresco al motor / Avoid interpreting the presentation cap as renderer throughput.
+- Components: scripts/ignite-frames.mjs
+- Decisions: Un paso fijo por imagen y muestras GPU opcionales / One fixed step per frame with optional GPU queries.
+- Tests: pnpm lint, node scripts/ignite-frames.mjs chrome smoke .ignite/trial
+- Results: 180 muestras a 720p, P95 de 7,1 ms / 180 samples at 720p with 7.1 ms P95.
+- Limitations: Prueba controlada sin representar conducción en tiempo real / Fixed work differs from live driving.
+- Breaking: none
+- SemVer: none
+- Commits: git
+- PR: github
+- References: scripts/ignite-frames.mjs
+- Origin: none

@@ -4,6 +4,7 @@ export class AudioMixer {
   readonly master = this.context.createGain();
   readonly effects = this.context.createGain();
   readonly music = this.context.createGain();
+  private closed = false;
   private active = new Set<OscillatorNode>();
   constructor(readonly limit = 16) {
     this.master.connect(this.context.destination);
@@ -11,10 +12,11 @@ export class AudioMixer {
     this.music.connect(this.master);
   }
   async unlock() {
+    if (this.closed) throw Error('Mixer disposed');
     await this.context.resume();
   }
   tone(hz: number, duration: number, volume = 0.05, pan = 0, bus = this.effects) {
-    if (this.active.size >= this.limit) return false;
+    if (this.closed || this.active.size >= this.limit) return false;
     const c = this.context,
       s = c.createOscillator(),
       gain = c.createGain(),
@@ -38,6 +40,8 @@ export class AudioMixer {
     return true;
   }
   dispose() {
+    if (this.closed) return;
+    this.closed = true;
     for (const s of this.active) s.stop();
     this.active.clear();
     void this.context.close();

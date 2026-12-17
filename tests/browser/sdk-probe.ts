@@ -13,6 +13,26 @@ async function verify() {
   const canvas = document.querySelector('canvas')!;
   const soak = new URLSearchParams(location.search).has('soak');
   const lifecycle = [];
+  if (soak) {
+    const baseline = [canvas.clientWidth, canvas.clientHeight];
+    const unsized = new Stage(canvas, { quality: 'minimal' });
+    unsized.setScale(1.5);
+    unsized.setScale(0.65);
+    const cancel = unsized.pass('probe', () => {});
+    cancel();
+    const remove = unsized.pass('probe', () => {});
+    if (cancel() || !remove()) throw Error('A stale disposer removed another pass');
+    unsized.dispose();
+    if (canvas.clientWidth !== baseline[0] || canvas.clientHeight !== baseline[1])
+      throw Error(
+        'Unstable intrinsic canvas size ' +
+          baseline +
+          ' -> ' +
+          canvas.clientWidth +
+          'x' +
+          canvas.clientHeight,
+      );
+  }
   canvas.style.width = '640px';
   canvas.style.height = '360px';
   const qualities = Object.keys(profiles) as Quality[];

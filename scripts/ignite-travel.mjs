@@ -21,17 +21,22 @@ if (
   !(+seconds >= 5 && +seconds <= 3600)
 )
   throw Error('Invalid settings');
-const viewport = { width: +width, height: (+width * 9) / 16 };
+const headless = !process.env.SHOW_BROWSER;
+const native = process.env.IGNITE_NATIVE === '1';
+if (native && headless) throw Error('Native viewport requires SHOW_BROWSER=1');
+const viewport = native ? null : { width: +width, height: (+width * 9) / 16 };
 const server = createServer(sirv('.ignite/labs'));
 server.listen(0, '127.0.0.1');
 await once(server, 'listening');
 let browser;
 try {
   browser = await ({ firefox, webkit }[channel] ?? chromium).launch({
-    headless: true,
+    headless,
     ...(channel === 'chrome' ? { channel } : {}),
   });
-  const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
+  const page = await browser.newPage(
+    native ? { viewport: null } : { viewport, deviceScaleFactor: 1 },
+  );
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (e) => {
@@ -48,6 +53,8 @@ try {
     return {
       renderer: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : 'hidden',
       dpr: devicePixelRatio,
+      css: [innerWidth, innerHeight],
+      display: [screen.width, screen.height],
       extensions: gl.getSupportedExtensions(),
       backend: 'WebGL2',
     };
@@ -61,8 +68,9 @@ try {
     os: release(),
     channel,
     version: browser.version(),
-    headless: true,
+    headless,
     viewport,
+    native,
     quality,
     ...capabilities,
     seconds: +seconds,

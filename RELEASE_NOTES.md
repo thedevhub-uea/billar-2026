@@ -52,6 +52,8 @@
 
 ### Performance / Rendimiento
 
+- [2026-12-17-ignite-demo-costs](docs/changes/2026-12-17-ignite-demo-costs.md) — Se separan los intervalos de presentación, el envío CPU y las consultas GPU en las demos. / Separate presentation intervals, CPU submission and GPU queries for built demos.
+
 - [2026-12-17-pocket-families](docs/changes/2026-12-17-pocket-families.md) — Se amplía el ensayo de saturación de cinco familias visuales. / Extend the saturation experiment to five effect families.
 
 - [2026-12-17-ignite-fiber-priority](docs/changes/2026-12-17-ignite-fiber-priority.md) — Se priorizan contactos y se estabilizan el detalle textil y la resolución adaptativa. / Prioritize contacts and stabilize cloth detail and adaptive resolution.

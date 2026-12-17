@@ -1,0 +1,22 @@
+- ID: 2026-12-17-pocket-families
+- Date: 2026-12-17
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | integration, engineering, tests, measurement and documentation
+- Roles: Responsable de revisión según CONTRIBUTING / Review owner per CONTRIBUTING. Implementation by Codex.
+- Type: Performance / Rendimiento
+- ES: Se amplía el ensayo de saturación de cinco familias visuales.
+- EN: Extend the saturation experiment to five effect families.
+- Motivation: Separar geometría, transparencias y puntos de prueba / Distinguish mesh and alpha costs from synthetic points.
+- Components: docs/optimization/lab, implementation
+- Decisions: Sobrescribir únicamente instancias de laboratorio y comprobar el recuento al terminar / Override only lab instances and assert final counts.
+- Tests: node --check, verify-rtx.mjs, Chrome ANGLE D3D11
+- Results: Referencia de 8153 instancias mixtas conservada / Retained the 8153 instance mixed baseline.
+- Limitations: Límites de producción sin cambios / Production limits unchanged.
+- Breaking: none
+- SemVer: patch
+- Commits: git
+- PR: github
+- References: docs/optimization/implementation/RTX-20261217.md
+- Origin: none

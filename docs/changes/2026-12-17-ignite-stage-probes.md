@@ -15,7 +15,7 @@
 - Results: 100 ciclos con resolución verificada, ocho sesiones y alturas idénticas / 100 dimension-checked lifetimes, eight sessions and equal heights.
 - Limitations: Una GPU y una pestaña controlada / Single GPU and controlled page.
 - Breaking: none
-- SemVer: patch
+- SemVer: none
 - Commits: git
 - PR: github
 - References: tests/browser/labs-profile.spec.ts

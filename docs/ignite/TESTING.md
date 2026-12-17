@@ -1,5 +1,9 @@
 # Verificación / Verification
 
+ES · En esta revisión prepare:labs incluye una séptima escena visual de control. Ejecutar pnpm test:consumers desde la raíz tras generar plantillas. Si la caché está incompleta, prepararla una vez con pnpm test:consumers --prime-cache y repetir sin opción. El ensayo instala cada ejemplo fuera del repositorio, compila y permite solo HTTP local al navegador.
+
+EN · Six independent physical consumers and one render-only control. The default installation test requires a primed pnpm store, creates fresh temporary projects and removes its own temporary directories. The project still needs a local server for ESM. See [reproduction](integration/PROTOCOL.md).
+
 ```sh
 pnpm install --frozen-lockfile
 pnpm check

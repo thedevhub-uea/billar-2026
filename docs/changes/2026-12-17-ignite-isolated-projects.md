@@ -15,7 +15,7 @@
 - Results: 7/7 instalaciones sin red tras preparar la caché y 7/7 arranques locales / Offline installs and local startup passed with a primed store.
 - Limitations: Tamaños comprimidos por archivo / Compression measured per file.
 - Breaking: none
-- SemVer: patch
+- SemVer: none
 - Commits: git
 - PR: github
 - References: docs/ignite/BENCHMARKS.md

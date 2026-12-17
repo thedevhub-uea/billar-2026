@@ -1,0 +1,234 @@
+{
+  "schema": 1,
+  "arch": "x64",
+  "headless": true,
+  "commit": "f0f55b0fffad40aec07a4216ad5a7674d6395031",
+  "cpu": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+  "os": "win32 10.0.26340",
+  "version": "160.0.8195.19",
+  "data": [
+    {
+      "name": "first",
+      "ms": 235.29999999981374,
+      "resources": [
+        {
+          "file": "/templates/first/dist/index.html",
+          "transferSize": 552,
+          "encodedBodySize": 252,
+          "decodedBodySize": 252
+        },
+        {
+          "file": "/templates/first/dist/assets/index-BUGHr2t-.js",
+          "transferSize": 4892572,
+          "encodedBodySize": 4892272,
+          "decodedBodySize": 4892272
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "physics",
+      "ms": 142.3999999994412,
+      "resources": [
+        {
+          "file": "/templates/physics/dist/index.html",
+          "transferSize": 1970,
+          "encodedBodySize": 1670,
+          "decodedBodySize": 1670
+        },
+        {
+          "file": "/templates/physics/dist/assets/index-C47B7U2M.js",
+          "transferSize": 373434,
+          "encodedBodySize": 373134,
+          "decodedBodySize": 373134
+        },
+        {
+          "file": "/templates/physics/dist/assets/rapier-Beaf6KGF.js",
+          "transferSize": 4533811,
+          "encodedBodySize": 4533511,
+          "decodedBodySize": 4533511
+        },
+        {
+          "file": "/templates/physics/dist/assets/index-D5SDoZvU.css",
+          "transferSize": 2192,
+          "encodedBodySize": 1892,
+          "decodedBodySize": 1892
+        },
+        {
+          "file": "/templates/physics/dist/assets/game-C4-eCcV2.js",
+          "transferSize": 5551,
+          "encodedBodySize": 5251,
+          "decodedBodySize": 5251
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "obby",
+      "ms": 136,
+      "resources": [
+        {
+          "file": "/templates/obby/dist/index.html",
+          "transferSize": 1968,
+          "encodedBodySize": 1668,
+          "decodedBodySize": 1668
+        },
+        {
+          "file": "/templates/obby/dist/assets/index-CybvJ7Wb.js",
+          "transferSize": 374082,
+          "encodedBodySize": 373782,
+          "decodedBodySize": 373782
+        },
+        {
+          "file": "/templates/obby/dist/assets/physics-DKiZwQie.js",
+          "transferSize": 4554185,
+          "encodedBodySize": 4553885,
+          "decodedBodySize": 4553885
+        },
+        {
+          "file": "/templates/obby/dist/assets/index-D5SDoZvU.css",
+          "transferSize": 2192,
+          "encodedBodySize": 1892,
+          "decodedBodySize": 1892
+        },
+        {
+          "file": "/templates/obby/dist/assets/game-BLEyEJs0.js",
+          "transferSize": 1197,
+          "encodedBodySize": 897,
+          "decodedBodySize": 897
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "adventure",
+      "ms": 138.90000000037253,
+      "resources": [
+        {
+          "file": "/templates/adventure/dist/index.html",
+          "transferSize": 1973,
+          "encodedBodySize": 1673,
+          "decodedBodySize": 1673
+        },
+        {
+          "file": "/templates/adventure/dist/assets/index-BPsIOIWG.js",
+          "transferSize": 376966,
+          "encodedBodySize": 376666,
+          "decodedBodySize": 376666
+        },
+        {
+          "file": "/templates/adventure/dist/assets/physics-COZuLvgB.js",
+          "transferSize": 4561884,
+          "encodedBodySize": 4561584,
+          "decodedBodySize": 4561584
+        },
+        {
+          "file": "/templates/adventure/dist/assets/index-D5SDoZvU.css",
+          "transferSize": 2192,
+          "encodedBodySize": 1892,
+          "decodedBodySize": 1892
+        },
+        {
+          "file": "/templates/adventure/dist/assets/game-7p2PdV_g.js",
+          "transferSize": 1197,
+          "encodedBodySize": 897,
+          "decodedBodySize": 897
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "drive",
+      "ms": 138.09999999962747,
+      "resources": [
+        {
+          "file": "/templates/drive/dist/index.html",
+          "transferSize": 1969,
+          "encodedBodySize": 1669,
+          "decodedBodySize": 1669
+        },
+        {
+          "file": "/templates/drive/dist/assets/index-DDGO7sqx.js",
+          "transferSize": 374065,
+          "encodedBodySize": 373765,
+          "decodedBodySize": 373765
+        },
+        {
+          "file": "/templates/drive/dist/assets/physics-Svi0P51W.js",
+          "transferSize": 4538533,
+          "encodedBodySize": 4538233,
+          "decodedBodySize": 4538233
+        },
+        {
+          "file": "/templates/drive/dist/assets/index-D5SDoZvU.css",
+          "transferSize": 2192,
+          "encodedBodySize": 1892,
+          "decodedBodySize": 1892
+        },
+        {
+          "file": "/templates/drive/dist/assets/game-DoLP8gJm.js",
+          "transferSize": 1192,
+          "encodedBodySize": 892,
+          "decodedBodySize": 892
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "city",
+      "ms": 130.40000000037253,
+      "resources": [
+        {
+          "file": "/templates/city/dist/index.html",
+          "transferSize": 1968,
+          "encodedBodySize": 1668,
+          "decodedBodySize": 1668
+        },
+        {
+          "file": "/templates/city/dist/assets/index-XIgNmfNa.js",
+          "transferSize": 379277,
+          "encodedBodySize": 378977,
+          "decodedBodySize": 378977
+        },
+        {
+          "file": "/templates/city/dist/assets/index-D5SDoZvU.css",
+          "transferSize": 2192,
+          "encodedBodySize": 1892,
+          "decodedBodySize": 1892
+        },
+        {
+          "file": "/templates/city/dist/assets/physics-DZdSToRO.js",
+          "transferSize": 4560016,
+          "encodedBodySize": 4559716,
+          "decodedBodySize": 4559716
+        },
+        {
+          "file": "/templates/city/dist/assets/game-BpMQysrk.js",
+          "transferSize": 1197,
+          "encodedBodySize": 897,
+          "decodedBodySize": 897
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "visual",
+      "ms": 101.29999999981374,
+      "resources": [
+        {
+          "file": "/templates/visual/dist/index.html",
+          "transferSize": 552,
+          "encodedBodySize": 252,
+          "decodedBodySize": 252
+        },
+        {
+          "file": "/templates/visual/dist/assets/index-C1LbCiep.js",
+          "transferSize": 553463,
+          "encodedBodySize": 553163,
+          "decodedBodySize": 553163
+        }
+      ],
+      "errors": []
+    }
+  ]
+}

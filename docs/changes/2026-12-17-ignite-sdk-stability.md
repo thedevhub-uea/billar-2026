@@ -15,7 +15,7 @@
 - Results: Integración inicial ada45b8, 189 pruebas / Initial integration ada45b8, 189 tests
 - Limitations: Generación síncrona y controles arcade / Synchronous generation and arcade controls
 - Breaking: none
-- SemVer: patch
+- SemVer: minor
 - Commits: git
 - PR: github
 - References: docs/ignite/PROGRESS.md

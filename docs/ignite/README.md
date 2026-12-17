@@ -1,5 +1,7 @@
 # IGNITE · The Dev Hub
 
+[Continuar / Resume](RESUME.md) · [Plan canónico / Canonical roadmap](ROADMAP.md) · [Integración / Integration](integration/FINAL_INTEGRATION_REPORT.md) · [Mediciones / Measurements](integration/PROTOCOL.md)
+
 Interactive Graphics and Next-generation Integrated Technology Engine
 
 ES · SDK local experimental para escenas 3D web. Empieza por la primera escena o abre las ocho demos. El billar sigue siendo un subsistema especializado. El informe indica qué está medido y qué queda abierto.

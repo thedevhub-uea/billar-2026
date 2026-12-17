@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "arch": "x64",
+  "headless": true,
+  "commit": "f0f55b0fffad40aec07a4216ad5a7674d6395031",
+  "cpu": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+  "os": "win32 10.0.26340",
+  "version": "160.0.8195.19",
+  "data": [
+    {
+      "demo": "physics",
+      "audio": "running",
+      "width": 1088,
+      "calls": 107,
+      "tick": 10,
+      "stopped": true,
+      "physicsDisposed": true,
+      "errors": []
+    },
+    {
+      "demo": "obby",
+      "audio": "running",
+      "width": 1088,
+      "calls": 156,
+      "tick": 10,
+      "stopped": true,
+      "physicsDisposed": true,
+      "errors": []
+    },
+    {
+      "demo": "drive",
+      "audio": "running",
+      "width": 1088,
+      "calls": 335,
+      "tick": 10,
+      "stopped": true,
+      "physicsDisposed": true,
+      "errors": []
+    },
+    {
+      "demo": "water",
+      "audio": "running",
+      "width": 1088,
+      "calls": 46,
+      "tick": 10,
+      "stopped": true,
+      "physicsDisposed": true,
+      "errors": []
+    },
+    {
+      "demo": "materials",
+      "audio": "running",
+      "width": 1088,
+      "calls": 67,
+      "tick": 10,
+      "stopped": true,
+      "physicsDisposed": null,
+      "errors": []
+    },
+    {
+      "demo": "adventure",
+      "audio": "running",
+      "width": 1088,
+      "calls": 52,
+      "tick": 10,
+      "stopped": true,
+      "physicsDisposed": true,
+      "errors": []
+    },
+    {
+      "demo": "vfx",
+      "audio": "running",
+      "width": 1088,
+      "calls": 6,
+      "tick": 10,
+      "stopped": true,
+      "physicsDisposed": null,
+      "errors": []
+    },
+    {
+      "demo": "city",
+      "audio": "running",
+      "width": 1088,
+      "calls": 141,
+      "tick": 10,
+      "stopped": true,
+      "physicsDisposed": true,
+      "errors": []
+    }
+  ]
+}

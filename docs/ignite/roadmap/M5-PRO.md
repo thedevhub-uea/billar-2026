@@ -1,0 +1,13 @@
+# MacBook Pro M5 Pro · NOT_TESTED
+
+48 GB de memoria unificada / unified memory · ARM64 · refrigeración activa / active cooling. Sin resultado real. No se presupone número de núcleos, tamaño de pantalla ni frecuencia. / No measurements. Core count, panel and refresh remain unspecified.
+
+[Protocolo compartido / Shared protocol](../integration/PROTOCOL.md) · [M2](M2.md) · [IG-27](MASTER_BACKLOG.md#ig-27)
+
+1. **ES** · Confirmar ejecución ARM64 nativa con uname -m y process.arch. Guardar sistema, modo de energía, batería, alimentación, DPR, frecuencia observada y pantallas sin identificadores. **EN** · Verify native shell and Node architecture. Record OS, power settings, observed refresh, displays and DPR. Remove private identifiers.
+2. **ES** · Primero reproducir los mismos SHA, entradas, cámara, radio, detalle y resolución controlada del M2. Comparar solo esas filas entre máquinas. Después ensayar 1440p y 4K si hay margen, DPR Retina, pantalla nativa y alta o ultra verificando el tamaño de sombra y framebuffer. **EN** · Match the M2 workloads first. Keep native, 1440p, 4K and high-DPR tests distinct. Check actual shadows and buffers before interpreting High and Ultra.
+3. **ES** · Ejecutar Safari físico, Chrome, Firefox y WebKit Playwright por separado. WebGL 2 es referencia. Probar WebGPU únicamente cuando se exponga el adaptador y registrar backend real, características, pérdida y fallback. Comparar imagen y núcleo de 137 partículas. **EN** · Use real Safari separately. Check WebGL 2 and optional WebGPU with feature detection, device loss and fallback. The compute probe cannot establish full renderer parity.
+4. **ES** · Repetir las sesiones de 15/30/60 min de ciudad y billar, tres veces si es viable. Medir presión de memoria unificada, swap, proceso gráfico, actividad térmica y ventilación cuando sean observables. Registrar cambios del modo de energía y enfriar entre pruebas. **EN** · Record long-run memory, cooling, thermal state and power changes where observable. Compare first and last ten minutes. Never sum shared memory as independent VRAM.
+5. **ES** · Comparar P95/P99 con presupuestos propuestos de 16,67 y 8,33 ms. No atribuir una espera del panel a la GPU. Detener por presión crítica, errores o pérdida repetida. **EN** · Evaluate 60 and 120 Hz budgets only where presentation allows. Require measured headroom, stable image, controlled memory and correct shot hashes. A mean FPS alone cannot qualify a preset.
+
+Guardar datos y capturas revisadas por equipo, fecha y SHA antes de cambiar NOT_TESTED. / Archive reviewed device, date and SHA evidence before changing NOT_TESTED.

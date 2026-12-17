@@ -62,6 +62,8 @@
 
 ### Documentation / Documentación
 
+- [2026-12-17-ignite-rtx-integration](docs/changes/2026-12-17-ignite-rtx-integration.md) — Se registra la integración de IGNITE con sus pruebas, límites y hoja de ruta. / Record the IGNITE integration, verification, limitations and roadmap.
+
 - [2026-12-17-pocket-endurance](docs/changes/2026-12-17-pocket-endurance.md) — Se registran una hora de resistencia y los treinta niveles de efectos en RTX. / Record one hour of endurance and thirty effect workloads on RTX.
 
 - [2026-12-17-ignite-integration](docs/changes/2026-12-17-ignite-integration.md) — Se verifica el tiro cenital al integrar el SDK y se corrigen los metadatos de autoría y categoría del PR 30. / Verify top-down shots with the SDK and correct the authorship and category metadata of PR 30.

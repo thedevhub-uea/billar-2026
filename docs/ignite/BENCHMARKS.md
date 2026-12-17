@@ -1,5 +1,7 @@
 # Rendimiento medido / Measured performance
 
+17-12-2026 · [Protocolo de medición actual / Current benchmark protocol](integration/PROTOCOL.md). Usar IGNITE_REPORT_DIR con un destino nuevo para conservar la serie del 16. / Set a fresh output directory to avoid overwriting the following historical records.
+
 2026-12-16 · Windows 10.0.26340 · Intel Core i7-10700K · NVIDIA GeForce RTX 3060 Ti 32.0.16.1088 · pnpm 10.0.0 · Node 24.14.0
 
 ## Reproducción / Reproduction

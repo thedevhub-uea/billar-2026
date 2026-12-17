@@ -1,5 +1,18 @@
 # Seguridad / Security
 
+## 17-12-2026 · Revalidación / Recheck
+
+ES · En 416f9e8 se repitieron instalación congelada, pnpm audit y pnpm audit --prod sin avisos conocidos. El cambio 3e6f769 fija solo workbox-build>glob en 14.0.6. Sin exclusiones. Las cuatro advertencias históricas correspondían a patrones y cancelación del proceso de build. No se encontró una ruta desde la entrada del jugador en el paquete servido. Mantener la generación en un entorno de CI controlado y retirar el override cuando la resolución normal esté corregida y pase la prueba PWA. El aviso DEP0169 de pnpm 10 bajo Node 24 sigue visible.
+
+EN · The December 16 findings below are historical. The scoped Workbox override addressed the four development advisories without suppressing audit results. Frozen install and both dependency audits passed on this lock. Treat build inputs as trusted and rerun checks before accepting changes. The pnpm deprecation warning remains distinct from those audit findings.
+
+ES · models() admite HTTP(S) local de confianza sin credenciales ni redirección. Valida cabecera v2, longitud real, límites de chunks, referencias y suma de accesores declarados (128 MiB). Conserva el máximo predeterminado de 32 MiB de entrada. La última liberación aborta la lectura. Si el decodificador ya trabaja, Resources libera el resultado tardío. No se aceptan blobs externos en el manifiesto. No hay presupuesto total de imágenes, extensiones ni grafos. No abrir modelos, snapshots o paquetes de terceros sin revisión.
+
+EN · Bounded input and declared accessor checks reduce obvious allocation errors. The model path is for reviewed assets only. Data URIs and loader-generated object URLs are supported. Decoder cancellation after parsing starts is best effort. Test cases include short headers, stream overflow, invalid chunk lengths, external URIs, large sparse accessors and shared request cancellation. Keep upload validation separate from this renderer. See [tests](../../tests/ignite/assets.test.ts), [notices](PROVENANCE.md) and [host checks](../optimization/implementation/KNOWN-LIMITATIONS.md).
+
+## 16-12-2026 · Historial / Historical baseline
+
+
 ES · 2026-12-16. `pnpm audit --prod` no encontró avisos conocidos en las dependencias de ejecución. La auditoría completa devolvió cuatro moderados en glob y minimatch de desarrollo. Entre los caminos está vite-plugin-pwa → workbox-build → glob. No se forzaron versiones mayores transitivas. Mantener patrones y rutas del build bajo control del repositorio. Validar al actualizar con instalación congelada, auditoría completa, PWA y prueba offline.
 EN · The production audit returned no known advisories. Four moderate development advisories remain. Avoid feeding external globs to build tools. Test upstream updates against frozen installation, PWA precaching and offline use before changing major versions.
 

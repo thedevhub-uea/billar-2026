@@ -38,6 +38,8 @@
 - [2026-12-16-ignite-dead-code](docs/changes/2026-12-16-ignite-dead-code.md) — Se elimina código sin uso en IGNITE y en el motor del juego. / Unused code is removed from IGNITE and the game engine.
 ### Security / Seguridad
 
+- [2026-12-17-ignite-model-limits](docs/changes/2026-12-17-ignite-model-limits.md) — Valida los contenedores GLB locales antes de decodificar. / Validate local GLB containers before decoding.
+
 - [2026-12-17-ignite-build-glob](docs/changes/2026-12-17-ignite-build-glob.md) — Se actualiza glob en la compilación PWA. / Update glob in the PWA build.
 
 ### Performance / Rendimiento

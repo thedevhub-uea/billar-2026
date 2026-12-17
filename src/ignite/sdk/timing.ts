@@ -22,6 +22,14 @@ export function adaptive(stage: Stage, control: Resolution) {
   };
   stage.canvas.addEventListener('webglcontextrestored', restored);
   stage.canvas.addEventListener('webglcontextlost', lost);
+  const cancel = stage.errors.on(() => {
+    if (query && ext && !gl.isContextLost()) {
+      gl.endQuery(ext.TIME_ELAPSED_EXT);
+      gl.deleteQuery(query);
+    }
+    query = null;
+    reset();
+  });
   const before = stage.on('input', () => {
     if (!ext) return;
     if (gl.getParameter(ext.GPU_DISJOINT_EXT)) reset();
@@ -45,6 +53,7 @@ export function adaptive(stage: Stage, control: Resolution) {
     }
   });
   stage.defer(() => {
+    cancel();
     before();
     after();
     stage.canvas.removeEventListener('webglcontextlost', lost);

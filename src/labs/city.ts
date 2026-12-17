@@ -11,88 +11,93 @@ export function run(lab: Lab) {
   const v = car(lab, [1.8, 1, 1]);
   const radius = Math.min(4, Math.max(1, Math.trunc(Number(params.get('radius')) || 2)));
   const city = s.own(
-    new Sectors(32, radius, (ix, iz) => {
-      const x = ix * 32,
-        z = iz * 32;
-      const seed = Math.imul(ix, 314159) ^ Math.imul(iz, 23941) ^ 1201,
-        rng = random(seed);
-      const group = new T.Group(),
-        details = new T.Group(),
-        walls: { position: XYZ; size: XYZ }[] = [];
-      group.add(details);
-      s.scene.add(group);
-      const bodies: Body[] = [];
-      function wall(position: XYZ, size: XYZ, color: number) {
-        walls.push({ position, size });
-        s.box(position, size, color, group);
-      }
-      wall([x, -0.15, z], [32, 0.3, 32], 0x384459);
-      for (const dir of [-1, 1]) {
-        for (let i = 0; i < 3; i++) {
-          s.box([x, 0.014, z + dir * (6 + i * 4)], [0.12, 0.025, 1.8], 0xffe6aa, details);
-          s.box([x + dir * (6 + i * 4), 0.014, z], [1.8, 0.025, 0.12], 0xffe6aa, details);
+    new Sectors(
+      32,
+      radius,
+      (ix, iz) => {
+        const x = ix * 32,
+          z = iz * 32;
+        const seed = Math.imul(ix, 314159) ^ Math.imul(iz, 23941) ^ 1201,
+          rng = random(seed);
+        const group = new T.Group(),
+          details = new T.Group(),
+          walls: { position: XYZ; size: XYZ }[] = [];
+        group.add(details);
+        s.scene.add(group);
+        const bodies: Body[] = [];
+        function wall(position: XYZ, size: XYZ, color: number) {
+          walls.push({ position, size });
+          s.box(position, size, color, group);
         }
-        for (let i = -3; i <= 3; i++)
-          s.box([x + i, 0.022, z + dir * 4.4], [0.53, 0.022, 1.15], 0xe8f0eb, details);
-      }
-      const plants: XYZ[] = [];
-      for (const a of [-1, 1])
-        for (const b of [-1, 1]) {
-          const px = x + a * 10.25,
-            pz = z + b * 10.25;
-          wall([px, 0.075, pz], [11.5, 0.15, 11.5], 0xbfc6bf);
-          const park = rng() < 0.17;
-          if (park) {
-            s.box([px, 0.16, pz], [9, 0.04, 9], 0x64b776, group);
-            for (let i = 0; i < 4; i++)
-              plants.push([px + rng() * 7 - 3.5, 0.15, pz + rng() * 7 - 3.5]);
-          } else {
-            const h = 5 + 3 * Math.floor(rng() * 6),
-              color = [0xd37558, 0xffcf82, 0x88afba, 0xe9d9b8, 0x5d809a][Math.floor(rng() * 5)]!;
-            const bx = px + 0.8 * a,
-              bz = pz + 0.8 * b;
-            // Open ground floor with an entrance facing the avenue.
-            if (a === 1 && b === -1) {
-              wall([bx + 3.8, 1.6, bz], [0.4, 3.2, 8], color);
-              for (const side of [-1, 1]) wall([bx, 1.6, bz + side * 3.8], [8, 3.2, 0.4], color);
-              wall([bx, (h + 3.2) / 2, bz], [8, h - 3.2, 8], color);
-            } else wall([bx, h / 2, bz], [8, h, 8], color);
-            s.box([bx, h + 0.23, bz], [8.35, 0.46, 8.35], 0xf3ebd8, details);
-            s.box([bx, h + 0.8, bz], [3.1, 0.9, 2.4], 0x617082, details);
-            for (let y = 4; y < h; y += 3) {
-              s.box([bx - a * 4.02, y, bz], [0.09, 1.36, 7.28], 0x254967, details);
-              s.box([bx, y, bz - b * 4.02], [7.28, 1.36, 0.09], 0x254967, details);
+        wall([x, -0.15, z], [32, 0.3, 32], 0x384459);
+        for (const dir of [-1, 1]) {
+          for (let i = 0; i < 3; i++) {
+            s.box([x, 0.014, z + dir * (6 + i * 4)], [0.12, 0.025, 1.8], 0xffe6aa, details);
+            s.box([x + dir * (6 + i * 4), 0.014, z], [1.8, 0.025, 0.12], 0xffe6aa, details);
+          }
+          for (let i = -3; i <= 3; i++)
+            s.box([x + i, 0.022, z + dir * 4.4], [0.53, 0.022, 1.15], 0xe8f0eb, details);
+        }
+        const plants: XYZ[] = [];
+        for (const a of [-1, 1])
+          for (const b of [-1, 1]) {
+            const px = x + a * 10.25,
+              pz = z + b * 10.25;
+            wall([px, 0.075, pz], [11.5, 0.15, 11.5], 0xbfc6bf);
+            const park = rng() < 0.17;
+            if (park) {
+              s.box([px, 0.16, pz], [9, 0.04, 9], 0x64b776, group);
+              for (let i = 0; i < 4; i++)
+                plants.push([px + rng() * 7 - 3.5, 0.15, pz + rng() * 7 - 3.5]);
+            } else {
+              const h = 5 + 3 * Math.floor(rng() * 6),
+                color = [0xd37558, 0xffcf82, 0x88afba, 0xe9d9b8, 0x5d809a][Math.floor(rng() * 5)]!;
+              const bx = px + 0.8 * a,
+                bz = pz + 0.8 * b;
+              // Open ground floor with an entrance facing the avenue.
+              if (a === 1 && b === -1) {
+                wall([bx + 3.8, 1.6, bz], [0.4, 3.2, 8], color);
+                for (const side of [-1, 1]) wall([bx, 1.6, bz + side * 3.8], [8, 3.2, 0.4], color);
+                wall([bx, (h + 3.2) / 2, bz], [8, h - 3.2, 8], color);
+              } else wall([bx, h / 2, bz], [8, h, 8], color);
+              s.box([bx, h + 0.23, bz], [8.35, 0.46, 8.35], 0xf3ebd8, details);
+              s.box([bx, h + 0.8, bz], [3.1, 0.9, 2.4], 0x617082, details);
+              for (let y = 4; y < h; y += 3) {
+                s.box([bx - a * 4.02, y, bz], [0.09, 1.36, 7.28], 0x254967, details);
+                s.box([bx, y, bz - b * 4.02], [7.28, 1.36, 0.09], 0x254967, details);
+              }
+              plants.push([px - a * 4.5, 0.15, pz]);
             }
-            plants.push([px - a * 4.5, 0.15, pz]);
+            s.box([px - a * 5, 2.15, pz - b * 4.9], [0.1, 4, 0.1], 0x223751, details);
+            s.box([px - a * 5, 4.2, pz - b * 4.9], [0.42, 0.58, 0.42], 0xffdf88, details);
           }
-          s.box([px - a * 5, 2.15, pz - b * 4.9], [0.1, 4, 0.1], 0x223751, details);
-          s.box([px - a * 5, 4.2, pz - b * 4.9], [0.42, 0.58, 0.42], 0xffdf88, details);
-        }
-      const releaseShell = s.batch(group),
-        releaseDetails = s.batch(details);
-      const forest = trees(lab, plants);
-      details.add(...forest);
-      return {
-        detail(near: boolean) {
-          details.visible = near;
-          if (near)
-            for (const { position, size } of walls)
-              bodies.push(w.add({ position, shape: { box: size } }));
-          else for (const body of bodies.splice(0)) w.raw.removeRigidBody(body);
-        },
-        dispose() {
-          for (const body of bodies) w.raw.removeRigidBody(body);
-          releaseShell();
-          releaseDetails();
-          group.removeFromParent();
-          for (const mesh of forest) {
-            mesh.dispose();
-            mesh.geometry.dispose();
-            mesh.material.dispose();
-          }
-        },
-      };
-    }),
+        const releaseShell = s.batch(group),
+          releaseDetails = s.batch(details);
+        const forest = trees(lab, plants);
+        details.add(...forest);
+        return {
+          detail(near: boolean) {
+            details.visible = near;
+            if (near)
+              for (const { position, size } of walls)
+                bodies.push(w.add({ position, shape: { box: size } }));
+            else for (const body of bodies.splice(0)) w.raw.removeRigidBody(body);
+          },
+          dispose() {
+            for (const body of bodies) w.raw.removeRigidBody(body);
+            releaseShell();
+            releaseDetails();
+            group.removeFromParent();
+            for (const mesh of forest) {
+              mesh.dispose();
+              mesh.geometry.dispose();
+              mesh.material.dispose();
+            }
+          },
+        };
+      },
+      2,
+    ),
   );
   city.update(0, 0);
   const walker = person(lab, 0x33b6bf);

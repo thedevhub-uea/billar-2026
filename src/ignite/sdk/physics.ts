@@ -92,6 +92,9 @@ export class PhysicsWorld implements PhysicsBackend {
   readonly contacts = new Events<{ a: number; b: number; started: boolean }>();
   private queue = new R.EventQueue(true);
   private closed = false;
+  get disposed() {
+    return this.closed;
+  }
   private constructor(readonly raw: R.World) {}
   static async create(gravity: XYZ = [0, -9.81, 0], snapshot?: Uint8Array) {
     if (!gravity.every(Number.isFinite)) throw RangeError('Gravity');
@@ -316,6 +319,7 @@ export class Character {
     this.controller.setApplyImpulsesToDynamicBodies(true);
   }
   respawn(position: XYZ) {
+    if (!position.every(Number.isFinite)) throw RangeError('Spawn position');
     const p = new Vector3(...position);
     this.body.setTranslation(p, true);
     this.body.setNextKinematicTranslation(p);
@@ -371,9 +375,12 @@ export class Character {
       }
     } else if (v.y > 0 && moved.y < delta.y - 0.001) v.y = 0;
   }
+  private closed = false;
   dispose() {
+    if (this.closed || this.world.disposed) return;
+    this.closed = true;
     this.world.raw.removeCharacterController(this.controller);
-    this.world.raw.removeRigidBody(this.body);
+    if (this.body.isValid()) this.world.raw.removeRigidBody(this.body);
   }
 }
 
@@ -427,11 +434,14 @@ export class Vehicle {
       w.setWheelEngineForce(i, powered ? force / Math.sqrt(Math.abs(this.gear)) : 0);
       w.setWheelBrake(i, !front && handbrake ? 120 : Math.max(0, Math.min(1, brake)) * 45);
     }
-    if (throttle || steer || brake) this.body.wakeUp();
+    if (throttle || steer || brake || handbrake) this.body.wakeUp();
     w.updateVehicle(dt, R.QueryFilterFlags.EXCLUDE_SENSORS);
   }
+  private closed = false;
   dispose() {
+    if (this.closed || this.world.disposed) return;
+    this.closed = true;
     this.world.raw.removeVehicleController(this.wheels);
-    this.world.raw.removeRigidBody(this.body);
+    if (this.body.isValid()) this.world.raw.removeRigidBody(this.body);
   }
 }

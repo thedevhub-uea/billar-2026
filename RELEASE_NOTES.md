@@ -15,6 +15,8 @@
 
 ### Changed / Modificado
 
+- [2026-12-17-ignite-sdk-stability](docs/changes/2026-12-17-ignite-sdk-stability.md) — Se integra la optimización en el SDK y se acotan la precarga y la recuperación tras fallos. / Integrate optimizations into the SDK branch and bound prefetch and fault recovery.
+
 - [2026-12-17-ignite-shot-effects](docs/changes/2026-12-17-ignite-shot-effects.md) — Se miden tiros hasta el primer fotograma y se conectan ráfagas visuales a la reproducción. / Measure shots through the first frame and connect visual bursts to playback.
 
 - [2026-12-17-ignite-reconcile](docs/changes/2026-12-17-ignite-reconcile.md) — Se reconcilia el Worker de tiros con las reglas, la CPU y la cámara cenital. / Reconcile the shot Worker with rules, CPU and the overhead camera.

@@ -33,6 +33,7 @@ export class Terrain {
     return this.cells * this.spacing;
   }
   height(x: number, z: number) {
+    if (!Number.isFinite(x + z)) throw RangeError('Terrain coordinates');
     const n = this.cells;
     const u = Math.min(n, Math.max(0, x / this.spacing + n / 2)),
       v = Math.min(n, Math.max(0, z / this.spacing + n / 2));
@@ -89,6 +90,7 @@ export class Water {
     return this.depth.reduce((sum, h) => sum + h, 0) * this.spacing ** 2;
   }
   index(x: number, z: number) {
+    if (!Number.isFinite(x + z)) throw RangeError('Water coordinates');
     const cell = (x: number) =>
       Math.max(0, Math.min(this.size - 1, Math.floor(x / this.spacing + this.size / 2)));
     return cell(x) + cell(z) * this.size;
@@ -195,6 +197,7 @@ export class InteractionField {
       }
   }
   step(dt: number, update: (index: number, value: number) => void) {
+    if (!Number.isFinite(dt) || dt < 0) throw RangeError('Contact step');
     const f = Math.exp(-dt * 3);
     for (const i of this.active) {
       const v = this.pressure[i]! * f;

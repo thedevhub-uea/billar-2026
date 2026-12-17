@@ -118,6 +118,10 @@ export class Runtime extends Lifetime {
         fn(dt, alpha);
       }
     } catch (cause) {
+      // A failing callback may already have changed the world. Never replay
+      // the interrupted backlog after the owner has repaired and resumed it.
+      this.droppedSeconds += this.accumulated;
+      this.accumulated = 0;
       this.paused = true;
       this.errors.emit({ phase, cause });
       throw cause;
@@ -146,6 +150,7 @@ export class Runtime extends Lifetime {
       n++
     ) {
       this.run('fixed', this.dt);
+      if (this.destroyed) return;
       this.run('physics', this.dt);
       this.accumulated = Math.max(0, this.accumulated - this.dt);
       this.tick++;

@@ -1,0 +1,22 @@
+- ID: 2026-12-17-ignite-rtx-integration
+- Date: 2026-12-17
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | integration, engineering, tests, measurement and documentation
+- Roles: Responsable de revisión según CONTRIBUTING / Review owner per CONTRIBUTING. Implementation by Codex.
+- Type: Documentation / Documentación
+- ES: Se registra la integración de IGNITE con sus pruebas, límites y hoja de ruta.
+- EN: Record the IGNITE integration, verification, limitations and roadmap.
+- Motivation: Continuar con evidencias reproducibles / Support reproducible continuation.
+- Components: docs/ignite, scripts/ignite-evidence.mjs, governance metadata
+- Decisions: Preservar las 36 fases, separar hardware y software, fijar referencias / Preserve 36 phases and identify hardware and reference revisions.
+- Tests: pnpm check, coverage, browser suites, isolated builds, node scripts/ignite-evidence.mjs
+- Results: 214 Vitest, 60 + 20 ejecuciones de navegador y 8 de perfiles / 214 Vitest, 60 + 20 browser runs and 8 profiles.
+- Limitations: Mac, Safari y revisión humana sin verificar / Macs, Safari and human review unverified.
+- Breaking: none
+- SemVer: none
+- Commits: git
+- PR: github
+- References: docs/ignite/integration/FINAL_INTEGRATION_REPORT.md
+- Origin: none

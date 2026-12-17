@@ -73,3 +73,56 @@ EN · Join the phase number to the work log for tests, outcomes and decisions. S
 
 - 2, 26, 29, 33 VERIFIED · 5a847da, tests/browser/labs.spec.ts. Alcance limitado al cambio de cámara, tiro y retorno / scope limited to top-down switching, shot and return. Test 3+1, coverage 176/176, boundary 59/59. Fases completas siguen PARTIAL / wider phases remain PARTIAL.
 - 35 PARTIAL · Restore verified PR 30 metadata · docs/changes, RELEASE_NOTES. El validador rechazó Roles sin identificar. Autor verificado con 6960b52 y PR 30, categoría ajustada a la ya publicada / historical record corrected using Git and PR authorship. Next post-commit validation and draft.
+
+### 17-12-2026 · Integración RTX / RTX integration
+
+- 2, 29 · ada45b8, 488575a. #19 3846b0b incorporado en rama de ensayo. Se conservaron entradas de ambos historiales y se resolvieron app, main y feedback en adaptador. / Integrated both histories and retained application-owned feedback.
+- 3, 5–7, 9, 12, 15–16, 33 · cc95293, fa31653, 416f9e8. Cola, liberación, GLB, plataforma, frenado, pendientes, costuras y agua. 73/73 en tests/ignite. / Queue, resource ownership, model validation and numerical tests.
+- 10, 17, 21, 26–31, 34 · eac6336, 09135fd, f0f55b0. Medición de transferencia, seis instalaciones y control visual, renovación de contexto, tamaño de canvas y limpieza de controles. / Verified isolated installs and introduced framebuffer and handler checks.
+- 0, 27–35 · [Evidencia / Evidence](integration/rtx-20261217/) y [protocolo / protocol](integration/PROTOCOL.md). La rama base histórica no describe esta combinación. / Earlier entries describe their dated source trees. For the next action use [RESUME](RESUME.md).
+
+## Correspondencia de salida / Exit criteria · 17-12-2026
+
+ES · Este índice complementa las filas originales, que conservan las dependencias, el histórico y los siguientes pasos de su fecha. La tarea enlazada contiene la evidencia actual, el riesgo y la prueba de aceptación que queda. Ninguna fase completa se certifica por una prueba aislada.
+EN · Original requirements and dependencies remain above. Follow each ID for the current evidence, remaining task and acceptance test. These are complete-phase statuses, independent of narrower verified subtasks.
+
+|Fase / Phase|Estado / Status|Hito / Milestone|Trabajo restante / Remaining work|Evidencia, dependencias y aceptación / Evidence, dependencies and acceptance|
+|---|---|---|---|---|
+|0|PARTIAL|0.1.x|Referencia / Baseline — Fijar A–E por SHA vs comparar la última rama / Pin A–E instead of comparing moving branches|[IG-00](roadmap/MASTER_BACKLOG.md#ig-00) · Dep. 5580c53|
+|1|PARTIAL|0.4.0|Investigación / Research — Comparar diferencias finitas con volúmenes finitos / Compare finite differences and volumes|[IG-01](roadmap/MASTER_BACKLOG.md#ig-01) · Dep. 0|
+|2|PARTIAL|0.1.0-alpha.2|Adaptadores / Adapters — Inyectar una vez vs importar el juego en el motor / Prefer a single injected callback over game imports|[IG-02](roadmap/MASTER_BACKLOG.md#ig-02) · Dep. 0|
+|3|PARTIAL|0.1.x|Runtime / Runtime — Pausa con descarte vs restauración transaccional / Compare dropping debt with rollback|[IG-03](roadmap/MASTER_BACKLOG.md#ig-03) · Dep. 2|
+|4|PARTIAL|0.3.0|Entidades / Entities — Esquema de jerarquía versionado vs comandos de reconstrucción / Versioned graphs or replay|[IG-04](roadmap/MASTER_BACKLOG.md#ig-04) · Dep. 3|
+|5|PARTIAL|0.4.0|Rapier / Rigid bodies — Subpasos selectivos vs paso global menor / Selective substeps or smaller global step|[IG-05](roadmap/MASTER_BACKLOG.md#ig-05) · Dep. 3|
+|6|PARTIAL|0.4.0|Personajes / Characters — Ancla local y barrido vs desplazamiento nativo / Local anchor with sweep or backend movement|[IG-06](roadmap/MASTER_BACKLOG.md#ig-06) · Dep. 5|
+|7|PARTIAL|0.4.0|Vehículos / Vehicles — Calibrar curvas de neumático vs conservar rayos arcade / Tire curves or arcade rays|[IG-07](roadmap/MASTER_BACKLOG.md#ig-07) · Dep. 5|
+|8|PARTIAL|0.4.0|Textiles / Cloth — Comparar PBD y XPBD y campo por tesela / Compare PBD and XPBD with tiled pressure|[IG-08](roadmap/MASTER_BACKLOG.md#ig-08) · Dep. 4|
+|9|PARTIAL|0.4.0|Agua / Fluids — Balance de flujos y oleaje espectral separado vs cuenca cerrada / Flux boundary plus separate waves or closed basin|[IG-09](roadmap/MASTER_BACKLOG.md#ig-09) · Dep. 5|
+|10|PARTIAL|0.2.0|Render / Rendering — Grafo con objetivos compartidos vs lista de pases. Probar sombras, SSR, SSAO, bloom, refracción y reflejo planar / Graph or pass list with shared targets|[IG-10](roadmap/MASTER_BACKLOG.md#ig-10) · Dep. 3|
+|11|PARTIAL|0.2.0|Materiales / Materials — Texturas comprimidas y sondas vs lightmaps / Compressed maps and probes or lightmaps|[IG-11](roadmap/MASTER_BACKLOG.md#ig-11) · Dep. 10|
+|12|PARTIAL|0.3.0|Terreno / Terrain — Bordes compartidos vs faldones. Probar HLOD, impostores y vegetación / Shared borders or skirts with vegetation tiers|[IG-12](roadmap/MASTER_BACKLOG.md#ig-12) · Dep. 4,5|
+|13|PARTIAL|0.8.0|Atmósfera / Atmosphere — Interpolar clima por región vs curva global / Regional weather or global curve|[IG-13](roadmap/MASTER_BACKLOG.md#ig-13) · Dep. 10|
+|14|PARTIAL|0.2.0|Efectos / Effects — Prioridad por cobertura y duración vs cupos fijos / Screen coverage and lifetime or fixed quotas|[IG-14](roadmap/MASTER_BACKLOG.md#ig-14) · Dep. 4,10|
+|15|PARTIAL|0.1.x|Recursos / Assets — Inspección previa de imágenes y cuotas vs catálogo precocinado / Image inspection or prebuilt catalog|[IG-15](roadmap/MASTER_BACKLOG.md#ig-15) · Dep. 3|
+|16|PARTIAL|0.3.0|Sectores / Streaming — Cola por tiempo y persistencia de diferencias vs precarga síncrona. Evaluar origen flotante / Time slicing and deltas or synchronous loading|[IG-16](roadmap/MASTER_BACKLOG.md#ig-16) · Dep. 5,10|
+|17|PARTIAL|0.1.x|Coste gráfico / GPU timing — Consultas GPU y ventanas CPU vs preset manual / Timer windows or fixed preset|[IG-17](roadmap/MASTER_BACKLOG.md#ig-17) · Dep. 10|
+|18|PARTIAL|0.6.0|Animación / Animation — Retargeting con pose base vs clips específicos / Reference pose or bespoke clips|[IG-18](roadmap/MASTER_BACKLOG.md#ig-18) · Dep. 10|
+|19|PARTIAL|0.6.0|Navegación / Navigation — Navmesh por sector y árboles de comportamiento vs A* local / Tiled navmesh and trees or local grid|[IG-19](roadmap/MASTER_BACKLOG.md#ig-19) · Dep. 4|
+|20|PARTIAL|0.6.0|Audio / Audio — Bus espacial por zona vs estéreo simple / Spatial buses or stereo|[IG-20](roadmap/MASTER_BACKLOG.md#ig-20) · Dep. 3|
+|21|PARTIAL|0.1.x|Controles / Input — Mapa por dispositivo y zonas muertas vs esquema fijo / Device profiles or fixed bindings|[IG-21](roadmap/MASTER_BACKLOG.md#ig-21) · Dep. 3|
+|22|PARTIAL|0.6.0|Composición / Gameplay — Componentes serializables con migración vs registro de eventos / Versioned state or event replay|[IG-22](roadmap/MASTER_BACKLOG.md#ig-22) · Dep. 3–7|
+|23|PARTIAL|0.6.0|Red / Networking — Servidor con reconciliación e interpolación vs turnos / Authoritative prediction and correction or turns|[IG-23](roadmap/MASTER_BACKLOG.md#ig-23) · Dep. 3|
+|24|PARTIAL|0.7.0|WebGPU / Compute — Storage buffers, culling y dibujo indirecto vs WebGL 2 y CPU / Compute and indirect draws or CPU fallback|[IG-24](roadmap/MASTER_BACKLOG.md#ig-24) · Dep. 10|
+|25|PARTIAL|0.5.0|Studio / Tooling — Inspector y CLI independientes vs superposición de depuración / Separate editor and CLI or debug overlay|[IG-25](roadmap/MASTER_BACKLOG.md#ig-25) · Dep. 10|
+|26|PARTIAL|0.8.0|Ciudad / City — Misión original con tráfico, peatones, interiores y niveles por distancia vs recorrido guiado / Original mission or guided route|[IG-26](roadmap/MASTER_BACKLOG.md#ig-26) · Dep. 5–25|
+|27|PARTIAL|0.1.x|Plataformas / Hardware — Escenas equivalentes y nativas por separado vs resolución única / Matched plus native display runs|[IG-27](roadmap/MASTER_BACKLOG.md#ig-27) · Dep. 26|
+|28|PARTIAL|0.1.x|Métricas / Measurement — Cruzar BC/CB y repetir en frío/caliente vs muestra única / Crossover blocks or single sample|[IG-28](roadmap/MASTER_BACKLOG.md#ig-28) · Dep. 26|
+|29|PARTIAL|0.1.0-alpha.2|Regresiones / QA — Hashes de cinco escenarios, imagen y ruta completa vs prueba de arranque / Digests, images and route or smoke test|[IG-29](roadmap/MASTER_BACKLOG.md#ig-29) · Dep. 26|
+|30|PARTIAL|0.1.x|Seguridad / Security — Manifiesto local con presupuesto y CSP vs assets remotos / Reviewed catalog and CSP or remote input|[IG-30](roadmap/MASTER_BACKLOG.md#ig-30) · Dep. 15,23|
+|31|PARTIAL|0.9.0|Distribución / Packaging — ESM con exports opcionales vs paquetes separados / Optional entries or split packages|[IG-31](roadmap/MASTER_BACKLOG.md#ig-31) · Dep. 2–24|
+|32|PARTIAL|0.9.0|Documentación / Guides — Ejemplos ejecutables y guías de migración vs copia manual / Executable examples or manual snippets|[IG-32](roadmap/MASTER_BACKLOG.md#ig-32) · Dep. 31|
+|33|PARTIAL|0.1.x|Resistencia / Endurance — Medir proceso y GPU tras reposo vs solo heap / Cooled process and GPU counters or heap only|[IG-33](roadmap/MASTER_BACKLOG.md#ig-33) · Dep. 29|
+|34|PARTIAL|0.9.0|Usabilidad / Adoption — Dos equipos externos con plantillas vs control Three.js / Independent template study with a Three.js baseline|[IG-34](roadmap/MASTER_BACKLOG.md#ig-34) · Dep. 31|
+|35|PARTIAL|1.0.0|Publicación / Release — Candidata privada, revisión de cambios y migraciones vs publicación inmediata / Private rehearsal or immediate release|[IG-35](roadmap/MASTER_BACKLOG.md#ig-35) · Dep. 0–34|
+
+[IG-36](roadmap/MASTER_BACKLOG.md#ig-36) · Revisión y reconciliación posteriores a #19 / Human review and post-#19 reconciliation.

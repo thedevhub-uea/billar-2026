@@ -1,0 +1,1014 @@
+{
+  "schema": 1,
+  "arch": "x64",
+  "headless": true,
+  "commit": "f0f55b0fffad40aec07a4216ad5a7674d6395031",
+  "cpu": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+  "os": "win32 10.0.26340",
+  "version": "160.0.8195.19",
+  "data": {
+    "data": [
+      {
+        "quality": "minimal",
+        "restore": true,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 5793830
+      },
+      {
+        "quality": "low",
+        "restore": true,
+        "width": 544,
+        "height": 306,
+        "geometries": 1,
+        "textures": 3,
+        "programs": 2,
+        "heap": 5199264
+      },
+      {
+        "quality": "medium",
+        "restore": true,
+        "width": 640,
+        "height": 360,
+        "geometries": 1,
+        "textures": 4,
+        "programs": 2,
+        "heap": 7739084
+      },
+      {
+        "quality": "high",
+        "restore": true,
+        "width": 640,
+        "height": 360,
+        "geometries": 1,
+        "textures": 4,
+        "programs": 2,
+        "heap": 8072704
+      },
+      {
+        "quality": "ultra",
+        "restore": true,
+        "width": 640,
+        "height": 360,
+        "geometries": 1,
+        "textures": 4,
+        "programs": 2,
+        "heap": 8215492
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 8215492
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 8215492
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 8215492
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 8215492
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 10827456
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 10827456
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 10827456
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 10827456
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 10827456
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 10827456
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 10827456
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 9369852
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 9369852
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 9369852
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 9369852
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 9369852
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 9369852
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 9369852
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 15653872
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 15653872
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 15653872
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 15653872
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 15653872
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 15653872
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 15653872
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 14182416
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 14182416
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 14182416
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 14182416
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 14182416
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 14182416
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 14182416
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 12583504
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 12583504
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 12583504
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 12583504
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 12583504
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 12583504
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 12583504
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 11160624
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 11160624
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 11160624
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 11160624
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 11160624
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 11160624
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 11160624
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 17530936
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 17530936
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 17530936
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 17530936
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 17530936
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 17530936
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 17530936
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 15934236
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 15934236
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 15934236
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 15934236
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 15934236
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 15934236
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 15934236
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 14509992
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 14509992
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 14509992
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 14509992
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 14509992
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 14509992
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 14509992
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 20537148
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 20537148
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 20537148
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 20537148
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 20537148
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 20537148
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 20537148
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 18536292
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 18536292
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 18536292
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 18536292
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 18536292
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 18536292
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 15011876
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 15011876
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 15011876
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 15011876
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 15011876
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 15011876
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 15011876
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 13455728
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 13455728
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 13455728
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 13455728
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 13455728
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 13455728
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 13455728
+      },
+      {
+        "quality": "minimal",
+        "restore": false,
+        "width": 416,
+        "height": 234,
+        "geometries": 1,
+        "textures": 1,
+        "programs": 1,
+        "heap": 27215308
+      }
+    ],
+    "errors": []
+  }
+}

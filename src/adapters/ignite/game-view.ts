@@ -19,6 +19,7 @@ export function mountIgnite(
   canvas: HTMLCanvasElement,
   engine: GameEngine,
   fibers: HTMLInputElement,
+  observe?: (moved: boolean, complete: boolean) => void,
 ) {
   Object.assign(config, quality.Low, { profile: 'Low' });
   Object.assign(textileConfig, preset('Performance'), { preset: 'Performance' });
@@ -46,6 +47,7 @@ export function mountIgnite(
   world.onImpact = (e) => {
     sound.impact(e);
     view.particles.hit(e);
+    if (e.kind === 'ball') view.bursts.burst('impact', e.p, e.impulse);
   };
   const stopFeedback = mountFeedback(canvas, engine, view, sound);
   let previous: PhysicsState | null = null;
@@ -71,6 +73,7 @@ export function mountIgnite(
     const pb = engine.currentPlayback;
     if (pb) {
       if (pb !== playback) {
+        view.bursts.reset();
         loadTable(world, pb.before, pb.shot);
         ticks = 0;
       }
@@ -83,10 +86,15 @@ export function mountIgnite(
     }
     previous = engine.table;
     playback = pb;
+    view.bursts.advance(dt * engine.speed);
+    const cue = observe && pb?.before.balls.find((b) => b.id === 0);
+    const moved = !!cue && (cue.pos.x !== world.balls[0]!.p.x || cue.pos.z !== world.balls[0]!.p.z);
+    observe?.(moved, false);
     view.frame(
       { ...initialShot, angle: pb?.shot.angle ?? angle, power: pb?.shot.power ?? power },
       dt,
     );
+    if (!view.post.pending && !view.renderer.getContext().isContextLost()) observe?.(moved, true);
     sound.update(view.rig.camera, world);
   };
 }
@@ -123,6 +131,9 @@ function mountFeedback(canvas: HTMLCanvasElement, engine: GameEngine, view: View
     for (const f of list) {
       audio.play(f);
       overlay.show(f);
+      if (f.type === 'combo') view.bursts.burst('combo', view.world.balls[0]!.p, f.n);
+      if (f.type === 'cleared' || f.type === 'chaos')
+        view.bursts.burst('clear', new Vector3(0, 0.06, 0), 1);
     }
   };
   const bus = engine.bus;

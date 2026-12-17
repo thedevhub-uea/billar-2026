@@ -319,43 +319,7 @@ export class Coverage {
       ({ normal: n, constant }) =>
         constant + (side * 0.5 + extent) * (Math.abs(n.x) + Math.abs(n.z)) + extent * Math.abs(n.y),
     );
-    for (let j = 0; j <= NZ; j++)
-      for (let i = 0; i <= NX; i++) {
-        const a = (j * stride + i) * 4;
-        const x = i * side - X,
-          z = j * side - Z;
-        // Only a small disc can exceed the base density in adaptive mode.
-        // Test its squared radius before evaluating powers and square roots.
-        if (adaptive) {
-          const dx = x - focus.x,
-            dz = z - focus.z;
-          if (dx * dx + dz * dz >= region * region) {
-            field[a] = base;
-            field[a + 3] = field[a]! / peak;
-            continue;
-          }
-        }
-        let q = 1;
-        if (s.lod) {
-          const dx = x - eye.x,
-            dz = z - eye.z;
-          const d = Math.sqrt(dx * dx + dz * dz + eye.y * eye.y);
-          const u = clamp((d - s.near) / (s.far - s.near));
-          q = (1 - smooth(u)) ** (1 + s.transition * 0.45);
-        }
-        if (adaptive) {
-          const dx = x - focus.x,
-            dz = z - focus.z;
-          const u = Math.sqrt(dx * dx + dz * dz) / region;
-          field[a + 1] = 1 - smooth(clamp(1 + (u - 1) / (0.3 + 0.155 * s.transition)));
-        }
-        if (zones) field[a + 1] = Math.max(field[a + 1]!, smooth(clamp(field[a + 2]!)));
-        const desired = zones
-          ? field[a + 1]! * (base + (peak - base) * q)
-          : base + (peak - base) * q * (adaptive ? field[a + 1]! : 1);
-        field[a] = desired;
-        field[a + 3] = field[a] / peak;
-      }
+    this.grid(eye, focus, base, peak, region, adaptive, zones);
     if (zones) g.layoutTex.value.needsUpdate = true;
     for (let k = 0; k < cells; k++) {
       const part = fractions[k]!;
@@ -464,69 +428,130 @@ export class Coverage {
       }
     }
     if ((adaptive || zones) && stats.submitted > budget) {
-      // Allocate a single stable prefix per visible tile. Reserve half for
-      // proportional coverage and spend the other half on the highest priorities.
-      this.saturated = true;
-      const tracked = w.balls[follow];
-      const totals = [0, 0, 0, 0, 0, 0];
-      for (let k = 0; k < cells; k++) {
-        if (!this.visible[k]) continue;
-        const x = ((k % NX) + 0.5) * side - X,
-          z = (Math.floor(k / NX) + 0.5) * side - Z;
-        const near = (cx: number, cz: number, r: number) => (x - cx) ** 2 + (z - cz) ** 2 <= r * r;
-        const tier =
-          mask[k]! & Flags.Direct
-            ? 0
-            : tracked?.active && near(tracked.p.x, tracked.p.z, region)
-              ? 1
-              : near(focus.x, focus.z, region)
-                ? 2
-                : this.counts[k]! > base + 1
-                  ? 3
-                  : mask[k]! & Flags.History
-                    ? 4
-                    : 5;
-        this.priority[k] = tier;
-        totals[tier]! += this.counts[k]!;
-      }
-      const quotas = totals.map((n) => Math.floor((budget * 0.5 * n) / stats.submitted));
-      let spare = budget - quotas.reduce((sum, n) => sum + n, 0);
-      for (let i = 0; i < quotas.length; i++) {
-        const extra = Math.min(spare, totals[i]! - quotas[i]!);
-        quotas[i]! += extra;
-        spare -= extra;
-      }
-      const demand = totals.map(() => 0),
-        allocated = totals.map(() => 0);
-      let used = 0;
-      sizes.fill(0);
-      stats.visibleTiles = 0;
-      for (let k = 0; k < cells; k++) {
-        if (!this.visible[k]) continue;
-        const tier = this.priority[k]!;
-        demand[tier]! += this.counts[k]!;
-        const next = Math.floor((demand[tier]! * quotas[tier]!) / totals[tier]!);
-        let bits = next - allocated[tier]!;
-        allocated[tier] = next;
-        used += bits;
-        this.counts[k] = bits;
-        if (!bits) {
-          this.visible[k] = 0;
-          continue;
-        }
-        stats.visibleTiles++;
-        while (bits) {
-          const e = 31 - Math.clz32(bits);
-          this.buckets[e]![sizes[e]!++] = k;
-          bits ^= 1 << e;
-        }
-      }
-      stats.submitted = used;
+      this.limit(w, follow, focus, region, base, budget);
     }
     if (key) this.previousMask.set(mask);
     stats.coverage = (stats.area / playingArea) * 100;
     stats.density = stats.expected / (playingArea * 1e6);
     stats.planMs = performance.now() - start;
+  }
+  private grid(
+    eye: T.Vector3,
+    focus: T.Vector3,
+    base: number,
+    peak: number,
+    region: number,
+    adaptive: boolean,
+    zones: boolean,
+  ) {
+    const { field } = this;
+    // In adaptive mode the analytical shader uses the base value everywhere
+    // outside this disc. Only compute corner diagnostics within its bounds.
+    let minX = 0,
+      maxX: number = NX,
+      minZ = 0,
+      maxZ: number = NZ;
+    if (adaptive) {
+      for (let a = 0; a < field.length; a += 4) field[a] = base;
+      minX = Math.max(0, Math.floor((focus.x + X - region) / side));
+      maxX = Math.min(NX, Math.ceil((focus.x + X + region) / side));
+      minZ = Math.max(0, Math.floor((focus.z + Z - region) / side));
+      maxZ = Math.min(NZ, Math.ceil((focus.z + Z + region) / side));
+    }
+    for (let j = minZ; j <= maxZ; j++)
+      for (let i = minX; i <= maxX; i++) {
+        const a = (j * stride + i) * 4;
+        const x = i * side - X,
+          z = j * side - Z;
+        let q = 1;
+        if (s.lod) {
+          const dx = x - eye.x,
+            dz = z - eye.z;
+          const d = Math.sqrt(dx * dx + dz * dz + eye.y * eye.y);
+          const u = clamp((d - s.near) / (s.far - s.near));
+          q = (1 - smooth(u)) ** (1 + s.transition * 0.45);
+        }
+        if (adaptive) {
+          const dx = x - focus.x,
+            dz = z - focus.z;
+          const u = Math.sqrt(dx * dx + dz * dz) / region;
+          field[a + 1] = 1 - smooth(clamp(1 + (u - 1) / (0.3 + 0.155 * s.transition)));
+        }
+        if (zones) field[a + 1] = Math.max(field[a + 1]!, smooth(clamp(field[a + 2]!)));
+        const desired = zones
+          ? field[a + 1]! * (base + (peak - base) * q)
+          : base + (peak - base) * q * (adaptive ? field[a + 1]! : 1);
+        field[a] = desired;
+        field[a + 3] = field[a] / peak;
+      }
+  }
+  private limit(
+    w: World,
+    follow: number,
+    focus: T.Vector3,
+    region: number,
+    base: number,
+    budget: number,
+  ) {
+    const { mask, stats, sizes } = this;
+    // Allocate a single stable prefix per visible tile. Reserve half for
+    // proportional coverage and spend the other half on the highest priorities.
+    this.saturated = true;
+    const tracked = w.balls[follow];
+    const totals = [0, 0, 0, 0, 0, 0];
+    for (let k = 0; k < cells; k++) {
+      if (!this.visible[k]) continue;
+      const x = ((k % NX) + 0.5) * side - X,
+        z = (Math.floor(k / NX) + 0.5) * side - Z;
+      const near = (cx: number, cz: number, r: number) => (x - cx) ** 2 + (z - cz) ** 2 <= r * r;
+      const tier =
+        mask[k]! & Flags.Direct
+          ? 0
+          : tracked?.active && near(tracked.p.x, tracked.p.z, region)
+            ? 1
+            : near(focus.x, focus.z, region)
+              ? 2
+              : this.counts[k]! > base + 1
+                ? 3
+                : mask[k]! & Flags.History
+                  ? 4
+                  : 5;
+      this.priority[k] = tier;
+      totals[tier]! += this.counts[k]!;
+    }
+    const quotas = totals.map((n) => Math.floor((budget * 0.5 * n) / stats.submitted));
+    let spare = budget - quotas.reduce((sum, n) => sum + n, 0);
+    for (let i = 0; i < quotas.length; i++) {
+      const extra = Math.min(spare, totals[i]! - quotas[i]!);
+      quotas[i]! += extra;
+      spare -= extra;
+    }
+    const demand = totals.map(() => 0),
+      allocated = totals.map(() => 0);
+    let used = 0;
+    sizes.fill(0);
+    stats.visibleTiles = 0;
+    for (let k = 0; k < cells; k++) {
+      if (!this.visible[k]) continue;
+      const tier = this.priority[k]!;
+      demand[tier]! += this.counts[k]!;
+      const next = Math.floor((demand[tier]! * quotas[tier]!) / totals[tier]!);
+      let bits = next - allocated[tier]!;
+      allocated[tier] = next;
+      used += bits;
+      this.counts[k] = bits;
+      if (!bits) {
+        this.visible[k] = 0;
+        continue;
+      }
+      stats.visibleTiles++;
+      while (bits) {
+        const e = 31 - Math.clz32(bits);
+        this.buckets[e]![sizes[e]!++] = k;
+        bits ^= 1 << e;
+      }
+    }
+    stats.submitted = used;
   }
   // RGB32F would have poorer unpack alignment on some WebGL drivers.
   pack(data: Float32Array, starts: Uint32Array) {

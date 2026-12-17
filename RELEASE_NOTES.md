@@ -13,6 +13,8 @@
 
 ### Changed / Modificado
 
+- [2026-12-17-ignite-shot-effects](docs/changes/2026-12-17-ignite-shot-effects.md) — Se miden tiros hasta el primer fotograma y se conectan ráfagas visuales a la reproducción. / Measure shots through the first frame and connect visual bursts to playback.
+
 - [2026-12-17-ignite-reconcile](docs/changes/2026-12-17-ignite-reconcile.md) — Se reconcilia el Worker de tiros con las reglas, la CPU y la cámara cenital. / Reconcile the shot Worker with rules, CPU and the overhead camera.
 
 - [2026-12-16-engine](docs/changes/2026-12-16-engine.md) — Optimización del motor 3D y mediciones reproducibles en GPU integrada. / 3D engine optimization and reproducible integrated GPU measurements.

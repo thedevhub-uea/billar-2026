@@ -1,6 +1,6 @@
 import * as T from 'three';
 
-// Lab-only until the corresponding game events have art direction.
+// Gameplay selects a subset. The gallery can exercise every family separately.
 // Reserve separate pools so smoke cannot displace reward geometry.
 const limits = { coins: 1024, confetti: 10000, sparks: 5000, chips: 1024, smoke: 256, ring: 1 };
 type Family = keyof typeof limits;
@@ -123,6 +123,7 @@ export class Celebrations extends T.Group {
   >();
   emit(family: Family, count: number, seed: number, start: number, origin: T.Vector3) {
     if (!Object.hasOwn(limits, family) || !Number.isFinite(count) || count < 1) return;
+    if (![seed, start, origin.x, origin.y, origin.z].every(Number.isFinite)) return;
     let slot = this.pools.get(family);
     if (slot && slot.start === start && slot.seed === seed) return;
     if (!slot) {
@@ -166,5 +167,57 @@ export class Celebrations extends T.Group {
     }
     this.clear();
     this.pools.clear();
+  }
+}
+
+// Independent visual clock. Do not consume the simulation's random stream or
+// emit events from the authoritative solver. Each family owns one bounded slot.
+export class TableBursts extends Celebrations {
+  private clock = 0;
+  private serial = 0;
+  private nextSpark = 0;
+  private reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  constructor(
+    private camera: T.PerspectiveCamera,
+    private level: () => number,
+  ) {
+    super();
+  }
+  advance(seconds: number) {
+    if (this.reduced.matches || this.level() <= 0) {
+      this.reset();
+      return;
+    }
+    this.clock += Math.max(0, seconds);
+    this.update(this.clock);
+  }
+  burst(kind: 'impact' | 'combo' | 'clear', position: T.Vector3, strength: number) {
+    const level = this.level();
+    if (level <= 0 || this.reduced.matches || !Number.isFinite(strength)) return;
+    const distance = this.camera.position.distanceTo(position);
+    // Keep near-field billboards out of macro inspection. Bound screen coverage
+    // using projected size and lower the count in distant views.
+    if (distance < 0.24 || distance > 10) return;
+    const footprint = this.camera.projectionMatrix.elements[5] / distance;
+    const scale = Math.min(1, level / 50, 2 / footprint, 2 * footprint);
+    if (kind === 'impact') {
+      if (strength < 0.12 || this.clock < this.nextSpark) return;
+      this.nextSpark = this.clock + 0.12;
+      this.emit(
+        'sparks',
+        Math.ceil(scale * Math.min(20, 40 * strength)),
+        ++this.serial,
+        this.clock,
+        position,
+      );
+    } else if (kind === 'combo') {
+      this.emit('ring', 1, ++this.serial, this.clock, position);
+    } else {
+      this.emit('confetti', Math.ceil(72 * scale), ++this.serial, this.clock, position);
+    }
+  }
+  override reset() {
+    super.reset();
+    this.clock = this.serial = this.nextSpark = 0;
   }
 }

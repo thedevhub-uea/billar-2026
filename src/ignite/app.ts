@@ -59,6 +59,7 @@ export class App {
     this.w.onImpact = (e) => {
       this.sound.impact(e);
       this.view.particles.hit(e);
+      if (e.kind === 'ball') this.view.bursts.burst('impact', e.p, e.impulse);
       this.feedback(this.tracker.contact(e, e.impulse));
       if (e.kind === 'cue') this.shot.chalk = Math.max(0, this.shot.chalk - 0.14);
     };
@@ -131,6 +132,8 @@ export class App {
     for (const f of list) {
       this.feedbackAudio.play(f);
       this.overlay.show(f);
+      if (f.type === 'combo') this.view.bursts.burst('combo', this.w.balls[0]!.p, f.n);
+      if (f.type === 'cleared') this.view.bursts.burst('clear', new Vector3(0, 0.06, 0), 1);
     }
   }
   effectLevel(): EffectLevel {
@@ -163,6 +166,7 @@ export class App {
     this.overlay.clear();
     this.view.post.cancel();
     this.view.particles.reset();
+    this.view.bursts.reset();
     this.selected = 0;
     this.extension?.beforeLoad();
     this.director.load(index);
@@ -205,6 +209,7 @@ export class App {
     }
     this.manual();
     this.view.particles.reset();
+    this.view.bursts.reset();
     this.tracker.reset();
     this.overlay.clear();
     this.replay();
@@ -266,6 +271,7 @@ export class App {
         this.extension?.update();
         this.meter.simCPU = performance.now() - start;
       }
+      if (!post.pending) this.view.bursts.advance(config.paused ? 0 : dt * config.rate);
       this.view.frame(this.shot, dt);
       this.sendTime += performance.now() - start;
       this.meter.end(q, this.sendTime, real);

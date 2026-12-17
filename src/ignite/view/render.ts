@@ -16,6 +16,7 @@ import { resin } from './resin.ts';
 import { Fibers } from './fibers.ts';
 import { ClothUpload } from './cloth-upload';
 import { ShadowChanges } from './shadow-changes';
+import { TableBursts } from './celebrations';
 import { Dust } from './particles.ts';
 import { Debug } from './debug.ts';
 
@@ -24,6 +25,7 @@ type Finish = (base: Materials, globals: Globals) => Materials;
 export class View {
   scene = new T.Scene();
   rig = new Rig();
+  bursts = new TableBursts(this.rig.camera, () => config.particles);
   private fogDensity: number | undefined;
   guide = new AimLine();
   renderer = new T.WebGLRenderer({
@@ -112,7 +114,7 @@ export class View {
     this.fibers = new Fibers(this.g);
     scene.add(this.guide, ...this.balls, ...this.bags, this.fibers);
     this.particles = new Dust(world, this.g);
-    scene.add(this.particles);
+    scene.add(this.particles, this.bursts);
     this.debug = new Debug(scene, world);
     this.equip(preferences(), false);
     this.rig.home();
@@ -162,6 +164,7 @@ export class View {
         for (const v of Object.values(m)) if (v instanceof T.Texture) resources.add(v);
       }
     };
+    this.bursts.dispose();
     this.scene.traverse(collect);
     for (const stick of this.sticks.values()) stick.traverse(collect);
     for (const resource of resources) resource.dispose();

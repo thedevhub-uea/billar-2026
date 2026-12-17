@@ -32,6 +32,8 @@
 
 ### Fixed / Corregido
 
+- [2026-12-17-ignite-rider-transport](docs/changes/2026-12-17-ignite-rider-transport.md) — Se corrige el arrastre en plataformas giratorias y la detección de suelo al reaparecer. / Correct rotating platform transport and ground detection on respawn.
+
 - [2026-12-15-production-base](docs/changes/2026-12-15-production-base.md) — El juego, el sandbox y la PWA funcionan en subdirectorios. / The game, sandbox and PWA work in subdirectories.
 
 ### Removed / Eliminado

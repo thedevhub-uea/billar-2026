@@ -8,17 +8,41 @@ export class Sectors<T extends Sector> {
     return this.active.size;
   }
   private last = '';
+  private queue: { id: string; x: number; z: number; score: number; near: boolean }[] = [];
+  get pending() {
+    return this.queue.length;
+  }
+  private drain() {
+    let remaining = this.preloadBudget;
+    while (this.queue.length) {
+      const item = this.queue[this.queue.length - 1]!;
+      // Collision sectors are mandatory before the next physics step.
+      if (!item.near && remaining-- <= 0) break;
+      const { id, x, z, near } = item;
+      const value = this.create(x, z);
+      try {
+        value.detail?.(near);
+      } catch (error) {
+        value.dispose();
+        throw error;
+      }
+      this.active.set(id, { x, z, value, near });
+      this.queue.pop();
+    }
+  }
   constructor(
     readonly width: number,
     readonly radius: number,
     private create: (x: number, z: number) => T,
+    private readonly preloadBudget = Infinity,
   ) {
     if (
       !Number.isFinite(width) ||
       width < 0.01 ||
       !Number.isInteger(radius) ||
       radius < 0 ||
-      radius > 32
+      radius > 32 ||
+      (preloadBudget !== Infinity && (!Number.isSafeInteger(preloadBudget) || preloadBudget < 1))
     )
       throw RangeError('Sector dimensions');
   }
@@ -32,7 +56,10 @@ export class Sectors<T extends Sector> {
     )
       throw RangeError('Invalid sector');
     const key = cx + ',' + cz;
-    if (this.last === key) return;
+    if (!Number.isFinite(vx) || !Number.isFinite(vz)) throw RangeError('Invalid velocity');
+    if (this.last === key) return this.drain();
+    this.last = '';
+    this.queue.length = 0;
     const r = this.radius;
     const distance = (x: number, z: number) => Math.max(Math.abs(x - cx), Math.abs(z - cz));
     for (const [id, b] of this.active) {
@@ -41,11 +68,11 @@ export class Sectors<T extends Sector> {
         this.active.delete(id);
         b.value.dispose();
       } else if (b.near !== d <= 1) {
+        b.value.detail?.(d <= 1);
         b.near = d <= 1;
-        b.value.detail?.(b.near);
       }
     }
-    const queue = [];
+    const queue = this.queue;
     for (let x = cx - r; x <= cx + r; x++)
       for (let z = cz - r; z <= cz + r; z++) {
         const id = x + ',' + z;
@@ -54,21 +81,27 @@ export class Sectors<T extends Sector> {
             id,
             x,
             z,
+            near: distance(x, z) <= 1,
             score: distance(x, z) - 0.25 * ((x - cx) * Math.sign(vx) + (z - cz) * Math.sign(vz)),
           });
       }
-    for (const { id, x, z } of queue.sort((a, b) => a.score - b.score)) {
-      const value = this.create(x, z),
-        near = distance(x, z) <= 1;
-      this.active.set(id, { x, z, value, near });
-      value.detail?.(near);
-    }
+    queue.sort((a, b) => Number(a.near) - Number(b.near) || b.score - a.score);
     this.last = key;
+    this.drain();
   }
   dispose() {
-    for (const b of this.active.values()) b.value.dispose();
-    this.active.clear();
+    this.queue.length = 0;
     this.last = '';
+    const errors: unknown[] = [];
+    for (const b of this.active.values()) {
+      try {
+        b.value.dispose();
+      } catch (e) {
+        errors.push(e);
+      }
+    }
+    this.active.clear();
+    if (errors.length) throw new AggregateError(errors, 'Sector cleanup');
   }
 }
 
@@ -125,6 +158,8 @@ export class Particles {
     this.life = new Float32Array(capacity);
   }
   emit(x: number, y: number, z: number, vx: number, vy: number, vz: number, life: number) {
+    if (!Number.isFinite(x + y + z + vx + vy + vz + life) || life <= 0)
+      throw RangeError('Particle state');
     const i = this.count < this.capacity ? this.count++ : this.cursor++ % this.capacity;
     this.life[i] = life;
     const k = i * 3;
@@ -136,6 +171,13 @@ export class Particles {
     this.velocity[k + 2] = vz;
   }
   step(dt: number, gravity = -9.81, drag = 0.1, floor = -Infinity) {
+    if (
+      !Number.isFinite(dt + gravity + drag) ||
+      dt < 0 ||
+      drag < 0 ||
+      !(Number.isFinite(floor) || floor === -Infinity)
+    )
+      throw RangeError('Particle step');
     const p = this.position,
       v = this.velocity,
       d = Math.exp(-drag * dt);

@@ -76,7 +76,9 @@ export class Resolution {
   }
 }
 export function disposeTree(root: T.Object3D) {
-  const resources = new Set<{ dispose(): void }>();
+  releaseTree(root, new Set());
+}
+function releaseTree(root: T.Object3D, resources: Set<{ dispose(): void }>) {
   root.traverse((o) => {
     if (o instanceof T.InstancedMesh) resources.add(o);
     if (o instanceof T.Mesh || o instanceof T.Points || o instanceof T.Line) {
@@ -120,6 +122,15 @@ export class Stage extends Runtime {
     } = {},
   ) {
     super();
+    const profile = options.quality ?? 'medium';
+    if (
+      !Object.hasOwn(profiles, profile) ||
+      (options.ratio !== undefined && !(options.ratio > 0 && Number.isFinite(options.ratio))) ||
+      (options.shadow !== undefined &&
+        !(Number.isSafeInteger(options.shadow) && options.shadow >= 0)) ||
+      (options.exposure !== undefined && !Number.isFinite(options.exposure))
+    )
+      throw RangeError('Invalid graphics options');
     const r = (this.renderer = new T.WebGLRenderer({ canvas, antialias: true }));
     this.defer(() => r.dispose());
     const q = { ...profiles[options.quality ?? 'medium'], ...options };
@@ -193,7 +204,9 @@ export class Stage extends Runtime {
       scope.abort();
       observer.disconnect();
       light.shadow.dispose();
-      disposeTree(this.scene);
+      // Cached boxes may have been detached long before the stage closes.
+      releaseTree(this.scene, new Set([this.cube, ...this.colors.values()]));
+      this.scene.environment = null;
       this.passes.clear();
       this.colors.clear();
     });
@@ -291,8 +304,10 @@ export class Stage extends Runtime {
     this.on('late', () => {
       geo.setDrawRange(0, pool.count);
       positions.clearUpdateRanges();
-      if (pool.count) positions.addUpdateRange(0, pool.count * 3);
-      positions.needsUpdate = true;
+      if (pool.count) {
+        positions.addUpdateRange(0, pool.count * 3);
+        positions.needsUpdate = true;
+      }
     });
     return points;
   }
@@ -301,7 +316,12 @@ export class Stage extends Runtime {
     if (!this.lost && !document.hidden) {
       const elapsed = this.previous === undefined ? 0 : (now - this.previous) * 0.001;
       this.previous = now;
-      this.advance(elapsed);
+      try {
+        this.advance(elapsed);
+      } catch (error) {
+        this.stop();
+        throw error;
+      }
     }
     if (this.started) this.frame = requestAnimationFrame(this.animate);
   };

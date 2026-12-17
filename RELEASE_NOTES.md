@@ -38,6 +38,8 @@
 
 ### Performance / Rendimiento
 
+- [2026-12-17-pocket-families](docs/changes/2026-12-17-pocket-families.md) — Se amplía el ensayo de saturación de cinco familias visuales. / Extend the saturation experiment to five effect families.
+
 - [2026-12-17-ignite-fiber-priority](docs/changes/2026-12-17-ignite-fiber-priority.md) — Se priorizan contactos y se estabilizan el detalle textil y la resolución adaptativa. / Prioritize contacts and stabilize cloth detail and adaptive resolution.
 
 ### Documentation / Documentación

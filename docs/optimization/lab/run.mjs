@@ -30,6 +30,7 @@ const ref = process.env.AUDIT_REV;
 if (ref && !/^[a-f0-9]{7,40}$/.test(ref)) throw Error('Expected Git SHA');
 const revision = ref || (baseline ? '29b535cb8225a98cb2c6a08eee8049c49bf6b4d8' : 'HEAD');
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' });
+const sources = new Set(ref ? git('ls-tree','-r','--name-only',revision,'src','shared').split('\n') : []);
 const built = await build({
   plugins: baseline || ref
     ? [
@@ -39,7 +40,11 @@ const built = await build({
           resolveId(source, importer) {
             if (!importer || !source.startsWith('.')) return;
             const file = resolve(dirname(importer), source).split(sep).join('/');
-            if (file.includes('/src/reality/') || file.endsWith('/src/physics/rack')) return file.endsWith('.ts') ? file : file + '.ts';
+            if (ref) {
+              const name = relative(process.cwd(),file).split(sep).join('/').replace(/\.js$/, '');
+              for (const suffix of ['', '.ts', '/index.ts']) if (sources.has(name+suffix)) return resolve(name+suffix).split(sep).join('/');
+            }
+            if (file.includes('/src/reality/')) return file.endsWith('.ts') ? file : file + '.ts';
           },
           load(id) {
             const path = relative(process.cwd(), id).split(sep).join('/');
@@ -112,6 +117,9 @@ try {
     ...(await page.evaluate((opts) => window.audit.init(opts), settings)),
     cases: [],
   };
+  await page.exposeFunction('saveCheckpoint', checkpoint => {
+    writeFileSync(join(dir, channel+'-checkpoint.json'),JSON.stringify({...data,checkpoint})+'\n');
+  });
   const save = () =>
     writeFileSync(
       join(dir, [channel, suite, width].join('-') + '.json'),
@@ -121,7 +129,7 @@ try {
   console.info(data.version, data.renderer);
   if (process.env.AUDIT_CASES) data.list = process.env.AUDIT_CASES.split(',');
   for (const name of data.list) {
-    const watchdog = setTimeout(() => browser.close(), 90000);
+    const watchdog = setTimeout(() => browser.close(), name === 'endurance' ? (settings.frames + 90)*1000 : 90000);
     let row;
     try {
       row = await page.evaluate((id) => window.audit.run(id), name);

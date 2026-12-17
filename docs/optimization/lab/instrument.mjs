@@ -106,6 +106,8 @@ const lists = {
   software: ['formats', 'game', 'game-zones'],
   long: ['break'],
   soak: ['soak'],
+  endurance: ['endurance'],
+  remount: ['remount'],
 };
 export function init(options) {
   opt = options;
@@ -555,7 +557,7 @@ async function transfer(id) {
     checks.push({
       pixels: await digest(rgba),
       cpu: await digest(w.cloth.data),
-      gpu: await digest(read),
+      gpu: gl.getExtension('EXT_color_buffer_float') ? await digest(read) : null,
       error: gl.getError(),
     });
   }
@@ -619,6 +621,50 @@ async function soak() {
   return { id: 'soak', elapsed: now() - start, cycles };
 }
 export async function run(id) {
+  if (id === 'remount') {
+    const cycles = [];
+    for (let i=0;i<opt.reps;i++){
+      v.dispose();
+      document.querySelector('canvas').replaceWith(document.createElement('canvas'));
+      const canvas=document.querySelector('canvas');
+      canvas.style.cssText='width:100vw;height:100vh;display:block';
+      await raf();
+      const world=gameWorld(), view=new View(world);
+      v=view;
+      world.rack();
+      view.frame(shot,1/60);
+      const context=view.renderer.getContext();
+      if(context.isContextLost() || context.getError()) throw Error('Mount failed');
+      cycles.push({...view.renderer.info.memory,programs:view.renderer.info.programs.length,heap:performance.memory?.usedJSHeapSize??null});
+      if(i%10===9) await raf();
+    }
+    v.dispose();
+    return {id,cycles};
+  }
+  if (id === 'endurance') {
+    const cycles=[];
+    const start=now();
+    for(let n=0;now()-start<opt.frames*1000;n++){
+      setup(['run-break','follow','game','break'][n%4]);
+      const intervals=[];
+      let prev=now();
+      while(now()-start<Math.min((n+1)*15000,opt.frames*1000)){
+        await raf();
+        advance(id,intervals.length);
+        draw();
+        if (gl.isContextLost()||v.post.pending||gl.getError()) throw Error('Endurance frame failed');
+        const t=now();
+        intervals.push(t-prev);
+        prev=t;
+        if(intervals.length>=60 && intervals.at(-1)>500 && intervals.slice(-60).every(ms=>ms>500)) throw Error('Persistent stall');
+      }
+      const heap=performance.memory;
+      if(heap && heap.usedJSHeapSize>0.8*heap.jsHeapSizeLimit) throw Error('Heap pressure');
+      cycles.push({elapsed:now()-start,profile:config.profile,mode:v.rig.mode,interval:dist(intervals),...r.info.memory,programs:r.info.programs.length,heap:heap?.usedJSHeapSize??null});
+      await window.saveCheckpoint(cycles);
+    }
+    return {id,cycles};
+  }
   if (id === 'soak') return soak();
   if (id === 'full') {
     setup('orbital');

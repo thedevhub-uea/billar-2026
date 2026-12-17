@@ -1,3 +1,5 @@
+17-12-2026 · [Resistencia y familias / Endurance and effects](RTX-20261217.md#resistencia--endurance) · [Límites y criterios / Limits and gates](KNOWN-LIMITATIONS.md). Una hora, 240 ventanas y 30 niveles medidos. Los registros del día 16 se conservan como historial. / One hour, 240 windows and 30 stress points. Earlier entries remain historical.
+
 # Efectos del laboratorio
 
 Celebrations consume familia, origen, semilla, cantidad y tiempo. Un slot por familia, deduplicación por semilla y tiempo, reemplazo de ráfaga anterior, reset de replay y reloj del mundo. InstancedBufferGeometry y gl_InstanceID permiten variar trayectorias sin subir buffers individuales. Cilindros con brillo y rebote, tetraedros, quads de papel, humo y chispas, anillo expansivo. Sin estado GPGPU ni eventos autoritativos. El polvo existente continúa en producción. El módulo nuevo solo se importa desde instrument.mjs, retirarlo revierte el experimento.

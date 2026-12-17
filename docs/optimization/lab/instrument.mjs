@@ -23,7 +23,10 @@ export function dist(xs) {
       ]
     : null;
 }
+const stressFamilies = ['coins', 'chips', 'confetti', 'sparks', 'smoke'];
+const stressSteps = [1000, 5000, 10000, 25000, 50000, 100000];
 const lists = {
+  families: stressFamilies.flatMap((family) => stressSteps.map((count) => family + count)),
   gallery: ['coins1000', 'mixed', 'smoke256', 'confetti5000', 'chips1000', 'sparks5000'],
   celebration: [
     'coins1000',
@@ -205,7 +208,7 @@ function setup(id) {
     w.balls[0].w.y = 90;
   }
   v.particles.reset();
-  if (opt.suite === 'celebration' || opt.suite === 'gallery') {
+  if (['celebration', 'gallery', 'families'].includes(opt.suite)) {
     effects ??= new Celebrations();
     v.scene.add(effects);
     effects.reset();
@@ -213,8 +216,18 @@ function setup(id) {
       id === 'mixed'
         ? { coins: 512, confetti: 5000, sparks: 2000, chips: 512, smoke: 128, ring: 1 }
         : { [id.replace(/\d+$/, '')]: parseInt(id.match(/\d+/)[0]) };
-    for (const [family, count] of Object.entries(counts))
+    for (const [family, count] of Object.entries(counts)) {
       effects.emit(family, count, 42, 0, new T.Vector3(0, 0.06, 0));
+      if (opt.suite === 'families') {
+        // Analytical shader uses gl_InstanceID, with no per-instance buffer.
+        // Override only the isolated test mesh, never production pool limits.
+        if (!stressFamilies.includes(family) || !stressSteps.includes(count))
+          throw Error('Invalid load');
+        const live = effects.children.filter((o) => o.visible);
+        if (live.length !== 1) throw Error('Expected one active family');
+        live[0].geometry.instanceCount = count;
+      }
+    }
   }
   v.fibers.material = id === 'macro-flat' ? flat : original;
   for (const b of v.fibers.batches) b.material = v.fibers.material;

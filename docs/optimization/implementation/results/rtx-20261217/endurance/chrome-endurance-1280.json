@@ -1,0 +1,3962 @@
+{
+  "channel": "chrome",
+  "suite": "endurance",
+  "width": 1280,
+  "height": 720,
+  "reps": 1,
+  "frames": 3600,
+  "warm": 16,
+  "raw": true,
+  "schema": 2,
+  "arch": "x64",
+  "harness": "855eebe5d627b2fc8f0cd5b6d083d412a16f3ecc",
+  "driver": "610.88",
+  "commit": "855eebe5d627b2fc8f0cd5b6d083d412a16f3ecc",
+  "node": "v24.14.0",
+  "os": "win32 10.0.26340",
+  "cpu": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+  "ramBytes": 34222280704,
+  "headless": true,
+  "version": "159.0.8154.58",
+  "capabilities": {
+    "rafMedianMs": 6.900000000000091,
+    "webgpu": {
+      "features": [
+        "depth32float-stencil8",
+        "rg11b10ufloat-renderable",
+        "bgra8unorm-storage",
+        "texture-formats-tier1",
+        "texture-compression-bc",
+        "dual-source-blending",
+        "core-features-and-limits",
+        "float32-filterable",
+        "indirect-first-instance",
+        "float32-blendable",
+        "atomic-vec2u-min-max",
+        "subgroup-size-control",
+        "texture-compression-unaligned",
+        "depth-clip-control",
+        "texture-compression-bc-sliced-3d",
+        "shader-f16",
+        "clip-distances",
+        "texture-formats-tier2",
+        "timestamp-query",
+        "primitive-index",
+        "texture-component-swizzle",
+        "subgroups"
+      ],
+      "maxTextureDimension2D": 16384
+    }
+  },
+  "list": [
+    "endurance"
+  ],
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Ti (0x00002489) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "versionGL": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "dpr": 1,
+  "three": "187",
+  "extensions": [
+    "EXT_clip_control",
+    "EXT_color_buffer_float",
+    "EXT_color_buffer_half_float",
+    "EXT_conservative_depth",
+    "EXT_depth_clamp",
+    "EXT_disjoint_timer_query_webgl2",
+    "EXT_float_blend",
+    "EXT_polygon_offset_clamp",
+    "EXT_render_snorm",
+    "EXT_texture_compression_bptc",
+    "EXT_texture_compression_rgtc",
+    "EXT_texture_filter_anisotropic",
+    "EXT_texture_mirror_clamp_to_edge",
+    "EXT_texture_norm16",
+    "KHR_parallel_shader_compile",
+    "NV_shader_noperspective_interpolation",
+    "OES_draw_buffers_indexed",
+    "OES_sample_variables",
+    "OES_shader_multisample_interpolation",
+    "OES_texture_float_linear",
+    "OVR_multiview2",
+    "WEBGL_blend_func_extended",
+    "WEBGL_clip_cull_distance",
+    "WEBGL_compressed_texture_s3tc",
+    "WEBGL_compressed_texture_s3tc_srgb",
+    "WEBGL_debug_renderer_info",
+    "WEBGL_debug_shaders",
+    "WEBGL_lose_context",
+    "WEBGL_multi_draw",
+    "WEBGL_polygon_mode",
+    "WEBGL_provoking_vertex",
+    "WEBGL_shader_pixel_local_storage",
+    "WEBGL_stencil_texturing"
+  ],
+  "timer": true,
+  "limits": {
+    "texture": 16384,
+    "vertexTextures": 16,
+    "samples": [
+      8,
+      4,
+      2,
+      1
+    ],
+    "points": [
+      1,
+      1024
+    ]
+  },
+  "playingArea": 3.2184932401044786,
+  "clothTiles": 19980,
+  "css": [
+    1280,
+    720
+  ],
+  "cases": [
+    {
+      "id": "endurance",
+      "cycles": [
+        {
+          "elapsed": 15003.5,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            7,
+            7.5,
+            7.8,
+            8.7,
+            1887
+          ],
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 114208022
+        },
+        {
+          "elapsed": 30003.600000000093,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.4,
+            7.6,
+            8.7,
+            2104
+          ],
+          "geometries": 68,
+          "textures": 16,
+          "programs": 12,
+          "heap": 131697711
+        },
+        {
+          "elapsed": 45005.799999999814,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            7.7,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 140955501
+        },
+        {
+          "elapsed": 60000.200000000186,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.4,
+            7.6,
+            8.3,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 179897053
+        },
+        {
+          "elapsed": 75001.5,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            8.3,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 91532208
+        },
+        {
+          "elapsed": 90003,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            8.2,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 92787224
+        },
+        {
+          "elapsed": 105004.1000000001,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.5,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 106668024
+        },
+        {
+          "elapsed": 120005.70000000019,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            8.1,
+            2155
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 86589680
+        },
+        {
+          "elapsed": 135000.2999999998,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            8,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 97803152
+        },
+        {
+          "elapsed": 150002.1000000001,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            8.1,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 84310152
+        },
+        {
+          "elapsed": 165003.7000000002,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            7.8,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 95282400
+        },
+        {
+          "elapsed": 180005.1000000001,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.5,
+            7.8,
+            8.7,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 132007356
+        },
+        {
+          "elapsed": 195007.2000000002,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            7,
+            7.5,
+            7.8,
+            8.9,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 90049756
+        },
+        {
+          "elapsed": 210001,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            8,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 99732408
+        },
+        {
+          "elapsed": 225002.6000000001,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.6,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 61864948
+        },
+        {
+          "elapsed": 240003.8999999999,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.4,
+            7.7,
+            8.6,
+            2156
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 98757764
+        },
+        {
+          "elapsed": 255005.2999999998,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.6,
+            8,
+            9.5,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 90693356
+        },
+        {
+          "elapsed": 270006.6000000001,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            8,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 96916860
+        },
+        {
+          "elapsed": 285001.1000000001,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.5,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 65462287
+        },
+        {
+          "elapsed": 300002.5,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            7.9,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 108682419
+        },
+        {
+          "elapsed": 315004.1000000001,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            8.1,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 91886823
+        },
+        {
+          "elapsed": 330005.3999999999,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            8,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 92233311
+        },
+        {
+          "elapsed": 345006.5,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.6,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 105067547
+        },
+        {
+          "elapsed": 360000.7000000002,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            8,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 108630463
+        },
+        {
+          "elapsed": 375002.7999999998,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            8,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 85725427
+        },
+        {
+          "elapsed": 390003.7000000002,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            8.1,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 84639103
+        },
+        {
+          "elapsed": 405005.5,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.5,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 97343547
+        },
+        {
+          "elapsed": 420007,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            8,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 108575047
+        },
+        {
+          "elapsed": 435001.5,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            8,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 95959683
+        },
+        {
+          "elapsed": 450003,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            8,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 92866443
+        },
+        {
+          "elapsed": 465005.3999999999,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.6,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 105609819
+        },
+        {
+          "elapsed": 480006.2000000002,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            8.2,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 111910759
+        },
+        {
+          "elapsed": 495000.3999999999,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            7.9,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 88694563
+        },
+        {
+          "elapsed": 510002.5,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            7.9,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 98129051
+        },
+        {
+          "elapsed": 525003.7000000002,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            8,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 110693655
+        },
+        {
+          "elapsed": 540004.5,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            8.2,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 120517759
+        },
+        {
+          "elapsed": 555006,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            7.8,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 92714859
+        },
+        {
+          "elapsed": 570000.2000000002,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.9,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 101888263
+        },
+        {
+          "elapsed": 585001.7999999998,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.5,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 114459435
+        },
+        {
+          "elapsed": 600003.2000000002,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            8.2,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 120709479
+        },
+        {
+          "elapsed": 615004.5,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            8.2,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 91806323
+        },
+        {
+          "elapsed": 630005.7999999998,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.9,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 101143543
+        },
+        {
+          "elapsed": 645001.2999999998,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.6,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 113701351
+        },
+        {
+          "elapsed": 660001.5,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            8.3,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 111986575
+        },
+        {
+          "elapsed": 675003.2999999998,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            8.1,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 94696715
+        },
+        {
+          "elapsed": 690005.6000000001,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.4,
+            7.6,
+            8.6,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 113473591
+        },
+        {
+          "elapsed": 705006.3999999999,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.6,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 81846007
+        },
+        {
+          "elapsed": 720000.7000000002,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            8.4,
+            2156
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 120495603
+        },
+        {
+          "elapsed": 735002.5,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            8.1,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 88978519
+        },
+        {
+          "elapsed": 750003.7000000002,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            8.1,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 85580495
+        },
+        {
+          "elapsed": 765005.2999999998,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.5,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 98171047
+        },
+        {
+          "elapsed": 780006.7999999998,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            8,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 154120583
+        },
+        {
+          "elapsed": 795001.3999999999,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            8.4,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 87403287
+        },
+        {
+          "elapsed": 810003.1000000001,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            8.2,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 96442059
+        },
+        {
+          "elapsed": 825004.6000000001,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.2,
+            7.5,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 109030043
+        },
+        {
+          "elapsed": 840005.7999999998,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.9,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 120593023
+        },
+        {
+          "elapsed": 855000.5,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.9,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 88902835
+        },
+        {
+          "elapsed": 870001.7000000002,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            8,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 98091315
+        },
+        {
+          "elapsed": 885003,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.2,
+            7.4,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 110821051
+        },
+        {
+          "elapsed": 900004.6000000001,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.7,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 120523131
+        },
+        {
+          "elapsed": 915005.8999999999,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.9,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 92295655
+        },
+        {
+          "elapsed": 930000.2000000002,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.9,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 101692483
+        },
+        {
+          "elapsed": 945001.6000000001,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.2,
+            7.4,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 114459391
+        },
+        {
+          "elapsed": 960003.2000000002,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.7,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 120490303
+        },
+        {
+          "elapsed": 975004.7999999998,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.9,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 92902519
+        },
+        {
+          "elapsed": 990006.2999999998,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.8,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 102340471
+        },
+        {
+          "elapsed": 1005000.7000000002,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.2,
+            7.4,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 115170899
+        },
+        {
+          "elapsed": 1020002.2999999998,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.8,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 154268375
+        },
+        {
+          "elapsed": 1035003.7999999998,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.9,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 91316755
+        },
+        {
+          "elapsed": 1050005.2999999998,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.8,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 97636063
+        },
+        {
+          "elapsed": 1065006.2000000002,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.8,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 110339495
+        },
+        {
+          "elapsed": 1080000.7999999998,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            7.9,
+            2149
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 120260079
+        },
+        {
+          "elapsed": 1095003.1,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.5,
+            7.7,
+            8.6,
+            2156
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 90536927
+        },
+        {
+          "elapsed": 1110004.2999999998,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.4,
+            7.6,
+            8.9,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 99220355
+        },
+        {
+          "elapsed": 1125005.4,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.8,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 111970639
+        },
+        {
+          "elapsed": 1140006.7999999998,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.4,
+            7.6,
+            8.3,
+            2152
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 111931463
+        },
+        {
+          "elapsed": 1155001.2000000002,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.4,
+            7.6,
+            8.5,
+            2133
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 88734923
+        },
+        {
+          "elapsed": 1170003.2000000002,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.9,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 89730195
+        },
+        {
+          "elapsed": 1185003.6,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.1,
+            7.2,
+            7.5,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 102364359
+        },
+        {
+          "elapsed": 1200005,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            8,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 120475139
+        },
+        {
+          "elapsed": 1215006.9,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.9,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 86803391
+        },
+        {
+          "elapsed": 1230001.7000000002,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            8.2,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 83049467
+        },
+        {
+          "elapsed": 1245003,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.5,
+            7.7,
+            10.1,
+            2145
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 94261947
+        },
+        {
+          "elapsed": 1260001.7000000002,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            8.3,
+            2156
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 130159031
+        },
+        {
+          "elapsed": 1275006.4,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.4,
+            7.6,
+            8.3,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 87713439
+        },
+        {
+          "elapsed": 1290000.4,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            8.3,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 90534367
+        },
+        {
+          "elapsed": 1305002,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.6,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 96960767
+        },
+        {
+          "elapsed": 1320003.7000000002,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            8,
+            2148
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 101899263
+        },
+        {
+          "elapsed": 1335004.7000000002,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            8.1,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 86808619
+        },
+        {
+          "elapsed": 1350006.2000000002,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            8.1,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 86218319
+        },
+        {
+          "elapsed": 1365000.5,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.7,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 99146247
+        },
+        {
+          "elapsed": 1380002,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            8,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 108648811
+        },
+        {
+          "elapsed": 1395003.4,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            8.5,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 91805995
+        },
+        {
+          "elapsed": 1410005,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            8,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 91303323
+        },
+        {
+          "elapsed": 1425006.2999999998,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.5,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 104222371
+        },
+        {
+          "elapsed": 1440001,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.8,
+            2156
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 108335935
+        },
+        {
+          "elapsed": 1455002.4,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            8,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 85385763
+        },
+        {
+          "elapsed": 1470004.1,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            8.1,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 84562903
+        },
+        {
+          "elapsed": 1485005.2999999998,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.2,
+            7.4,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 97350831
+        },
+        {
+          "elapsed": 1500000.2000000002,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            8,
+            2156
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 141958627
+        },
+        {
+          "elapsed": 1515001.6,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            8.2,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 95901491
+        },
+        {
+          "elapsed": 1530003,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.9,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 83001287
+        },
+        {
+          "elapsed": 1545004.6,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.2,
+            7.4,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 58144791
+        },
+        {
+          "elapsed": 1560006,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.9,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 112092655
+        },
+        {
+          "elapsed": 1575000.6,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            7.9,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 87379559
+        },
+        {
+          "elapsed": 1590002.0999999996,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.9,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 82492383
+        },
+        {
+          "elapsed": 1605003.2999999998,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.2,
+            7.4,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 92838839
+        },
+        {
+          "elapsed": 1620004.9000000004,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.9,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 96791271
+        },
+        {
+          "elapsed": 1635006.5,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            8.1,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 86207975
+        },
+        {
+          "elapsed": 1650000.5999999996,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            8.1,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 84135803
+        },
+        {
+          "elapsed": 1665001.7999999998,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.2,
+            7.4,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 96835259
+        },
+        {
+          "elapsed": 1680003.5,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            8,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 102089295
+        },
+        {
+          "elapsed": 1695004.7000000002,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            8,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 88927379
+        },
+        {
+          "elapsed": 1710006.0999999996,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.8,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 84505543
+        },
+        {
+          "elapsed": 1725000.4000000004,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.4,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 97516247
+        },
+        {
+          "elapsed": 1740002.0999999996,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.8,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 142298895
+        },
+        {
+          "elapsed": 1755003.5999999996,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            8.1,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 93814471
+        },
+        {
+          "elapsed": 1770005.0999999996,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.9,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 90059411
+        },
+        {
+          "elapsed": 1785006.5999999996,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.2,
+            7.4,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 102873503
+        },
+        {
+          "elapsed": 1800001.2000000002,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.9,
+            2156
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 108581391
+        },
+        {
+          "elapsed": 1815003,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            7.9,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 92901343
+        },
+        {
+          "elapsed": 1830004.0999999996,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            8.1,
+            2154
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 92019863
+        },
+        {
+          "elapsed": 1845005.5999999996,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.2,
+            7.4,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 104927443
+        },
+        {
+          "elapsed": 1860000.5,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.8,
+            2156
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 108595011
+        },
+        {
+          "elapsed": 1875001.7000000002,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.8,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 90758015
+        },
+        {
+          "elapsed": 1890003.2000000002,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.8,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 86668131
+        },
+        {
+          "elapsed": 1905004.5,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.5,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 63092267
+        },
+        {
+          "elapsed": 1920006.0999999996,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.7,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 112120351
+        },
+        {
+          "elapsed": 1935000.2999999998,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            7.9,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 89469323
+        },
+        {
+          "elapsed": 1950001.7000000002,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.9,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 98307023
+        },
+        {
+          "elapsed": 1965003,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.2,
+            7.5,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 110916267
+        },
+        {
+          "elapsed": 1980004.5,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.8,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 112021879
+        },
+        {
+          "elapsed": 1995006,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.8,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 88498683
+        },
+        {
+          "elapsed": 2010000.2000000002,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.9,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 94720703
+        },
+        {
+          "elapsed": 2025001.7999999998,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.2,
+            7.5,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 107285219
+        },
+        {
+          "elapsed": 2040004,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.5,
+            7.7,
+            8.5,
+            2156
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 112147115
+        },
+        {
+          "elapsed": 2055005.7000000002,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.5,
+            7.7,
+            8.3,
+            2156
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 92466899
+        },
+        {
+          "elapsed": 2070006.2999999998,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.3,
+            7.6,
+            8.4,
+            2152
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 111183151
+        },
+        {
+          "elapsed": 2085001.2999999998,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.6,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 73028127
+        },
+        {
+          "elapsed": 2100002.4000000004,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            7.8,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 112141879
+        },
+        {
+          "elapsed": 2115003.9000000004,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            7.9,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 90775343
+        },
+        {
+          "elapsed": 2130005.4000000004,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            8.2,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 97684659
+        },
+        {
+          "elapsed": 2145000.4000000004,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.5,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 110362303
+        },
+        {
+          "elapsed": 2160001.5999999996,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            8,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 112175475
+        },
+        {
+          "elapsed": 2175003.0999999996,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.4,
+            7.6,
+            8.2,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 89157555
+        },
+        {
+          "elapsed": 2190004.3,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            8,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 101967927
+        },
+        {
+          "elapsed": 2205006.7,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.5,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 114609243
+        },
+        {
+          "elapsed": 2220000.5,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            8.4,
+            2155
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 112026735
+        },
+        {
+          "elapsed": 2235001.7,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            8.5,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 91921203
+        },
+        {
+          "elapsed": 2250002.8,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.8,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 110775879
+        },
+        {
+          "elapsed": 2265004.7,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.2,
+            7.4,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 83524615
+        },
+        {
+          "elapsed": 2280005.7,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            8.1,
+            2156
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 112045603
+        },
+        {
+          "elapsed": 2295000.2,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            8,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 90547487
+        },
+        {
+          "elapsed": 2310001.5,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            8,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 83024943
+        },
+        {
+          "elapsed": 2325003.3,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.2,
+            7.4,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 93291767
+        },
+        {
+          "elapsed": 2340005,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.8,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 96849215
+        },
+        {
+          "elapsed": 2355006.3,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            7.9,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 88400371
+        },
+        {
+          "elapsed": 2370000.5999999996,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.9,
+            2156
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 88656315
+        },
+        {
+          "elapsed": 2385002.3,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.2,
+            7.4,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 94846027
+        },
+        {
+          "elapsed": 2400003.8,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.8,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 102018519
+        },
+        {
+          "elapsed": 2415005.4000000004,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            7.9,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 85867759
+        },
+        {
+          "elapsed": 2430000,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            8.1,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 80619911
+        },
+        {
+          "elapsed": 2445001.4000000004,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.2,
+            7.4,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 93667279
+        },
+        {
+          "elapsed": 2460002.5999999996,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.8,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 142171399
+        },
+        {
+          "elapsed": 2475004.5,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            8,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 97227247
+        },
+        {
+          "elapsed": 2490005.8,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            8,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 83372195
+        },
+        {
+          "elapsed": 2505000.2,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.5,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 96197723
+        },
+        {
+          "elapsed": 2520001.4000000004,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            7.8,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 108626643
+        },
+        {
+          "elapsed": 2535003.0999999996,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            7.9,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 95596195
+        },
+        {
+          "elapsed": 2550004.2,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.2,
+            7.4,
+            8.2,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 89858919
+        },
+        {
+          "elapsed": 2565005.7,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.4,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 102697915
+        },
+        {
+          "elapsed": 2580000.9000000004,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            8,
+            2156
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 108811303
+        },
+        {
+          "elapsed": 2595001.7,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.4,
+            7.6,
+            8.3,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 85799167
+        },
+        {
+          "elapsed": 2610002.7,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            8.1,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 93588911
+        },
+        {
+          "elapsed": 2625004.5999999996,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            7.7,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 56388683
+        },
+        {
+          "elapsed": 2640006.3,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.4,
+            7.6,
+            8.5,
+            2155
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 120631939
+        },
+        {
+          "elapsed": 2655000.5,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.4,
+            7.6,
+            8.2,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 87337799
+        },
+        {
+          "elapsed": 2670001.9000000004,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.4,
+            7.6,
+            8.3,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 99087407
+        },
+        {
+          "elapsed": 2685003.5,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            7.6,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 111907527
+        },
+        {
+          "elapsed": 2700006.3,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.4,
+            7.6,
+            8.3,
+            2155
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 112070443
+        },
+        {
+          "elapsed": 2715007.0999999996,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.6,
+            7.8,
+            8.7,
+            2151
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 90525707
+        },
+        {
+          "elapsed": 2730001.2,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.4,
+            7.5,
+            8.2,
+            2154
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 97086495
+        },
+        {
+          "elapsed": 2745003.3,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.4,
+            7.5,
+            7.8,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 110002407
+        },
+        {
+          "elapsed": 2760004.2,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.4,
+            7.6,
+            8.2,
+            2155
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 120587911
+        },
+        {
+          "elapsed": 2775006.2,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.4,
+            7.5,
+            7.9,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 92801591
+        },
+        {
+          "elapsed": 2790000.5999999996,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.4,
+            7.5,
+            8.2,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 111827463
+        },
+        {
+          "elapsed": 2805002.0999999996,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            7.7,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 63224383
+        },
+        {
+          "elapsed": 2820003.0999999996,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.4,
+            7.6,
+            8.2,
+            2156
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 112041703
+        },
+        {
+          "elapsed": 2835005.0999999996,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            7,
+            7.5,
+            7.8,
+            8.7,
+            2156
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 91190791
+        },
+        {
+          "elapsed": 2850006.2,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.5,
+            7.8,
+            9,
+            2155
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 103894471
+        },
+        {
+          "elapsed": 2865000,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            7.7,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 116724091
+        },
+        {
+          "elapsed": 2880001.5999999996,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.5,
+            7.6,
+            8.4,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 112184051
+        },
+        {
+          "elapsed": 2895003.7,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.6,
+            8,
+            14,
+            2125
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 87853687
+        },
+        {
+          "elapsed": 2910004.5,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.6,
+            8.2,
+            16.1,
+            2113
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 99757139
+        },
+        {
+          "elapsed": 2925005.7,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.5,
+            7.8,
+            9.8,
+            2140
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 111910371
+        },
+        {
+          "elapsed": 2940000.8,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            7,
+            7.7,
+            8.2,
+            14.3,
+            2123
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 153123847
+        },
+        {
+          "elapsed": 2955002.0999999996,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.8,
+            8.4,
+            15.2,
+            2114
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 91088947
+        },
+        {
+          "elapsed": 2970004.2,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            7,
+            7.6,
+            8,
+            13.6,
+            2126
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 99597647
+        },
+        {
+          "elapsed": 2985005.5999999996,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.7,
+            8.2,
+            15.8,
+            2099
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 110151567
+        },
+        {
+          "elapsed": 3000006.7,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.6,
+            8.1,
+            13.4,
+            2124
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 119408015
+        },
+        {
+          "elapsed": 3015000.8,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.4,
+            7.6,
+            8.3,
+            2153
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 85782019
+        },
+        {
+          "elapsed": 3030002.5,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.4,
+            7.5,
+            8.2,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 97882659
+        },
+        {
+          "elapsed": 3045003.5999999996,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.4,
+            7.5,
+            8,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 110670311
+        },
+        {
+          "elapsed": 3060005.0999999996,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.4,
+            7.5,
+            8.2,
+            2156
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 112168935
+        },
+        {
+          "elapsed": 3075000.8,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.4,
+            7.6,
+            8.2,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 90124275
+        },
+        {
+          "elapsed": 3090001.4000000004,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.6,
+            7.9,
+            8.9,
+            2154
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 96494795
+        },
+        {
+          "elapsed": 3105003,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            7.7,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 109384203
+        },
+        {
+          "elapsed": 3120004.9000000004,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.6,
+            8,
+            9,
+            2156
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 112187707
+        },
+        {
+          "elapsed": 3135006,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.5,
+            7.8,
+            8.9,
+            2154
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 91554183
+        },
+        {
+          "elapsed": 3150002.5,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.4,
+            7.6,
+            8.3,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 104490739
+        },
+        {
+          "elapsed": 3165001.5,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.4,
+            7.5,
+            7.9,
+            2154
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 117190635
+        },
+        {
+          "elapsed": 3180003.3,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.4,
+            7.6,
+            8,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 112257103
+        },
+        {
+          "elapsed": 3195005.4000000004,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.5,
+            7.7,
+            8.6,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 90056911
+        },
+        {
+          "elapsed": 3210006.0999999996,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.6,
+            7.9,
+            9.1,
+            2153
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 99514779
+        },
+        {
+          "elapsed": 3225000.7,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.5,
+            7.7,
+            8.4,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 112375163
+        },
+        {
+          "elapsed": 3240001.5999999996,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.6,
+            8,
+            8.9,
+            2154
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 112068803
+        },
+        {
+          "elapsed": 3255002.8,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.4,
+            7.5,
+            8.3,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 88145043
+        },
+        {
+          "elapsed": 3270004.0999999996,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.3,
+            7.4,
+            8.1,
+            2158
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 94445467
+        },
+        {
+          "elapsed": 3285006,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.2,
+            7.3,
+            7.6,
+            2159
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 107289843
+        },
+        {
+          "elapsed": 3300000.2,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.4,
+            7.6,
+            8.5,
+            2154
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 112003303
+        },
+        {
+          "elapsed": 3315003.4000000004,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.7,
+            8,
+            9.7,
+            2156
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 86186131
+        },
+        {
+          "elapsed": 3330003.4000000004,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.7,
+            8.2,
+            9.8,
+            2140
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 95444387
+        },
+        {
+          "elapsed": 3345004.3,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.4,
+            7.6,
+            8.3,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 108269999
+        },
+        {
+          "elapsed": 3360005.8,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.4,
+            7.5,
+            8.4,
+            2152
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 112003319
+        },
+        {
+          "elapsed": 3375001.3,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.5,
+            7.8,
+            9.3,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 91032323
+        },
+        {
+          "elapsed": 3390009.0999999996,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            6.9,
+            7.5,
+            7.8,
+            9.1,
+            2143
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 95979963
+        },
+        {
+          "elapsed": 3405004.5999999996,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.3,
+            7.5,
+            7.9,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 108811195
+        },
+        {
+          "elapsed": 3420000.2,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.6,
+            7.9,
+            9.2,
+            2148
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 120424239
+        },
+        {
+          "elapsed": 3435000.8,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            8.2,
+            9.8,
+            19.9,
+            2086
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 87657647
+        },
+        {
+          "elapsed": 3450011.4000000004,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            7,
+            10.9,
+            14.9,
+            24.9,
+            1946
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 91413963
+        },
+        {
+          "elapsed": 3465024.7,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            9.6,
+            12.2,
+            19.5,
+            2091
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 101411307
+        },
+        {
+          "elapsed": 3480006,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            9.4,
+            11.9,
+            20.6,
+            2057
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 108435855
+        },
+        {
+          "elapsed": 3495000.2,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            9.9,
+            12,
+            21.7,
+            2046
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 105882523
+        },
+        {
+          "elapsed": 3510002,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            7,
+            11.1,
+            14.8,
+            23.9,
+            1922
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 115832995
+        },
+        {
+          "elapsed": 3525001.8,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.5,
+            7.8,
+            8.3,
+            2156
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 92303183
+        },
+        {
+          "elapsed": 3540003.5999999996,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.6,
+            7.9,
+            8.7,
+            2154
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 120626267
+        },
+        {
+          "elapsed": 3555005.2,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.6,
+            7.9,
+            8.8,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 87808595
+        },
+        {
+          "elapsed": 3570000.4000000004,
+          "profile": "Medium",
+          "mode": 3,
+          "interval": [
+            7,
+            7.6,
+            7.9,
+            8.9,
+            2153
+          ],
+          "geometries": 70,
+          "textures": 16,
+          "programs": 15,
+          "heap": 99907283
+        },
+        {
+          "elapsed": 3585000.4000000004,
+          "profile": "Low",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.5,
+            7.7,
+            8.5,
+            2157
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 112860887
+        },
+        {
+          "elapsed": 3600001.7,
+          "profile": "Medium",
+          "mode": 0,
+          "interval": [
+            6.9,
+            7.5,
+            7.8,
+            8.9,
+            2151
+          ],
+          "geometries": 70,
+          "textures": 15,
+          "programs": 15,
+          "heap": 120579903
+        }
+      ]
+    }
+  ],
+  "rendering": "hardware"
+}

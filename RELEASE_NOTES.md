@@ -4,6 +4,8 @@
 
 ### Added / Añadido
 
+- [2026-12-17-ignite-visual-parity](docs/changes/2026-12-17-ignite-visual-parity.md) — Se verifica el movimiento intermedio de las bolas con cinco configuraciones visuales. / Check intermediate ball motion under five visual configurations.
+
 - [2026-12-17-ignite-stage-probes](docs/changes/2026-12-17-ignite-stage-probes.md) — Se prueban la recuperación de los cinco perfiles y la generación de terrenos en Worker. / Exercise recovery at five quality levels and compare terrain generation in a Worker.
 
 - [2026-12-17-vista-cenital-2d](docs/changes/2026-12-17-vista-cenital-2d.md) — Se puede jugar en vista cenital 2D, la vista de inicio en móviles y tabletas (en ordenador se empieza en 3D y se cambia con 6 o V): toda la mesa desde arriba, se apunta con el ratón o tocando y se tira manteniendo y soltando. / The game can be played in a 2D top-down view, the starting view on phones and tablets (computers start in 3D and switch with 6 or V): the whole table from above, aim with the mouse or by touch and shoot by holding and releasing.

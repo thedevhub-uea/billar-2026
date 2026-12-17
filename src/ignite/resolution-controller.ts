@@ -4,6 +4,7 @@ export class ResolutionController {
   private gpu: number[] = [];
   private cpu: number[] = [];
   private level = 0;
+  private missing = 0;
   private stable = 0;
   private cooldown = 0;
   private clear() {
@@ -11,12 +12,28 @@ export class ResolutionController {
   }
   reset() {
     this.clear();
-    this.level = this.stable = this.cooldown = 0;
+    this.missing = this.level = this.stable = this.cooldown = 0;
     return 1;
   }
   sample(ms: number, cpu: number, gpu: number) {
+    // Never infer graphics load from presentation stalls alone. Drop a
+    // fragmented window if queries stop arriving, holding the current scale.
+    if (
+      !Number.isFinite(cpu) ||
+      cpu < 0 ||
+      !Number.isFinite(gpu) ||
+      gpu <= 0 ||
+      !(ms > 0 && ms < 150)
+    ) {
+      if (++this.missing >= 30) {
+        this.stable = 0;
+        this.clear();
+      }
+      return 1 - 0.05 * this.level;
+    }
+    this.missing = 0;
     if (this.cooldown > 0) this.cooldown--;
-    else if (ms > 0 && ms < 150 && gpu > 0) {
+    else {
       this.frames.push(ms);
       this.cpu.push(cpu);
       this.gpu.push(gpu);

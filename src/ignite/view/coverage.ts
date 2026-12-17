@@ -70,6 +70,10 @@ export class Coverage {
   stats = emptyStats();
   reused = false;
   private key = '';
+  private projected: number | undefined;
+  private coverageScale = 1;
+  private priority = new Uint8Array(cells);
+  private saturated = false;
   private previousMask = new Uint8Array(cells);
   private vp = new T.Matrix4();
   private frustum = new T.Frustum();
@@ -131,7 +135,14 @@ export class Coverage {
       }
     }
   }
-  update(w: World, camera: T.PerspectiveCamera, focus: T.Vector3, height = 0, budget = Infinity) {
+  update(
+    w: World,
+    camera: T.PerspectiveCamera,
+    focus: T.Vector3,
+    height = 0,
+    budget = Infinity,
+    follow = -1,
+  ) {
     const previous = this.stats;
     this.reused = false;
     const start = performance.now(),
@@ -150,8 +161,23 @@ export class Coverage {
     const pixels =
       (s.length * 1e-6 * height * camera.projectionMatrix.elements[5] * 0.5) /
       Math.max(1e-6, distance);
-    const scale =
-      adaptive && s.lod && !s.view && height > 0 ? smooth(clamp((pixels - 0.25) / 0.4)) : 1;
+    // Projection uses the internal framebuffer (including DPR), with a conservative
+    // envelope for all root orientations. Keep full macro and diagnostic detail.
+    if (!adaptive || !s.lod || s.view || height <= 0) {
+      this.projected = undefined;
+      this.coverageScale = 1;
+    } else {
+      const first = this.projected === undefined;
+      if (first || Math.abs(pixels - this.projected!) > 0.012 || pixels >= 0.65 || pixels <= 0.25)
+        this.projected = pixels;
+      const target = smooth(clamp((this.projected! - 0.25) / 0.4));
+      const delta = target - this.coverageScale;
+      this.coverageScale =
+        first || pixels <= 0.25 || pixels >= 0.65 || Math.abs(delta) < 0.001
+          ? target
+          : this.coverageScale + delta * 0.35;
+    }
+    const scale = this.coverageScale;
     g.rootScale.value = scale;
     const peak = s.density * areaMM * scale,
       base = Math.min(peak, 0.055 * areaMM * scale);
@@ -207,6 +233,8 @@ export class Coverage {
       adaptive && scale
         ? [
             height,
+            scale,
+            follow,
             budget,
             focus.x,
             focus.z,
@@ -235,6 +263,26 @@ export class Coverage {
           same = false;
           break;
         }
+      // A moving imprint changes descriptor flags but not unsaturated geometry.
+      if (!same && !this.saturated) {
+        let hot = 0;
+        for (let k = 0; k < cells; k++) {
+          if (mask[k] && this.counts[k]) hot++;
+          mask[k]! |= this.previousMask[k]! & (Flags.Hole | Flags.Ramp);
+        }
+        this.previousMask.set(mask);
+        this.stats = {
+          ...previous,
+          hot,
+          contact: stats.contact,
+          relativeSpeed: stats.relativeSpeed,
+          drawn: 0,
+          draws: 0,
+          planMs: performance.now() - start,
+          uploadMs: 0,
+        };
+        return;
+      }
       if (same) {
         mask.set(this.previousMask);
         this.stats = {
@@ -251,6 +299,7 @@ export class Coverage {
       }
     }
     this.key = key;
+    this.saturated = false;
     sizes.fill(0);
     this.visible.fill(0);
     this.counts.fill(0);
@@ -275,6 +324,17 @@ export class Coverage {
         const a = (j * stride + i) * 4;
         const x = i * side - X,
           z = j * side - Z;
+        // Only a small disc can exceed the base density in adaptive mode.
+        // Test its squared radius before evaluating powers and square roots.
+        if (adaptive) {
+          const dx = x - focus.x,
+            dz = z - focus.z;
+          if (dx * dx + dz * dz >= region * region) {
+            field[a] = base;
+            field[a + 3] = field[a]! / peak;
+            continue;
+          }
+        }
         let q = 1;
         if (s.lod) {
           const dx = x - eye.x,
@@ -316,7 +376,9 @@ export class Coverage {
         if (adaptive) {
           const ax = Math.max(0, Math.abs(x - focus.x) - side * 0.5),
             az = Math.max(0, Math.abs(z - focus.z) - side * 0.5);
-          weight = 1 - smooth(clamp(1 + (Math.sqrt(ax * ax + az * az) - region) / ramp));
+          const d2 = ax * ax + az * az;
+          weight =
+            d2 >= region * region ? 0 : 1 - smooth(clamp(1 + (Math.sqrt(d2) - region) / ramp));
         }
         if (s.lod && weight > 0) {
           const ex = Math.max(0, Math.abs(x - eye.x) - side * 0.5),
@@ -402,18 +464,51 @@ export class Coverage {
       }
     }
     if ((adaptive || zones) && stats.submitted > budget) {
-      // Apportion prefixes by cumulative demand so the final sum equals the budget.
-      const total = stats.submitted;
-      let demand = 0,
-        used = 0;
+      // Allocate a single stable prefix per visible tile. Reserve half for
+      // proportional coverage and spend the other half on the highest priorities.
+      this.saturated = true;
+      const tracked = w.balls[follow];
+      const totals = [0, 0, 0, 0, 0, 0];
+      for (let k = 0; k < cells; k++) {
+        if (!this.visible[k]) continue;
+        const x = ((k % NX) + 0.5) * side - X,
+          z = (Math.floor(k / NX) + 0.5) * side - Z;
+        const near = (cx: number, cz: number, r: number) => (x - cx) ** 2 + (z - cz) ** 2 <= r * r;
+        const tier =
+          mask[k]! & Flags.Direct
+            ? 0
+            : tracked?.active && near(tracked.p.x, tracked.p.z, region)
+              ? 1
+              : near(focus.x, focus.z, region)
+                ? 2
+                : this.counts[k]! > base + 1
+                  ? 3
+                  : mask[k]! & Flags.History
+                    ? 4
+                    : 5;
+        this.priority[k] = tier;
+        totals[tier]! += this.counts[k]!;
+      }
+      const quotas = totals.map((n) => Math.floor((budget * 0.5 * n) / stats.submitted));
+      let spare = budget - quotas.reduce((sum, n) => sum + n, 0);
+      for (let i = 0; i < quotas.length; i++) {
+        const extra = Math.min(spare, totals[i]! - quotas[i]!);
+        quotas[i]! += extra;
+        spare -= extra;
+      }
+      const demand = totals.map(() => 0),
+        allocated = totals.map(() => 0);
+      let used = 0;
       sizes.fill(0);
       stats.visibleTiles = 0;
       for (let k = 0; k < cells; k++) {
         if (!this.visible[k]) continue;
-        demand += this.counts[k]!;
-        const next = Math.floor((demand * budget) / total);
-        let bits = next - used;
-        used = next;
+        const tier = this.priority[k]!;
+        demand[tier]! += this.counts[k]!;
+        const next = Math.floor((demand[tier]! * quotas[tier]!) / totals[tier]!);
+        let bits = next - allocated[tier]!;
+        allocated[tier] = next;
+        used += bits;
         this.counts[k] = bits;
         if (!bits) {
           this.visible[k] = 0;

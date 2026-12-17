@@ -275,7 +275,7 @@ export class App {
           ? this.resolution.reset()
           : config.paused || document.hidden
             ? post.resolutionFactor
-            : this.resolution.sample(real * 1000, this.meter.cpu, this.meter.gpu);
+            : this.resolution.sample(real * 1000, this.meter.cpu, this.meter.freshGpu);
         if (post.resolutionFactor !== factor) {
           post.resolutionFactor = factor;
           post.resize();

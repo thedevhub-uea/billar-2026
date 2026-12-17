@@ -1,10 +1,13 @@
 import { test, expect } from '@playwright/test';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { cpus, release, platform } from 'node:os';
 
 function save(name: string, version: string, data: unknown) {
   const record = {
+    schema: 1,
+    arch: process.arch,
+    headless: true,
     commit: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
     cpu: cpus()[0]?.model,
     os: platform() + ' ' + release(),
@@ -12,8 +15,10 @@ function save(name: string, version: string, data: unknown) {
     data,
   };
   console.info(name, data);
+  const root = process.env.IGNITE_REPORT_DIR ?? 'docs/ignite/reports';
+  if (process.env.IGNITE_REPORT) mkdirSync(root, { recursive: true });
   if (process.env.IGNITE_REPORT)
-    writeFileSync('docs/ignite/reports/' + name + '.json', JSON.stringify(record, null, 2) + '\n');
+    writeFileSync(root + '/' + name + '.json', JSON.stringify(record, null, 2) + '\n');
 }
 
 for (const radius of [1, 2, 4])
@@ -195,7 +200,7 @@ test('same water frame with independent PCF and environment switches', async ({
 
 test('packaged project startup to first painted canvas opportunity', async ({ browser }) => {
   const stats = [];
-  for (const name of ['first', 'physics', 'obby', 'adventure', 'drive', 'city']) {
+  for (const name of ['first', 'physics', 'obby', 'adventure', 'drive', 'city', 'visual']) {
     const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(String(e)));
@@ -211,7 +216,23 @@ test('packaged project startup to first painted canvas opportunity', async ({ br
           requestAnimationFrame(check);
         }),
     );
-    stats.push({ name, ms, errors });
+    const resources = await page.evaluate(() =>
+      [
+        ...performance.getEntriesByType('navigation'),
+        ...performance.getEntriesByType('resource'),
+      ].map((entry) => {
+        const { transferSize, encodedBodySize, decodedBodySize } =
+          entry as PerformanceResourceTiming;
+        return {
+          file: new URL(entry.name).pathname,
+          transferSize,
+          encodedBodySize,
+          decodedBodySize,
+        };
+      }),
+    );
+    expect(resources.some((r) => r.file.endsWith('.js'))).toBe(true);
+    stats.push({ name, ms, resources, errors });
     expect(errors).toEqual([]);
     await page.close();
   }

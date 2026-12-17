@@ -57,6 +57,7 @@ for (const demo of demos)
         dt,
         fps: (frames * 1000) / dt,
         p50: times[Math.ceil(frames * 0.5) - 1],
+        p90: times[Math.ceil(frames * 0.9) - 1],
         p95: times[Math.ceil(frames * 0.95) - 1],
         p99: times[Math.ceil(frames * 0.99) - 1],
         calls: r.info.render.calls,
@@ -65,6 +66,8 @@ for (const demo of demos)
         bodies: physics?.world.raw.bodies.len() ?? 0,
         times,
         tick: stage.tick,
+        droppedSeconds: stage.droppedSeconds,
+        programs: r.info.programs?.length,
       };
     }, testInfo.project.name === 'd3d');
     console.info(demo, browserName, data.gpu, data.fps, data.calls);
@@ -79,12 +82,15 @@ for (const demo of demos)
     expect(data.calls).toBeGreaterThan(0);
     expect(data.triangles).toBeGreaterThan(0);
     if (process.env.IGNITE_REPORT) {
-      const dest = 'docs/ignite/reports/browser';
+      const dest = (process.env.IGNITE_REPORT_DIR ?? 'docs/ignite/reports') + '/browser';
       mkdirSync(dest, { recursive: true });
       writeFileSync(
         dest + '/' + testInfo.project.name + '-' + demo + '.json',
         JSON.stringify(
           {
+            schema: 1,
+            arch: process.arch,
+            headless: true,
             ...data,
             errors,
             demo,

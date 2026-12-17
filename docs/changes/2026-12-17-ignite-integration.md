@@ -1,0 +1,22 @@
+- ID: 2026-12-17-ignite-integration
+- Date: 2026-12-17
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | integration, browser regression, contribution metadata verification
+- Roles: Santiago Fernández Sánchez definió el alcance y exigió preservar Pocket Chaos / Santiago Fernández Sánchez defined the scope and required preserving Pocket Chaos
+- Type: Documentation / Documentación
+- ES: Se verifica el tiro cenital al integrar el SDK y se corrigen los metadatos de autoría y categoría del PR 30.
+- EN: Verify top-down shots with the SDK and correct the authorship and category metadata of PR 30.
+- Motivation: El control previo al push rechazó el registro histórico con funciones sin identificar y categoría incompleta. La nueva vista cenital requería verificar los cambios del adaptador / Pre-push validation rejected a historical record with missing roles and an incomplete category. Check the adapter with the upstream camera
+- Components: docs/changes/2026-12-16-rules-scoring-cpu.md, RELEASE_NOTES.md, tests/browser/labs.spec.ts, docs/ignite/PROGRESS.md, docs/ignite/reports/FINAL_REPORT.md
+- Decisions: Usar el autor verificado del commit 6960b52 y del PR 30. Mantener el código y los resultados de ese cambio. Respetar el oyente de la cámara del PR 31 / Use verified commit and PR authorship. Preserve existing code and reported results. Keep the listener from PR 31
+- Tests: pnpm build --outDir .ignite/game, pnpm test:labs -g "Pocket Chaos sandbox", python3 -B scripts/contributions.py origin/main
+- Results: 176 pruebas Vitest y cuatro recorridos de tiro y retorno a Orbital superados / 176 Vitest tests and four pointer shot and Orbital return checks passed
+- Limitations: Prueba de ratón en escritorio. No se verificó un teléfono físico / Desktop pointer test. No physical phone tested
+- Breaking: Sin cambios incompatibles / No breaking changes
+- SemVer: none
+- Commits: git
+- PR: github
+- References: https://github.com/thedevhub-uea/billar-2026/pull/30, https://github.com/thedevhub-uea/billar-2026/commit/6960b5265ac0733100fdf4737c49ef4a94646c16, https://github.com/thedevhub-uea/billar-2026/pull/31
+- Origin: none

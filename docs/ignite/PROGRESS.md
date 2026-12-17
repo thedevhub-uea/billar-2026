@@ -68,3 +68,8 @@ EN · Join the phase number to the work log for tests, outcomes and decisions. S
 |35|PARTIAL|0–34 → reports/FINAL_REPORT.md|Summarize verified scope|Revisión independiente / independent review|
 
 - 35 PARTIAL · Record SDK, lab and audit contributions · docs/changes and RELEASE_NOTES. Local evidence in 44cffe8. Próxima acción tras el commit, protocolo de CONTRIBUTING y PR en borrador / run post-commit policy checks before draft submission.
+
+### Integración posterior / Follow-up · 2026-12-17
+
+- 2, 26, 29, 33 VERIFIED · 5a847da, tests/browser/labs.spec.ts. Alcance limitado al cambio de cámara, tiro y retorno / scope limited to top-down switching, shot and return. Test 3+1, coverage 176/176, boundary 59/59. Fases completas siguen PARTIAL / wider phases remain PARTIAL.
+- 35 PARTIAL · Restore verified PR 30 metadata · docs/changes, RELEASE_NOTES. El validador rechazó Roles sin identificar. Autor verificado con 6960b52 y PR 30, categoría ajustada a la ya publicada / historical record corrected using Git and PR authorship. Next post-commit validation and draft.

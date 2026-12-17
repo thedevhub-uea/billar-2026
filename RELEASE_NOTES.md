@@ -35,6 +35,7 @@
 
 ### Documentation / Documentación
 
+- [2026-12-17-ignite-integration](docs/changes/2026-12-17-ignite-integration.md) — Se verifica el tiro cenital al integrar el SDK y se corrigen los metadatos de autoría y categoría del PR 30. / Verify top-down shots with the SDK and correct the authorship and category metadata of PR 30.
 - [2026-12-16-ignite-audit](docs/changes/2026-12-16-ignite-audit.md) — Se documentan la arquitectura de IGNITE, los resultados reproducibles y los requisitos de validación que siguen abiertos. / Document IGNITE architecture, reproducible measurements and remaining validation requirements.
 - [2026-12-15-governance](docs/changes/2026-12-15-governance.md) — Se exige un registro bilingüe por PR con autoría, pruebas y uso de IA. / Each PR requires a bilingual record of authorship, tests and AI use.
 - [2026-12-15-rules-cpu-session](docs/changes/2026-12-15-rules-cpu-session.md) — Se documenta la sesión para terminar las reglas y jugar contra la CPU. / The session to finish the rules and play against the CPU is documented.

@@ -15,6 +15,8 @@
 
 ### Changed / Modificado
 
+- [2026-12-17-ignite-isolated-projects](docs/changes/2026-12-17-ignite-isolated-projects.md) — Se miden los seis proyectos aislados y una escena de control sin física. / Measure six isolated projects and a rendering control without physics.
+
 - [2026-12-17-ignite-sdk-stability](docs/changes/2026-12-17-ignite-sdk-stability.md) — Se integra la optimización en el SDK y se acotan la precarga y la recuperación tras fallos. / Integrate optimizations into the SDK branch and bound prefetch and fault recovery.
 
 - [2026-12-17-ignite-shot-effects](docs/changes/2026-12-17-ignite-shot-effects.md) — Se miden tiros hasta el primer fotograma y se conectan ráfagas visuales a la reproducción. / Measure shots through the first frame and connect visual bursts to playback.

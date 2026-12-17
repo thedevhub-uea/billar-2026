@@ -2,7 +2,7 @@ import { createServer } from 'vite';
 import { cpus, release, platform } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, mkdirSync } from 'node:fs';
 import process from 'node:process';
 
 const vite = await createServer({
@@ -25,6 +25,7 @@ function measure(name, work, count = 40, warmup = 10) {
     warmup,
     count,
     p50: p(0.5),
+    p90: p(0.9),
     p95: p(0.95),
     p99: p(0.99),
     totalMs: times.reduce((a, b) => a + b),
@@ -49,6 +50,8 @@ try {
     await bench(measure);
   }
   const report = {
+    schema: 1,
+    arch: process.arch,
     commit: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
     node: process.version,
     os: platform() + ' ' + release(),
@@ -59,7 +62,9 @@ try {
     heap: process.memoryUsage(),
     rows,
   };
-  const dest = 'docs/ignite/reports/' + (process.argv[2] === 'baseline' ? 'baseline' : 'cpu');
+  const root = process.env.IGNITE_REPORT_DIR ?? 'docs/ignite/reports';
+  mkdirSync(root, { recursive: true });
+  const dest = root + '/' + (process.argv[2] === 'baseline' ? 'baseline' : 'cpu');
   writeFileSync(dest + '.json', JSON.stringify(report, null, 2) + '\n');
   const table = [
     '| CPU (ms) | warmup | n | p50 | p95 | p99 |',

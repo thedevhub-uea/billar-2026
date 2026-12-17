@@ -1,0 +1,22 @@
+- ID: 2026-12-17-ignite-model-limits
+- Date: 2026-12-17
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | integration, engineering, tests, measurement and documentation
+- Roles: Responsable de revisión según CONTRIBUTING / Review owner per CONTRIBUTING. Implementation by Codex.
+- Type: Security / Seguridad
+- ES: Valida los contenedores GLB locales antes de decodificar.
+- EN: Validate local GLB containers before decoding.
+- Motivation: Limit allocation amplification and release oversized streams.
+- Components: SDK assets and browser probe.
+- Decisions: Keep the trusted input contract. Bound declared accessor storage to 128 MiB.
+- Tests: Vitest assets, typecheck, lint.
+- Results: 4/4 passed, 63 modules without boundary issues.
+- Limitations: Image dimensions and extension allocations still require trusted content.
+- Breaking: none
+- SemVer: patch
+- Commits: git
+- PR: github
+- References: docs/ignite/SECURITY.md
+- Origin: none

@@ -12,11 +12,16 @@ async function verify() {
   const canvas = document.querySelector('canvas')!;
   for (let i = 0; i < 3; i++) {
     const stage = new Stage(canvas, { quality: 'minimal' });
-    stage.box([0, 0, 0], [1, 1, 1], 0xffcc00);
+    const box = stage.box([0, 0, 0], [1, 1, 1], 0xffcc00);
     stage.advance(1 / 60);
     if (!stage.renderer.info.render.calls) throw Error('Empty frame');
+    let released = 0;
+    box.geometry.addEventListener('dispose', () => released++);
+    box.material.addEventListener('dispose', () => released++);
+    box.removeFromParent();
     stage.dispose();
     stage.dispose();
+    if (released !== 2) throw Error('Detached box resources were not released exactly once');
   }
   const { renderer, backend } = await createRenderer(document.createElement('canvas'));
   const scene = new T.Scene(),

@@ -238,3 +238,105 @@ test('packaged project startup to first painted canvas opportunity', async ({ br
   }
   save('startup', browser.version(), stats);
 });
+
+test('100 stage lifetimes including context recovery at every quality', async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(120000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto('/templates/probe/dist/index.html?soak');
+  await page.waitForFunction(() => document.body.dataset.lifecycle || document.body.dataset.error);
+  const state = await page.evaluate(() => ({ ...document.body.dataset }));
+  expect(state.error).toBeUndefined();
+  const data = JSON.parse(state.lifecycle!) as {
+    quality: string;
+    restore: boolean;
+    geometries: number;
+    textures: number;
+    programs: number;
+  }[];
+  save('lifetimes', browser.version(), { data, errors });
+  expect(errors).toEqual([]);
+  expect(data).toHaveLength(100);
+  expect(data.filter((d) => d.restore).map((d) => d.quality)).toEqual([
+    'minimal',
+    'low',
+    'medium',
+    'high',
+    'ultra',
+  ]);
+  const rest = data.filter((d) => !d.restore);
+  for (const key of ['geometries', 'textures', 'programs'] as const)
+    expect(new Set(rest.map((d) => d[key])).size).toBe(1);
+});
+
+test('each demo survives input, audio, quality reload and teardown', async ({ browser }) => {
+  test.setTimeout(180000);
+  const data = [];
+  for (const demo of [
+    'physics',
+    'obby',
+    'drive',
+    'water',
+    'materials',
+    'adventure',
+    'vfx',
+    'city',
+  ]) {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    page.on('console', (e) => {
+      if (e.type() === 'error') errors.push(e.text());
+    });
+    await page.goto('/labs/labs.html?test&quality=medium&demo=' + demo);
+    await page.waitForFunction(() => window.lab?.stage.tick >= 10);
+    await page.locator('#sound').click();
+    await expect(page.locator('#sound')).toHaveAttribute('aria-pressed', 'true');
+    const audio = await page.evaluate(() => window.lab.music?.context.state);
+    expect(audio).toBe('running');
+    await page.locator('#sound').click();
+    await expect(page.locator('#sound')).toHaveAttribute('aria-pressed', 'false');
+    await page.keyboard.press('r');
+    await page.locator('#quality').selectOption('low');
+    await page.waitForURL(/quality=low/);
+    await page.waitForFunction(
+      () => window.lab?.stage.scaleRatio === 0.85 && window.lab.stage.tick >= 10,
+    );
+    const stats = await page.evaluate(async () => {
+      const { stage, physics } = window.lab;
+      const calls = stage.renderer.info.render.calls;
+      const width = stage.canvas.width;
+      const tick = stage.tick;
+      stage.dispose();
+      stage.dispose();
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      return {
+        width,
+        calls,
+        tick,
+        stopped: stage.destroyed && stage.tick === tick,
+        physicsDisposed: physics?.world.disposed ?? null,
+      };
+    });
+    expect(stats.stopped).toBe(true);
+    expect(stats.calls).toBeGreaterThan(0);
+    expect(stats.physicsDisposed).toBe(['vfx', 'materials'].includes(demo) ? null : true);
+    expect(errors).toEqual([]);
+    data.push({ demo, audio, ...stats, errors });
+    await page.close();
+  }
+  save('sessions', browser.version(), data);
+});
+
+test('compare local terrain sectors and transferable worker buffers', async ({ page, browser }) => {
+  await page.goto('/templates/probe/dist/index.html?tiles');
+  await page.waitForFunction(() => document.body.dataset.tiles || document.body.dataset.error);
+  const state = await page.evaluate(() => ({ ...document.body.dataset }));
+  expect(state.error).toBeUndefined();
+  const data = JSON.parse(state.tiles!);
+  expect(data.results).toHaveLength(3);
+  save('tiles', browser.version(), data);
+});

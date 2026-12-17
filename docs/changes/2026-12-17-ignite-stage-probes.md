@@ -1,0 +1,22 @@
+- ID: 2026-12-17-ignite-stage-probes
+- Date: 2026-12-17
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | integration, engineering, tests, measurement and documentation
+- Roles: Responsable de revisión según CONTRIBUTING / Review owner per CONTRIBUTING. Implementation by Codex.
+- Type: Added / Añadido
+- ES: Se prueban la recuperación de los cinco perfiles y la generación de terrenos en Worker.
+- EN: Exercise recovery at five quality levels and compare terrain generation in a Worker.
+- Motivation: Evitar falsos positivos con lienzos mínimos / Reject collapsed framebuffers in repeated mounts.
+- Components: Laboratorio de SDK, Terrain, pruebas de navegador y CPU / SDK probes and CPU benchmarks.
+- Decisions: Lienzo CSS fijo, tiempos completos de ida y vuelta / Fixed CSS viewport and worker round trips.
+- Tests: pnpm test:labs filtered D3D11, pnpm typecheck, pnpm lint
+- Results: 100 ciclos con resolución verificada, ocho sesiones y alturas idénticas / 100 dimension-checked lifetimes, eight sessions and equal heights.
+- Limitations: Una GPU y una pestaña controlada / Single GPU and controlled page.
+- Breaking: none
+- SemVer: patch
+- Commits: git
+- PR: github
+- References: tests/browser/labs-profile.spec.ts
+- Origin: none

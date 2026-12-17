@@ -249,7 +249,7 @@ export class App {
         }
       }
       if (!post.pending && this.saving) this.download();
-      this.sound.update(this.view.rig.camera, this.w);
+      this.sound.update(this.view.rig.listener, this.w);
       const { resting, left } = this.settle();
       this.feedback?.update(this.w.time, resting, left, real);
     } else this.meter.elapsed += real;

@@ -1,0 +1,22 @@
+- ID: 2026-12-17-ignite-shot-effects
+- Date: 2026-12-17
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | integration, engineering, tests, measurement and documentation
+- Roles: Responsable de revisión según CONTRIBUTING / Review owner per CONTRIBUTING. Implementation by Codex.
+- Type: Changed / Modificado
+- ES: Se miden tiros hasta el primer fotograma y se conectan ráfagas visuales a la reproducción.
+- EN: Measure shots through the first frame and connect visual bursts to playback.
+- Motivation: Verificar latencia sin predicción / Check latency without prediction
+- Components: adapter, solver.worker, view, app, lab, coverage
+- Decisions: Reloj visual y semillas independientes, aislar rejilla / Independent visual clock and seeds, isolate grid work
+- Tests: pnpm check, pnpm format:check, pnpm coverage, pnpm build --outDir coverage/pwa, pnpm test:browser, pnpm test:browser:production, python manage.py test, node docs/optimization/implementation/verify-rtx.mjs, pnpm typecheck, pnpm exec vitest run tests/ignite/worker.test.ts tests/coverage-budget.test.ts tests/celebrations.test.ts
+- Results: 163 pruebas, 3+3 Worker, 16 Django y 100 ciclos de vista / 163 tests, 3+3 Worker, 16 Django and 100 view cycles
+- Limitations: Sin medición física de pantalla / Display scanout unknown
+- Breaking: none
+- SemVer: patch
+- Commits: git
+- PR: github
+- References: docs/optimization/implementation/RTX-20261217.md
+- Origin: none

@@ -230,16 +230,37 @@ export class GameEngine {
     this.fsm.transition('simulating');
 
     const before = clone(game.physics);
-    let result: ShotResult;
-    try {
-      // The whole shot is computed now, on a copy (docs/05, section 5).
-      result = this.ports.physics.simulate(clone(before), clone(shot));
-    } catch (error) {
+    const session = this.session;
+    const physics = this.ports.physics;
+    const input = clone(shot);
+    const cancel = (error: unknown) => {
+      if (session !== this.session) return;
       console.error('[GameEngine] physics.simulate failed, shot cancelled', error);
       this.fsm.force(resumePhase === 'charging' ? 'aiming' : resumePhase);
+    };
+    if (physics.simulateAsync) {
+      void physics.simulateAsync(clone(before), clone(input)).then((result) => {
+        if (session === this.session && this.fsm.is('simulating'))
+          this.beginPlayback(result, before, input, shooter);
+      }, cancel);
+      return;
+    }
+    let result: ShotResult;
+    try {
+      result = physics.simulate(clone(before), clone(input));
+    } catch (error) {
+      cancel(error);
       throw error;
     }
-
+    this.beginPlayback(result, before, input, shooter);
+  }
+  private beginPlayback(
+    result: ShotResult,
+    before: PhysicsState,
+    shot: ShotInput,
+    shooter: Shooter,
+  ) {
+    const game = this.requireGame();
     const events = [...result.events].sort((a, b) => a.tick - b.tick);
     const endTick = events.at(-1)?.tick ?? 0;
     this.playback = {
@@ -564,6 +585,7 @@ export class GameEngine {
     }
     const { phase, ...state } = clone(snapshot);
     this.session++;
+    this.ports.physics.cancelSimulation?.();
     this.pendingDecision = null;
     this.pendingRuleResult = null;
     this.cpuDecisionError = null;

@@ -1,0 +1,3 @@
+stage,case,fps,frame50,frame90,frame95,frame99,cpu50,cpu95,gpu50,gpu95,plan50,plan95,draws,triangles,submitted,shadowDraws,postDraws,particles,bufferBytes,geometries,textures,programs,fieldBytes
+B,macro,41.3768,17.5,44.5,45.6,50.2,6.7,8.5,16.6218,43.4414,4.1,5.7,89,3653372,466996,45,1,0,32000,64,14,11,33554432
+C,macro,42.0397,17.1,43.6,44.4,46.2,2.3,3.3,16.009,42.0391,0.1,0.2,44,3211900,466996,0,1,0,0,64,14,11,33554432

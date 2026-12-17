@@ -1,0 +1,7 @@
+# Geometría y tapete híbrido
+
+Coverage compara matrices, parámetros, foco y máscara exacta reconstruida de contactos e historial. En Adaptive idéntico reutiliza descriptores. Zonas dinámicas siguen recalculando recuperación. 20 kB por máscara guardada. El material procedural existente conserva respuesta y microrelieve a distancia. Escala continua de densidad entre 0,25 y 0,65 px nominales según altura interna, proyección y distancia a la mesa. Sin cambiar longitud ni grosor. Diagnóstico textil y Full quedan fuera del recorte. Para Adaptive y Zones se reparten prefijos de raíces por demanda acumulada si exceden una tanda. La estadística represented conserva demanda previa. Riesgo de variación de redondeo bajo saturación. Evitamos reducir tramos macro por la pérdida de detalle de la auditoría.
+
+results/lod, 2×24, ensayo exploratorio distinto de B. Orbital 177240 → 0, P50 de planificación 5,1 → 0,1 ms. Macro 466996, planificación 4,2 → 0,1 ms pero GPU 20,63 → 42,06 ms, investigar antes de aceptar. WebP de macro, contacto, estela y segmentos idénticos por SHA256. Orbital B frente a textura SSIM 0,999996. Falta revisión de transición y desgaste. Prueba coverage-budget, tsc. Reversión: revertir este commit de cobertura y shaders conjuntamente.
+
+EN · Cached adaptive plans and projected density, with a single submission budget for interactive modes. Identical macro sheets, variable GPU time.

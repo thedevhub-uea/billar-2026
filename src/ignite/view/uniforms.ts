@@ -6,6 +6,7 @@ import type { Ball } from '../sim/ball.ts';
 import type { World } from '../sim/world.ts';
 import { config } from '../config.ts';
 import { grain, paintNumbers, patina } from './resources.ts';
+import type { ClothUpload } from './cloth-upload';
 export const palette = [
   '#fff5d9',
   '#ffb600',
@@ -69,6 +70,7 @@ export function globals(w: World) {
     drawRangeM: { value: new T.Vector2() },
     population: { value: new T.Vector4() },
     detailRange: { value: new T.Vector4() },
+    rootScale: { value: 1 },
     renderPolicy: { value: 0 },
     liveZones: { value: 0 },
     now: { value: 0 },
@@ -82,7 +84,7 @@ export function globals(w: World) {
   };
 }
 export type Globals = ReturnType<typeof globals>;
-export function sync(g: Globals, w: World) {
+export function sync(g: Globals, w: World, upload?: ClothUpload) {
   for (const b of w.balls) {
     const p = g.centers.value[b.id]!;
     if (b.active) p.copy(b.p);
@@ -121,6 +123,11 @@ export function sync(g: Globals, w: World) {
   const map = g.nap.value;
   if (w.cloth.changed.size) {
     map.clearUpdateRanges();
+    if (upload && w.cloth.changed.size < rows / 2) {
+      upload.send(map, w.cloth.data, cols, w.cloth.changed);
+      w.cloth.changed.clear();
+      return;
+    }
     if (w.cloth.changed.size < rows / 2)
       for (const y of w.cloth.changed) map.addUpdateRange(y * cols * 4, cols * 4);
     map.needsUpdate = true;

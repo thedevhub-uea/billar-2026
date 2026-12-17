@@ -8,7 +8,7 @@ import { SyncService, type SyncOutcome } from './api/sync-service';
 import { GameEngine } from './engine/game-engine';
 import { createMockPorts } from './engine/mocks';
 import type { EnginePorts } from './engine/ports';
-import { gamePhysics } from './adapters/ignite/game-physics';
+import { browserPhysics } from './adapters/ignite/browser-physics';
 import { createEightBallRules, createGameRules } from './rules';
 import { scoreShot } from './scoring';
 import { createCpuPort } from './ai';
@@ -108,7 +108,7 @@ function createAppPorts(): EnginePorts {
 
   return {
     ...mocks,
-    physics: gamePhysics,
+    physics: browserPhysics(),
     rules: {
       evaluate(input) {
         // A1 has not supplied a table variant yet. Never apply 8-ball rules to today's 9-ball rack.

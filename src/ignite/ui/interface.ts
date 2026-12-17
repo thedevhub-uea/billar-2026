@@ -399,6 +399,9 @@ export class UI {
     else if (key === 'side' || key === 'vertical') {
       shot[key] = val * 0.01;
       this.spin(shot.side, shot.vertical);
+    } else if (key === 'hz' || key === 'iterations') {
+      if (!commit) return;
+      config[key] = this.app.w[key] = val;
     } else if (qualityFields.includes(key as keyof Quality)) {
       if (!commit) return;
       config[key as keyof Quality] = val;

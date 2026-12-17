@@ -1,0 +1,682 @@
+{
+  "channel": "chrome",
+  "suite": "core",
+  "width": 2560,
+  "height": 1440,
+  "reps": 1,
+  "frames": 15,
+  "warm": 8,
+  "raw": true,
+  "commit": "4c1c934d886fe815b59123822771533931e59f18",
+  "node": "v24.21.0",
+  "os": "win32 10.0.26300",
+  "cpu": "AMD Ryzen 7 7730U with Radeon Graphics         ",
+  "ramBytes": 16539414528,
+  "headless": true,
+  "version": "158.0.8127.108",
+  "list": [
+    "game",
+    "orbital"
+  ],
+  "renderer": "ANGLE (AMD, AMD Radeon (TM) Graphics (0x000015E7) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "versionGL": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "dpr": 1,
+  "three": "187",
+  "extensions": [
+    "EXT_clip_control",
+    "EXT_color_buffer_float",
+    "EXT_color_buffer_half_float",
+    "EXT_conservative_depth",
+    "EXT_depth_clamp",
+    "EXT_disjoint_timer_query_webgl2",
+    "EXT_float_blend",
+    "EXT_polygon_offset_clamp",
+    "EXT_render_snorm",
+    "EXT_texture_compression_bptc",
+    "EXT_texture_compression_rgtc",
+    "EXT_texture_filter_anisotropic",
+    "EXT_texture_mirror_clamp_to_edge",
+    "EXT_texture_norm16",
+    "KHR_parallel_shader_compile",
+    "NV_shader_noperspective_interpolation",
+    "OES_draw_buffers_indexed",
+    "OES_sample_variables",
+    "OES_shader_multisample_interpolation",
+    "OES_texture_float_linear",
+    "OVR_multiview2",
+    "WEBGL_blend_func_extended",
+    "WEBGL_clip_cull_distance",
+    "WEBGL_compressed_texture_s3tc",
+    "WEBGL_compressed_texture_s3tc_srgb",
+    "WEBGL_debug_renderer_info",
+    "WEBGL_debug_shaders",
+    "WEBGL_lose_context",
+    "WEBGL_multi_draw",
+    "WEBGL_polygon_mode",
+    "WEBGL_provoking_vertex",
+    "WEBGL_shader_pixel_local_storage",
+    "WEBGL_stencil_texturing"
+  ],
+  "timer": true,
+  "limits": {
+    "texture": 16384,
+    "vertexTextures": 16,
+    "samples": [
+      8,
+      4,
+      2,
+      1
+    ],
+    "points": [
+      1,
+      1024
+    ]
+  },
+  "playingArea": 3.2184932401044786,
+  "clothTiles": 19980,
+  "boundaryTiles": 52,
+  "cases": [
+    {
+      "id": "game",
+      "profile": "Low",
+      "mode": "Texture Only",
+      "density": 0.12,
+      "segments": 1,
+      "camera": [
+        0,
+        4.56,
+        27.71744063890968
+      ],
+      "target": [
+        1792,
+        1008,
+        0,
+        1016
+      ],
+      "shadow": 512,
+      "hz": 480,
+      "frame": [
+        28.4,
+        30.9,
+        31,
+        31,
+        15
+      ],
+      "cpu": [
+        2.8,
+        3.8,
+        4.3,
+        4.3,
+        15
+      ],
+      "sim": [
+        0.2,
+        0.5,
+        0.5,
+        0.5,
+        15
+      ],
+      "plan": [
+        0.1,
+        0.1,
+        0.2,
+        0.2,
+        15
+      ],
+      "pack": [
+        0,
+        0,
+        0,
+        0,
+        15
+      ],
+      "gpu": [
+        25.3134,
+        26.1702,
+        27.5013,
+        27.5013,
+        15
+      ],
+      "drawn": [
+        0,
+        0,
+        0,
+        0,
+        15
+      ],
+      "chunks": [
+        1,
+        1,
+        1,
+        1,
+        15
+      ],
+      "active": [
+        0,
+        0,
+        0,
+        0,
+        15
+      ],
+      "steps": [
+        8,
+        8,
+        8,
+        8,
+        15
+      ],
+      "samples": [
+        [
+          15,
+          3.700000047683716,
+          26.17016,
+          0.10000002384185791,
+          0
+        ],
+        [
+          26.69999998807907,
+          4.299999952316284,
+          25.13316,
+          0.19999998807907104,
+          0
+        ],
+        [
+          26.400000035762787,
+          3.5,
+          26.06372,
+          0,
+          0
+        ],
+        [
+          28.899999976158142,
+          2.800000011920929,
+          25.16144,
+          0.09999996423721313,
+          0
+        ],
+        [
+          28.400000035762787,
+          2.800000011920929,
+          25.31344,
+          0,
+          0
+        ],
+        [
+          28.399999976158142,
+          3.199999988079071,
+          25.09236,
+          0.09999996423721313,
+          0
+        ],
+        [
+          30.19999998807907,
+          2.699999988079071,
+          25.20092,
+          0.10000002384185791,
+          0
+        ],
+        [
+          30.900000035762787,
+          3.700000047683716,
+          25.18808,
+          0,
+          0
+        ],
+        [
+          27.099999964237213,
+          2.800000011920929,
+          27.50132,
+          0.10000002384185791,
+          0
+        ],
+        [
+          27.600000023841858,
+          2.800000011920929,
+          25.54203,
+          0,
+          0
+        ],
+        [
+          27.599999964237213,
+          3,
+          25.8888,
+          0,
+          0
+        ],
+        [
+          30.100000023841858,
+          3.800000011920929,
+          25.87669,
+          0.10000002384185791,
+          0
+        ],
+        [
+          31,
+          2.300000011920929,
+          25.30916,
+          0,
+          0
+        ],
+        [
+          28.5,
+          2.199999988079071,
+          25.41444,
+          0.10000002384185791,
+          0
+        ],
+        [
+          29.19999998807907,
+          2.099999964237213,
+          25.11188,
+          0.10000002384185791,
+          0
+        ]
+      ],
+      "passGPU": {},
+      "invalidQueries": 0,
+      "fps": 36.0577,
+      "runs": [
+        {
+          "warmSpan": 160.7,
+          "duration": 416,
+          "start": 0,
+          "medians": [
+            28.4,
+            2.8,
+            0.1,
+            25.3134
+          ]
+        }
+      ],
+      "stats": {
+        "represented": 0,
+        "expected": 0,
+        "submitted": 0,
+        "drawn": 0,
+        "tiles": 0,
+        "visibleTiles": 0,
+        "area": 0,
+        "coverage": 0,
+        "density": 0,
+        "hot": 0,
+        "contact": 10,
+        "high": 0,
+        "relativeSpeed": 0,
+        "planMs": 0.10000002384185791,
+        "uploadMs": 0,
+        "draws": 0
+      },
+      "passes": {
+        "other": {
+          "calls": 47,
+          "triangles": 459666,
+          "points": 0
+        },
+        "balls": {
+          "calls": 10,
+          "triangles": 20800,
+          "points": 0
+        },
+        "bed": {
+          "calls": 1,
+          "triangles": 1166,
+          "points": 0
+        },
+        "dust": {
+          "calls": 1,
+          "triangles": 0,
+          "points": 0
+        },
+        "post": {
+          "calls": 1,
+          "triangles": 2,
+          "points": 0
+        }
+      },
+      "totals": {
+        "nodes": 140,
+        "meshes": 110,
+        "worldUpdates": 145,
+        "localUpdates": 146,
+        "uniforms": 239,
+        "programBinds": 17,
+        "materialRuns": 37,
+        "bufferCalls": 2,
+        "bufferBytes": 32,
+        "tex": [
+          [
+            "1024/2/6408/5126",
+            3
+          ],
+          [
+            "1024/3/6408/5126",
+            2
+          ]
+        ],
+        "texCallMs": 0.2999999523162842,
+        "materials": 49,
+        "geometries": 99
+      },
+      "info": {
+        "frame": 102,
+        "calls": 60,
+        "triangles": 481634,
+        "points": 0,
+        "lines": 1,
+        "geometries": 54,
+        "textures": 15,
+        "programs": 14
+      },
+      "descriptors": [
+        0,
+        8192
+      ],
+      "cloth": [
+        8388608,
+        40,
+        10
+      ],
+      "particles": 0,
+      "error": 0
+    },
+    {
+      "id": "orbital",
+      "profile": "Medium",
+      "mode": "Adaptive LOD",
+      "density": 210,
+      "segments": 3,
+      "camera": [
+        0,
+        4.56,
+        27.71744063890968
+      ],
+      "target": [
+        2560,
+        1440,
+        0,
+        1016
+      ],
+      "shadow": 1024,
+      "hz": 600,
+      "frame": [
+        53.9,
+        58.4,
+        59.1,
+        59.1,
+        15
+      ],
+      "cpu": [
+        2.3,
+        2.9,
+        4.8,
+        4.8,
+        15
+      ],
+      "sim": [
+        0.2,
+        0.3,
+        0.4,
+        0.4,
+        15
+      ],
+      "plan": [
+        0.1,
+        0.2,
+        0.2,
+        0.2,
+        15
+      ],
+      "pack": [
+        0,
+        0,
+        0,
+        0,
+        15
+      ],
+      "gpu": [
+        50.0681,
+        53.2815,
+        56.3838,
+        56.3838,
+        15
+      ],
+      "drawn": [
+        0,
+        0,
+        0,
+        0,
+        15
+      ],
+      "chunks": [
+        1,
+        1,
+        1,
+        1,
+        15
+      ],
+      "active": [
+        0,
+        0,
+        0,
+        0,
+        15
+      ],
+      "steps": [
+        10,
+        10,
+        10,
+        10,
+        15
+      ],
+      "samples": [
+        [
+          56.30000001192093,
+          2.600000023841858,
+          49.33344,
+          0.10000002384185791,
+          0
+        ],
+        [
+          49.90000003576279,
+          2.100000023841858,
+          56.3838,
+          0.19999998807907104,
+          0
+        ],
+        [
+          51.69999998807907,
+          2.5,
+          50.51848,
+          0.10000002384185791,
+          0
+        ],
+        [
+          51.59999996423721,
+          2.299999952316284,
+          50.17748,
+          0.09999996423721313,
+          0
+        ],
+        [
+          58.40000003576279,
+          2.800000011920929,
+          50.66316,
+          0,
+          0
+        ],
+        [
+          59.09999996423721,
+          2.199999988079071,
+          50.07848,
+          0,
+          0
+        ],
+        [
+          53.40000003576279,
+          2.100000023841858,
+          50.06568,
+          0.10000002384185791,
+          0
+        ],
+        [
+          53.89999997615814,
+          2.899999976158142,
+          49.67324,
+          0.09999996423721313,
+          0
+        ],
+        [
+          52.30000001192093,
+          2.599999964237213,
+          51.59844,
+          0.09999996423721313,
+          0
+        ],
+        [
+          55.30000001192093,
+          4.800000011920929,
+          49.9332,
+          0.10000002384185791,
+          0
+        ],
+        [
+          49.30000001192093,
+          2.300000011920929,
+          53.28152,
+          0.10000002384185791,
+          0
+        ],
+        [
+          53.19999998807907,
+          2.900000035762787,
+          49.84496,
+          0.09999996423721313,
+          0
+        ],
+        [
+          54.80000001192093,
+          2.300000011920929,
+          49.66024,
+          0,
+          0
+        ],
+        [
+          56.39999997615814,
+          2.199999988079071,
+          50.06808,
+          0.19999998807907104,
+          0
+        ],
+        [
+          55,
+          2.299999952316284,
+          49.10468,
+          0.09999996423721313,
+          0
+        ]
+      ],
+      "passGPU": {},
+      "invalidQueries": 0,
+      "fps": 18.5048,
+      "runs": [
+        {
+          "warmSpan": 223,
+          "duration": 810.6,
+          "start": 0,
+          "medians": [
+            53.9,
+            2.3,
+            0.1,
+            50.0681
+          ]
+        }
+      ],
+      "stats": {
+        "represented": 0,
+        "expected": 0,
+        "submitted": 0,
+        "drawn": 0,
+        "tiles": 0,
+        "visibleTiles": 0,
+        "area": 0,
+        "coverage": 0,
+        "density": 0,
+        "hot": 0,
+        "contact": 10,
+        "high": 0,
+        "relativeSpeed": 0,
+        "planMs": 0.09999996423721313,
+        "uploadMs": 0,
+        "draws": 0
+      },
+      "passes": {
+        "other": {
+          "calls": 44,
+          "triangles": 459378,
+          "points": 0
+        },
+        "balls": {
+          "calls": 10,
+          "triangles": 55040,
+          "points": 0
+        },
+        "bed": {
+          "calls": 1,
+          "triangles": 1166,
+          "points": 0
+        },
+        "dust": {
+          "calls": 1,
+          "triangles": 0,
+          "points": 0
+        },
+        "post": {
+          "calls": 1,
+          "triangles": 2,
+          "points": 0
+        }
+      },
+      "totals": {
+        "nodes": 140,
+        "meshes": 110,
+        "worldUpdates": 145,
+        "localUpdates": 146,
+        "uniforms": 239,
+        "programBinds": 14,
+        "materialRuns": 35,
+        "bufferCalls": 0,
+        "bufferBytes": 0,
+        "tex": [
+          [
+            "2048/4/6408/5126",
+            5
+          ]
+        ],
+        "texCallMs": 0.40000003576278687,
+        "materials": 49,
+        "geometries": 99
+      },
+      "info": {
+        "frame": 150,
+        "calls": 57,
+        "triangles": 515586,
+        "points": 0,
+        "lines": 0,
+        "geometries": 54,
+        "textures": 15,
+        "programs": 14
+      },
+      "descriptors": [
+        0,
+        8192
+      ],
+      "cloth": [
+        33554432,
+        136,
+        10
+      ],
+      "particles": 0,
+      "error": 0
+    }
+  ]
+}

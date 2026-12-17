@@ -1,5 +1,9 @@
 import { segments, pockets, holeRadius, H } from './sim/table.ts';
-import { textileConfig as textile, preset as textilePreset } from './fiber-settings.ts';
+import {
+  textileConfig as textile,
+  preset as textilePreset,
+  visualPreset,
+} from './fiber-settings.ts';
 import { App, type TableFeedback } from './app.ts';
 import { config, quality } from './config.ts';
 /** Undefined when the browser cannot run IGNITE. */
@@ -25,7 +29,7 @@ export function startSandbox(connect?: (app: App) => TableFeedback) {
       /* Storage is optional. */
     }
     if (reduced || recovering)
-      Object.assign(textile, textilePreset('Performance'), { preset: 'Performance' });
+      Object.assign(textile, visualPreset('Performance', textile), { preset: 'Performance' });
     const preset = reduced || recovering ? 'Low' : 'Medium';
     Object.assign(config, quality[preset], { profile: preset });
     const app = new App(connect);

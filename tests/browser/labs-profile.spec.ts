@@ -312,6 +312,11 @@ test('each demo survives input, audio, quality reload and teardown', async ({ br
       const tick = stage.tick;
       stage.dispose();
       stage.dispose();
+      if (
+        document.querySelector<HTMLInputElement>('#level')?.oninput ||
+        document.querySelector<HTMLButtonElement>('#sound')?.onclick
+      )
+        throw Error('Retained lab handler');
       await new Promise((resolve) => setTimeout(resolve, 100));
       return {
         width,

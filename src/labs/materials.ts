@@ -42,6 +42,9 @@ export function run(lab: Lab) {
     input.value = String(values[selected]!.roughness * 100);
   }
   choose();
+  s.defer(() => {
+    input.oninput = null;
+  });
   input.oninput = () => {
     values[selected]!.roughness = Number(input.value) / 100;
   };

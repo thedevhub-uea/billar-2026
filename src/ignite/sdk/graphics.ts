@@ -216,10 +216,16 @@ export class Stage extends Runtime {
     });
   }
   pass(key: string, fn: (stage: Stage) => void, after?: string) {
+    if (this.destroyed) throw Error('Stage disposed');
     if (this.passes.has(key) || (after && !this.passes.has(after)))
       throw Error('Invalid pass dependency');
     this.passes.set(key, fn);
-    return () => this.passes.delete(key);
+    let active = true;
+    return () => {
+      if (!active) return false;
+      active = false;
+      return this.passes.delete(key);
+    };
   }
   setScale(value: number) {
     if (!(value >= 0.25 && value <= 2)) throw RangeError('Scale');
@@ -227,6 +233,7 @@ export class Stage extends Runtime {
     this.resize();
   }
   private resize = () => {
+    if (this.destroyed) return;
     const w = Math.max(1, this.canvas.clientWidth),
       h = Math.max(1, this.canvas.clientHeight);
     this.camera.aspect = w / h;
@@ -236,6 +243,16 @@ export class Stage extends Runtime {
       h,
       Math.min(this.ratio, this.renderer.capabilities.maxTextureSize / Math.max(w, h)),
     );
+    // An unsized canvas uses its buffer as its intrinsic CSS size. Prevent
+    // ResizeObserver from scaling it again on every notification, while
+    // leaving a responsive stylesheet in control when layout is independent.
+    const canvas = this.canvas;
+    const intrinsicWidth =
+      !canvas.style.width && canvas.width !== w && canvas.clientWidth === canvas.width;
+    const intrinsicHeight =
+      !canvas.style.height && canvas.height !== h && canvas.clientHeight === canvas.height;
+    if (intrinsicWidth) canvas.style.width = w + 'px';
+    if (intrinsicHeight) canvas.style.height = h + 'px';
   };
   day(phase: number, centre = new T.Vector3()) {
     const angle = phase * 2 * Math.PI,

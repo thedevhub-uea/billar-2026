@@ -47,6 +47,7 @@ export class Lab {
     el('sound').onclick = async () => {
       const mixer = (this.music ??= stage.own(new AudioMixer()));
       await mixer.unlock();
+      if (stage.destroyed) return;
       const enabled = el('sound').getAttribute('aria-pressed') !== 'true';
       el('sound').setAttribute('aria-pressed', String(enabled));
       mixer.master.gain.value = enabled ? 1 : 0;

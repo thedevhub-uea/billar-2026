@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { GameEventName, RuleResult, ShotInput } from '@shared';
+import type { GameEventName, PhysicsEvent, PhysicsState, ShotInput } from '@shared';
 import { GameEngine } from '../../src/engine/game-engine';
 import { createMockPorts } from '../../src/engine/mocks';
 import type { EnginePorts } from '../../src/engine/ports';
+import { createGameRules } from '../../src/rules';
 
 const SOFT: ShotInput = { angle: 0, power: 0.1, spin: { x: 0, y: 0 } };
 const HARD: ShotInput = { angle: 0, power: 0.9, spin: { x: 0, y: 0 } };
@@ -159,7 +160,11 @@ describe('GameEngine — run mode', () => {
 describe('GameEngine — duel mode', () => {
   it('passes the turn to the CPU on a miss and back to the player', async () => {
     const missRules = {
-      evaluate: (): RuleResult => ({ foul: null, keepsTurn: false, ballInHand: false }),
+      evaluate: ({ state }: Parameters<EnginePorts['rules']['evaluate']>[0]) => ({
+        result: { foul: null, keepsTurn: false, ballInHand: false },
+        nextState: state,
+      }),
+      getLegalTargets: () => [1],
     };
     const { engine } = setup({ rules: missRules });
     engine.startDuel('easy');
@@ -178,12 +183,11 @@ describe('GameEngine — duel mode', () => {
 
   it('ends with a winner', () => {
     const winRules = {
-      evaluate: (): RuleResult => ({
-        foul: null,
-        keepsTurn: true,
-        ballInHand: false,
-        winner: 'player',
+      evaluate: ({ state }: Parameters<EnginePorts['rules']['evaluate']>[0]) => ({
+        result: { foul: null, keepsTurn: true, ballInHand: false, winner: 'player' as const },
+        nextState: state,
       }),
+      getLegalTargets: () => [1],
     };
     const { engine } = setup({ rules: winRules });
     engine.startDuel('normal');
@@ -198,6 +202,69 @@ describe('GameEngine — duel mode', () => {
 });
 
 describe('GameEngine — snapshots', () => {
+  it('persists rule groups through snapshots and restore', () => {
+    const mocks = createMockPorts({ cpuDelayMs: 0 });
+    const physics: EnginePorts['physics'] = {
+      createRack: mocks.physics.createRack.bind(mocks.physics),
+      placeCueBall: mocks.physics.placeCueBall.bind(mocks.physics),
+      simulate(state: PhysicsState) {
+        const finalState = structuredClone(state);
+        finalState.balls.find((ball) => ball.id === 1)!.potted = true;
+        const events: PhysicsEvent[] = [
+          { tick: 1, type: 'ball_collision', a: 0, b: 1, speed: 1 },
+          { tick: 2, type: 'ball_potted', ball: 1, pocket: 0 },
+          { tick: 3, type: 'shot_ended' },
+        ];
+        return { events, finalState };
+      },
+    };
+    const ports = { ...mocks, physics, rules: createGameRules() };
+    const first = new GameEngine({ ports, createSeed: () => 'groups' });
+    first.startDuel('normal');
+    first.beginRound();
+    first.placeCueBall({ x: -0.5, z: 0 });
+    first.startCharging();
+    first.shoot(SOFT);
+    first.skipPlayback();
+    expect(first.rulesState?.groups).toEqual({ player: 'solids', cpu: 'stripes' });
+    const snapshot = first.snapshot()!;
+
+    const restored = new GameEngine({ ports, createSeed: () => 'groups' });
+    restored.restore(snapshot);
+    expect(restored.rulesState).toEqual(first.rulesState);
+  });
+
+  it('pauses on an eight potted during the break without declaring a winner', () => {
+    const mocks = createMockPorts({ cpuDelayMs: 0 });
+    const physics: EnginePorts['physics'] = {
+      createRack: mocks.physics.createRack.bind(mocks.physics),
+      placeCueBall: mocks.physics.placeCueBall.bind(mocks.physics),
+      simulate(state: PhysicsState) {
+        const finalState = structuredClone(state);
+        finalState.balls.find((ball) => ball.id === 8)!.potted = true;
+        return {
+          events: [
+            { tick: 1, type: 'ball_collision', a: 0, b: 8, speed: 1 },
+            { tick: 2, type: 'ball_potted', ball: 8, pocket: 0 },
+            { tick: 3, type: 'shot_ended' },
+          ],
+          finalState,
+        };
+      },
+    };
+    const engine = new GameEngine({ ports: { ...mocks, physics, rules: createGameRules() } });
+    engine.startDuel('normal');
+    engine.beginRound();
+    engine.placeCueBall({ x: -0.5, z: 0 });
+    engine.startCharging();
+    engine.shoot(SOFT);
+    engine.skipPlayback();
+    expect(engine.phase).toBe('evaluating');
+    expect(engine.winner).toBeNull();
+    expect(engine.pendingRuleDecision).toBe('eight_on_break');
+    expect(engine.pendingRuleOutcome?.foul).toBeNull();
+  });
+
   it('restoring a snapshot continues exactly where it was', () => {
     const a = setup().engine;
     a.startRun();

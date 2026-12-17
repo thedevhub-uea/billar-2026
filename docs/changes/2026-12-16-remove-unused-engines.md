@@ -1,0 +1,22 @@
+- ID: 2026-12-16-remove-unused-engines
+- Date: 2026-12-16
+- Human: Héctor López García
+- GitHub: @HectorLopGar-Dev
+- Collaborators: none
+- AI: Claude Code | Anthropic | Claude Sonnet 5.5 | unknown | dependency analysis, removal, documentation and tests
+- Roles: Héctor López García decidió retirar los módulos sin uso / decided to remove the unused modules
+- Type: Removed / Eliminado
+- ES: Se retiran el motor de física propio, el render 2D, las cámaras, el input y la demo de gráficos, que el juego no usaba.
+- EN: The own physics engine, the 2D render, cameras, input and graphics demo that the game did not use are removed.
+- Motivation: IGNITE es el único motor oficial y esos módulos eran redundantes y no estaban conectados al juego / IGNITE is the only official engine and those modules were redundant and not connected to the game
+- Components: src/physics, src/render, src/cameras, src/input, src/debug/graficos-demo, graficos.html, src/assets, tests, src/adapters/ignite/rack.ts, eslint.config.js, README.md, README.en.md, docs/05, docs/motor-y-guardado.md, src/engine/ports.ts, tareas/sesion-reglas-y-duelo-cpu.md
+- Decisions: Solo rack.ts se usaba fuera de esos módulos, así que se conserva con git mv en src/adapters/ignite y su prueba pasa a tests/adapters. El trabajo borrado sigue en el historial de git, con su autoría, en las ramas y commits anteriores. Se conservan los contratos de shared y los tipos de otros grupos, y las tareas de tareas/ / Only rack.ts was used outside those modules, so it is kept with git mv in src/adapters/ignite and its test moves to tests/adapters. The removed work stays in git history with its authorship in earlier branches and commits. The shared contracts, other groups' types and the tareas/ plans are kept
+- Tests: pnpm check, pnpm format:check, pnpm build, tsc --noUnusedLocals
+- Results: 51 pruebas en 10 ficheros, lint, tipos, formato y build superados. Bajan de 142 por los tests de los módulos retirados / 51 tests in 10 files, lint, types, format and build passed. Down from 142 because of the removed modules' tests
+- Limitations: Se pierde la demo graficos.html y el QualityManager con su contador de FPS, que el selector de calidad de la sesión de reglas no usa. Las tareas 01-fisica y 02-graficos describen trabajo que ya no encaja con el código y deben revisarse con los grupos 1 y 2 / The graficos.html demo and the QualityManager with its FPS counter are lost, and the rules session quality selector does not use them. Tasks 01-fisica and 02-graficos describe work that no longer fits the code and need review with groups 1 and 2
+- Breaking: Se eliminan módulos públicos de src, aunque ninguno estaba conectado al juego. Quien tenga ramas basadas en ellos debe rebasar o abandonarlas / Public modules in src are removed, though none was connected to the game. Anyone with branches based on them must rebase or drop them
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: docs/changes/2026-12-16-ignite-saneamiento.md, docs/changes/2026-12-16-ignite-dead-code.md
+- Origin: none

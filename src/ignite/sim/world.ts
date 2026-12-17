@@ -71,7 +71,7 @@ function bed(b: Ball, dt: number, drag: number) {
   if (b.slip > 1e-10) b.impulse(u.multiplyScalar(-M * Math.min(1 / 3.5, limit / b.slip)), down);
   if (b.slip <= 3.5 * limit) {
     const v = Math.hypot(b.v.x, b.v.z);
-    const f = v < 1e-8 ? 0 : Math.max(0, 1 - (rolling * G * dt * drag) / v);
+    const f = v < 1e-8 ? 0 : Math.max(0, 1 - (rolling * G * dt * drag * b.glide) / v);
     b.v.x *= f;
     b.v.z *= f;
     b.w.z = -b.v.x / R;
@@ -93,6 +93,8 @@ export class World {
   hz = 720;
   iterations = 5;
   stroke?: Stroke;
+  /** Second cue ball, struck together with ball 0. */
+  twin?: Ball;
   railHits = Array.from({ length: 6 }, () => ({ p: new V(), time: -1, strength: 0 }));
   get live() {
     return this.balls.filter((b) => b.active);
@@ -106,10 +108,12 @@ export class World {
     this.steps = 0;
     this.events.length = 0;
     this.stroke = undefined;
+    this.twin = undefined;
     this.cloth.reset();
     for (const b of this.balls) {
       b.reset(0, 0);
       b.active = false;
+      b.bounce = b.glide = 1;
     }
     for (const a of this.railHits) a.time = -1;
     for (const net of this.nets) net.reset();
@@ -216,6 +220,7 @@ export class World {
       s.elapsed += dt;
       if (was < s.hit && s.elapsed >= s.hit) {
         const impulse = strike(this.balls[0]!, s.params);
+        if (this.twin) strike(this.twin, s.params);
         this.emit(this.balls[0]!, 'cue', impulse, s.contact, geometry(s.params).axis);
       }
       if (s.elapsed > s.hit + 0.36) this.stroke = undefined;
@@ -322,7 +327,11 @@ export class World {
           n.divideScalar(d);
           p.addScaledVector(n, R - d);
           const speed = Math.abs(b.v.dot(n));
-          const impulse = wall(b, clamp(0.83 - 0.02 * speed, 0.6, 0.83), 0.17);
+          const impulse = wall(
+            b,
+            Math.min(0.97, clamp(0.83 - 0.02 * speed, 0.6, 0.83) * b.bounce),
+            0.17,
+          );
           cushionContact = true;
           if (impulse > 0.009) {
             const hit = this.railHits[seg.index]!;

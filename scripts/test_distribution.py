@@ -29,7 +29,7 @@ class DistributionTests(unittest.TestCase):
         self.assertTrue((DIST / url[len(BASE):]).is_file(), ref)
 
     def test_entries(self):
-        for entry in ("index.html", "sandbox.html"):
+        for entry in ("index.html", "debug.html"):
             with self.subTest(entry=entry):
                 assets = Assets()
                 assets.feed((DIST / entry).read_text(encoding="utf-8"))

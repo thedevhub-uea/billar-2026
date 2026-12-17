@@ -34,7 +34,7 @@ El trabajo se divide en dos entregas:
 | Física y gráficos 3D reales, cámaras, apuntado, tiro y cámara lenta | **Reglas** (`MockRules`) |
 | Motor de partida: fases, turnos, bola en mano, turno de la CPU y fin de partida (`src/engine/game-engine.ts`, líneas 389-426) | **Puntuación** (`MockScoring`) |
 | Guardado local y sincronización con el servidor | **Rondas y economía** (`MockRun`) |
-| Rack real de bola 9 y de triángulo de 15 bolas (`src/physics/rack.ts`) | **CPU** (`MockCpu`, tira al azar) |
+| Rack real de bola 9 y de triángulo de 15 bolas (`src/adapters/ignite/rack.ts`) | **CPU** (`MockCpu`, tira al azar) |
 
 - Las cuatro piezas de prueba viven en `src/engine/mocks/index.ts` y se enchufan en `src/app.ts` (línea 98). **No existen** `src/rules`, `src/scoring`, `src/ai` ni `src/run`.
 - El duelo solo se puede iniciar desde el panel temporal (`src/debug/debug-panel.ts`, línea 74). No hay menú de duelo.
@@ -128,7 +128,6 @@ Qué hay hoy (comprobado en el código):
 - **El juego** (`mountIgnite`, `src/adapters/ignite/game-view.ts`) fuerza el perfil `Low` y las fibras `Performance`. No se puede elegir y no hay pantalla previa.
 - **El sandbox** arranca por defecto en el perfil `High` (`src/ignite/config.ts`, líneas 54-56). El selector de calidad existe, pero está dentro del panel (`src/ignite/ui/panels.ts`, línea 310), así que solo se puede usar cuando la escena ya se ha cargado con ese perfil. No se ha medido si esa carga es la que bloquea el equipo.
 - Los perfiles disponibles son `Low`, `Medium`, `High` y `Ultra`, y las fibras tienen sus presets (`Performance`, `Balanced`, `Extreme` y `Unrestricted`).
-- Existe un `QualityManager` con detección automática por FPS y contador con F3 (`src/render/`), pero pertenece a la vista anterior, que queda fuera de las dos entradas.
 - F8 ya recupera el modo de fibras `Texture Only`.
 
 Qué hay que hacer:
@@ -228,7 +227,7 @@ The work is split in two deliveries:
 | Real physics and 3D graphics, cameras, aiming, shooting and slow motion | **Rules** (`MockRules`) |
 | Match engine: phases, turns, ball in hand, CPU turn and game over (`src/engine/game-engine.ts`, lines 389-426) | **Scoring** (`MockScoring`) |
 | Local save and server sync | **Rounds and economy** (`MockRun`) |
-| Real 9-ball rack and 15-ball triangle rack (`src/physics/rack.ts`) | **CPU** (`MockCpu`, shoots at random) |
+| Real 9-ball rack and 15-ball triangle rack (`src/adapters/ignite/rack.ts`) | **CPU** (`MockCpu`, shoots at random) |
 
 - The four placeholders live in `src/engine/mocks/index.ts` and are wired in `src/app.ts` (line 98). `src/rules`, `src/scoring`, `src/ai` and `src/run` **do not exist**.
 - The duel can only be started from the temporary panel (`src/debug/debug-panel.ts`, line 74). There is no duel menu.
@@ -322,7 +321,6 @@ What exists today (verified in the code):
 - **The game** (`mountIgnite`, `src/adapters/ignite/game-view.ts`) forces the `Low` profile and the `Performance` fibers. It cannot be chosen and there is no screen beforehand.
 - **The sandbox** starts in the `High` profile by default (`src/ignite/config.ts`, lines 54-56). A quality selector exists, but it is inside the panel (`src/ignite/ui/panels.ts`, line 310), so it can only be used once the scene has already loaded with that profile. It has not been measured whether that load is what freezes the computer.
 - The available profiles are `Low`, `Medium`, `High` and `Ultra`, and the fibers have their presets (`Performance`, `Balanced`, `Extreme` and `Unrestricted`).
-- A `QualityManager` with automatic FPS detection and an F3 counter exists (`src/render/`), but it belongs to the earlier view, which is outside both entry points.
 - F8 already restores the `Texture Only` fiber mode.
 
 What to do:
@@ -401,3 +399,25 @@ They must be closed in phase 0 and recorded in `docs/06-decisiones.md`:
 ## Out of scope for this session
 
 Shop, cards, amulets, special balls, bosses (Guardian, The Banker, Blackout and Chaos), boss duels with 6 shots per player, Chips and cosmetics, and any multiplayer between people. The code of this session must leave room for them but not implement them.
+
+## Estado de implementación del grupo 3 · 2026-12-16
+
+### A2 · Rules
+
+- **Implementado y probado localmente:** evaluador puro de bola 8; grupos persistidos en `EngineSnapshot`; asignación solo después de una embocada legal; faltas, bola en mano, cambios de turno y ganadores; simultaneidad de primer contacto resuelta por tick mínimo, considerando todos los contactos de ese tick; migración de guardado schema 1 → 2.
+- **Pendiente por dependencia externa:** A1 debe proporcionar rack de 15 bolas y variante seleccionable. No se conectó el evaluador de bola 8 al rack actual de nueve bolas. La bola 8 en el saque queda pausada como decisión pendiente, sin derrota automática ni interfaz para resolverla todavía.
+
+### B1 · Scoring
+
+- **Implementado y probado localmente:** puntos por bola/bandas, orden estable por tick e ID, racha/factor de orden, múltiplo N, Chaos Clear, redondeo final, desglose detallado y campos de multiplicadores futuros vacíos. En Run, un tiro con falta concede cero puntos y reinicia racha.
+- La composición real con rondas y economía requiere B2. El modelo no altera puntuación de duelo ni aplica poderes futuros.
+
+### A4 · CPU y Worker
+
+- **Implementado y probado en navegador:** candidatos geométricos filtrados por obstáculos, simulaciones completas con IGNITE, evaluación con Rules, seed reproducible, niveles de error, bola en mano mediante `PhysicsPort.placeCueBall`, mensajes tipados, límite ≤2 s y recuperación etiquetada como `executable` cuando no existe resultado simulado. Si no puede construirse acción ejecutable, se devuelve error controlado.
+- `pnpm test:browser` y `pnpm test:browser:production`: 3/3 pruebas en cada configuración; incluyen Worker real, simulación física y Three.js, latido de UI, mensaje inválido y terminación tras timeout.
+- **Pendiente por A1:** composición jugable del duelo de bola 8; el rack/variante de mesa todavía no existe en el contrato actual.
+
+### Validación observada
+
+El 2026-12-16: `pnpm test` (20 archivos, 173 pruebas), `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`, `pnpm test:browser` y `pnpm test:browser:production` pasaron. El build imprime una advertencia de chunk de audio mayor de 500 kB. Los servidores Vite de las validaciones anteriores siguen activos en los procesos de esta sesión; no se terminaron.

@@ -10,14 +10,14 @@ pocket-chaos/
     storage/      # Guardado local (hoy localStorage, sustituible por IndexedDB), migraciones y autoguardado
     api/          # Cliente HTTP y sincronización
     debug/        # Panel provisional de desarrollo y demo de gráficos
-    physics/  render/  cameras/  input/   # Propuestas de los grupos 1 y 2, aún sin conectar al juego
-    rules/  scoring/  run/  abilities/  ai/  effects/  audio/  ui/   # Pendientes: hoy son mocks
+    rules/  scoring/  ai/              # Implementaciones locales del grupo 3 (ver sección 8)
+    run/  abilities/  effects/  audio/  ui/   # Pendientes: hoy son mocks
     app.ts  main.ts   # Raíz de composición y punto de entrada
-  shared/         # Tipos y contratos compartidos
+  shared/         # Tipos y contratos compartidos (sin cambios en esta implementación)
   backend/        # Django (H7)
   docs/  .github/workflows/
 ```
-Regla: lo marcado como **TS puro** (`shared`, `physics`, `engine` y los pendientes) no puede importar DOM, React ni Three.js (lo controla la regla de lint `no-restricted-imports`). `src/ignite` no puede importar nada del juego, y su simulación (`ignite/sim`) tampoco puede usar el DOM, aunque sí las matemáticas de Three.js.
+Regla: lo marcado como **TS puro** (`shared`, `engine` y los pendientes) no puede importar DOM, React ni Three.js (lo controla la regla de lint `no-restricted-imports`). `src/ignite` no puede importar nada del juego, y su simulación (`ignite/sim`) tampoco puede usar el DOM, aunque sí las matemáticas de Three.js.
 
 ## 2. Flujo
 ```mermaid
@@ -82,3 +82,24 @@ Trabaja en el plano XZ y en metros. Usa paso fijo de 1/120 s, con subpasos adapt
 
 ## 7. API (H7) — borrador
 `POST /api/v1/auth/login|logout|register`, `GET /api/v1/profile`, `POST /api/v1/runs`, `POST /api/v1/runs/{id}/finish` (con registro de tiros), `GET /api/v1/unlocks`, `POST /api/v1/sync`. El servidor calcula el saldo a partir de un *ledger*; nunca acepta un saldo enviado por el cliente.
+
+## 8. Implementación local de Rules, Scoring y CPU (2026-12-16)
+
+Los módulos `src/rules`, `src/scoring` y `src/ai` ya contienen implementaciones locales. No se modificó `shared/`: el protocolo compartido sigue en versión 0. La integración usa tipos/adaptadores locales en `src/engine/ports.ts`, `src/engine/game-engine.ts` y `src/storage/`.
+
+- **Rules:** `EightBallRulesState` se conserva en `GameEngine` y `EngineSnapshot`; `evaluateEightBall` es pura y devuelve resultado y estado siguiente. Los contactos simultáneos se agrupan por tick mínimo, y cualquier bola ilegal entre las colisiones simultáneas determina `wrong_ball_first`. El ocho en el saque devuelve `pendingDecision: 'eight_on_break'`; la decisión de reglas y la UI que la resuelva siguen pendientes.
+- **Scoring:** `scoreShot` recibe los eventos, estados anterior y posterior y el resultado de Rules. Los detalles son locales y extienden el desglose compartido sin alterar `shared/`. En Run, una falta conserva hechos del tiro, reinicia la racha y concede cero puntos.
+- **CPU:** `createCpuPort` crea un módulo Worker con Vite, evalúa candidatos con `gamePhysics.simulate` y consulta Rules. `validation` distingue una acción ejecutable de un tiro simulado y de un tiro que Rules confirma sin falta. Un timeout devuelve el mejor resultado disponible o un respaldo solo ejecutable; no certifica que sea legal.
+- **Bola en mano:** `PhysicsPort.placeCueBall` comprueba y devuelve un estado independiente. Esta ampliación del puerto es local; no cambia contratos compartidos.
+
+### Límite de integración con A1
+
+El rack actual de `duel` tiene nueve bolas y no hay selector/variante de mesa en `GameMode` ni en `PhysicsPort.createRack`. La raíz de composición enruta Rules y CPU de bola 8 solo cuando el estado contiene 15 bolas objeto. Para el rack actual de nueve bolas conserva los puertos anteriores; no afirma que la nueva CPU o Rules de bola 8 jueguen correctamente a bola 9. No se modificó el rack de A1 ni se inventó un contrato de variante. Hasta que A1 proporcione el rack de 15 bolas y la selección de variante, el arranque existente no puede anunciarse como duelo de bola 8 completamente integrado. B2/Run real también sigue siendo una dependencia externa.
+
+### Snapshot y compatibilidad
+
+El snapshot local pasa a schema 2 y migra schema 1 agregando grupos sin asignar. `shared/SaveEnvelope` no cambió; el versionado de almacenamiento no incrementa `CONTRACTS_VERSION` (sigue 0). La siguiente propuesta a coordinación, antes de elevar tipos a `shared/`, debe incluir: `GameVariant`, estado serializable de Rules, campos del contexto de CPU y desglose detallado de puntuación; consumidores: A1/rack, A2/Rules, A4/CPU, A5/UI, B1/Scoring, B2/Run y almacenamiento/infraestructura. Se recomienda compatibilidad aditiva con campos opcionales, migración del snapshot y revisión de consumidores; versionar el contrato compartido solo tras acuerdo del grupo de infraestructura.
+
+### Pruebas de Worker
+
+La prueba Playwright importa IGNITE/Three.js de verdad desde un Worker en los modos Vite de desarrollo y producción, ejecuta simulaciones físicas, comprueba los mensajes, el timeout y el latido del hilo de UI. Procedimiento reproducible: `pnpm test:browser` y `pnpm test:browser:production`; detalles en [worker CPU](ai-worker.md).

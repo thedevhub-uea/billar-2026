@@ -9,6 +9,9 @@ import { GameEngine } from './engine/game-engine';
 import { createMockPorts } from './engine/mocks';
 import type { EnginePorts } from './engine/ports';
 import { browserPhysics } from './adapters/ignite/browser-physics';
+import { createEightBallRules, createGameRules } from './rules';
+import { scoreShot } from './scoring';
+import { createCpuPort } from './ai';
 import { attachAutosave } from './storage/autosave';
 import { createBrowserStore, type KeyValueStore } from './storage/key-value-store';
 import { SaveManager, type LoadResult } from './storage/save-manager';
@@ -96,7 +99,39 @@ export async function createApp(ports: EnginePorts = createAppPorts()): Promise<
 }
 
 function createAppPorts(): EnginePorts {
-  return { ...createMockPorts(), physics: browserPhysics() };
+  const mocks = createMockPorts();
+  const gameRules = createGameRules();
+  const eightBallRules = createEightBallRules();
+  const cpu = createCpuPort();
+  const isEightBallRack = (balls: { id: number }[]) =>
+    balls.filter((ball) => ball.id !== 0).length === 15;
+
+  return {
+    ...mocks,
+    physics: browserPhysics(),
+    rules: {
+      evaluate(input) {
+        // A1 has not supplied a table variant yet. Never apply 8-ball rules to today's 9-ball rack.
+        if (input.mode === 'duel' && !isEightBallRack(input.before.balls))
+          return mocks.rules.evaluate(input);
+        return gameRules.evaluate(input);
+      },
+      getLegalTargets(input) {
+        return isEightBallRack(input.table.balls)
+          ? eightBallRules.getLegalTargets(input)
+          : mocks.rules.getLegalTargets(input);
+      },
+    },
+    scoring: { score: scoreShot },
+    cpu: {
+      chooseDecision(context) {
+        // The Worker uses the same 8-ball Rules contract, so route only a 15-object-ball rack to it.
+        return isEightBallRack(context.state.balls)
+          ? cpu.chooseDecision(context)
+          : mocks.cpu.chooseDecision(context);
+      },
+    },
+  };
 }
 
 function restoreGame(engine: GameEngine, data: SaveData | null): void {

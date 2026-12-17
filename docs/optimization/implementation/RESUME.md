@@ -1,3 +1,5 @@
+> 17-12-2026 · Integración de main e20f455 con #19 7c7b821. Ver [plan](../../ignite/integration/INTEGRATION_PLAN.md). Las referencias del 16 son históricas. / See integration plan. Earlier results are historical.
+
 # Continuación de la PR #19
 
 Trabajo en codex/full-optimization, base publicada de auditoría 29b535c, main 10f11dc incorporada en 0e4553f. Último código de partida 4c1c934, última galería y evidencia 1a0f81f publicadas. El commit que contiene esta ficha actualiza documentación. Consultar el SHA exacto y la CI con los comandos siguientes antes de editar.

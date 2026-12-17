@@ -10,8 +10,8 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-- ES · Abre `/` → New run → Start round → Angle / Power → Shoot. Speed ajusta la reproducción. Activa Dynamic fibers para ver las zonas móviles. Sin WebGL 2 queda el esquema 2D. Abre `/sandbox.html` para los diez escenarios, las cinco cámaras, fotografía, diagnósticos y selección independiente de mesa y taco. Comparte solo la preferencia de equipo con el juego. F8 recupera Texture Only. Extreme y Unrestricted son experimentales.
-- EN · Open `/` → New run → Start round → Angle / Power → Shoot. Speed controls playback. Enable Dynamic fibers for moving zones. Without WebGL 2 the 2D diagram remains. Open `/sandbox.html` for ten scenarios, five cameras, photography, diagnostics and independent table and cue selection. Only equipment preferences carry over to the game. F8 restores Texture Only. Extreme and Unrestricted are experimental.
+- ES · Abre `/` para entrar directamente en Pocket Chaos con IGNITE: los diez escenarios, las cinco cámaras, fotografía, diagnósticos y selección independiente de mesa y taco. Abre `/debug.html` → New run → Start round → Angle / Power → Shoot para el panel de desarrollo del motor del juego. Speed ajusta la reproducción. Activa Dynamic fibers para ver las zonas móviles. Sin WebGL 2 queda el esquema 2D. Comparten solo la preferencia de equipo. F8 recupera Texture Only. Extreme y Unrestricted son experimentales.
+- EN · Open `/` to go straight into Pocket Chaos with IGNITE: ten scenarios, five cameras, photography, diagnostics and independent table and cue selection. Open `/debug.html` → New run → Start round → Angle / Power → Shoot for the game engine development panel. Speed controls playback. Enable Dynamic fibers for moving zones. Without WebGL 2 the 2D diagram remains. They share only the equipment preference. F8 restores Texture Only. Extreme and Unrestricted are experimental.
 
 ## Extensión / Extension
 

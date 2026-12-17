@@ -6,6 +6,8 @@ import {
 } from './fiber-settings.ts';
 import { App } from './app.ts';
 import { config, quality } from './config.ts';
+/** Undefined when the browser cannot run IGNITE. */
+export let app: App | undefined;
 try {
   if (
     !document.querySelector('canvas')?.getContext('webgl2', { powerPreference: 'high-performance' })
@@ -28,7 +30,7 @@ try {
     Object.assign(textile, visualPreset('Performance', textile), { preset: 'Performance' });
   const preset = reduced || recovering ? 'Low' : 'Medium';
   Object.assign(config, quality[preset], { profile: preset });
-  const app = new App();
+  app = new App();
   if (location.search.includes('test=1'))
     Object.assign(window, {
       collisionPlan: { segments, pockets, holeRadius, H },
@@ -51,7 +53,7 @@ try {
 } catch (err) {
   const message = document.createElement('div');
   message.id = 'problem';
-  message.textContent = 'IGNITE · ' + String(err);
+  message.textContent = 'Pocket Chaos · ' + String(err);
   document.body.append(message);
   console.error(err);
 }

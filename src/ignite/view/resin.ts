@@ -3,7 +3,7 @@ import { common, type Globals } from './uniforms.ts';
 const fragment =
   common +
   /* glsl */ `
-uniform int id,textileView;
+uniform int id,textileView,faces[16];
 varying vec3 worldPos;
 vec3 pigment(int i,vec3 p,float aa){
  vec3 ivory=colors[0];
@@ -79,7 +79,7 @@ vec3 environment(vec3 p,vec3 d,float rough,float aa){
  if(index>=0){
  vec3 q=p+d*best;
  vec3 norm=normalize(q-centers[index]);
- vec3 col=pigment(index,rotateQ(norm,orient[index]),min(.1,aa*(2.+best/R)));
+ vec3 col=pigment(faces[index],rotateQ(norm,orient[index]),min(.1,aa*(2.+best/R)));
  c=col*(.82+1.79*sat(dot(norm,key)))+.092*studio(q,reflect(d,norm),.2);
  }
  return c;
@@ -94,7 +94,7 @@ void main(){
  vec3 v=normalize(cameraPosition-p);
  vec3 local=rotateQ(n,orient[id]);
  float aa=max(length(dFdx(n)),length(dFdy(n)));
- vec3 base=pigment(id,local,aa);
+ vec3 base=pigment(faces[id],local,aa);
  vec3 blend=pow(abs(local),vec3(5.));blend/=dot(blend,vec3(1.));
  vec3 q=local*1.17+float(id)*.346;
  float scratch=dot(blend,vec3(texture(scratchTex,q.zy).r,texture(scratchTex,q.xz).r,texture(scratchTex,q.xy).r));

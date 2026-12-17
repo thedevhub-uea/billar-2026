@@ -48,11 +48,7 @@ Cómo se forman los grupos: [tareas/README.md](tareas/README.md)
     ├── src/
     │   ├── ignite/         → IGNITE: motor de física y gráficos 3D en uso, autocontenido y reutilizable
     │   ├── adapters/ignite/→ conecta IGNITE con los puertos del juego (única zona que conoce a ambos)
-    │   ├── physics/        → Grupo 1 · aún sin conectar (solo se usa rack.ts)
-    │   ├── render/         → Grupo 2 · solo en la demo graficos.html
-    │   ├── cameras/        → Grupo 2 · solo en la demo
     │   ├── effects/        → Grupos 2 y 7 · pendiente
-    │   ├── input/          → Grupo 2 · solo en la demo
     │   ├── rules/          → Grupo 3 · pendiente (hoy son mocks en engine/mocks)
     │   ├── scoring/        → Grupo 3 · pendiente
     │   ├── ai/             → Grupo 3 · pendiente
@@ -96,7 +92,7 @@ Cómo se conecta cada grupo con el motor: [docs/motor-y-guardado.md](docs/motor-
 
         node server.js
 
-   Abre <http://localhost:5173> para ver el panel de desarrollo o <http://localhost:5173/graficos.html> para probar la mesa. Usa la URL que aparece en la terminal si el puerto cambia.
+   Abre <http://localhost:5173> para entrar directamente en Pocket Chaos o <http://localhost:5173/debug.html> para ver el panel de desarrollo. Usa la URL que aparece en la terminal si el puerto cambia.
 
 El servidor de cuentas (Django) es opcional y solo hace falta para probar el inicio de sesión: [backend/README.md](backend/README.md).
 
@@ -163,4 +159,4 @@ La [distribución portable](docs/compiled-dist.md) funciona en raíz y subdirect
 - [ ] El README está completo y actualizado
 - [ ] Los tests pasan en su totalidad
 
-[Motor compartido y sandbox](HANDOFF.md) · Con `pnpm dev`, abre `/` o `/sandbox.html`.
+[Motor compartido y sandbox](HANDOFF.md) · Con `pnpm dev`, abre `/` o `/debug.html`.

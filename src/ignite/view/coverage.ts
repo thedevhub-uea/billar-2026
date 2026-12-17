@@ -40,14 +40,12 @@ function integrate() {
 }
 export const playingArea = integrate();
 export const clothTiles = fractions.reduce((sum, n) => sum + Number(n > 0), 0);
-export const boundaryTiles = fractions.reduce((sum, n) => sum + Number(n > 0 && n < 1), 0);
 export const enum Flags {
   Hole = 1,
   History = 2,
   Direct = 4,
   Ramp = 8,
 }
-export type Stats = ReturnType<typeof emptyStats>;
 function emptyStats() {
   return {
     represented: 0,

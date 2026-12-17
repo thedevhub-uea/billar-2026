@@ -28,7 +28,15 @@ import {
 } from '@shared';
 import { EventBus } from './event-bus';
 import type { EnginePorts, Shooter } from './ports';
+import type { CpuDecision } from '../ai/types';
 import { StateMachine } from './state-machine';
+import { emptyEightBallRulesState } from '../rules';
+import type { EightBallRulesState } from '../rules/types';
+import type { DetailedScoreBreakdown } from '../scoring/types';
+
+export type EngineEventMap = Omit<GameEventMap, 'score_computed'> & {
+  score_computed: DetailedScoreBreakdown;
+};
 
 /** Everything needed to resume a game. Plain JSON: this is what SaveManager stores. */
 export interface EngineSnapshot {
@@ -39,6 +47,7 @@ export interface EngineSnapshot {
   turn: Shooter;
   ballInHand: boolean;
   physics: PhysicsState;
+  rulesState: EightBallRulesState;
   run: RunState | null;
   winner: Shooter | null;
   shotCount: number;
@@ -58,7 +67,7 @@ export interface Playback {
 
 export interface GameEngineOptions {
   ports: EnginePorts;
-  bus?: EventBus<GameEventMap>;
+  bus?: EventBus<EngineEventMap>;
   /** Seed generator for new games. Tests pass a fixed one. */
   createSeed?: () => string;
 }
@@ -68,7 +77,7 @@ type GameState = Omit<EngineSnapshot, 'phase'>;
 const clone = <T>(value: T): T => structuredClone(value);
 
 export class GameEngine {
-  readonly bus: EventBus<GameEventMap>;
+  readonly bus: EventBus<EngineEventMap>;
   private readonly ports: EnginePorts;
   private readonly createSeed: () => string;
   private readonly fsm: StateMachine<GamePhase>;
@@ -79,10 +88,13 @@ export class GameEngine {
   private timeScale = 1;
   /** Increases on every new game/restore so stale async CPU answers are ignored. */
   private session = 0;
+  private pendingDecision: 'eight_on_break' | null = null;
+  private pendingRuleResult: RuleResult | null = null;
+  private cpuDecisionError: string | null = null;
 
   constructor(options: GameEngineOptions) {
     this.ports = options.ports;
-    this.bus = options.bus ?? new EventBus<GameEventMap>();
+    this.bus = options.bus ?? new EventBus<EngineEventMap>();
     this.createSeed = options.createSeed ?? (() => Math.random().toString(36).slice(2, 10));
     this.fsm = new StateMachine<GamePhase>('menu', PHASE_TRANSITIONS, (from, to) => {
       if (isResumablePhase(to) && this.game) this.lastStable = this.buildSnapshot(to);
@@ -117,6 +129,22 @@ export class GameEngine {
     return this.game?.winner ?? null;
   }
 
+  get pendingRuleDecision(): 'eight_on_break' | null {
+    return this.pendingDecision;
+  }
+
+  get pendingRuleOutcome(): RuleResult | null {
+    return this.pendingRuleResult ? clone(this.pendingRuleResult) : null;
+  }
+
+  get rulesState(): Readonly<EightBallRulesState> | null {
+    return this.game ? clone(this.game.rulesState) : null;
+  }
+
+  get lastCpuDecisionError(): string | null {
+    return this.cpuDecisionError;
+  }
+
   get ballInHand(): boolean {
     return this.game?.ballInHand ?? false;
   }
@@ -148,11 +176,15 @@ export class GameEngine {
   }): void {
     this.assertPhase('menu');
     this.session++;
+    this.pendingDecision = null;
+    this.pendingRuleResult = null;
+    this.cpuDecisionError = null;
     this.game = {
       ...init,
       turn: 'player',
       ballInHand: init.mode === 'duel', // break with ball in hand behind the head string
       physics: this.ports.physics.createRack(init.seed, init.mode),
+      rulesState: emptyEightBallRulesState(),
       winner: null,
       shotCount: 0,
     };
@@ -171,15 +203,7 @@ export class GameEngine {
   placeCueBall(pos: Vec2): void {
     this.assertPhase('placing');
     const game = this.requireGame();
-    const physics = clone(game.physics);
-    const cue = physics.balls.find((b) => b.id === 0);
-    if (!cue) throw new Error('Cue ball (id 0) missing from table');
-    cue.pos = { ...pos };
-    cue.v = { x: 0, z: 0 };
-    cue.r = { x: 0, z: 0 };
-    cue.sw = 0;
-    cue.potted = false;
-    game.physics = physics;
+    game.physics = this.ports.physics.placeCueBall(game.physics, pos);
     game.ballInHand = false;
     this.fsm.transition('aiming');
   }
@@ -341,13 +365,22 @@ export class GameEngine {
     this.playback = null;
 
     const { events, finalState } = pb.result;
-    const rule = this.ports.rules.evaluate({
+    const evaluation = this.ports.rules.evaluate({
       mode: game.mode,
       shooter: pb.shooter,
+      isBreak: game.mode === 'duel' && game.shotCount === 1,
+      state: clone(game.rulesState),
       events,
       before: pb.before,
       after: finalState,
     });
+    if (evaluation.pendingDecision) {
+      this.pendingDecision = evaluation.pendingDecision;
+      this.pendingRuleResult = evaluation.result;
+      return;
+    }
+    const rule = evaluation.result;
+    game.rulesState = evaluation.nextState;
     game.physics = clone(finalState);
     if (rule.foul) this.bus.emit('foul', { type: rule.foul });
 
@@ -427,24 +460,53 @@ export class GameEngine {
   private async playCpuTurn(): Promise<void> {
     const session = this.session;
     const game = this.requireGame();
-    let shot: ShotInput;
+    this.cpuDecisionError = null;
+    let decision: CpuDecision;
     try {
-      shot = await this.ports.cpu.chooseShot(clone(game.physics), game.cpuLevel);
+      const legalTargetBalls = this.ports.rules.getLegalTargets({
+        shooter: 'cpu',
+        state: clone(game.rulesState),
+        table: clone(game.physics),
+      });
+      decision = await this.ports.cpu.chooseDecision({
+        shooter: 'cpu',
+        state: clone(game.physics),
+        rules: clone(game.rulesState),
+        legalTargetBalls,
+        ballInHand: game.ballInHand,
+        difficulty: game.cpuLevel,
+        isBreak: game.mode === 'duel' && game.shotCount === 0,
+        seed: `${game.seed}:cpu:${game.shotCount}`,
+      });
     } catch (error) {
-      console.error('[GameEngine] CPU failed to choose a shot, using a safe default', error);
-      shot = { angle: 0, power: 0.3, spin: { x: 0, y: 0 } };
+      this.cpuDecisionError = error instanceof Error ? error.message : String(error);
+      console.error('[GameEngine] CPU could not produce an executable decision', error);
+      return;
     }
     // The player may have gone back to the menu or loaded a game meanwhile.
     if (session !== this.session || !this.fsm.is('cpu_turn')) return;
-    if (game.ballInHand && shot.cuePos) {
-      const cue = game.physics.balls.find((b) => b.id === 0);
-      if (cue) {
-        cue.pos = { ...shot.cuePos };
-        cue.potted = false;
+    const { action } = decision;
+    if (game.ballInHand) {
+      if (action.kind !== 'place-and-shot' || !action.cuePos) {
+        this.cpuDecisionError = 'CPU decision omitted the required cue-ball placement.';
+        return;
+      }
+      try {
+        game.physics = this.ports.physics.placeCueBall(game.physics, action.cuePos);
+      } catch (error) {
+        this.cpuDecisionError = error instanceof Error ? error.message : String(error);
+        return;
       }
     }
     game.ballInHand = false;
-    this.simulateShot(shot, 'cpu');
+    this.simulateShot(action.shot, 'cpu');
+  }
+
+  /** Retries a CPU turn after an explicit recoverable decision failure. */
+  retryCpuTurn(): void {
+    this.assertPhase('cpu_turn');
+    if (!this.cpuDecisionError) throw new Error('CPU has no failed decision to retry');
+    void this.playCpuTurn();
   }
 
   // ---------------------------------------------------------------- between rounds
@@ -488,7 +550,10 @@ export class GameEngine {
   /** Abandons the current game (from any phase except mid-shot). */
   backToMenu(): void {
     if (this.fsm.is('menu')) return;
-    if (this.fsm.is('simulating', 'playback', 'evaluating')) {
+    if (
+      this.fsm.is('simulating', 'playback') ||
+      (this.fsm.is('evaluating') && !this.pendingDecision)
+    ) {
       throw new Error(`Cannot leave the game during "${this.fsm.state}"`);
     }
     this.fsm.transition('menu');
@@ -496,6 +561,8 @@ export class GameEngine {
     this.game = null;
     this.lastStable = null;
     this.playback = null;
+    this.pendingDecision = null;
+    this.pendingRuleResult = null;
   }
 
   // ---------------------------------------------------------------- save / load
@@ -519,6 +586,9 @@ export class GameEngine {
     const { phase, ...state } = clone(snapshot);
     this.session++;
     this.ports.physics.cancelSimulation?.();
+    this.pendingDecision = null;
+    this.pendingRuleResult = null;
+    this.cpuDecisionError = null;
     this.playback = null;
     this.game = state;
     this.fsm.force(phase);

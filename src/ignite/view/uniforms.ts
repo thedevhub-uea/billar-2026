@@ -50,6 +50,8 @@ export function globals(w: World) {
     angles: { value: repairs.map((t) => new T.Vector2(Math.cos(t.a!), Math.sin(t.a!))) },
     centers: { value: w.balls.map(() => new T.Vector3()) },
     orient: { value: w.balls.map(() => new T.Vector4()) },
+    /** Number painted on each ball, its ID by default. */
+    faces: { value: w.balls.map((b) => b.id) },
     colors: { value: palette.map((c) => new T.Color(c)) },
     tip: { value: new T.Vector3() },
     shaft: { value: new T.Vector3() },

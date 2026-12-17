@@ -1,0 +1,22 @@
+- ID: 2026-12-16-sandbox-feedback
+- Date: 2026-12-16
+- Human: haojunzhang
+- GitHub: @HaoJunnnzhang
+- Collaborators: none
+- AI: Claude | Anthropic | claude-opus-5-5 | unknown | design, implementation, tests, headless browser verification and change record
+- Roles: haojunzhang (grupo 7) pidió limitar el cambio al sandbox y revisa el PR / asked to limit the change to the sandbox and reviews the PR
+- Type: Added / Añadido
+- ES: En el sandbox, meter bolas, rozar la tronera, hacer combos y vaciar la mesa tienen sonido, destellos, textos flotantes y confeti.
+- EN: In the sandbox, potting balls, touching the pocket lip, combos and clearing the table have sound, flashes, floating labels and confetti.
+- Motivation: Primera capa de respuesta audiovisual de la tarea 07, probada en el sandbox antes de llevarla al juego / First audiovisual feedback layer of task 07, tried in the sandbox before moving it into the game
+- Components: src/effects (shot-tracker, feedback-overlay, strings), src/audio (feedback-math, game-audio), src/ignite/app.ts (antes src/reality/app.ts; rebase sobre el cambio de nombre a IGNITE / formerly src/reality/app.ts; rebased onto the IGNITE rename), tests/effects, tests/audio
+- Decisions: Las etiquetas muestran una puntuación de vista previa según docs/04 3.3 (+N y ×M aparte), duran 1 s en tiempo real, se apilan por tronera y solo se funden con reduced motion; la falta es un aviso arriba en el centro / Labels show a preview score per docs/04 3.3 (+N and a separate ×M), last 1 s of real time, stack per pocket and only fade with reduced motion; the foul is a banner at the top centre. Solo el sandbox y sin bus de juego, según HANDOFF.md; señales de World.onImpact (cue, drop, lip) / Sandbox only and off the game bus, per HANDOFF.md; signals from World.onImpact (cue, drop, lip). Sonidos sintetizados con Web Audio en el mismo AudioContext que Sound, con buses sfx, ui, music y ambient y limitador / Web Audio synthesis on the AudioContext of Sound, with sfx, ui, music and ambient buses and a limiter. Racha en escala pentatónica Do Re Mi Sol La; docs/04 también dice semitono y se contradice / Streak on the C D E G A pentatonic scale; docs/04 also says semitone, a contradiction. Capa 2D sobre el lienzo sin tocar la escena Three.js ni la física / 2D layer over the canvas without touching the Three.js scene or the physics. Máximo tres destellos por segundo, textos siempre visibles y partículas según Densidad de tiza y prefers-reduced-motion / At most three flashes per second, labels always visible, particles follow chalk density and prefers-reduced-motion.
+- Tests: pnpm check, pnpm format:check, python3 -B -m unittest discover -s scripts, python3 -B scripts/contributions.py origin/main, Chrome sin interfaz con SwiftShader / headless Chrome with SwiftShader
+- Results: 76 pruebas frontend superadas tras el rebase sobre main, 25 nuevas / 76 frontend tests passed after rebasing onto main, 25 new. En Chrome, un tiro real a la tronera 2 produjo shot, potted y cleared sin errores, y las etiquetas aparecen junto a su tronera / In Chrome a real shot into pocket 2 produced shot, potted and cleared without errors, and labels appear next to their pocket
+- Limitations: No se ha escuchado el audio en la verificación automática / Audio was not listened to in the automated check. Los sonidos físicos aún no pasan por el bus sfx / Physics sounds do not yet go through the sfx bus. Sin ajuste propio de intensidad de efectos ni cámara lenta / No dedicated effect-intensity setting or slow motion yet. Unas 720 líneas, por encima de las 400 orientativas / About 720 lines, above the 400-line guideline.
+- Breaking: none
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: tareas/07-arte-sonido.md, docs/04-reglas-y-diseno.md sección 6, HANDOFF.md
+- Origin: none

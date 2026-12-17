@@ -8,7 +8,6 @@ import tseslint from 'typescript-eslint';
 // This keeps the game logic testable in Node and usable from the CPU Web Worker.
 const PURE_FOLDERS = [
   'shared/**/*.ts',
-  'src/physics/**/*.ts',
   'src/rules/**/*.ts',
   'src/scoring/**/*.ts',
   'src/run/**/*.ts',
@@ -28,17 +27,20 @@ const IGNITE_INDEPENDENCE = {
     '**/storage/**',
     '**/api/**',
     '**/debug/**',
-    '**/physics/**',
-    '**/render/**',
-    '**/cameras/**',
-    '**/input/**',
   ],
   message: 'IGNITE must not depend on Pocket Chaos. Connect it from src/adapters/ignite.',
 };
 
 export default tseslint.config(
   {
-    ignores: ['dist/**', 'dev-dist/**', 'coverage/**', 'node_modules/**', 'backend/**'],
+    ignores: [
+      'dist/**',
+      'dev-dist/**',
+      '.worker-test-dist/**',
+      'coverage/**',
+      'node_modules/**',
+      'backend/**',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

@@ -1,6 +1,7 @@
 import { World } from './sim/world.ts';
 import { initialShot } from './sim/cue.ts';
 import { Director } from './sim/scenarios.ts';
+import type { Extension } from './extension.ts';
 import { View } from './view/render.ts';
 import { ResolutionController } from './resolution-controller';
 import { Meter } from './view/metrics.ts';
@@ -16,6 +17,13 @@ import { config } from './config.ts';
 import { snapshot } from './sim/replay.ts';
 import { UI } from './ui/interface.ts';
 import { input } from './ui/input.ts';
+import { Vector3 } from 'three';
+import { pockets } from './sim/table.ts';
+import { ShotTracker, type Feedback } from '../effects/shot-tracker.ts';
+import { FeedbackOverlay, type EffectLevel } from '../effects/feedback-overlay.ts';
+import { GameAudio } from '../audio/game-audio.ts';
+
+const projected = new Vector3();
 
 export class App {
   w = new World();
@@ -25,11 +33,20 @@ export class App {
   meter = new Meter(this.view);
   private resolution = new ResolutionController();
   sound = new Sound();
+  tracker = new ShotTracker();
+  feedbackAudio = new GameAudio(() => this.sound.ctx);
+  overlay = new FeedbackOverlay(
+    document.body,
+    (i) => this.pocketOnScreen(i),
+    () => this.effectLevel(),
+    () => matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
   selected = 0;
   moving = false;
   lost = false;
   private verifyAllocation = false;
   replay?: () => void;
+  extension?: Extension;
   ui = new UI(this);
   private animation = 0;
   last = 0;
@@ -42,6 +59,7 @@ export class App {
     this.w.onImpact = (e) => {
       this.sound.impact(e);
       this.view.particles.hit(e);
+      this.feedback(this.tracker.contact(e, e.impulse));
       if (e.kind === 'cue') this.shot.chalk = Math.max(0, this.shot.chalk - 0.14);
     };
     input(this);
@@ -108,10 +126,45 @@ export class App {
     this.ui.close();
     this.ui.notice('Performance · textura sin geometría. Se conserva el estado de la mesa.', 4600);
   }
+  /** Sound and 2D effects for potting, near misses, combos and a cleared table. */
+  feedback(list: Feedback[]) {
+    for (const f of list) {
+      this.feedbackAudio.play(f);
+      this.overlay.show(f);
+    }
+  }
+  effectLevel(): EffectLevel {
+    return config.particles <= 0 ? 'off' : 'full';
+  }
+  pocketOnScreen(i: number) {
+    const q = pockets[i];
+    if (!q) return null;
+    const rect = this.view.renderer.domElement.getBoundingClientRect();
+    projected.copy(q).project(this.view.rig.camera);
+    if (projected.z > 1) return null;
+    return {
+      x: rect.left + ((projected.x + 1) / 2) * rect.width,
+      y: rect.top + ((1 - projected.y) / 2) * rect.height,
+    };
+  }
+  /** True when nothing on the table is moving; also counts object balls still in play. */
+  private settle(): { resting: boolean; left: number } {
+    let left = 0;
+    let resting = !this.w.stroke;
+    for (const b of this.w.balls) {
+      if (!b.active || b.bag >= 0 || b.p.y < 0) continue;
+      if (b.id > 0) left++;
+      if (b.v.lengthSq() > 0.0001) resting = false;
+    }
+    return { resting, left };
+  }
   load(index: number) {
+    this.tracker.reset();
+    this.overlay.clear();
     this.view.post.cancel();
     this.view.particles.reset();
     this.selected = 0;
+    this.extension?.beforeLoad();
     this.director.load(index);
     this.view.bags.forEach((b) => b.update(true));
     this.replay = undefined;
@@ -137,6 +190,7 @@ export class App {
       );
       return;
     }
+    if (this.extension?.beforeShot() === false) return;
     this.manual();
     this.ui.close();
     this.replay = snapshot(this.w, this.shot);
@@ -151,6 +205,8 @@ export class App {
     }
     this.manual();
     this.view.particles.reset();
+    this.tracker.reset();
+    this.overlay.clear();
     this.replay();
     const sim = this.w.cloth.settings;
     if (
@@ -185,7 +241,7 @@ export class App {
   private download() {
     this.saving = false;
     const a = document.createElement('a');
-    a.download = 'IGNITE-' + Date.now() + '.png';
+    a.download = 'Pocket-Chaos-' + Date.now() + '.png';
     a.href = this.view.renderer.domElement.toDataURL();
     a.click();
   }
@@ -207,6 +263,7 @@ export class App {
         this.w.cloth.cost = 0;
         if (!config.paused) this.director.advance(dt * config.rate);
         else this.w.steps = 0;
+        this.extension?.update();
         this.meter.simCPU = performance.now() - start;
       }
       this.view.frame(this.shot, dt);
@@ -247,7 +304,11 @@ export class App {
         }
       }
       if (!post.pending && this.saving) this.download();
-      this.sound.update(this.view.rig.camera, this.w);
+      this.sound.update(this.view.rig.listener, this.w);
+      const { resting, left } = this.settle();
+      this.feedback(this.tracker.update(this.w.time, resting, left));
+      this.feedbackAudio.update(config);
+      this.overlay.update(real);
     } else this.meter.elapsed += real;
     if (now - this.lastStats > 220) {
       this.lastStats = now;

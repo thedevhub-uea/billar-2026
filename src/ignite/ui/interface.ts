@@ -83,7 +83,7 @@ export class UI {
       'panel ' +
       id +
       ' ' +
-      (['move', 'aim', 'photo', 'stats'].includes(id)
+      (['move', 'aim', 'photo', 'stats', this.app.extension?.id].includes(id)
         ? 'railPanel'
         : ['volume', 'help', 'settings', 'fibers', 'equipment'].includes(id)
           ? 'right'
@@ -176,6 +176,7 @@ export class UI {
     const app = this.app,
       { view, w, director, shot } = app,
       r = view.rig;
+    if (app.extension?.command(command)) return;
     if (command.startsWith('equip-')) {
       const [, kind, id] = command.split('-');
       if (!view.equip(kind === 'reset' ? defaults : { ...view.gear, [kind!]: id }))

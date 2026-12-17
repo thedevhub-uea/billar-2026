@@ -1,0 +1,22 @@
+- ID: 2026-12-16-game-feedback
+- Date: 2026-12-16
+- Human: haojunzhang
+- GitHub: @HaoJunnnzhang
+- Collaborators: none
+- AI: Claude | Anthropic | claude-opus-5-5 | unknown | design, implementation, tests, headless browser verification and change record
+- Roles: haojunzhang (grupo 7) pidió llevar el efecto del sandbox al juego y revisa el PR / asked to bring the sandbox effect into the game and reviews the PR
+- Type: Added / Añadido
+- ES: En el juego, meter bolas, rozar la tronera, las faltas, los combos, vaciar la mesa y Chaos Clear tienen sonido, destellos, puntos flotantes y confeti.
+- EN: In the game, potting balls, touching the pocket lip, fouls, combos, clearing the table and Chaos Clear have sound, flashes, floating points and confetti.
+- Motivation: Tarea 07, misma respuesta audiovisual que el sandbox en el juego real / Task 07, the sandbox feedback in the real game
+- Components: src/effects/bus-feedback.ts, src/effects (overlay, strings, shot-tracker types), src/audio/game-audio.ts, src/adapters/ignite/game-view.ts, tests/effects/bus-feedback.test.ts
+- Decisions: Solo escucha el bus de juego, sin tocar shared/ ni el estado / Listens to the game bus only, without touching shared/ or the state. Anillo, chispas y nota al recibir ball_potted durante la reproducción; puntos reales de score_computed al terminar / Ring, sparks and note on ball_potted during playback; real points from score_computed afterwards. Puntos por bola = (base + 25 × bandas) × factorOrden; a confirmar con el grupo 3 / Points per ball = (base + 25 × cushions) × orderFactor; to confirm with group 3. Chaos Clear sustituye la celebración de mesa vacía / Chaos Clear replaces the cleared-table celebration.
+- Tests: pnpm check, pnpm format:check, python3 -B -m unittest discover -s scripts, python3 -B scripts/contributions.py origin/main, Chrome sin interfaz con SwiftShader / headless Chrome with SwiftShader
+- Results: 84 pruebas frontend superadas, 8 nuevas / 84 frontend tests passed, 8 new. En Chrome el juego llamó a la capa con una falta real y la capa dibujó el aviso y una puntuación de prueba / In Chrome the game called the layer on a real foul and the layer drew the banner and a test score
+- Limitations: Depende de PR #24 (sandbox) / Depends on PR #24 (sandbox). No se escuchó el audio / Audio not listened to. Sin captura de pantalla de un tiro real con bola embocada por la lentitud del renderizado por software / No screenshot of a real potting shot due to slow software rendering.
+- Breaking: none
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: tareas/07-arte-sonido.md, docs/motor-y-guardado.md, shared/events.ts
+- Origin: none

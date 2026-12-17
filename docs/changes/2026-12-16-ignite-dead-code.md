@@ -1,0 +1,22 @@
+- ID: 2026-12-16-ignite-dead-code
+- Date: 2026-12-16
+- Human: Héctor López García
+- GitHub: @HectorLopGar-Dev
+- Collaborators: none
+- AI: Claude Code | Anthropic | Claude Sonnet 5.5 | unknown | dead code analysis, removal and tests
+- Roles: Héctor López García definió el alcance / defined the scope
+- Type: Removed / Eliminado
+- ES: Se elimina código sin uso en IGNITE y en el motor del juego.
+- EN: Unused code is removed from IGNITE and the game engine.
+- Motivation: Reducir ruido sin tocar el trabajo de otros grupos / Reduce noise without touching other groups' work
+- Components: src/ignite/view/coverage.ts, src/ignite/ui/panels.ts, src/ignite/version.ts, src/engine/index.ts, shared/version.ts, src/ignite/README.md
+- Decisions: Solo se borra lo que no referencia ningún fichero, test ni documento. Se conservan los tipos públicos de IGNITE y los exports que usan los tests. No se toca src/physics, src/render, src/cameras ni src/input aunque tengan exports sin uso / Only code with no reference in any file, test or document is deleted. IGNITE public types and test-used exports stay. src/physics, src/render, src/cameras and src/input are untouched despite unused exports
+- Tests: pnpm check, pnpm format:check, tsc --noUnusedLocals
+- Results: 142 pruebas, lint, tipos y formato superados / 142 tests, lint, types and format passed
+- Limitations: Quedan unos 90 exports sin uso fuera de los tests, principalmente en src/render, src/physics y src/storage. La variable pointer sin uso en src/input/shot-input-controller.ts sigue ahí / About 90 exports unused outside tests remain, mostly in src/render, src/physics and src/storage. The unused pointer variable in src/input/shot-input-controller.ts remains
+- Breaking: none
+- SemVer: none
+- Commits: git
+- PR: github
+- References: docs/changes/2026-12-16-ignite-saneamiento.md
+- Origin: none

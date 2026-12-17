@@ -1,0 +1,22 @@
+- ID: 2026-12-16-dist-jokers
+- Date: 2026-12-16
+- Human: Jamc46
+- GitHub: @Jamc46
+- Collaborators: none
+- AI: Claude Code | Anthropic | Claude Opus 5.5 | unknown | build, HTTP and browser checks, documentation and PR
+- Roles: Jamc46 pidió regenerar la distribución / requested the rebuild
+- Type: Changed / Modificado
+- ES: La distribución compilada incluye los comodines, los efectos del sandbox y el motor IGNITE.
+- EN: The compiled distribution includes the jokers, the sandbox effects and the IGNITE engine.
+- Motivation: La web publicada seguía con la compilación anterior a los PR 21 a 25 / The published site still used the build from before PRs 21 to 25
+- Components: dist/
+- Decisions: Compilar main en a6cb707 con Node 20, sin PUBLIC_BASE_PATH ni VITE_API_BASE_URL. No cambia código fuente / Build main at a6cb707 with Node 20, without PUBLIC_BASE_PATH or VITE_API_BASE_URL. No source changes
+- Tests: pnpm install --frozen-lockfile, tsc --noEmit, vite build, python3 -B -m unittest discover -s scripts, Python HTTP with headless Chrome
+- Results: Compilación y 7 pruebas de scripts correctas. Por HTTP, el juego muestra su canvas con el service worker activo y el sandbox muestra 10 comodines y completa una ronda / Build and 7 script tests passed. Over HTTP the game showed its canvas with an active service worker and the sandbox showed 10 jokers and completed a round
+- Limitations: Fusionar no actualiza la web, hay que desplegar dist/. Sin Django se espera el 404 de CSRF. Hay que regenerar dist/ tras cada cambio de código / Merging does not update the site, dist/ must be deployed. Without Django the CSRF 404 is expected. Rebuild dist/ after each source change
+- Breaking: none
+- SemVer: none
+- Commits: git
+- PR: github
+- References: docs/compiled-dist.md, PR #25
+- Origin: none

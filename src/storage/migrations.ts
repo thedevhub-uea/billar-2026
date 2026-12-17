@@ -16,7 +16,19 @@
 export type Migration = (data: unknown) => unknown;
 export type MigrationTable = Readonly<Record<number, Migration>>;
 
-export const MIGRATIONS: MigrationTable = {};
+export const MIGRATIONS: MigrationTable = {
+  1: (data) => {
+    if (typeof data !== 'object' || data === null || !('game' in data)) return data;
+    const source = data as { game?: unknown } & Record<string, unknown>;
+    if (typeof source.game !== 'object' || source.game === null) return source;
+    const game = source.game as Record<string, unknown>;
+    if ('rulesState' in game) return source;
+    return {
+      ...source,
+      game: { ...game, rulesState: { groups: { player: null, cpu: null } } },
+    };
+  },
+};
 
 export class MigrationError extends Error {
   constructor(message: string, options?: { cause?: unknown }) {

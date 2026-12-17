@@ -13,7 +13,7 @@
 - Decisions: Prefijos estables, temporizadores recientes / Stable prefixes, fresh timers
 - Tests: pnpm exec vitest run tests/coverage-budget.test.ts tests/resolution-controller.test.ts
 - Results: 3 pruebas correctas / 3 tests passed
-- Limitations: Revisión visual pendiente / Visual review pending
+- Limitations: Requiere revisión visual / Needs visual review
 - Breaking: none
 - SemVer: patch
 - Commits: git

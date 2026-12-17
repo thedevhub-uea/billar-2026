@@ -1,3 +1,5 @@
+17-12-2026 · [Resistencia y familias / Endurance and effects](RTX-20261217.md#resistencia--endurance) · [Límites y criterios / Limits and gates](KNOWN-LIMITATIONS.md). Una hora, 240 ventanas y 30 niveles medidos. Los registros del día 16 se conservan como historial. / One hour, 240 windows and 30 stress points. Earlier entries remain historical.
+
 ## Estado actual / Current status
 
 17-12 · 0, 1, 2 y 5 verificados localmente dentro de [los casos RTX](RTX-20261217.md). 3–4 y 6–8 parciales por revisión óptica y calibración. 9–12 parciales por validación de dispositivos, resistencia y revisión independiente. El seguimiento mejora CPU, la cola macro varía. / Local checks for baseline, transfers, solver and view lifecycle. Optical, platform and independent gates remain open.

@@ -1,0 +1,22 @@
+- ID: 2026-12-17-pocket-endurance
+- Date: 2026-12-17
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | integration, engineering, tests, measurement and documentation
+- Roles: Responsable de revisión según CONTRIBUTING / Review owner per CONTRIBUTING. Implementation by Codex.
+- Type: Documentation / Documentación
+- ES: Se registran una hora de resistencia y los treinta niveles de efectos en RTX.
+- EN: Record one hour of endurance and thirty effect workloads on RTX.
+- Motivation: Distinguir picos y retención / Distinguish frame spikes and retention.
+- Components: Pocket Chaos, laboratorio y documentación / game lab and evidence.
+- Decisions: Intervalos por ventana y conteos finales reales / Window distributions and live instance counts.
+- Tests: node docs/optimization/implementation/verify-rtx.mjs
+- Results: 240 ventanas, 516301 imágenes y 30 cargas / 240 windows, 516301 frames and 30 workloads.
+- Limitations: Carga concurrente parcial y sin barrido físico / Partial overlap and no scanout measurement.
+- Breaking: none
+- SemVer: patch
+- Commits: git
+- PR: github
+- References: docs/optimization/implementation/KNOWN-LIMITATIONS.md
+- Origin: none

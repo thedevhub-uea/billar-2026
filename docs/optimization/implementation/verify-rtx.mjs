@@ -50,3 +50,21 @@ console.info(
 const cycles = json('remount/chrome-remount-960.json').cases[0].cycles;
 assert.equal(cycles.length, 100);
 assert.equal(new Set(cycles.map((c) => [c.geometries, c.textures, c.programs].join('/'))).size, 1);
+const soak = json('endurance/chrome-endurance-1280.json').cases[0].cycles;
+assert.equal(soak.length, 240);
+assert(soak.at(-1).elapsed >= 3600000);
+for (const [i, cycle] of soak.entries()) {
+  assert(cycle.elapsed >= (i + 1) * 15000);
+  assert(cycle.interval.at(-1) > 0);
+  assert(cycle.geometries > 0 && cycle.textures > 0 && cycle.programs > 0);
+}
+const families = json('endurance/chrome-families-1920.json').cases;
+assert.equal(families.length, 30);
+for (const family of ['coins', 'chips', 'confetti', 'sparks', 'smoke']) {
+  for (const n of [1000, 5000, 10000, 25000, 50000, 100000]) {
+    const row = families.find((sample) => sample.id === family + n);
+    assert.equal(row.effects[family], n);
+    assert.equal(row.error, 0);
+  }
+}
+console.info('One hour and all thirty analytical effect levels verified.');

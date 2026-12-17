@@ -4,6 +4,7 @@
 
 ### Added / Añadido
 
+- [2026-12-17-vista-cenital-2d](docs/changes/2026-12-17-vista-cenital-2d.md) — Se puede jugar en vista cenital 2D, la vista de inicio en móviles y tabletas (en ordenador se empieza en 3D y se cambia con 6 o V): toda la mesa desde arriba, se apunta con el ratón o tocando y se tira manteniendo y soltando. / The game can be played in a 2D top-down view, the starting view on phones and tablets (computers start in 3D and switch with 6 or V): the whole table from above, aim with the mouse or by touch and shoot by holding and releasing.
 - [2026-12-16-rules-scoring-cpu](docs/changes/2026-12-16-rules-scoring-cpu.md) — Se añaden reglas locales de bola 8, puntuación de Run y CPU basada en IGNITE con Worker; la integración de duelo espera la variante/rack de A1. / Add local 8-ball rules, Run scoring and an IGNITE-backed CPU Worker; duel integration awaits A1's table variant and rack.
 - [2026-12-16-jokers](docs/changes/2026-12-16-jokers.md) — Los diez comodines definidos se pueden probar en rondas del sandbox, con tres categorías y precios. / The ten defined jokers can be tried in sandbox rounds, with three tiers and prices.
 - [2026-12-15-reality](docs/changes/2026-12-15-reality.md) — El juego y el sandbox comparten la física y los gráficos 3D de Billiards Reality. / The game and sandbox share Billiards Reality physics and 3D graphics.

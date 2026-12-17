@@ -6,7 +6,7 @@ import { R } from '../sim/table.ts';
 import { config } from '../config.ts';
 import type { Shot } from '../sim/cue.ts';
 import { AimLine } from './guide.ts';
-import { Rig } from './camera.ts';
+import { Rig, TOP_DOWN } from './camera.ts';
 import { Post } from './post.ts';
 import { globals, sync, type Globals } from './uniforms.ts';
 import { materials, studio } from './model.ts';
@@ -22,6 +22,7 @@ type Finish = (base: Materials, globals: Globals) => Materials;
 export class View {
   scene = new T.Scene();
   rig = new Rig();
+  private fogDensity: number | undefined;
   guide = new AimLine();
   renderer = new T.WebGLRenderer({
     powerPreference: 'high-performance',
@@ -158,6 +159,11 @@ export class View {
     sync(this.g, w);
     this.rig.frame(w, shot, dt);
     this.studio.cutaway(this.rig.camera.position);
+    // The room's haze would veil the table seen from several metres up.
+    if (this.scene.fog instanceof T.FogExp2) {
+      this.fogDensity ??= this.scene.fog.density;
+      this.scene.fog.density = this.rig.mode === TOP_DOWN ? 0 : this.fogDensity;
+    }
     this.bags.forEach((b) => b.update());
     this.stick.sync(w, shot, this.g);
     for (const b of w.balls) {

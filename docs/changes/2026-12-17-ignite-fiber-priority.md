@@ -1,0 +1,22 @@
+- ID: 2026-12-17-ignite-fiber-priority
+- Date: 2026-12-17
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | integration, engineering, tests, measurement and documentation
+- Roles: Responsable de revisión según CONTRIBUTING / Review owner per CONTRIBUTING. Implementation by Codex.
+- Type: Performance / Rendimiento
+- ES: Se priorizan contactos y se estabilizan el detalle textil y la resolución adaptativa.
+- EN: Prioritize contacts and stabilize cloth detail and adaptive resolution.
+- Motivation: Reducir coste en seguimiento / Reduce tracking cost
+- Components: coverage, post, fibers, metrics, resolution-controller, tests
+- Decisions: Prefijos estables, temporizadores recientes / Stable prefixes, fresh timers
+- Tests: pnpm exec vitest run tests/coverage-budget.test.ts tests/resolution-controller.test.ts
+- Results: 3 pruebas correctas / 3 tests passed
+- Limitations: Revisión visual pendiente / Visual review pending
+- Breaking: none
+- SemVer: patch
+- Commits: git
+- PR: github
+- References: docs/optimization/implementation/STATUS.md
+- Origin: none

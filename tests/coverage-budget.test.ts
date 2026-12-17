@@ -34,11 +34,36 @@ it('bounds complete frames, invalidates on contact and retains full experiments'
   focus.x = 0.001;
   update();
   expect(plan.reused).toBe(false);
+  const ball = world.balls[0]!;
+  ball.reset(0, 0);
+  ball.onCloth = true;
+  update();
+  const center = 50 * 200 + 100;
+  const protectedCount = plan.counts[center]!;
+  expect(protectedCount).toBeGreaterThan(0);
+  ball.active = false;
+  update();
+  expect(plan.counts[center]!).toBeLessThan(protectedCount);
+  expect(plan.stats.submitted).toBe(1000);
   camera.position.y = 8;
   camera.lookAt(focus);
   camera.updateMatrixWorld();
   update();
   expect(plan.stats.submitted).toBe(0);
+  // The dead band filters projection jitter and the scale converges over time.
+  camera.position.set(0, 0.6, 0);
+  camera.lookAt(focus);
+  camera.updateMatrixWorld();
+  const level = () => (g.rootScale as { value: number }).value;
+  update();
+  expect(level()).toBeGreaterThan(0);
+  expect(level()).toBeLessThan(1);
+  for (let n = 0; n < 20; n++) update();
+  const steady = level();
+  camera.position.y += 0.0005;
+  camera.updateMatrixWorld();
+  update();
+  expect(level()).toBe(steady);
   const old = s.mode;
   try {
     s.mode = 'Full Table Geometry';

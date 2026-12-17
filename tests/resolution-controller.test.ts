@@ -16,3 +16,10 @@ it('ignores vsync, CPU pressure and absent queries, lowers gradually and recover
   expect(run(1800, 26, 4, 21)).toBe(0.75);
   expect(controller.reset()).toBe(1);
 });
+
+it('discards fragmented and invalid timer windows without scaling on cadence alone', () => {
+  const controller = new ResolutionController();
+  for (let i = 0; i < 89; i++) controller.sample(25, 2, 21);
+  for (let i = 0; i < 30; i++) expect(controller.sample(33, 2, NaN)).toBe(1);
+  expect(controller.sample(25, 2, 21)).toBe(1);
+});

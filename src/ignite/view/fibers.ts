@@ -78,9 +78,9 @@ export class Fibers extends T.Group {
     }
     this.segments = s.segments;
   }
-  update(w: World, camera: T.PerspectiveCamera, target: T.Vector3, height: number) {
+  update(w: World, camera: T.PerspectiveCamera, target: T.Vector3, height: number, follow = -1) {
     this.budget = Math.floor((7000000 / (s.segments + 1)) * (s.optimize ? this.tuning : 1));
-    this.plan.update(w, camera, target, height, this.budget);
+    this.plan.update(w, camera, target, height, this.budget, follow);
     const start = performance.now();
     const { stats, plan, material } = this;
     this.geometry.instanceCount = stats.submitted;

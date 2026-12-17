@@ -306,7 +306,7 @@ export class Post {
         }
       } else {
         cam.updateMatrixWorld();
-        fibers.update(this.world, cam, this.rig.target, t.height);
+        fibers.update(this.world, cam, this.rig.target, t.height, this.rig.follow);
         r.render(scene, cam);
       }
       if (!fibers.pending) {

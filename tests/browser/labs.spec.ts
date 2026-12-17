@@ -1,10 +1,12 @@
 import { test, expect } from '@playwright/test';
+import type { App } from '../../src/ignite/app';
 import type { Lab } from '../../src/labs/lab';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 declare global {
   interface Window {
     lab: Lab;
+    app: App;
   }
 }
 const demos = ['city', 'obby', 'drive', 'physics', 'water', 'materials', 'adventure', 'vfx'];
@@ -131,6 +133,8 @@ for (const demo of demos)
     await page.evaluate(() => window.lab.stage.dispose());
   });
 test('Pocket Chaos sandbox', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto('/game/index.html?test=1');
   test.skip(
     !(await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'))),
@@ -140,6 +144,31 @@ test('Pocket Chaos sandbox', async ({ page }) => {
   await expect(page.locator('#problem')).toHaveCount(0);
   await expect(page.locator('canvas').first()).toBeVisible();
   await page.screenshot({ path: 'output/playwright/pocket.png' });
+  await page.keyboard.press('6');
+  await page.waitForFunction(() => {
+    const {
+      view: { rig },
+      w,
+    } = window.app;
+    return rig.mode === 5 && rig.listener !== rig.camera && w.canShoot();
+  });
+  const start = await page.evaluate(() => window.app.w.balls[0]!.p.x);
+  const viewport = page.viewportSize()!;
+  await page.mouse.click(viewport.width * 0.62, viewport.height / 2, { delay: 850 });
+  await page.waitForFunction(
+    (x) => {
+      const { replay, w } = window.app;
+      return !!replay && Math.abs(w.balls[0]!.p.x - x) > 0.03;
+    },
+    start,
+    { timeout: 15000 },
+  );
+  await page.keyboard.press('v');
+  await page.waitForFunction(() => {
+    const { rig } = window.app.view;
+    return rig.mode === 0 && rig.listener === rig.camera;
+  });
+  expect(errors).toEqual([]);
 });
 
 test('restore WebGL context and resume simulation', async ({ page }) => {

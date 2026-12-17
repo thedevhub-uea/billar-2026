@@ -62,7 +62,7 @@ const built = await build({
               if (
                 ref &&
                 path === 'src/ignite/view/celebrations.ts' &&
-                !['gallery', 'celebration'].includes(suite)
+                !['gallery', 'celebration', 'families'].includes(suite)
               )
                 return;
               if (
@@ -181,6 +181,11 @@ try {
     for (const [key, value] of Object.entries(row.images ?? {}))
       writeFileSync(join(dir, key + '.webp'), Buffer.from(value.split(',')[1], 'base64'));
     delete row.images;
+    if (suite === 'families') {
+      const [, family, n] = name.match(/^([a-z]+)([0-9]+)$/) ?? [];
+      if (!family || row.effects?.[family] !== Number(n) || row.error || row.frame[2] > 250)
+        throw Error('Effect expired, GL error or unsafe frame time: ' + name);
+    }
     data.cases.push(row);
     save();
     console.info(name, row.gpu?.[0], row.cpu?.[0], row.frame?.[0], row.stats?.drawn);

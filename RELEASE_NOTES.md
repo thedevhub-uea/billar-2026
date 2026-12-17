@@ -50,9 +50,13 @@
 
 ### Performance / Rendimiento
 
+- [2026-12-17-pocket-families](docs/changes/2026-12-17-pocket-families.md) — Se amplía el ensayo de saturación de cinco familias visuales. / Extend the saturation experiment to five effect families.
+
 - [2026-12-17-ignite-fiber-priority](docs/changes/2026-12-17-ignite-fiber-priority.md) — Se priorizan contactos y se estabilizan el detalle textil y la resolución adaptativa. / Prioritize contacts and stabilize cloth detail and adaptive resolution.
 
 ### Documentation / Documentación
+
+- [2026-12-17-pocket-endurance](docs/changes/2026-12-17-pocket-endurance.md) — Se registran una hora de resistencia y los treinta niveles de efectos en RTX. / Record one hour of endurance and thirty effect workloads on RTX.
 
 - [2026-12-17-ignite-integration](docs/changes/2026-12-17-ignite-integration.md) — Se verifica el tiro cenital al integrar el SDK y se corrigen los metadatos de autoría y categoría del PR 30. / Verify top-down shots with the SDK and correct the authorship and category metadata of PR 30.
 - [2026-12-16-ignite-audit](docs/changes/2026-12-16-ignite-audit.md) — Se documentan la arquitectura de IGNITE, los resultados reproducibles y los requisitos de validación que siguen abiertos. / Document IGNITE architecture, reproducible measurements and remaining validation requirements.

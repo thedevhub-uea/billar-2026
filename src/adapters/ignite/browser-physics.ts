@@ -6,7 +6,9 @@ class Cancelled extends Error {}
 
 // One worker for the document. Restoration cancels obsolete computation without
 // retrying it on the main thread. Only transport failures trigger a fallback.
-export function browserPhysics(): PhysicsPort {
+export function browserPhysics(
+  timing?: (start: number, end: number, received: number) => void,
+): PhysicsPort {
   if (typeof Worker === 'undefined') return gamePhysics;
   let worker: Worker | undefined;
   let serial = 0;
@@ -37,11 +39,23 @@ export function browserPhysics(): PhysicsPort {
         type: 'module',
       });
       worker = current;
-      current.onmessage = ({ data }: MessageEvent<{ id: number; result: ShotResult }>) => {
-        if (!pending || data.id !== pending.id || current !== worker) return;
+      current.onmessage = ({
+        data,
+      }: MessageEvent<{ id: number; result: ShotResult; start: number; end: number }>) => {
+        if (!pending || current !== worker || data?.id !== pending.id) return;
+        if (!data.result?.finalState || !Array.isArray(data.result.events)) {
+          failed = true;
+          stop(new Error('Invalid solver response'));
+          return;
+        }
         clearTimeout(pending.timer);
         pending.resolve(data.result);
         pending = undefined;
+        timing?.(
+          data.start - performance.timeOrigin,
+          data.end - performance.timeOrigin,
+          performance.now(),
+        );
       };
       current.onerror = current.onmessageerror = () => {
         if (current !== worker) return;

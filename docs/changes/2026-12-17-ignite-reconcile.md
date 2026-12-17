@@ -13,7 +13,7 @@
 - Decisions: Conservar #30 y cancelación, instrumentar revisiones Git / Keep #30 and cancellation, instrument Git trees
 - Tests: pnpm check, node docs/optimization/lab/verify.mjs, node docs/optimization/implementation/verify-results.mjs
 - Results: 158 pruebas y referencias históricas correctas / 158 tests and historical checks passed
-- Limitations: Comparativas pendientes / Paired runs pending
+- Limitations: Solo RTX local / Local RTX only
 - Breaking: none
 - SemVer: patch
 - Commits: git

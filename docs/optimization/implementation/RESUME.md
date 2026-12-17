@@ -1,3 +1,5 @@
+> **17-12-2026** · [Campaña RTX, límites y comandos / RTX results, limits and commands](RTX-20261217.md). Código medido / Measured code 855eebe. Revisión humana requerida / Human review required.
+
 > 17-12-2026 · Integración de main e20f455 con #19 7c7b821. Ver [plan](../../ignite/integration/INTEGRATION_PLAN.md). Las referencias del 16 son históricas. / See integration plan. Earlier results are historical.
 
 # Continuación de la PR #19

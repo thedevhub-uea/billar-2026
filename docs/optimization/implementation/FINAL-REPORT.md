@@ -1,3 +1,5 @@
+> **17-12-2026** · [Campaña RTX, límites y comandos / RTX results, limits and commands](RTX-20261217.md). Código medido / Measured code 855eebe. Revisión humana requerida / Human review required.
+
 # Pocket Chaos · Informe de implementación
 
 16 de diciembre de 2026 · [rama](https://github.com/thedevhub-uea/billar-2026/tree/codex/full-optimization) · [PR #19 en borrador](https://github.com/thedevhub-uea/billar-2026/pull/19) · [archivos](https://github.com/thedevhub-uea/billar-2026/pull/19/files) · [CI](https://github.com/thedevhub-uea/billar-2026/pull/19/checks)

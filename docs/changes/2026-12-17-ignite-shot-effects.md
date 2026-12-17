@@ -11,12 +11,12 @@
 - Motivation: Verificar latencia sin predicción / Check latency without prediction
 - Components: adapter, solver.worker, view, app, lab, coverage
 - Decisions: Reloj visual y semillas independientes, aislar rejilla / Independent visual clock and seeds, isolate grid work
-- Tests: pnpm typecheck, pnpm exec vitest run tests/ignite/worker.test.ts tests/coverage-budget.test.ts tests/celebrations.test.ts
-- Results: 7 pruebas correctas / 7 tests passed
+- Tests: pnpm check, pnpm format:check, pnpm coverage, pnpm build --outDir coverage/pwa, pnpm test:browser, pnpm test:browser:production, python manage.py test, node docs/optimization/implementation/verify-rtx.mjs, pnpm typecheck, pnpm exec vitest run tests/ignite/worker.test.ts tests/coverage-budget.test.ts tests/celebrations.test.ts
+- Results: 163 pruebas, 3+3 Worker, 16 Django y 100 ciclos de vista / 163 tests, 3+3 Worker, 16 Django and 100 view cycles
 - Limitations: Sin medición física de pantalla / Display scanout unknown
 - Breaking: none
 - SemVer: patch
 - Commits: git
 - PR: github
-- References: docs/optimization/implementation/STATUS.md
+- References: docs/optimization/implementation/RTX-20261217.md
 - Origin: none

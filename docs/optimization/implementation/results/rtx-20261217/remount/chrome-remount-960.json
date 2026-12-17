@@ -1,0 +1,722 @@
+{
+  "channel": "chrome",
+  "suite": "remount",
+  "width": 960,
+  "height": 540,
+  "reps": 100,
+  "frames": 1,
+  "warm": 1,
+  "raw": true,
+  "schema": 2,
+  "arch": "x64",
+  "harness": "855eebe5d627b2fc8f0cd5b6d083d412a16f3ecc",
+  "driver": "610.88",
+  "commit": "855eebe5d627b2fc8f0cd5b6d083d412a16f3ecc",
+  "node": "v24.14.0",
+  "os": "win32 10.0.26340",
+  "cpu": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+  "ramBytes": 34222280704,
+  "headless": true,
+  "version": "159.0.8154.58",
+  "capabilities": {
+    "rafMedianMs": 7,
+    "webgpu": {
+      "features": [
+        "depth32float-stencil8",
+        "rg11b10ufloat-renderable",
+        "texture-formats-tier1",
+        "bgra8unorm-storage",
+        "texture-compression-bc",
+        "dual-source-blending",
+        "core-features-and-limits",
+        "float32-filterable",
+        "indirect-first-instance",
+        "float32-blendable",
+        "atomic-vec2u-min-max",
+        "subgroup-size-control",
+        "texture-compression-unaligned",
+        "depth-clip-control",
+        "texture-compression-bc-sliced-3d",
+        "texture-formats-tier2",
+        "timestamp-query",
+        "shader-f16",
+        "clip-distances",
+        "primitive-index",
+        "texture-component-swizzle",
+        "subgroups"
+      ],
+      "maxTextureDimension2D": 16384
+    }
+  },
+  "list": [
+    "remount"
+  ],
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Ti (0x00002489) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "versionGL": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "dpr": 1,
+  "three": "187",
+  "extensions": [
+    "EXT_clip_control",
+    "EXT_color_buffer_float",
+    "EXT_color_buffer_half_float",
+    "EXT_conservative_depth",
+    "EXT_depth_clamp",
+    "EXT_disjoint_timer_query_webgl2",
+    "EXT_float_blend",
+    "EXT_polygon_offset_clamp",
+    "EXT_render_snorm",
+    "EXT_texture_compression_bptc",
+    "EXT_texture_compression_rgtc",
+    "EXT_texture_filter_anisotropic",
+    "EXT_texture_mirror_clamp_to_edge",
+    "EXT_texture_norm16",
+    "KHR_parallel_shader_compile",
+    "NV_shader_noperspective_interpolation",
+    "OES_draw_buffers_indexed",
+    "OES_sample_variables",
+    "OES_shader_multisample_interpolation",
+    "OES_texture_float_linear",
+    "OVR_multiview2",
+    "WEBGL_blend_func_extended",
+    "WEBGL_clip_cull_distance",
+    "WEBGL_compressed_texture_s3tc",
+    "WEBGL_compressed_texture_s3tc_srgb",
+    "WEBGL_debug_renderer_info",
+    "WEBGL_debug_shaders",
+    "WEBGL_lose_context",
+    "WEBGL_multi_draw",
+    "WEBGL_polygon_mode",
+    "WEBGL_provoking_vertex",
+    "WEBGL_shader_pixel_local_storage",
+    "WEBGL_stencil_texturing"
+  ],
+  "timer": true,
+  "limits": {
+    "texture": 16384,
+    "vertexTextures": 16,
+    "samples": [
+      8,
+      4,
+      2,
+      1
+    ],
+    "points": [
+      1,
+      1024
+    ]
+  },
+  "playingArea": 3.2184932401044786,
+  "clothTiles": 19980,
+  "css": [
+    960,
+    540
+  ],
+  "cases": [
+    {
+      "id": "remount",
+      "cycles": [
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 157335074
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 213671072
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 166452770
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 234444416
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 196482718
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 256276684
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 165953494
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 232461528
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 196623722
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 287557432
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 201655210
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 242458756
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 185331206
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 276615464
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 181254150
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 244054880
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 175953218
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 270118788
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 196687866
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 287724956
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 327314096
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 203732134
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 270488832
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 203921566
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 237399332
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 215025966
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 227523964
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 203973086
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 270788508
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 204637716
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 181547114
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 282013436
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 113333627
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 177564516
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 197032898
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 255942924
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 317999616
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 204475978
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 271045736
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 203171114
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 270100452
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 161146020
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 163828042
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 255599696
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 176292970
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 267804984
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 176444210
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 274208516
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 181478946
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 273529508
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 163397970
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 227024320
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 288071920
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 173074953
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 186123382
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 277861872
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 170355734
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 264859408
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 163217074
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 227794292
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 289236476
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 205507506
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 197751606
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 288883220
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 182079618
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 241775540
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 303601052
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 172574930
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 197257658
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 259395376
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 176518014
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 235687824
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 170837834
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 233083420
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 113495154
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 215823556
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 197209254
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 256267616
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 318673048
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 204342806
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 271156044
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 203207410
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 270481116
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 215425054
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 277276920
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 167050894
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 229323532
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 204903720
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 176514202
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 272720768
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 163844382
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 264296444
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 176324298
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 277353464
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 176663158
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 273199132
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 170747866
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 272081628
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 170667014
+        },
+        {
+          "geometries": 52,
+          "textures": 15,
+          "programs": 11,
+          "heap": 271411256
+        }
+      ]
+    }
+  ],
+  "rendering": "hardware"
+}

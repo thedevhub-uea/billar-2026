@@ -1,3 +1,5 @@
+> **17-12-2026** · [Campaña RTX, límites y comandos / RTX results, limits and commands](RTX-20261217.md). Código medido / Measured code 855eebe. Revisión humana requerida / Human review required.
+
 # Evidencia visual
 
 Cada lámina textil compara la ruta activa con Texture Only y el mapa de diferencias dentro de esa revisión. El antes/después se comprueba entre archivos B y C. No interpretar la tercera columna como diferencias entre commits.

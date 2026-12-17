@@ -1,3 +1,5 @@
+> **17-12-2026** · [Campaña RTX, límites y comandos / RTX results, limits and commands](RTX-20261217.md). Código medido / Measured code 855eebe. Revisión humana requerida / Human review required.
+
 # Segunda iteración
 
 Los P95 macro de B/C y de la pareja IGNITE empeoraron pese al ahorro CPU. Se invirtió el orden y se amplió la prueba de 90 a 270 imágenes por versión con 25 de calentamiento por repetición. Ver results/extended. El P95 de GPU pasó de 43,44 a 42,04 ms, con P50 de 16,62 a 16,01. Hay colas grandes en ambas versiones. No se puede atribuir a temperatura sin telemetría ni declarar resuelta la regresión de las series cortas. El control de hashes conserva el resultado macro.

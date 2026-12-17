@@ -119,6 +119,23 @@ export function preset(name: Preset): FiberSettings {
       return { ...base };
   }
 }
+// Preset recipes retain their historical simulation values for explicit experiments.
+export function visualPreset(name: Preset, current: Simulation): FiberSettings {
+  const { enabled, stiffness, damping, recovery, radius, precision, resolution, hz, persistent } =
+    current;
+  return {
+    ...preset(name),
+    enabled,
+    stiffness,
+    damping,
+    recovery,
+    radius,
+    precision,
+    resolution,
+    hz,
+    persistent,
+  };
+}
 export const textileConfig = { ...preset('Realistic'), preset: 'Realistic' as Preset, view: 0 };
 // WebGL integer indexing and Float32 exact-integer representation in per-tile descriptors.
 export const NX = 200,

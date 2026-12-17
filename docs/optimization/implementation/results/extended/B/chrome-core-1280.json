@@ -1,0 +1,298 @@
+{
+  "channel": "chrome",
+  "suite": "core",
+  "width": 1280,
+  "height": 720,
+  "reps": 3,
+  "frames": 90,
+  "warm": 25,
+  "raw": false,
+  "commit": "29b535cb8225a98cb2c6a08eee8049c49bf6b4d8",
+  "node": "v24.21.0",
+  "os": "win32 10.0.26300",
+  "cpu": "AMD Ryzen 7 7730U with Radeon Graphics         ",
+  "ramBytes": 16539414528,
+  "headless": true,
+  "version": "158.0.8127.108",
+  "list": [
+    "macro"
+  ],
+  "renderer": "ANGLE (AMD, AMD Radeon (TM) Graphics (0x000015E7) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "versionGL": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "dpr": 1,
+  "three": "187",
+  "extensions": [
+    "EXT_clip_control",
+    "EXT_color_buffer_float",
+    "EXT_color_buffer_half_float",
+    "EXT_conservative_depth",
+    "EXT_depth_clamp",
+    "EXT_disjoint_timer_query_webgl2",
+    "EXT_float_blend",
+    "EXT_polygon_offset_clamp",
+    "EXT_render_snorm",
+    "EXT_texture_compression_bptc",
+    "EXT_texture_compression_rgtc",
+    "EXT_texture_filter_anisotropic",
+    "EXT_texture_mirror_clamp_to_edge",
+    "EXT_texture_norm16",
+    "KHR_parallel_shader_compile",
+    "NV_shader_noperspective_interpolation",
+    "OES_draw_buffers_indexed",
+    "OES_sample_variables",
+    "OES_shader_multisample_interpolation",
+    "OES_texture_float_linear",
+    "OVR_multiview2",
+    "WEBGL_blend_func_extended",
+    "WEBGL_clip_cull_distance",
+    "WEBGL_compressed_texture_s3tc",
+    "WEBGL_compressed_texture_s3tc_srgb",
+    "WEBGL_debug_renderer_info",
+    "WEBGL_debug_shaders",
+    "WEBGL_lose_context",
+    "WEBGL_multi_draw",
+    "WEBGL_polygon_mode",
+    "WEBGL_provoking_vertex",
+    "WEBGL_shader_pixel_local_storage",
+    "WEBGL_stencil_texturing"
+  ],
+  "timer": true,
+  "limits": {
+    "texture": 16384,
+    "vertexTextures": 16,
+    "samples": [
+      8,
+      4,
+      2,
+      1
+    ],
+    "points": [
+      1,
+      1024
+    ]
+  },
+  "playingArea": 3.2184932401044786,
+  "clothTiles": 19980,
+  "boundaryTiles": 52,
+  "cases": [
+    {
+      "id": "macro",
+      "profile": "Medium",
+      "mode": "Adaptive LOD",
+      "density": 210,
+      "segments": 3,
+      "camera": [
+        3,
+        0.016,
+        24.301822081828412
+      ],
+      "target": [
+        1280,
+        720,
+        0,
+        1016
+      ],
+      "shadow": 1024,
+      "hz": 600,
+      "frame": [
+        17.5,
+        44.5,
+        45.6,
+        50.2,
+        270
+      ],
+      "cpu": [
+        6.7,
+        7.9,
+        8.5,
+        11.2,
+        270
+      ],
+      "sim": [
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        270
+      ],
+      "plan": [
+        4.1,
+        5.1,
+        5.7,
+        6.9,
+        270
+      ],
+      "pack": [
+        0,
+        0.1,
+        0.1,
+        0.2,
+        270
+      ],
+      "gpu": [
+        16.6218,
+        42.9154,
+        43.4414,
+        46.1972,
+        270
+      ],
+      "drawn": [
+        466996,
+        466996,
+        466996,
+        466996,
+        270
+      ],
+      "chunks": [
+        1,
+        1,
+        1,
+        1,
+        270
+      ],
+      "active": [
+        0,
+        0,
+        0,
+        0,
+        270
+      ],
+      "steps": [
+        10,
+        10,
+        10,
+        10,
+        270
+      ],
+      "passGPU": {},
+      "invalidQueries": 0,
+      "fps": 41.3768,
+      "runs": [
+        {
+          "warmSpan": 954.4,
+          "duration": 3463.3,
+          "start": 0,
+          "medians": [
+            43.7,
+            6.7,
+            4,
+            42.5275
+          ]
+        },
+        {
+          "warmSpan": 388.7,
+          "duration": 1503.5,
+          "start": 90,
+          "medians": [
+            16.7,
+            6.2,
+            3.8,
+            16.0091
+          ]
+        },
+        {
+          "warmSpan": 383.1,
+          "duration": 1558.6,
+          "start": 180,
+          "medians": [
+            17.4,
+            7.2,
+            4.6,
+            16.592
+          ]
+        }
+      ],
+      "stats": {
+        "represented": 1329872,
+        "expected": 939859.9473762512,
+        "submitted": 466996,
+        "drawn": 466996,
+        "tiles": 19980,
+        "visibleTiles": 19,
+        "area": 3.2184932401044786,
+        "coverage": 100,
+        "density": 0.2920186178007139,
+        "hot": 140,
+        "contact": 10,
+        "high": 12,
+        "relativeSpeed": 0,
+        "planMs": 5.899999976158142,
+        "uploadMs": 0,
+        "draws": 15
+      },
+      "passes": {
+        "shadow": {
+          "calls": 45,
+          "triangles": 441472,
+          "points": 0
+        },
+        "other": {
+          "calls": 26,
+          "triangles": 408756,
+          "points": 0
+        },
+        "bed": {
+          "calls": 1,
+          "triangles": 1166,
+          "points": 0
+        },
+        "fibers": {
+          "calls": 15,
+          "triangles": 2801976,
+          "points": 0
+        },
+        "dust": {
+          "calls": 1,
+          "triangles": 0,
+          "points": 0
+        },
+        "post": {
+          "calls": 1,
+          "triangles": 2,
+          "points": 0
+        }
+      },
+      "totals": {
+        "nodes": 140,
+        "meshes": 110,
+        "worldUpdates": 146,
+        "localUpdates": 148,
+        "uniforms": 244,
+        "programBinds": 13,
+        "materialRuns": 20,
+        "bufferCalls": 2,
+        "bufferBytes": 32000,
+        "tex": [
+          [
+            "512/1/6408/5126",
+            1
+          ]
+        ],
+        "texCallMs": 0.10000002384185791,
+        "materials": 49,
+        "geometries": 99
+      },
+      "info": {
+        "frame": 746,
+        "calls": 89,
+        "triangles": 3653372,
+        "points": 0,
+        "lines": 0,
+        "geometries": 64,
+        "textures": 14,
+        "programs": 11
+      },
+      "descriptors": [
+        2048,
+        8192
+      ],
+      "cloth": [
+        33554432,
+        136,
+        10
+      ],
+      "particles": 0,
+      "error": 0
+    }
+  ]
+}

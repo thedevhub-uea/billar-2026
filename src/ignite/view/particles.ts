@@ -67,10 +67,14 @@ export class Dust extends T.Points<T.BufferGeometry, T.ShaderMaterial> {
       });
     }
   }
-  update() {
+  update(height = innerHeight * config.scale) {
     if (this.last > this.w.time) this.reset();
+    if (!this.drops.length) {
+      this.geometry.setDrawRange(0, 0);
+      return;
+    }
     this.last = this.w.time;
-    this.material.uniforms.height!.value = innerHeight * config.scale * 0.5;
+    this.material.uniforms.height!.value = height * 0.5;
     let i = 0;
     for (const d of this.drops) {
       if (!d.landed) {
@@ -92,7 +96,11 @@ export class Dust extends T.Points<T.BufferGeometry, T.ShaderMaterial> {
       this.geometry.attributes.size!.setX(i++, d.diameter);
     }
     this.geometry.setDrawRange(0, i);
-    this.geometry.attributes.position!.needsUpdate =
-      this.geometry.attributes.size!.needsUpdate = true;
+    for (const name of ['position', 'size']) {
+      const attr = this.geometry.getAttribute(name) as T.BufferAttribute;
+      attr.clearUpdateRanges();
+      attr.addUpdateRange(0, i * attr.itemSize);
+      attr.needsUpdate = true;
+    }
   }
 }

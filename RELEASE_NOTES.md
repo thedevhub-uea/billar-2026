@@ -15,6 +15,11 @@
 
 ### Changed / Modificado
 
+- [2026-12-17-ignite-shot-effects](docs/changes/2026-12-17-ignite-shot-effects.md) — Se miden tiros hasta el primer fotograma y se conectan ráfagas visuales a la reproducción. / Measure shots through the first frame and connect visual bursts to playback.
+
+- [2026-12-17-ignite-reconcile](docs/changes/2026-12-17-ignite-reconcile.md) — Se reconcilia el Worker de tiros con las reglas, la CPU y la cámara cenital. / Reconcile the shot Worker with rules, CPU and the overhead camera.
+
+- [2026-12-16-engine](docs/changes/2026-12-16-engine.md) — Optimización del motor 3D y mediciones reproducibles en GPU integrada. / 3D engine optimization and reproducible integrated GPU measurements.
 - [2026-12-16-dist-sandbox-oficial](docs/changes/2026-12-16-dist-sandbox-oficial.md) — La distribución compilada abre directamente la mesa de Pocket Chaos con los comodines y los efectos, y el panel de desarrollo queda en debug.html. / The compiled distribution opens the Pocket Chaos table directly with the jokers and effects, and the development panel stays in debug.html.
 - [2026-12-16-sandbox-oficial](docs/changes/2026-12-16-sandbox-oficial.md) — Al abrir la URL se entra directamente en la mesa de IGNITE, que ahora se llama Pocket Chaos, y el panel de desarrollo pasa a debug.html. / Opening the URL goes straight into the IGNITE table, now named Pocket Chaos, and the development panel moves to debug.html.
 - [2026-12-16-ignite-saneamiento](docs/changes/2026-12-16-ignite-saneamiento.md) — El motor de Billiards Reality pasa a llamarse IGNITE, queda autocontenido en src/ignite y se conecta al juego solo desde src/adapters/ignite. / The Billiards Reality engine is renamed IGNITE, kept self-contained in src/ignite and connected to the game only from src/adapters/ignite.
@@ -31,7 +36,11 @@
 - [2026-12-16-ignite-dead-code](docs/changes/2026-12-16-ignite-dead-code.md) — Se elimina código sin uso en IGNITE y en el motor del juego. / Unused code is removed from IGNITE and the game engine.
 ### Security / Seguridad
 
+- [2026-12-17-ignite-build-glob](docs/changes/2026-12-17-ignite-build-glob.md) — Se actualiza glob en la compilación PWA. / Update glob in the PWA build.
+
 ### Performance / Rendimiento
+
+- [2026-12-17-ignite-fiber-priority](docs/changes/2026-12-17-ignite-fiber-priority.md) — Se priorizan contactos y se estabilizan el detalle textil y la resolución adaptativa. / Prioritize contacts and stabilize cloth detail and adaptive resolution.
 
 ### Documentation / Documentación
 

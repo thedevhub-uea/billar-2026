@@ -2,6 +2,7 @@
 import { startSandbox } from '../../ignite/main';
 import { JokerTable } from './jokers';
 
+import { Vector3 } from 'three';
 import { config } from '../../ignite/config';
 import { ShotTracker, type Feedback } from '../../effects/shot-tracker';
 import { FeedbackOverlay } from '../../effects/feedback-overlay';
@@ -20,6 +21,8 @@ const app = startSandbox((table) => {
     for (const event of events) {
       audio.play(event);
       overlay.show(event);
+      if (event.type === 'combo') table.view.bursts.burst('combo', table.w.balls[0]!.p, event.n);
+      if (event.type === 'cleared') table.view.bursts.burst('clear', new Vector3(0, 0.06, 0), 1);
     }
   }
   return {

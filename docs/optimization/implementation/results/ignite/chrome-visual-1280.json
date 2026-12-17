@@ -1,0 +1,233 @@
+{
+  "channel": "chrome",
+  "suite": "visual",
+  "width": 1280,
+  "height": 720,
+  "reps": 3,
+  "frames": 60,
+  "warm": 16,
+  "commit": "0e4553f60e823550302509642c4c385a9b04b59f",
+  "node": "v24.21.0",
+  "os": "win32 10.0.26300",
+  "cpu": "AMD Ryzen 7 7730U with Radeon Graphics         ",
+  "ramBytes": 16539414528,
+  "headless": true,
+  "version": "158.0.8127.108",
+  "list": [
+    "visual"
+  ],
+  "renderer": "ANGLE (AMD, AMD Radeon (TM) Graphics (0x000015E7) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "versionGL": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "dpr": 1,
+  "three": "187",
+  "extensions": [
+    "EXT_clip_control",
+    "EXT_color_buffer_float",
+    "EXT_color_buffer_half_float",
+    "EXT_conservative_depth",
+    "EXT_depth_clamp",
+    "EXT_disjoint_timer_query_webgl2",
+    "EXT_float_blend",
+    "EXT_polygon_offset_clamp",
+    "EXT_render_snorm",
+    "EXT_texture_compression_bptc",
+    "EXT_texture_compression_rgtc",
+    "EXT_texture_filter_anisotropic",
+    "EXT_texture_mirror_clamp_to_edge",
+    "EXT_texture_norm16",
+    "KHR_parallel_shader_compile",
+    "NV_shader_noperspective_interpolation",
+    "OES_draw_buffers_indexed",
+    "OES_sample_variables",
+    "OES_shader_multisample_interpolation",
+    "OES_texture_float_linear",
+    "OVR_multiview2",
+    "WEBGL_blend_func_extended",
+    "WEBGL_clip_cull_distance",
+    "WEBGL_compressed_texture_s3tc",
+    "WEBGL_compressed_texture_s3tc_srgb",
+    "WEBGL_debug_renderer_info",
+    "WEBGL_debug_shaders",
+    "WEBGL_lose_context",
+    "WEBGL_multi_draw",
+    "WEBGL_polygon_mode",
+    "WEBGL_provoking_vertex",
+    "WEBGL_shader_pixel_local_storage",
+    "WEBGL_stencil_texturing"
+  ],
+  "timer": true,
+  "limits": {
+    "texture": 16384,
+    "vertexTextures": 16,
+    "samples": [
+      8,
+      4,
+      2,
+      1
+    ],
+    "points": [
+      1,
+      1024
+    ]
+  },
+  "playingArea": 3.2184932401044786,
+  "clothTiles": 19980,
+  "boundaryTiles": 52,
+  "cases": [
+    {
+      "id": "visual",
+      "rows": {
+        "orbitalRepeat": {
+          "ssim": 1,
+          "worst": 0.9999999999999901,
+          "mae": 0,
+          "signed": 0,
+          "above2": 0
+        },
+        "orbital": {
+          "ssim": 1,
+          "worst": 0.9999999999999901,
+          "mae": 0,
+          "signed": 0,
+          "above2": 0
+        },
+        "macroRepeat": {
+          "ssim": 1,
+          "worst": 0.9999999999999959,
+          "mae": 0,
+          "signed": 0,
+          "above2": 0
+        },
+        "macro": {
+          "ssim": 0.28260306218586495,
+          "worst": -0.33154292188618567,
+          "mae": 14.933895268653476,
+          "signed": 10.872135074211155,
+          "above2": 841694
+        },
+        "contactRepeat": {
+          "ssim": 1,
+          "worst": 0.9999999999999847,
+          "mae": 0,
+          "signed": 0,
+          "above2": 0
+        },
+        "contact": {
+          "ssim": 0.6348307404413178,
+          "worst": -0.44520518213255056,
+          "mae": 6.688120391925508,
+          "signed": 2.7854938302951178,
+          "above2": 447572
+        },
+        "vintageRepeat": {
+          "ssim": 1,
+          "worst": 0.9999999999999926,
+          "mae": 0,
+          "signed": 0,
+          "above2": 0
+        },
+        "vintage": {
+          "ssim": 1,
+          "worst": 0.9999999999999926,
+          "mae": 0,
+          "signed": 0,
+          "above2": 0
+        },
+        "game-zonesRepeat": {
+          "ssim": 1,
+          "worst": 0.9999999999999857,
+          "mae": 0,
+          "signed": 0,
+          "above2": 0
+        },
+        "game-zones": {
+          "ssim": 1,
+          "worst": 0.9999999999999857,
+          "mae": 0,
+          "signed": 0,
+          "above2": 0
+        },
+        "two": {
+          "ssim": 0.654716424149382,
+          "worst": -0.1861211893160674,
+          "mae": 7.52818406118806,
+          "signed": 0.17028989713549114,
+          "above2": 629005
+        },
+        "one": {
+          "ssim": 0.2326173057263842,
+          "worst": -0.4305894400101747,
+          "mae": 13.863825884100434,
+          "signed": 2.680723541666615,
+          "above2": 816733
+        },
+        "memory": {
+          "ssim": 0.9860502480335456,
+          "worst": -0.18231791401778924,
+          "mae": 0.43492040538189564,
+          "signed": 0.049746141927082016,
+          "above2": 20351
+        }
+      },
+      "counts": {
+        "orbital": null,
+        "macro": {
+          "n": 466996,
+          "survived": 389104,
+          "inside": 155655,
+          "rejected": 77892
+        },
+        "contact": {
+          "n": 550448,
+          "survived": 448420,
+          "inside": 236076,
+          "rejected": 102028
+        },
+        "vintage": null,
+        "game-zones": {
+          "n": 2318,
+          "survived": 1878,
+          "inside": 1878,
+          "rejected": 440
+        }
+      },
+      "temporal": [
+        {
+          "time": 0.09999999999999988,
+          "x": 0,
+          "z": 0,
+          "pressure": 0.4194622781227389,
+          "age": 0.03166666477918613
+        },
+        {
+          "time": 0.3799999999999993,
+          "x": 0.6300592475602369,
+          "z": -0.006978494993251667,
+          "pressure": 0.4617756184925719,
+          "age": 0.2766666683554642
+        },
+        {
+          "time": 2.8799999999999355,
+          "x": 0.13847119747879016,
+          "z": -0.0015336979213576493,
+          "pressure": 0.10148668257275623,
+          "age": 2.7766666683554004
+        }
+      ],
+      "pan": [
+        3.4067083009895978,
+        3.4411878940883422,
+        3.422784227638706,
+        3.3669142719101397,
+        3.479058801205975,
+        3.3194559394451413,
+        3.3158331295488894,
+        3.298441593525268,
+        3.411365383671401,
+        3.308411129549395,
+        3.4050959459551593,
+        3.271020460060973
+      ]
+    }
+  ]
+}

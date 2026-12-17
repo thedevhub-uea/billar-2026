@@ -34,6 +34,8 @@ export interface PhysicsPort {
    * Simulates a whole shot until every ball stops. Must NOT mutate `state`
    * (the engine passes a copy anyway) and must be deterministic (RNF-02, RNF-07).
    */
+  cancelSimulation?(): void;
+  simulateAsync?(state: PhysicsState, shot: ShotInput): Promise<ShotResult>;
   simulate(state: PhysicsState, shot: ShotInput): ShotResult;
   /** Validates and places the cue ball, returning a detached state. */
   placeCueBall(state: PhysicsState, pos: Vec2): PhysicsState;

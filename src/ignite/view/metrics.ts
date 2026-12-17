@@ -9,6 +9,7 @@ export class Meter {
   pending: { query: WebGLQuery; frame: GpuFrame }[] = [];
   private frame: GpuFrame = { ms: 0, pending: 0, complete: false, valid: false };
   gpuBatch = 0;
+  freshGpu = 0;
   rendered = 0;
   renderCPU = 0;
   simCPU = 0;
@@ -25,7 +26,12 @@ export class Meter {
     const info = gl.getExtension('WEBGL_debug_renderer_info');
     this.name = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : 'Adaptador no disponible';
   }
+  dispose() {
+    for (const { query } of this.pending) this.gl.deleteQuery(query);
+    this.pending.length = 0;
+  }
   begin() {
+    this.freshGpu = 0;
     const { gl, ext, pending } = this;
     if (!ext) return;
     while (pending.length && gl.getQueryParameter(pending[0]!.query, gl.QUERY_RESULT_AVAILABLE)) {
@@ -38,7 +44,7 @@ export class Meter {
         frame.ms += this.gpuBatch;
       }
       frame.pending--;
-      if (frame.valid && frame.complete && frame.pending === 0) this.gpu = frame.ms;
+      if (frame.valid && frame.complete && frame.pending === 0) this.freshGpu = this.gpu = frame.ms;
       gl.deleteQuery(query);
     }
     if (!this.view.post.pending) this.frame = { ms: 0, pending: 0, complete: false, valid: true };

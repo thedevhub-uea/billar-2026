@@ -300,3 +300,24 @@ describe('GameEngine — snapshots', () => {
     expect(() => engine.restore({ ...snap, phase: 'playback' })).toThrow();
   });
 });
+
+it('commits async shots once and ignores replies from a restored session', async () => {
+  const physics = createMockPorts().physics;
+  physics.simulateAsync = async (state, shot) => physics.simulate(state, shot);
+  const { engine, events } = setup({ physics });
+  engine.startRun();
+  engine.beginRound();
+  const save = engine.snapshot()!;
+  engine.startCharging();
+  engine.shoot(HARD);
+  expect(engine.phase).toBe('simulating');
+  expect(engine.snapshot()).toEqual(save);
+  engine.restore(save);
+  await Promise.resolve();
+  expect(events).not.toContain('shot_started');
+  engine.startCharging();
+  engine.shoot(HARD);
+  await Promise.resolve();
+  expect(engine.phase).toBe('playback');
+  expect(events.filter((e) => e === 'shot_started')).toHaveLength(1);
+});

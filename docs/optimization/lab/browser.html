@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>Pocket Chaos · Local WebGL probe</title>
+  <style>
+    body {
+      margin: 0;
+      background: #102121;
+      color: white;
+      font: 16px system-ui;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+    section {
+      position: fixed;
+      top: 0;
+      padding: 1rem;
+      background: #102121;
+    }
+    a {
+      color: #a4ffdf;
+    }
+  </style>
+  <body>
+    <canvas></canvas>
+    <section>
+      <button id="start">Run quick test</button>
+      <span id="status">Keep this tab visible.</span>
+      <a hidden download="local-webgl.json">Save measurements</a>
+    </section>
+    <script type="module">
+      import { init, run } from './instrument.mjs';
+      const button = document.querySelector('button'),
+        status = document.querySelector('span');
+      button.onclick = async () => {
+        button.disabled = true;
+        const opts = {
+          suite: 'quick',
+          width: innerWidth,
+          height: innerHeight,
+          reps: 3,
+          frames: 60,
+          warm: 15,
+        };
+        try {
+          const report = { ...opts, ...init(opts), cases: [] };
+          for (const id of report.list) {
+            status.textContent = 'Measuring ' + id;
+            report.cases.push(await run(id));
+          }
+          status.textContent = 'Finished. Record the browser, hardware and revision separately.';
+          const link = document.querySelector('a');
+          link.href = URL.createObjectURL(
+            new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }),
+          );
+          link.hidden = false;
+        } catch (e) {
+          status.textContent = String(e);
+        }
+      };
+    </script>
+  </body>
+</html>

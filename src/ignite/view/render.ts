@@ -14,6 +14,9 @@ import { Basket } from './basket.ts';
 import type { Stick } from './stick.ts';
 import { resin } from './resin.ts';
 import { Fibers } from './fibers.ts';
+import { ClothUpload } from './cloth-upload';
+import { ShadowChanges } from './shadow-changes';
+import { TableBursts } from './celebrations';
 import { Dust } from './particles.ts';
 import { Debug } from './debug.ts';
 
@@ -22,6 +25,7 @@ type Finish = (base: Materials, globals: Globals) => Materials;
 export class View {
   scene = new T.Scene();
   rig = new Rig();
+  bursts = new TableBursts(this.rig.camera, () => config.particles);
   private fogDensity: number | undefined;
   guide = new AimLine();
   renderer = new T.WebGLRenderer({
@@ -29,6 +33,7 @@ export class View {
     canvas: document.querySelector('canvas')!,
     antialias: false,
   });
+  upload = new ClothUpload(this.renderer);
   post: Post;
   mats = materials();
   studio = studio(this.scene, this.renderer, this.mats);
@@ -81,6 +86,13 @@ export class View {
     r.info.autoReset = false;
     r.shadowMap.enabled = true;
     r.shadowMap.type = T.PCFShadowMap;
+    const shadows = new ShadowChanges();
+    scene.onBeforeRender = () => {
+      if (!r.shadowMap.enabled) return;
+      r.shadowMap.autoUpdate = false;
+      if (!this.studio.sun.shadow.map || shadows.changed(scene, this.studio.sun))
+        r.shadowMap.needsUpdate = true;
+    };
     this.post = new Post(this.renderer, this.rig, world);
     this.g = globals(world);
     r.debug.onShaderError = (gl, program, vertex, fragment) => {
@@ -102,12 +114,13 @@ export class View {
     this.fibers = new Fibers(this.g);
     scene.add(this.guide, ...this.balls, ...this.bags, this.fibers);
     this.particles = new Dust(world, this.g);
-    scene.add(this.particles);
+    scene.add(this.particles, this.bursts);
     this.debug = new Debug(scene, world);
     this.equip(preferences(), false);
     this.rig.home();
     this.apply();
     addEventListener('resize', this.resize);
+    r.domElement.addEventListener('webglcontextrestored', this.restore);
   }
   private resize = () => {
     const wasPortrait = this.rig.camera.aspect < 0.86;
@@ -119,7 +132,42 @@ export class View {
     )
       this.rig.home();
   };
+  private disposed = false;
+  private restore = () => {
+    this.post.cancel();
+    this.studio.restore();
+    this.renderer.shadowMap.needsUpdate = true;
+    this.g.nap.value.clearUpdateRanges();
+    this.g.nap.value.needsUpdate = true;
+    this.post.resize();
+  };
   dispose() {
+    if (this.disposed) return;
+    this.disposed = true;
+    this.renderer.domElement.removeEventListener('webglcontextrestored', this.restore);
+    this.debug.set(0);
+    const resources = new Set<{ dispose(): void }>([
+      this.debug.normal,
+      this.debug.wire,
+      this.post.blend,
+      this.studio.env,
+      this.studio.sun.shadow,
+      ...this.wearMaps.values(),
+    ]);
+    for (const u of Object.values(this.g)) if (u.value instanceof T.Texture) resources.add(u.value);
+    resources.add(this.fibers.descriptors);
+    const collect = (o: T.Object3D) => {
+      if (!(o instanceof T.Mesh || o instanceof T.Line || o instanceof T.Points)) return;
+      resources.add(o.geometry);
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+        resources.add(m);
+        for (const v of Object.values(m)) if (v instanceof T.Texture) resources.add(v);
+      }
+    };
+    this.bursts.dispose();
+    this.scene.traverse(collect);
+    for (const stick of this.sticks.values()) stick.traverse(collect);
+    for (const resource of resources) resource.dispose();
     removeEventListener('resize', this.resize);
     this.world.onImpact = undefined;
     this.post.cancel();
@@ -137,26 +185,26 @@ export class View {
       sun.shadow.map = null;
       sun.shadow.mapSize.setScalar(resolution);
     }
-    const geo = new T.SphereGeometry(R, config.detail, Math.round(config.detail * 0.68));
-    for (const b of this.balls) {
-      b.geometry.dispose();
-      b.geometry = geo;
-      b.castShadow = true;
+    if (this.balls[0]!.geometry.parameters.widthSegments !== config.detail) {
+      const geo = new T.SphereGeometry(R, config.detail, Math.round(config.detail * 0.68));
+      const old = new Set(this.balls.map((b) => b.geometry));
+      for (const b of this.balls) b.geometry = geo;
+      for (const geometry of old) geometry.dispose();
     }
-    this.world.hz = config.hz;
-    this.world.iterations = config.iterations;
+    for (const b of this.balls) b.castShadow = true;
     this.post.resize();
     if (resolution !== config.shadow)
       this.post.warnings.push('GPU · sombras limitadas a ' + resolution + ' px.');
   }
   frame(shot: Shot, dt: number) {
+    if (this.disposed || this.renderer.getContext().isContextLost()) return;
     if (this.post.pending) {
       this.post.render(this.scene, this.fibers);
       return;
     }
     const w = this.world;
     this.renderer.info.reset();
-    sync(this.g, w);
+    sync(this.g, w, this.upload);
     this.rig.frame(w, shot, dt);
     this.studio.cutaway(this.rig.camera.position);
     // The room's haze would veil the table seen from several metres up.
@@ -175,7 +223,7 @@ export class View {
     this.guide.update(w, shot);
     this.scene.environmentIntensity = config.studio ? 0.68 : 0;
     this.debug.update();
-    this.particles.update();
+    this.particles.update(this.post.target.height);
     this.post.render(this.scene, this.fibers);
   }
 }

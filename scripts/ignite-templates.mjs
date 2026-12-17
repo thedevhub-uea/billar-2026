@@ -134,6 +134,7 @@ json(dest + '/sizes.json', report);
 const probe = resolve(dest, 'probe');
 mkdirSync(probe, { recursive: true });
 cpSync('tests/browser/sdk-probe.ts', probe + '/main.ts');
+cpSync('tests/browser/terrain-worker.ts', probe + '/terrain-worker.ts');
 writeFileSync(
   probe + '/index.html',
   '<html><body><canvas></canvas><script type="module" src="./main.ts"></script></body></html>',

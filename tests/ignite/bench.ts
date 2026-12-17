@@ -1,5 +1,5 @@
 import { Entities, Terrain, Water, Particles, Sectors, route } from '../../src/ignite/sdk';
-import { PhysicsWorld, Vehicle } from '../../src/ignite/sdk/physics';
+import { PhysicsWorld, Vehicle, Character } from '../../src/ignite/sdk/physics';
 import { Three as T, Animator } from '../../src/ignite/sdk/graphics';
 
 export async function bench(
@@ -36,21 +36,41 @@ export async function bench(
       w.dispose();
     }
   }
-  const w = await PhysicsWorld.create();
-  try {
-    w.add({ shape: { box: [100, 1, 100] }, position: [0, -0.5, 0] });
-    const cars = Array.from({ length: 10 }, (_, i) => new Vehicle(w, [i * 4, 1, 0]));
-    measure(
-      '10 vehicles',
-      () => {
-        for (const v of cars) v.update(1 / 60, 0.5, 0.1);
-        w.step(1 / 60);
-      },
-      60,
-      30,
-    );
-  } finally {
-    w.dispose();
+  for (const n of [1, 10, 40]) {
+    const w = await PhysicsWorld.create();
+    try {
+      w.add({ shape: { box: [400, 1, 400] }, position: [0, -0.5, 0] });
+      const cars = Array.from({ length: n }, (_, i) => new Vehicle(w, [i * 4, 1, 0]));
+      measure(
+        n + ' vehicles',
+        () => {
+          for (const v of cars) v.update(1 / 60, 0.5, 0.1);
+          w.step(1 / 60);
+        },
+        60,
+        30,
+      );
+    } finally {
+      w.dispose();
+    }
+  }
+  for (const n of [1, 16, 64]) {
+    const world = await PhysicsWorld.create();
+    try {
+      world.add({ shape: { box: [300, 1, 100] }, position: [0, -0.5, 0] });
+      const actors = Array.from({ length: n }, (_, i) => new Character(world, [2 * i, 1, 0]));
+      measure(
+        n + ' characters',
+        () => {
+          for (const actor of actors) actor.move(1 / 60, 0, 1);
+          world.step(1 / 60);
+        },
+        60,
+        30,
+      );
+    } finally {
+      world.dispose();
+    }
   }
   for (const n of [1000, 10000, 50000]) {
     const p = new Particles(n);
@@ -63,7 +83,7 @@ export async function bench(
     measure('water ' + n + '²', () => f.step(1 / 60));
   }
   const hill = Terrain.hills(12);
-  measure('terrain 64²', () => new Terrain(64, 1, hill));
+  for (const n of [16, 64, 128]) measure('terrain ' + n + '²', () => new Terrain(n, 1, hill));
   const sectors = new Sectors(32, 2, (x, z) => {
     const tile = new Terrain(16, 2, (u, v) => hill(x * 32 + u, z * 32 + v));
     return {
@@ -76,14 +96,16 @@ export async function bench(
   measure('stream one sector row', () => sectors.update((x += 32), 0));
   sectors.dispose();
   measure('A* detour', () => route([0, 0], [24, 0], (x, z) => x !== 12 || z > 3));
-  const trees = new T.InstancedMesh(new T.BoxGeometry(), new T.MeshStandardMaterial(), 5000),
-    m = new T.Matrix4();
-  measure('5000 vegetation matrices', () => {
-    for (let i = 0; i < 5000; i++) trees.setMatrixAt(i, m.makeTranslation(i, 0, i));
-  });
-  trees.dispose();
-  trees.geometry.dispose();
-  trees.material.dispose();
+  for (const n of [500, 5000, 20000]) {
+    const trees = new T.InstancedMesh(new T.BoxGeometry(), new T.MeshStandardMaterial(), n),
+      m = new T.Matrix4();
+    measure(n + ' vegetation matrices', () => {
+      for (let i = 0; i < n; i++) trees.setMatrixAt(i, m.makeTranslation(i, 0, i));
+    });
+    trees.dispose();
+    trees.geometry.dispose();
+    trees.material.dispose();
+  }
   const clip = new T.AnimationClip('walk', 1, [
     new T.NumberKeyframeTrack('.rotation[x]', [0, 0.5, 1], [0, 0.3, 0]),
   ]);

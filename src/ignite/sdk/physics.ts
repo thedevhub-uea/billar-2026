@@ -321,7 +321,10 @@ export class Character {
   respawn(position: XYZ) {
     if (!position.every(Number.isFinite)) throw RangeError('Spawn position');
     const p = new Vector3(...position);
+    if (this.closed || this.world.disposed) throw Error('Character disposed');
     this.body.setTranslation(p, true);
+    // A movement query can immediately follow a teleport, before world.step().
+    this.world.raw.propagateModifiedBodyPositionsToColliders();
     this.body.setNextKinematicTranslation(p);
     this.velocity.setScalar(0);
     this.grace = this.buffered = this.jumps = 0;
@@ -330,6 +333,7 @@ export class Character {
   }
   move(dt: number, x: number, z: number, jump = false, sprint = false) {
     positive([dt]);
+    if (this.closed || this.world.disposed) throw Error('Character disposed');
     if (!Number.isFinite(x + z)) throw RangeError('Movement');
     const { body, velocity: v, controller: c } = this;
     this.grace = this.grounded ? 0.1 : Math.max(0, this.grace - dt);
@@ -349,6 +353,7 @@ export class Character {
     }
     const pos = this.position.copy(body.translation()),
       delta = v.clone().multiplyScalar(dt);
+    const previous = this.support;
     if (this.support?.isValid()) {
       const p = this.support;
       delta.add(this.anchor.applyQuaternion(p.rotation()).add(p.translation()).sub(pos));
@@ -356,7 +361,6 @@ export class Character {
     this.support = undefined;
     c.computeColliderMovement(body.collider(0), delta, R.QueryFilterFlags.EXCLUDE_SENSORS);
     const moved = c.computedMovement();
-    body.setNextKinematicTranslation(pos.add(moved));
     this.grounded = c.computedGrounded() && v.y <= 0;
     if (this.grounded) {
       v.y = 0;
@@ -366,14 +370,43 @@ export class Character {
         const p = hit?.collider?.parent();
         if (hit && hit.normal1.y > 0.6 && p?.isKinematic()) {
           this.support = p;
-          this.anchor
-            .copy(pos)
-            .sub(p.translation())
-            .applyQuaternion(new Quaternion().copy(p.rotation()).invert());
+          // Rapier may already include some tangential platform motion. On
+          // level ground use the anchor displacement once, after sweeping
+          // against every solid except the rider and its support.
+          if (
+            previous === p &&
+            hit.normal1.y > 0.999 &&
+            (moved.x !== delta.x || moved.z !== delta.z)
+          ) {
+            const collider = body.collider(0);
+            const blocked = this.world.raw.castShape(
+              pos,
+              body.rotation(),
+              { x: delta.x, y: moved.y, z: delta.z },
+              collider.shape,
+              0,
+              1,
+              true,
+              R.QueryFilterFlags.EXCLUDE_SENSORS,
+              undefined,
+              collider,
+              p,
+            );
+            if (!blocked) {
+              moved.x = delta.x;
+              moved.z = delta.z;
+            }
+          }
           break;
         }
       }
     } else if (v.y > 0 && moved.y < delta.y - 0.001) v.y = 0;
+    body.setNextKinematicTranslation(pos.add(moved));
+    if (this.support)
+      this.anchor
+        .copy(pos)
+        .sub(this.support.translation())
+        .applyQuaternion(new Quaternion().copy(this.support.rotation()).invert());
   }
   private closed = false;
   dispose() {
@@ -417,6 +450,7 @@ export class Vehicle {
   }
   update(dt: number, throttle: number, steer: number, brake = 0, handbrake = false) {
     positive([dt]);
+    if (this.closed || this.world.disposed) throw Error('Vehicle disposed');
     if (!Number.isFinite(throttle + steer + brake)) throw RangeError('Drive input');
     const w = this.wheels,
       speed = Math.abs(w.currentVehicleSpeed());

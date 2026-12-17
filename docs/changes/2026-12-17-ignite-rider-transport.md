@@ -1,0 +1,22 @@
+- ID: 2026-12-17-ignite-rider-transport
+- Date: 2026-12-17
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | integration, engineering, tests, measurement and documentation
+- Roles: Responsable de revisión según CONTRIBUTING / Review owner per CONTRIBUTING. Implementation by Codex.
+- Type: Fixed / Corregido
+- ES: Se corrige el arrastre en plataformas giratorias y la detección de suelo al reaparecer.
+- EN: Correct rotating platform transport and ground detection on respawn.
+- Motivation: Error de 52 cm en un cuarto de giro / 52 cm error after a quarter turn.
+- Components: PhysicsWorld, Character, Vehicle, continuity and stability tests.
+- Decisions: Aplicar una sola vez el desplazamiento del apoyo plano tras barrido / Apply flat support motion once after a collision sweep.
+- Tests: pnpm test tests/ignite, pnpm typecheck
+- Results: 73/73. Curva, rampa, muro, salto, restauración, terreno y frente seco / Turn, ramp, wall, jump, restore, terrain and wet front.
+- Limitations: Plataformas inclinadas usan el controlador base / Tilted platforms rely on backend behavior.
+- Breaking: none
+- SemVer: patch
+- Commits: git
+- PR: github
+- References: tests/ignite/continuity.test.ts
+- Origin: none

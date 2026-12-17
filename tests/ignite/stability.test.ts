@@ -94,6 +94,9 @@ test('controller teardown is safe before and after the world', async () => {
     v.dispose();
     c.dispose();
     v.dispose();
+    expect(() => c.move(1 / 60, 0, 0)).toThrow('Character disposed');
+    expect(() => c.respawn([0, 1, 0])).toThrow('Character disposed');
+    expect(() => v.update(1 / 60, 0, 0)).toThrow('Vehicle disposed');
     if (!w.disposed) expect(w.raw.bodies.len()).toBe(0);
     w.dispose();
   }

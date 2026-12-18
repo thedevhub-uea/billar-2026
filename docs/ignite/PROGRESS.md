@@ -81,6 +81,10 @@ EN · Join the phase number to the work log for tests, outcomes and decisions. S
 - 10, 17, 21, 26–31, 34 · eac6336, 09135fd, f0f55b0. Medición de transferencia, seis instalaciones y control visual, renovación de contexto, tamaño de canvas y limpieza de controles. / Verified isolated installs and introduced framebuffer and handler checks.
 - 0, 27–35 · [Evidencia / Evidence](integration/rtx-20261217/) y [protocolo / protocol](integration/PROTOCOL.md). La rama base histórica no describe esta combinación. / Earlier entries describe their dated source trees. For the next action use [RESUME](RESUME.md).
 
+### 18-12-2026 · 29, 33 · Resistencia / Endurance
+
+[Recorrido / Travel](integration/rtx-20261217/city-hour.json) · cc95293, 240 ventanas, 497820 frames, cinco ventanas por debajo de 60 FPS. [Repetición / Repeat](integration/rtx-20261217/confirm/) · 6ddcc91, ocho demos, seis vistas, 60 tiros, un minuto en ciudad y 15 cierres con memoria de Chrome en serie. IG-33 sigue PARTIAL. Repetir el recorrido largo aislado y comprobar memoria por dispositivo. / Repeat the full run in isolation and compare post-close memory across devices.
+
 ## Correspondencia de salida / Exit criteria · 17-12-2026
 
 ES · Este índice complementa las filas originales, que conservan las dependencias, el histórico y los siguientes pasos de su fecha. La tarea enlazada contiene la evidencia actual, el riesgo y la prueba de aceptación que queda. Ninguna fase completa se certifica por una prueba aislada.

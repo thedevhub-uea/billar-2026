@@ -62,6 +62,8 @@
 
 ### Documentation / Documentación
 
+- [2026-12-18-ignite-city-endurance](docs/changes/2026-12-18-ignite-city-endurance.md) — Se registran una hora de conducción, los picos al cambiar de sector y la memoria tras cerrar la ciudad. / Record one hour of driving, sector frame intervals and browser memory after closing the city.
+
 - [2026-12-17-ignite-rtx-integration](docs/changes/2026-12-17-ignite-rtx-integration.md) — Se registra la integración de IGNITE con sus pruebas, límites y hoja de ruta. / Record the IGNITE integration, verification, limitations and roadmap.
 
 - [2026-12-17-pocket-endurance](docs/changes/2026-12-17-pocket-endurance.md) — Se registran una hora de resistencia y los treinta niveles de efectos en RTX. / Record one hour of endurance and thirty effect workloads on RTX.

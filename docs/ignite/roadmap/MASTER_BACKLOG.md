@@ -314,7 +314,7 @@ Estados / States · NOT_STARTED, IN_PROGRESS, IMPLEMENTED, VERIFIED, PARTIAL, BL
 - Motivación y riesgo / Need and risk — Contadores JS no cubren memoria nativa / JS counters miss native allocations.
 - Propuesta y alternativa / Proposal and alternative — Medir proceso y GPU tras reposo vs solo heap / Cooled process and GPU counters or heap only.
 - Prueba, métrica y salida / Test, metric and exit — 100 montajes, pérdida por perfil, recorrido 60 min y descarga. Sin crecimiento repetido de mínimos ni referencias vivas / Check cooled floors and residual handles.
-- [Código / Code](../../../tests/browser/labs-profile.spec.ts) · [Referencia / Evidence](../integration/rtx-20261217/lifetimes.json)
+- [Código / Code](../../../tests/browser/labs-profile.spec.ts) · [Referencia / Evidence](../integration/rtx-20261217/lifetimes.json) · [60 min](../integration/rtx-20261217/city-hour.json) · [Memoria de Chrome tras cierre / Chrome memory after close](../integration/rtx-20261217/confirm/recovery.json)
 
 ## IG-34
 

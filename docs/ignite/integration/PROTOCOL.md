@@ -35,6 +35,12 @@ EN · Warm the store explicitly if required. The offline test builds fresh proje
 ES · Sustituir unknown solo con dato observado. En Windows, nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv y Get-CimInstance Win32_VideoController con campos CurrentHorizontalResolution, CurrentVerticalResolution y CurrentRefreshRate. En macOS, uname -m y sw_vers. Anotar monitor activo, escala, alimentación, foco, frecuencia y presión de memoria. Eliminar nombres de usuario, identificadores y rutas privadas. No publicar volcados completos del sistema.
 EN · Record observed display and power state. Do not infer refresh from an average FPS. Capture only selected hardware fields. Never include a serial number, profile path, account or full system report. Store a short run note alongside the machine-generated metadata.
 
+## Confirmación / Confirmation · 18-12-2026
+
+ES · En 6ddcc91, ejecutar en serie core 1920 con AUDIT_CASES=game,macro,follow,orbital,break,contact, quitar AUDIT_CASES y ejecutar latency chrome 12, ignite-frames chrome demos y el viaje de 60 segundos. Usar destinos nuevos. Para la sonda de cierre, usar el script de esta revisión y las demos compiladas de 6ddcc91. El JSON fija el SHA del producto y el SHA-256 del script con finales de línea LF. La sesión larga del 17 usó cc95293.
+
+EN · Use the suite commands below with the stated substitutions and separate output folders. For recovery, start a dedicated headless Chrome with one blank tab. Reuse its context, open a fresh city tab, enter the car and hold W. Sample root group mutations, the next frame interval and unique scene resources. Stop the stage, sample the live browser, dispose it, close the city tab and wait five seconds before resampling. On Windows the script sums private process bytes and Windows GPU counters for the test browser processes only. Other platforms return null. These figures include browser caches and process churn. Keep the laptop protocols separate.
+
 ## Suites
 
 ~~~sh
@@ -46,6 +52,8 @@ pnpm build --outDir coverage/pwa
 node docs/optimization/lab/offline.mjs coverage/pwa
 node scripts/ignite-frames.mjs chrome matrix .ignite/results/run1/frames
 node scripts/ignite-travel.mjs chrome 3600 1920 medium .ignite/results/run1/city
+node scripts/ignite-city-recovery.mjs .ignite/results/run1/recovery 5 30
+node scripts/ignite-city-recovery.mjs .ignite/results/run1/recovery-short 10 10
 node docs/optimization/lab/run.mjs chrome core 1920 3 60 20
 node docs/optimization/lab/run.mjs chrome passes 1920 2 60 20
 node docs/optimization/lab/run.mjs chrome cpu 1280 1 1 1
@@ -95,6 +103,7 @@ EN · The validators check recorded evidence. Use nearest-rank percentiles. Do n
 | Pocket schema 2 | commit, harness, channel, version, renderer, arch, headless, capabilities, CSS and framebuffer, target. frame, cpu, gpu and plan carry P50/P90/P95/P99, optional P99.9 at 10000 samples, then n. Raw tuples are interval ms, CPU ms, GPU ms or null, plan ms, roots. |
 | Latencia / Latency schema 1 | id, warmup, rate, result SHA-256, command, start, end, received, playback, movement and frame in ms relative to command. |
 | SDK schema 1 | commit, version or node, arch, scene or CPU rows. Per-demo sorted intervals, FPS, P50/P90/P95/P99 in ms, geometry counts and renderer. Profile-specific data in data. Travel cycles include elapsed ms, duration, scale, framebuffer, ticks, droppedSeconds, ms [P50,P90,P95,P99,max], heap bytes or null and live counters. |
+| Recovery schema 1 | Intervals are in ms. Each event indexes the following interval from zero. Resources are sampled once per second. Each live/rest snapshot sums process private, GPU dedicated and GPU shared bytes separately. Compare the process counts too. |
 | Consumers | sizes.json is the historical array with additional compressed bytes per JS file. isolated.json schema 1 carries commit, offline flag, project install/build ms and resource bytes. startup.json records a first paint opportunity and resource timing. Compare like builds. |
 
 ## Safari real / Real Safari · NOT_TESTED

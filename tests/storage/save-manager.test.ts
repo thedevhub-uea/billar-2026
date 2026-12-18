@@ -31,7 +31,7 @@ describe('SaveManager', () => {
     await saves.save({ game: sampleSnapshot() });
     const second = await saves.save({ profile: { ...emptyProfile(), bestRound: 3 } });
     expect(second.revision).toBe(2);
-    expect(second.schemaVersion).toBe(2);
+    expect(second.schemaVersion).toBe(3);
     expect(second.data.game).not.toBeNull(); // kept from the first save
 
     const reloaded = new SaveManager({ store });
@@ -137,7 +137,7 @@ describe('SaveManager', () => {
     const result = await saves.load();
     expect(result).toMatchObject({ status: 'ok', migratedFrom: 1 });
     expect(saves.data?.game?.rulesState).toEqual({ groups: { player: null, cpu: null } });
-    expect(JSON.parse(store.data.get(KEY)!).schemaVersion).toBe(2);
+    expect(JSON.parse(store.data.get(KEY)!).schemaVersion).toBe(3);
   });
 
   it('a missing migration is treated as a damaged save, not a crash', async () => {
@@ -221,4 +221,37 @@ describe('autosave + reload', () => {
     expect(failed).toHaveBeenCalled();
     expect(engine.phase).toBe('round_intro');
   });
+});
+
+it('migrates schema 2 from all IDs, keeps groups and rejects ambiguous or invalid resumptions', () => {
+  const saves = new SaveManager({ store: new MemoryStore() });
+  const snapshot = sampleSnapshot();
+  const legacy = {
+    ...snapshot,
+    mode: 'duel',
+    run: null,
+    rulesState: { groups: { player: 'stripes', cpu: 'solids' } },
+    shotCount: 6,
+  };
+  legacy.physics.balls.forEach((b) => (b.potted = b.id > 8));
+  const parse = () =>
+    saves.parse(
+      JSON.stringify({
+        schemaVersion: 2,
+        engineVersion: '0.2.0',
+        revision: 7,
+        data: { savedAt: '2026', profile: emptyProfile(), game: legacy },
+      }),
+    );
+  expect(parse()).toMatchObject({
+    ok: true,
+    envelope: {
+      data: { game: { variant: 'eight', isBreak: false, rulesState: legacy.rulesState } },
+    },
+  });
+  legacy.phase = 'cpu_turn';
+  expect(parse().ok).toBe(false);
+  legacy.phase = 'aiming';
+  legacy.physics.balls.pop();
+  expect(parse().ok).toBe(false);
 });

@@ -1,23 +1,21 @@
-/**
- * Composition root: builds every piece and wires them together.
- * When a group finishes its real implementation, swap the mock here (only here).
- */
+/** Composition root for the public game and development panel. */
 import { ENGINE_VERSION } from '@shared';
 import { ApiClient } from './api/api-client';
 import { SyncService, type SyncOutcome } from './api/sync-service';
 import { GameEngine } from './engine/game-engine';
-import { createMockPorts } from './engine/mocks';
+import { MockRun } from './engine/mocks';
 import type { EnginePorts } from './engine/ports';
 import { browserPhysics } from './adapters/ignite/browser-physics';
-import { createEightBallRules, createGameRules } from './rules';
+import { createGameRules } from './rules';
 import { scoreShot } from './scoring';
 import { createCpuPort } from './ai';
-import { attachAutosave } from './storage/autosave';
+import { attachAutosave, type AutosaveHandle } from './storage/autosave';
 import { createBrowserStore, type KeyValueStore } from './storage/key-value-store';
 import { SaveManager, type LoadResult } from './storage/save-manager';
 import type { SaveData } from './storage/save-schema';
 
 export interface App {
+  autosave: AutosaveHandle;
   engine: GameEngine;
   saves: SaveManager;
   api: ApiClient;
@@ -31,7 +29,10 @@ export interface App {
   logout(): Promise<void>;
 }
 
-export async function createApp(ports: EnginePorts = createAppPorts()): Promise<App> {
+export async function createApp(
+  ports: EnginePorts = createAppPorts(),
+  deferRestore = false,
+): Promise<App> {
   const store = createBrowserStore();
   const saves = new SaveManager({ store, engineVersion: ENGINE_VERSION });
   const engine = new GameEngine({ ports });
@@ -45,10 +46,10 @@ export async function createApp(ports: EnginePorts = createAppPorts()): Promise<
       reason: loadResult.reason === 'too_new' ? 'unknown_version' : 'corrupt',
     });
   }
-  restoreGame(engine, saves.data);
+  if (!deferRestore) restoreGame(engine, saves.data);
 
   // 2. From now on, save automatically.
-  attachAutosave(engine, saves);
+  const autosave = attachAutosave(engine, saves);
 
   const afterSync = (outcome: SyncOutcome): SyncOutcome => {
     if (
@@ -57,8 +58,7 @@ export async function createApp(ports: EnginePorts = createAppPorts()): Promise<
     ) {
       // Never replace the game in the middle of a shot.
       if (!engine.phase.match(/simulating|playback|evaluating/)) {
-        if (engine.phase !== 'menu') engine.backToMenu();
-        restoreGame(engine, outcome.data);
+        if (!deferRestore || engine.phase !== 'menu') restoreGame(engine, outcome.data);
       }
     }
     return outcome;
@@ -75,6 +75,7 @@ export async function createApp(ports: EnginePorts = createAppPorts()): Promise<
 
   return {
     engine,
+    autosave,
     saves,
     api,
     sync,
@@ -98,39 +99,13 @@ export async function createApp(ports: EnginePorts = createAppPorts()): Promise<
   };
 }
 
-function createAppPorts(): EnginePorts {
-  const mocks = createMockPorts();
-  const gameRules = createGameRules();
-  const eightBallRules = createEightBallRules();
-  const cpu = createCpuPort();
-  const isEightBallRack = (balls: { id: number }[]) =>
-    balls.filter((ball) => ball.id !== 0).length === 15;
-
+export function createAppPorts(): EnginePorts {
   return {
-    ...mocks,
     physics: browserPhysics(),
-    rules: {
-      evaluate(input) {
-        // A1 has not supplied a table variant yet. Never apply 8-ball rules to today's 9-ball rack.
-        if (input.mode === 'duel' && !isEightBallRack(input.before.balls))
-          return mocks.rules.evaluate(input);
-        return gameRules.evaluate(input);
-      },
-      getLegalTargets(input) {
-        return isEightBallRack(input.table.balls)
-          ? eightBallRules.getLegalTargets(input)
-          : mocks.rules.getLegalTargets(input);
-      },
-    },
+    rules: createGameRules('loss'),
+    run: new MockRun(),
     scoring: { score: scoreShot },
-    cpu: {
-      chooseDecision(context) {
-        // The Worker uses the same 8-ball Rules contract, so route only a 15-object-ball rack to it.
-        return isEightBallRack(context.state.balls)
-          ? cpu.chooseDecision(context)
-          : mocks.cpu.chooseDecision(context);
-      },
-    },
+    cpu: createCpuPort({ observe: (m) => performance.mark('pocket:cpu', { detail: m }) }),
   };
 }
 

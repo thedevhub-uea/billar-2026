@@ -9,12 +9,12 @@
 import { z } from 'zod';
 import { PHASES, RESUMABLE_PHASES } from '@shared';
 
-export const CURRENT_SCHEMA_VERSION = 2;
+export const CURRENT_SCHEMA_VERSION = 3;
 
 const vec2 = z.object({ x: z.number().finite(), z: z.number().finite() });
 
 const ballState = z.object({
-  id: z.number().int().min(0).max(31),
+  id: z.number().int().min(0).max(15),
   pos: vec2,
   v: vec2,
   r: vec2,
@@ -59,21 +59,108 @@ const eightBallRulesState = z.object({
   }),
 });
 
-export const engineSnapshotSchema = z.object({
-  mode: z.enum(['run', 'duel']),
-  cpuLevel: z.enum(['easy', 'normal', 'hard']),
-  seed: z.string(),
-  phase: z
-    .enum(PHASES)
-    .refine((p) => RESUMABLE_PHASES.includes(p), { message: 'phase is not resumable' }),
-  turn: shooter,
-  ballInHand: z.boolean(),
-  physics: physicsState,
-  rulesState: eightBallRulesState,
-  run: runState.nullable(),
-  winner: shooter.nullable(),
-  shotCount: z.number().int().nonnegative(),
+const count = z.number().int().nonnegative();
+const streak = z.object({ last: count.nullable(), k: count });
+const factors = z.array(z.object({ source: z.string(), value: z.number() }));
+const breakdown = z.object({
+  perBall: z.array(
+    z.object({
+      ball: count,
+      base: z.number(),
+      basePoints: z.number(),
+      cushions: count,
+      orderFactor: z.number(),
+      factorApplied: z.boolean(),
+      pointsAwarded: z.number(),
+    }),
+  ),
+  simultaneous: count,
+  abilityMultipliers: factors,
+  chaosClear: z.boolean(),
+  total: z.number(),
+  pottedCount: count,
+  streak: z.object({ before: streak, after: streak, continuations: count }),
+  multipliers: z.object({ cards: factors, amulets: factors, specialBalls: factors }),
+  chaosClearMultiplier: z.number(),
+  subtotal: z.number(),
+  scoringSuppressedByFoul: z.boolean(),
 });
+const side = z.object({
+  score: count,
+  shots: count,
+  fouls: count,
+  pots: count,
+  streak,
+  breakdown: breakdown.nullable(),
+});
+export const engineSnapshotSchema = z
+  .object({
+    variant: z.enum(['eight', 'nine']),
+    style: z.enum(['classic', 'chaos']),
+    isBreak: z.boolean(),
+    sides: z.object({ player: side, cpu: side }),
+    last: z
+      .object({
+        shooter,
+        foul: z
+          .enum([
+            'scratch',
+            'no_contact',
+            'wrong_ball_first',
+            'no_cushion_after_contact',
+            'ball_off_table',
+          ])
+          .nullable(),
+        pots: z.array(count),
+      })
+      .nullable(),
+    mode: z.enum(['run', 'duel']),
+    cpuLevel: z.enum(['easy', 'normal', 'hard']),
+    seed: z.string(),
+    phase: z
+      .enum(PHASES)
+      .refine((p) => RESUMABLE_PHASES.includes(p), { message: 'phase is not resumable' }),
+    turn: shooter,
+    ballInHand: z.boolean(),
+    physics: physicsState,
+    rulesState: eightBallRulesState,
+    run: runState.nullable(),
+    winner: shooter.nullable(),
+    shotCount: count,
+  })
+  .refine((g) => {
+    const ids = new Set(g.physics.balls.map((b) => b.id));
+    const groups = g.rulesState.groups;
+    if (
+      !ids.has(0) ||
+      ids.size !== g.physics.balls.length ||
+      [...ids].some((id) => id > (g.variant === 'nine' ? 9 : 15))
+    )
+      return false;
+    if (
+      (g.mode === 'run') !== !!g.run ||
+      (g.run && (g.turn !== 'player' || g.run.round > 20 || g.style !== 'classic'))
+    )
+      return false;
+    if ((g.phase === 'placing' && !g.ballInHand) || (g.phase === 'aiming' && g.ballInHand))
+      return false;
+    if (g.phase !== 'game_over' && (g.turn === 'cpu') !== (g.phase === 'cpu_turn')) return false;
+    if (g.phase === 'aiming' && g.physics.balls.find((b) => b.id === 0)?.potted) return false;
+    if (g.mode === 'duel' && ['round_end', 'reward', 'shop'].includes(g.phase)) return false;
+    if (
+      (groups.cpu === null) !== (groups.player === null) ||
+      (groups.cpu && (groups.player === groups.cpu || g.variant !== 'eight'))
+    )
+      return false;
+    if (
+      g.mode === 'duel' &&
+      g.style === 'classic' &&
+      g.phase !== 'game_over' &&
+      !g.physics.balls.some((b) => b.id === (g.variant === 'eight' ? 8 : 9) && !b.potted)
+    )
+      return false;
+    return true;
+  }, 'Incompatible game, rack or phase');
 
 /** Long-term progress that survives between runs. */
 export const profileSchema = z.object({

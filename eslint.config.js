@@ -27,6 +27,8 @@ const IGNITE_INDEPENDENCE = {
     '**/storage/**',
     '**/api/**',
     '**/debug/**',
+    '**/effects/**',
+    '**/audio/**',
   ],
   message: 'IGNITE must not depend on Pocket Chaos. Connect it from src/adapters/ignite.',
 };
@@ -35,6 +37,9 @@ export default tseslint.config(
   {
     ignores: [
       'dist/**',
+      '.ignite/**',
+      'output/playwright/**',
+      'test-results/**',
       'dev-dist/**',
       '.worker-test-dist/**',
       'coverage/**',

@@ -1,0 +1,22 @@
+- ID: 2026-12-17-ignite-sdk-stability
+- Date: 2026-12-17
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | integration, engineering, tests, measurement and documentation
+- Roles: Responsable de revisión según CONTRIBUTING / Review owner per CONTRIBUTING. Implementation by Codex.
+- Type: Changed / Modificado
+- ES: Se integra la optimización en el SDK y se acotan la precarga y la recuperación tras fallos.
+- EN: Integrate optimizations into the SDK branch and bound prefetch and fault recovery.
+- Motivation: Evitar trabajo obsoleto y recursos retenidos / Avoid stale work and retained resources
+- Components: sdk, labs, scripts, tests, integration, roadmap
+- Decisions: Inyección desde adaptador, Rapier opcional / Adapter injection and optional Rapier
+- Tests: pnpm check, pnpm build:labs, pnpm bench:ignite
+- Results: Integración inicial ada45b8, 189 pruebas / Initial integration ada45b8, 189 tests
+- Limitations: Generación síncrona y controles arcade / Synchronous generation and arcade controls
+- Breaking: none
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: docs/ignite/PROGRESS.md
+- Origin: none

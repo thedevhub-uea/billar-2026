@@ -1,0 +1,22 @@
+- ID: 2026-12-18-ignite-city-endurance
+- Date: 2026-12-18
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | measurement, browser instrumentation, verification and documentation
+- Roles: Responsable de revisión según CONTRIBUTING / Review owner per CONTRIBUTING. Implementation by Codex.
+- Type: Documentation / Documentación
+- ES: Se registran una hora de conducción, los picos al cambiar de sector y la memoria tras cerrar la ciudad.
+- EN: Record one hour of driving, sector frame intervals and browser memory after closing the city.
+- Motivation: Investigar picos y memoria retenida tras el viaje / Investigate slow windows and retained memory.
+- Components: scripts/ignite-city-recovery.mjs, scripts/ignite-evidence.mjs, docs/ignite
+- Decisions: Conservar muestras lentas y separar viajes, cierres y tiempos de tiro / Keep slow samples and separate travel, teardown and latency measurements.
+- Tests: node scripts/ignite-travel.mjs chrome 3600 1920 medium .ignite/long, node scripts/ignite-city-recovery.mjs .ignite/recovery 5 30, node scripts/ignite-city-recovery.mjs .ignite/recovery-short 10 10, node scripts/ignite-evidence.mjs
+- Results: 497820 frames en 240 ventanas, 15 cierres, 60 tiros y ocho demos repetidas / 497820 frames in 240 windows, 15 closures, 60 shots and eight demo repeats.
+- Limitations: Cinco ventanas bajo 60 FPS y memoria agregada de Chrome en Windows / Five windows below 60 FPS and aggregate Windows Chrome counters.
+- Breaking: none
+- SemVer: none
+- Commits: git
+- PR: github
+- References: docs/ignite/integration/FINAL_INTEGRATION_REPORT.md
+- Origin: none

@@ -1,0 +1,22 @@
+- ID: 2026-12-17-ignite-visual-parity
+- Date: 2026-12-17
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | integration, engineering, tests, measurement and documentation
+- Roles: Responsable de revisión según CONTRIBUTING / Review owner per CONTRIBUTING. Implementation by Codex.
+- Type: Added / Añadido
+- ES: Se verifica el movimiento intermedio de las bolas con cinco configuraciones visuales.
+- EN: Check intermediate ball motion under five visual configurations.
+- Motivation: Los estados finales ocultan la rotación intermedia / Final snapshots omit intermediate rotations.
+- Components: tests/ignite/visual-parity.test.ts
+- Decisions: Hash de contactos, vectores y cuaterniones en 960 pasos / Hash contacts, vectors and quaternions at 960 ticks.
+- Tests: pnpm test tests/ignite/visual-parity.test.ts, pnpm typecheck
+- Results: 3/3 casos y cinco variantes por caso / 3 cases with five variants each.
+- Limitations: Mismo entorno y solo dos segundos de cada tiro / Same environment and first two seconds per shot.
+- Breaking: none
+- SemVer: none
+- Commits: git
+- PR: github
+- References: tests/ignite/visual-parity.test.ts
+- Origin: none

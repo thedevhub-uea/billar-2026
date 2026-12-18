@@ -1,0 +1,22 @@
+- ID: 2026-12-16-ignite-audit
+- Date: 2026-12-16
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | baseline audit, research, bilingual guides, provenance and measurement analysis
+- Roles: Santiago Fernández Sánchez definió el alcance y los criterios de aceptación / Santiago Fernández Sánchez defined the scope and acceptance criteria
+- Type: Documentation / Documentación
+- ES: Se documentan la arquitectura de IGNITE, los resultados reproducibles y los requisitos de validación que siguen abiertos.
+- EN: Document IGNITE architecture, reproducible measurements and remaining validation requirements.
+- Motivation: Permitir verificar el alcance y retomar el trabajo por fases / Enable verification and phased continuation
+- Components: docs/ignite, src/ignite/README.md, docs/changes, RELEASE_NOTES.md
+- Decisions: Separar capturas, resultados por hardware y limitaciones. Conservar la procedencia original / Keep screenshots, hardware results and limitations distinct. Preserve original provenance
+- Tests: Local Markdown link checks, node scripts/ignite-boundaries.mjs, pnpm audit --prod, pnpm audit, python3 -B -m unittest discover -s scripts
+- Results: 41 documentos sin enlaces locales rotos. 58 módulos sin infracciones. Cero avisos de producción, cuatro moderados de desarrollo / 41 documents with valid local links. 58 modules passed. No production advisories, four moderate development advisories
+- Limitations: Faltan pruebas largas de memoria y equipos de gama baja / Long memory tests and low-end device measurements remain open
+- Breaking: Sin cambios incompatibles / No breaking changes
+- SemVer: none
+- Commits: git
+- PR: github
+- References: docs/ignite/reports/FINAL_REPORT.md, docs/ignite/SECURITY.md, docs/ignite/PROGRESS.md, docs/ignite/PROVENANCE.md
+- Origin: none

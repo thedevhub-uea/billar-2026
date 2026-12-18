@@ -1,0 +1,22 @@
+- ID: 2026-12-17-ignite-reconcile
+- Date: 2026-12-17
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | integration, engineering, tests, measurement and documentation
+- Roles: Responsable de revisión según CONTRIBUTING / Review owner per CONTRIBUTING. Implementation by Codex.
+- Type: Changed / Modificado
+- ES: Se reconcilia el Worker de tiros con las reglas, la CPU y la cámara cenital.
+- EN: Reconcile the shot Worker with rules, CPU and the overhead camera.
+- Motivation: Conservar ambos flujos / Preserve both flows
+- Components: app, GameEngine, integration, lab, PR 30 metadata
+- Decisions: Conservar #30 y cancelación, instrumentar revisiones Git / Keep #30 and cancellation, instrument Git trees
+- Tests: pnpm check, node docs/optimization/lab/verify.mjs, node docs/optimization/implementation/verify-results.mjs
+- Results: 158 pruebas y referencias históricas correctas / 158 tests and historical checks passed
+- Limitations: Solo RTX local / Local RTX only
+- Breaking: none
+- SemVer: patch
+- Commits: git
+- PR: github
+- References: docs/ignite/integration/INTEGRATION_PLAN.md
+- Origin: none

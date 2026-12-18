@@ -4,7 +4,13 @@
 
 ### Added / Añadido
 
+- [2026-12-17-ignite-visual-parity](docs/changes/2026-12-17-ignite-visual-parity.md) — Se verifica el movimiento intermedio de las bolas con cinco configuraciones visuales. / Check intermediate ball motion under five visual configurations.
+
+- [2026-12-17-ignite-stage-probes](docs/changes/2026-12-17-ignite-stage-probes.md) — Se prueban la recuperación de los cinco perfiles y la generación de terrenos en Worker. / Exercise recovery at five quality levels and compare terrain generation in a Worker.
+
 - [2026-12-17-vista-cenital-2d](docs/changes/2026-12-17-vista-cenital-2d.md) — Se puede jugar en vista cenital 2D, la vista de inicio en móviles y tabletas (en ordenador se empieza en 3D y se cambia con 6 o V): toda la mesa desde arriba, se apunta con el ratón o tocando y se tira manteniendo y soltando. / The game can be played in a 2D top-down view, the starting view on phones and tablets (computers start in 3D and switch with 6 or V): the whole table from above, aim with the mouse or by touch and shoot by holding and releasing.
+- [2026-12-16-ignite-sdk](docs/changes/2026-12-16-ignite-sdk.md) — IGNITE incorpora un SDK 3D local con física opcional, escenas y recursos reutilizables. Pocket Chaos conserva su simulación de billar. / IGNITE gains a local 3D SDK with optional physics, reusable scenes and resources. Pocket Chaos keeps its billiard simulation.
+- [2026-12-16-ignite-labs](docs/changes/2026-12-16-ignite-labs.md) — Ocho demos y seis plantillas permiten probar el SDK con plataformas, vehículos, agua y una ciudad por sectores. / Eight demos and six templates exercise the SDK with platforms, vehicles, water and a sector-based city.
 - [2026-12-16-rules-scoring-cpu](docs/changes/2026-12-16-rules-scoring-cpu.md) — Se añaden reglas locales de bola 8, puntuación de Run y CPU basada en IGNITE con Worker; la integración de duelo espera la variante/rack de A1. / Add local 8-ball rules, Run scoring and an IGNITE-backed CPU Worker; duel integration awaits A1's table variant and rack.
 - [2026-12-16-jokers](docs/changes/2026-12-16-jokers.md) — Los diez comodines definidos se pueden probar en rondas del sandbox, con tres categorías y precios. / The ten defined jokers can be tried in sandbox rounds, with three tiers and prices.
 - [2026-12-15-reality](docs/changes/2026-12-15-reality.md) — El juego y el sandbox comparten la física y los gráficos 3D de Billiards Reality. / The game and sandbox share Billiards Reality physics and 3D graphics.
@@ -13,6 +19,15 @@
 
 ### Changed / Modificado
 
+- [2026-12-17-ignite-isolated-projects](docs/changes/2026-12-17-ignite-isolated-projects.md) — Se miden los seis proyectos aislados y una escena de control sin física. / Measure six isolated projects and a rendering control without physics.
+
+- [2026-12-17-ignite-sdk-stability](docs/changes/2026-12-17-ignite-sdk-stability.md) — Se integra la optimización en el SDK y se acotan la precarga y la recuperación tras fallos. / Integrate optimizations into the SDK branch and bound prefetch and fault recovery.
+
+- [2026-12-17-ignite-shot-effects](docs/changes/2026-12-17-ignite-shot-effects.md) — Se miden tiros hasta el primer fotograma y se conectan ráfagas visuales a la reproducción. / Measure shots through the first frame and connect visual bursts to playback.
+
+- [2026-12-17-ignite-reconcile](docs/changes/2026-12-17-ignite-reconcile.md) — Se reconcilia el Worker de tiros con las reglas, la CPU y la cámara cenital. / Reconcile the shot Worker with rules, CPU and the overhead camera.
+
+- [2026-12-16-engine](docs/changes/2026-12-16-engine.md) — Optimización del motor 3D y mediciones reproducibles en GPU integrada. / 3D engine optimization and reproducible integrated GPU measurements.
 - [2026-12-16-dist-sandbox-oficial](docs/changes/2026-12-16-dist-sandbox-oficial.md) — La distribución compilada abre directamente la mesa de Pocket Chaos con los comodines y los efectos, y el panel de desarrollo queda en debug.html. / The compiled distribution opens the Pocket Chaos table directly with the jokers and effects, and the development panel stays in debug.html.
 - [2026-12-16-sandbox-oficial](docs/changes/2026-12-16-sandbox-oficial.md) — Al abrir la URL se entra directamente en la mesa de IGNITE, que ahora se llama Pocket Chaos, y el panel de desarrollo pasa a debug.html. / Opening the URL goes straight into the IGNITE table, now named Pocket Chaos, and the development panel moves to debug.html.
 - [2026-12-16-ignite-saneamiento](docs/changes/2026-12-16-ignite-saneamiento.md) — El motor de Billiards Reality pasa a llamarse IGNITE, queda autocontenido en src/ignite y se conecta al juego solo desde src/adapters/ignite. / The Billiards Reality engine is renamed IGNITE, kept self-contained in src/ignite and connected to the game only from src/adapters/ignite.
@@ -20,6 +35,10 @@
 - [2026-12-15-compiled-dist](docs/changes/2026-12-15-compiled-dist.md) — La distribución incluye el juego y el sandbox listos para servir por HTTP. / The distribution includes the game and sandbox ready to serve over HTTP.
 
 ### Fixed / Corregido
+
+- [2026-12-17-ignite-stage-lifetime](docs/changes/2026-12-17-ignite-stage-lifetime.md) — Se estabiliza el tamaño intrínseco del lienzo y se liberan los controles de laboratorio. / Stabilize intrinsic canvas sizing and detach lab controls.
+
+- [2026-12-17-ignite-rider-transport](docs/changes/2026-12-17-ignite-rider-transport.md) — Se corrige el arrastre en plataformas giratorias y la detección de suelo al reaparecer. / Correct rotating platform transport and ground detection on respawn.
 
 - [2026-12-15-production-base](docs/changes/2026-12-15-production-base.md) — El juego, el sandbox y la PWA funcionan en subdirectorios. / The game, sandbox and PWA work in subdirectories.
 
@@ -29,10 +48,30 @@
 - [2026-12-16-ignite-dead-code](docs/changes/2026-12-16-ignite-dead-code.md) — Se elimina código sin uso en IGNITE y en el motor del juego. / Unused code is removed from IGNITE and the game engine.
 ### Security / Seguridad
 
+- [2026-12-17-ignite-model-limits](docs/changes/2026-12-17-ignite-model-limits.md) — Valida los contenedores GLB locales antes de decodificar. / Validate local GLB containers before decoding.
+
+- [2026-12-17-ignite-build-glob](docs/changes/2026-12-17-ignite-build-glob.md) — Se actualiza glob en la compilación PWA. / Update glob in the PWA build.
+
 ### Performance / Rendimiento
+
+- [2026-12-17-ignite-demo-costs](docs/changes/2026-12-17-ignite-demo-costs.md) — Se separan los intervalos de presentación, el envío CPU y las consultas GPU en las demos. / Separate presentation intervals, CPU submission and GPU queries for built demos.
+
+- [2026-12-17-pocket-families](docs/changes/2026-12-17-pocket-families.md) — Se amplía el ensayo de saturación de cinco familias visuales. / Extend the saturation experiment to five effect families.
+
+- [2026-12-17-ignite-fiber-priority](docs/changes/2026-12-17-ignite-fiber-priority.md) — Se priorizan contactos y se estabilizan el detalle textil y la resolución adaptativa. / Prioritize contacts and stabilize cloth detail and adaptive resolution.
 
 ### Documentation / Documentación
 
+- [2026-12-18-ignite-consolidation](docs/changes/2026-12-18-ignite-consolidation.md) — Se unifican la revisión de IGNITE y las optimizaciones de Pocket Chaos, con trazabilidad de autorías y una guía separada para M1. / Consolidate IGNITE and Pocket Chaos into one review with an authorship map and a separate M1 guide.
+
+- [2026-12-18-ignite-city-endurance](docs/changes/2026-12-18-ignite-city-endurance.md) — Se registran una hora de conducción, los picos al cambiar de sector y la memoria tras cerrar la ciudad. / Record one hour of driving, sector frame intervals and browser memory after closing the city.
+
+- [2026-12-17-ignite-rtx-integration](docs/changes/2026-12-17-ignite-rtx-integration.md) — Se registra la integración de IGNITE con sus pruebas, límites y hoja de ruta. / Record the IGNITE integration, verification, limitations and roadmap.
+
+- [2026-12-17-pocket-endurance](docs/changes/2026-12-17-pocket-endurance.md) — Se registran una hora de resistencia y los treinta niveles de efectos en RTX. / Record one hour of endurance and thirty effect workloads on RTX.
+
+- [2026-12-17-ignite-integration](docs/changes/2026-12-17-ignite-integration.md) — Se verifica el tiro cenital al integrar el SDK y se corrigen los metadatos de autoría y categoría del PR 30. / Verify top-down shots with the SDK and correct the authorship and category metadata of PR 30.
+- [2026-12-16-ignite-audit](docs/changes/2026-12-16-ignite-audit.md) — Se documentan la arquitectura de IGNITE, los resultados reproducibles y los requisitos de validación que siguen abiertos. / Document IGNITE architecture, reproducible measurements and remaining validation requirements.
 - [2026-12-15-governance](docs/changes/2026-12-15-governance.md) — Se exige un registro bilingüe por PR con autoría, pruebas y uso de IA. / Each PR requires a bilingual record of authorship, tests and AI use.
 - [2026-12-15-rules-cpu-session](docs/changes/2026-12-15-rules-cpu-session.md) — Se documenta la sesión para terminar las reglas y jugar contra la CPU. / The session to finish the rules and play against the CPU is documented.
 

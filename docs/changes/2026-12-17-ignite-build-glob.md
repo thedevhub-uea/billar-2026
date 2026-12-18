@@ -1,0 +1,22 @@
+- ID: 2026-12-17-ignite-build-glob
+- Date: 2026-12-17
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | integration, engineering, tests, measurement and documentation
+- Roles: Responsable de revisión según CONTRIBUTING / Review owner per CONTRIBUTING. Implementation by Codex.
+- Type: Security / Seguridad
+- ES: Se actualiza glob en la compilación PWA.
+- EN: Update glob in the PWA build.
+- Motivation: Cuatro avisos transitivos / Four transitive advisories
+- Components: package.json, pnpm-lock.yaml
+- Decisions: Solo workbox-build>glob 14.0.6 / Scope override to Workbox
+- Tests: pnpm install --frozen-lockfile, pnpm audit, pnpm build --outDir coverage/pwa-smoke
+- Results: Sin avisos, 19 entradas / No findings, 19 precache entries
+- Limitations: Fuera del rango declarado por Workbox, revisar al actualizar / Outside Workbox range, retest on upgrade
+- Breaking: none
+- SemVer: patch
+- Commits: git
+- PR: github
+- References: docs/optimization/implementation/STATUS.md
+- Origin: none

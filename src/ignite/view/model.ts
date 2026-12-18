@@ -200,16 +200,24 @@ export function studio(scene: T.Scene, renderer: T.WebGLRenderer, m: Materials) 
   for (let i = 0; i < 3; i++)
     diffuser(1.02, 1.65, -3.4, 1.52, 0.2 + (i - 1) * 1.07, 0, Math.PI * 0.5, 2, 0xdaeaff);
   diffuser(0.62, 1.25, 3.4, 1.4, -0.2, 0, -Math.PI * 0.5, 3.5, 0xffffff);
-  const gen = new T.PMREMGenerator(renderer);
-  const env = gen.fromScene(room, 0.018, 0.1, 10);
-  scene.environment = env.texture;
-  gen.dispose();
-  room.children.forEach((o) => {
-    if (o instanceof T.Mesh) {
-      o.material.dispose();
-      o.geometry.dispose();
-    }
-  });
+  function environment() {
+    const gen = new T.PMREMGenerator(renderer);
+    const target = gen.fromScene(room, 0.018, 0.1, 10);
+    scene.environment = target.texture;
+    gen.dispose();
+    room.children.forEach((o) => {
+      if (o instanceof T.Mesh) {
+        o.material.dispose();
+        o.geometry.dispose();
+      }
+    });
+    return target;
+  }
+  let env = environment();
+  function restore() {
+    env.dispose();
+    env = environment();
+  }
   scene.environmentIntensity = 0.68;
   const hemi = new T.HemisphereLight(0xfff9f2, 0xdfb593, 0.45);
   scene.add(hemi);
@@ -296,5 +304,12 @@ export function studio(scene: T.Scene, renderer: T.WebGLRenderer, m: Materials) 
     sides[3]!.visible = p.x < 4.95;
   };
   scene.fog = new T.FogExp2(0x403b36, 0.06);
-  return { sun, env, cutaway };
+  return {
+    sun,
+    get env() {
+      return env;
+    },
+    cutaway,
+    restore,
+  };
 }

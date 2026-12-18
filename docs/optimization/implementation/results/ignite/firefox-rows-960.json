@@ -1,0 +1,363 @@
+{
+  "channel": "firefox",
+  "suite": "rows",
+  "width": 960,
+  "height": 540,
+  "reps": 3,
+  "frames": 12,
+  "warm": 6,
+  "commit": "0e4553f60e823550302509642c4c385a9b04b59f",
+  "node": "v24.21.0",
+  "os": "win32 10.0.26300",
+  "cpu": "AMD Ryzen 7 7730U with Radeon Graphics         ",
+  "ramBytes": 16539414528,
+  "headless": true,
+  "version": "162.0",
+  "list": [
+    "bands",
+    "native"
+  ],
+  "renderer": "ANGLE (AMD, Radeon R9 200 Series Direct3D11 vs_5_0 ps_5_0), or similar",
+  "versionGL": "WebGL 2.0",
+  "dpr": 1,
+  "three": "187",
+  "extensions": [
+    "EXT_clip_control",
+    "EXT_color_buffer_float",
+    "EXT_depth_clamp",
+    "EXT_float_blend",
+    "EXT_polygon_offset_clamp",
+    "EXT_texture_compression_bptc",
+    "EXT_texture_compression_rgtc",
+    "EXT_texture_filter_anisotropic",
+    "EXT_texture_mirror_clamp_to_edge",
+    "EXT_texture_norm16",
+    "OES_draw_buffers_indexed",
+    "OES_texture_float_linear",
+    "OVR_multiview2",
+    "WEBGL_compressed_texture_s3tc",
+    "WEBGL_compressed_texture_s3tc_srgb",
+    "WEBGL_debug_renderer_info",
+    "WEBGL_debug_shaders",
+    "WEBGL_lose_context",
+    "WEBGL_provoking_vertex"
+  ],
+  "timer": false,
+  "limits": {
+    "texture": 16384,
+    "vertexTextures": 16,
+    "samples": [
+      8,
+      4,
+      2,
+      1
+    ],
+    "points": [
+      1,
+      1024
+    ]
+  },
+  "playingArea": 3.2184932401044786,
+  "clothTiles": 19980,
+  "boundaryTiles": 52,
+  "cases": [
+    {
+      "id": "bands",
+      "checks": [
+        {
+          "pixels": "29491214fcbdd2a4a94f4bc8bac2dbadcc1241921085e20d0b1ff9aa696846bb",
+          "cpu": "833082184ba0e1fc6d956ed413c48d9deefc42ba3b7eca0ae27a27f6f7ffafd5",
+          "gpu": "833082184ba0e1fc6d956ed413c48d9deefc42ba3b7eca0ae27a27f6f7ffafd5",
+          "error": 0
+        },
+        {
+          "pixels": "29491214fcbdd2a4a94f4bc8bac2dbadcc1241921085e20d0b1ff9aa696846bb",
+          "cpu": "833082184ba0e1fc6d956ed413c48d9deefc42ba3b7eca0ae27a27f6f7ffafd5",
+          "gpu": "833082184ba0e1fc6d956ed413c48d9deefc42ba3b7eca0ae27a27f6f7ffafd5",
+          "error": 0
+        },
+        {
+          "pixels": "29491214fcbdd2a4a94f4bc8bac2dbadcc1241921085e20d0b1ff9aa696846bb",
+          "cpu": "833082184ba0e1fc6d956ed413c48d9deefc42ba3b7eca0ae27a27f6f7ffafd5",
+          "gpu": "833082184ba0e1fc6d956ed413c48d9deefc42ba3b7eca0ae27a27f6f7ffafd5",
+          "error": 0
+        }
+      ],
+      "spans": [
+        238,
+        253,
+        226
+      ],
+      "interval": [
+        18,
+        34,
+        36,
+        37,
+        36
+      ],
+      "cpu": [
+        5,
+        8,
+        9,
+        10,
+        36
+      ],
+      "texMs": [
+        0,
+        2,
+        2,
+        2,
+        36
+      ],
+      "calls": [
+        1,
+        5,
+        5,
+        5,
+        36
+      ],
+      "bytes": [
+        131072,
+        655360,
+        655360,
+        655360,
+        36
+      ],
+      "first": [
+        {
+          "interval": 17,
+          "cpu": 5,
+          "texMs": 0,
+          "calls": 0,
+          "bytes": 0
+        },
+        {
+          "interval": 16,
+          "cpu": 5,
+          "texMs": 0,
+          "calls": 0,
+          "bytes": 0
+        },
+        {
+          "interval": 21,
+          "cpu": 8,
+          "texMs": 1,
+          "calls": 5,
+          "bytes": 655360
+        },
+        {
+          "interval": 23,
+          "cpu": 6,
+          "texMs": 0,
+          "calls": 0,
+          "bytes": 0
+        },
+        {
+          "interval": 7,
+          "cpu": 6,
+          "texMs": 1,
+          "calls": 1,
+          "bytes": 131072
+        },
+        {
+          "interval": 36,
+          "cpu": 7,
+          "texMs": 2,
+          "calls": 5,
+          "bytes": 655360
+        },
+        {
+          "interval": 25,
+          "cpu": 6,
+          "texMs": 0,
+          "calls": 0,
+          "bytes": 0
+        },
+        {
+          "interval": 7,
+          "cpu": 6,
+          "texMs": 1,
+          "calls": 1,
+          "bytes": 131072
+        },
+        {
+          "interval": 36,
+          "cpu": 8,
+          "texMs": 0,
+          "calls": 1,
+          "bytes": 131072
+        },
+        {
+          "interval": 14,
+          "cpu": 6,
+          "texMs": 1,
+          "calls": 5,
+          "bytes": 655360
+        },
+        {
+          "interval": 29,
+          "cpu": 5,
+          "texMs": 0,
+          "calls": 1,
+          "bytes": 131072
+        },
+        {
+          "interval": 7,
+          "cpu": 4,
+          "texMs": 0,
+          "calls": 1,
+          "bytes": 131072
+        }
+      ]
+    },
+    {
+      "id": "native",
+      "checks": [
+        {
+          "pixels": "29491214fcbdd2a4a94f4bc8bac2dbadcc1241921085e20d0b1ff9aa696846bb",
+          "cpu": "833082184ba0e1fc6d956ed413c48d9deefc42ba3b7eca0ae27a27f6f7ffafd5",
+          "gpu": "833082184ba0e1fc6d956ed413c48d9deefc42ba3b7eca0ae27a27f6f7ffafd5",
+          "error": 0
+        },
+        {
+          "pixels": "29491214fcbdd2a4a94f4bc8bac2dbadcc1241921085e20d0b1ff9aa696846bb",
+          "cpu": "833082184ba0e1fc6d956ed413c48d9deefc42ba3b7eca0ae27a27f6f7ffafd5",
+          "gpu": "833082184ba0e1fc6d956ed413c48d9deefc42ba3b7eca0ae27a27f6f7ffafd5",
+          "error": 0
+        },
+        {
+          "pixels": "29491214fcbdd2a4a94f4bc8bac2dbadcc1241921085e20d0b1ff9aa696846bb",
+          "cpu": "833082184ba0e1fc6d956ed413c48d9deefc42ba3b7eca0ae27a27f6f7ffafd5",
+          "gpu": "833082184ba0e1fc6d956ed413c48d9deefc42ba3b7eca0ae27a27f6f7ffafd5",
+          "error": 0
+        }
+      ],
+      "spans": [
+        1676,
+        1710,
+        1640
+      ],
+      "interval": [
+        86,
+        390,
+        416,
+        461,
+        36
+      ],
+      "cpu": [
+        80,
+        382,
+        415,
+        448,
+        36
+      ],
+      "texMs": [
+        72,
+        376,
+        408,
+        437,
+        36
+      ],
+      "calls": [
+        4,
+        20,
+        20,
+        20,
+        36
+      ],
+      "bytes": [
+        131072,
+        655360,
+        655360,
+        655360,
+        36
+      ],
+      "first": [
+        {
+          "interval": 12,
+          "cpu": 3,
+          "texMs": 0,
+          "calls": 0,
+          "bytes": 0
+        },
+        {
+          "interval": 17,
+          "cpu": 4,
+          "texMs": 0,
+          "calls": 0,
+          "bytes": 0
+        },
+        {
+          "interval": 327,
+          "cpu": 314,
+          "texMs": 308,
+          "calls": 20,
+          "bytes": 655360
+        },
+        {
+          "interval": 22,
+          "cpu": 2,
+          "texMs": 0,
+          "calls": 0,
+          "bytes": 0
+        },
+        {
+          "interval": 86,
+          "cpu": 72,
+          "texMs": 67,
+          "calls": 4,
+          "bytes": 131072
+        },
+        {
+          "interval": 383,
+          "cpu": 382,
+          "texMs": 376,
+          "calls": 20,
+          "bytes": 655360
+        },
+        {
+          "interval": 22,
+          "cpu": 4,
+          "texMs": 0,
+          "calls": 0,
+          "bytes": 0
+        },
+        {
+          "interval": 96,
+          "cpu": 89,
+          "texMs": 82,
+          "calls": 4,
+          "bytes": 131072
+        },
+        {
+          "interval": 94,
+          "cpu": 92,
+          "texMs": 84,
+          "calls": 4,
+          "bytes": 131072
+        },
+        {
+          "interval": 416,
+          "cpu": 415,
+          "texMs": 408,
+          "calls": 20,
+          "bytes": 655360
+        },
+        {
+          "interval": 110,
+          "cpu": 91,
+          "texMs": 83,
+          "calls": 4,
+          "bytes": 131072
+        },
+        {
+          "interval": 91,
+          "cpu": 90,
+          "texMs": 83,
+          "calls": 4,
+          "bytes": 131072
+        }
+      ]
+    }
+  ]
+}

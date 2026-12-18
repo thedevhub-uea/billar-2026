@@ -1,0 +1,184 @@
+{
+  "channel": "chrome",
+  "suite": "research",
+  "width": 1280,
+  "height": 720,
+  "reps": 1,
+  "frames": 1,
+  "warm": 12,
+  "commit": "9412be008959870ce24d5ed6cbade7ae259dc59f",
+  "node": "v24.14.0",
+  "os": "win32 10.0.26340",
+  "cpu": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+  "ramBytes": 34222280704,
+  "headless": true,
+  "version": "159.0.8154.58",
+  "list": [
+    "full"
+  ],
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Ti (0x00002489) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "versionGL": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "dpr": 1,
+  "three": "187",
+  "extensions": [
+    "EXT_clip_control",
+    "EXT_color_buffer_float",
+    "EXT_color_buffer_half_float",
+    "EXT_conservative_depth",
+    "EXT_depth_clamp",
+    "EXT_disjoint_timer_query_webgl2",
+    "EXT_float_blend",
+    "EXT_polygon_offset_clamp",
+    "EXT_render_snorm",
+    "EXT_texture_compression_bptc",
+    "EXT_texture_compression_rgtc",
+    "EXT_texture_filter_anisotropic",
+    "EXT_texture_mirror_clamp_to_edge",
+    "EXT_texture_norm16",
+    "KHR_parallel_shader_compile",
+    "NV_shader_noperspective_interpolation",
+    "OES_draw_buffers_indexed",
+    "OES_sample_variables",
+    "OES_shader_multisample_interpolation",
+    "OES_texture_float_linear",
+    "OVR_multiview2",
+    "WEBGL_blend_func_extended",
+    "WEBGL_clip_cull_distance",
+    "WEBGL_compressed_texture_s3tc",
+    "WEBGL_compressed_texture_s3tc_srgb",
+    "WEBGL_debug_renderer_info",
+    "WEBGL_debug_shaders",
+    "WEBGL_lose_context",
+    "WEBGL_multi_draw",
+    "WEBGL_polygon_mode",
+    "WEBGL_provoking_vertex",
+    "WEBGL_shader_pixel_local_storage",
+    "WEBGL_stencil_texturing"
+  ],
+  "timer": true,
+  "limits": {
+    "texture": 16384,
+    "vertexTextures": 16,
+    "samples": [
+      8,
+      4,
+      2,
+      1
+    ],
+    "points": [
+      1,
+      1024
+    ]
+  },
+  "playingArea": 3.2184932401044786,
+  "clothTiles": 19980,
+  "boundaryTiles": 52,
+  "cases": [
+    {
+      "id": "full",
+      "profile": "Custom",
+      "setupMs": 0.900000000372529,
+      "submittedMs": 9042.599999999627,
+      "drainMs": 9049.299999998882,
+      "cpu": 266.79999998398125,
+      "chunks": 1271,
+      "polls": 23,
+      "trace": [
+        [
+          100,
+          854.1,
+          116666600
+        ],
+        [
+          200,
+          1548.7,
+          233333200
+        ],
+        [
+          300,
+          2250.3,
+          349999800
+        ],
+        [
+          400,
+          2944.7,
+          466666400
+        ],
+        [
+          500,
+          3639.1,
+          583333000
+        ],
+        [
+          600,
+          4340.6,
+          699999600
+        ],
+        [
+          700,
+          5056,
+          816666200
+        ],
+        [
+          800,
+          5750.5,
+          933332800
+        ],
+        [
+          900,
+          6459.4,
+          1049999400
+        ],
+        [
+          1000,
+          7153.8,
+          1166666000
+        ],
+        [
+          1100,
+          7849.9,
+          1283332600
+        ],
+        [
+          1200,
+          8549.8,
+          1399999200
+        ]
+      ],
+      "gpuTotal": 8538.569503999997,
+      "queries": 1271,
+      "invalid": 0,
+      "stats": {
+        "represented": 1482384097,
+        "expected": 1480506859.8787231,
+        "submitted": 1482384097,
+        "drawn": 1482384097,
+        "tiles": 19980,
+        "visibleTiles": 19980,
+        "area": 3.2184932401044786,
+        "coverage": 100,
+        "density": 459.99999050197255,
+        "hot": 228,
+        "contact": 16,
+        "high": 19980,
+        "relativeSpeed": 6.938893903907228e-18,
+        "planMs": 8.600000001490116,
+        "uploadMs": 1.5,
+        "draws": 1278
+      },
+      "info": {
+        "frame": 1350,
+        "calls": 1364,
+        "triangles": 14825065740,
+        "points": 0,
+        "lines": 0
+      },
+      "target": [
+        1280,
+        720,
+        4
+      ],
+      "error": 0
+    }
+  ]
+}

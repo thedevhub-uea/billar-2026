@@ -1,0 +1,115 @@
+{
+  "commit": "7d5170d82c5cdbb6eb80e7434037b55edc05bba3",
+  "cpu": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+  "os": "win32 10.0.26340",
+  "version": "160.0.8195.19",
+  "data": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Ti (0x00002489) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "width": 1920,
+    "height": 1080,
+    "dpr": 1,
+    "profile": "medium",
+    "backend": "WebGL2",
+    "warmupTicks": 60,
+    "dt": 60005.700000000004,
+    "frames": 8640,
+    "fps": 143.98632129947654,
+    "p50": 6.900000000001455,
+    "p95": 7,
+    "p99": 7.099999999999454,
+    "max": 7.100000000005821,
+    "over16": 0,
+    "ticks": 3601,
+    "droppedSeconds": 0,
+    "peakBodies": 108,
+    "peakGeometry": 34,
+    "peakCalls": 130,
+    "checkpoints": [
+      {
+        "elapsed": 5000.5,
+        "distance": 63.68428726196289,
+        "geometries": 34,
+        "textures": 4,
+        "bodies": 92
+      },
+      {
+        "elapsed": 10000.9,
+        "distance": 177.98887939453124,
+        "geometries": 34,
+        "textures": 4,
+        "bodies": 100
+      },
+      {
+        "elapsed": 15001.4,
+        "distance": 312.19267578125,
+        "geometries": 34,
+        "textures": 4,
+        "bodies": 90
+      },
+      {
+        "elapsed": 20001.9,
+        "distance": 452.8455078125,
+        "geometries": 34,
+        "textures": 4,
+        "bodies": 103
+      },
+      {
+        "elapsed": 25002.4,
+        "distance": 593.8832275390625,
+        "geometries": 34,
+        "textures": 4,
+        "bodies": 86
+      },
+      {
+        "elapsed": 30003,
+        "distance": 735.5995361328125,
+        "geometries": 34,
+        "textures": 4,
+        "bodies": 103
+      },
+      {
+        "elapsed": 35003.4,
+        "distance": 876.9635498046875,
+        "geometries": 34,
+        "textures": 4,
+        "bodies": 95
+      },
+      {
+        "elapsed": 40003.9,
+        "distance": 1018.3942138671875,
+        "geometries": 34,
+        "textures": 4,
+        "bodies": 102
+      },
+      {
+        "elapsed": 45004.4,
+        "distance": 1159.893359375,
+        "geometries": 34,
+        "textures": 4,
+        "bodies": 100
+      },
+      {
+        "elapsed": 50004.9,
+        "distance": 1301.397265625,
+        "geometries": 34,
+        "textures": 4,
+        "bodies": 104
+      },
+      {
+        "elapsed": 55005.4,
+        "distance": 1442.901171875,
+        "geometries": 34,
+        "textures": 4,
+        "bodies": 106
+      },
+      {
+        "elapsed": 60005.700000000004,
+        "distance": 1584.405078125,
+        "geometries": 34,
+        "textures": 4,
+        "bodies": 102
+      }
+    ],
+    "errors": []
+  }
+}

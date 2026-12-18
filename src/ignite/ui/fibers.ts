@@ -3,7 +3,7 @@ import {
   fieldBytes,
   fiberModes,
   fiberViews,
-  preset,
+  visualPreset,
   presets,
   textileConfig as s,
   validate,
@@ -95,7 +95,7 @@ export class FiberControls {
     if (el.tagName === 'SELECT' && !commit) return;
     if (key === 'preset') {
       this.name = el.value as Preset;
-      if (this.name !== 'Custom') this.draft = preset(this.name);
+      if (this.name !== 'Custom') this.draft = visualPreset(this.name, this.draft);
     } else {
       const val =
         el.type === 'checkbox'

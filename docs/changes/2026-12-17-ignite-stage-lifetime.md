@@ -1,0 +1,22 @@
+- ID: 2026-12-17-ignite-stage-lifetime
+- Date: 2026-12-17
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | integration, engineering, tests, measurement and documentation
+- Roles: Responsable de revisión según CONTRIBUTING / Review owner per CONTRIBUTING. Implementation by Codex.
+- Type: Fixed / Corregido
+- ES: Se estabiliza el tamaño intrínseco del lienzo y se liberan los controles de laboratorio.
+- EN: Stabilize intrinsic canvas sizing and detach lab controls.
+- Motivation: La escala de píxel afectaba al tamaño CSS sin estilo / Unstyled canvas size fed back into scale.
+- Components: Stage, audio, materials, profiles, travel
+- Decisions: Detectar dependencia del búfer en ambos ejes antes de fijar estilos / Check intrinsic dimensions before setting either style.
+- Tests: pnpm templates, D3D11 lifetimes and sessions
+- Results: Cien remontajes, cinco recuperaciones y ocho sesiones / 100 remounts, five restorations and eight sessions.
+- Limitations: Probar además en pantalla Retina física / Physical Retina display unverified.
+- Breaking: none
+- SemVer: patch
+- Commits: git
+- PR: github
+- References: tests/browser/sdk-probe.ts
+- Origin: none

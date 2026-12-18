@@ -12,6 +12,7 @@ uniform vec2 rolling[16];
 uniform int textileView;
 uniform vec2 drawRangeM;
 uniform vec4 population,detailRange;
+uniform float rootScale;
 uniform int renderPolicy,liveZones;
 uniform float napTau;
 vec3 sampleState(ivec2 cell){
@@ -65,7 +66,7 @@ vec4 planAt(vec2 p,int zoneMask){
  float d=distance(cameraPosition,vec3(p.x,0.,p.y));
  float q=detailRange.z>0.?pow(1.-smoothstep(detailRange.x,detailRange.y,d),detailRange.z):1.;
  float peak=population.w;
- float base=min(peak,8.87095);
+ float base=min(peak,8.87095*rootScale);
  float region=1.;
  if(renderPolicy==1){
  float dx=length(p-population.xy);

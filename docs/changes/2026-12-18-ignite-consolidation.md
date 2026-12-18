@@ -1,0 +1,22 @@
+- ID: 2026-12-18-ignite-consolidation
+- Date: 2026-12-18
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | Git metadata reconstruction, verification, test execution, documentation and PR preparation
+- Roles: Santiago dirige y autoriza la consolidación de su intervención anterior / Santiago directs the consolidation and authorizes correction of his previous intervention.
+- Type: Documentation / Documentación
+- ES: Se unifican la revisión de IGNITE y las optimizaciones de Pocket Chaos, con trazabilidad de autorías y una guía separada para M1.
+- EN: Consolidate IGNITE and Pocket Chaos into one review with an authorship map and a separate M1 guide.
+- Motivation: Evitar una doble integración y corregir identidades de la herramienta / Avoid duplicate integration and correct tool identities.
+- Components: docs/ignite, docs/optimization/implementation, docs/changes, RELEASE_NOTES.md
+- Decisions: Conservar 35 commits humanos, corregir autor y committer en 20 de Santiago y excluir los diez del M1 / Preserve 35 human commits, correct 20 identities and exclude the ten M1 commits.
+- Tests: git bundle verify, git diff --exit-code 8805503 c5d5a0c, pnpm install --frozen-lockfile, pnpm coverage, pnpm prepare:labs, pnpm test:consumers, pnpm test:labs, pnpm test:browser, pnpm test:browser:production, pnpm build --outDir .ignite/consolidation/pwa, pnpm audit, pnpm audit --prod, node scripts/ignite-evidence.mjs
+- Results: 55 árboles equivalentes, 214 Vitest, 7 proyectos, 60 + 20 ejecuciones y 8 perfiles, Worker 3 + 3 / 55 matching trees, 214 Vitest cases, 7 projects, 60 + 20 browser runs and 8 profiles, 3 + 3 Worker runs.
+- Limitations: Requiere aprobación independiente, sin medición Apple ni despliegue / Independent approval required, no Apple measurements or deployment.
+- Breaking: none
+- SemVer: none
+- Commits: git
+- PR: github
+- References: docs/ignite/integration/INTEGRATION_PLAN.md, docs/ignite/integration/commit-map.csv, docs/ignite/integration/FINAL_INTEGRATION_REPORT.md
+- Origin: none

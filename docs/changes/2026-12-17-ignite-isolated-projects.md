@@ -1,0 +1,22 @@
+- ID: 2026-12-17-ignite-isolated-projects
+- Date: 2026-12-17
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | integration, engineering, tests, measurement and documentation
+- Roles: Responsable de revisión según CONTRIBUTING / Review owner per CONTRIBUTING. Implementation by Codex.
+- Type: Changed / Modificado
+- ES: Se miden los seis proyectos aislados y una escena de control sin física.
+- EN: Measure six isolated projects and a rendering control without physics.
+- Motivation: Distinguir tamaño de descarga y de instalación / Separate transfer and installation costs.
+- Components: templates, browser profiling, SDK examples, scripts
+- Decisions: Fijar pares directos, licencias locales, caché opcional / Pin peers, ship notices, opt in to warming the store.
+- Tests: pnpm templates, pnpm test:consumers --prime-cache, pnpm test:consumers
+- Results: 7/7 instalaciones sin red tras preparar la caché y 7/7 arranques locales / Offline installs and local startup passed with a primed store.
+- Limitations: Tamaños comprimidos por archivo / Compression measured per file.
+- Breaking: none
+- SemVer: none
+- Commits: git
+- PR: github
+- References: docs/ignite/BENCHMARKS.md
+- Origin: none

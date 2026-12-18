@@ -1,0 +1,438 @@
+{
+  "channel": "chrome",
+  "suite": "test",
+  "width": 960,
+  "height": 540,
+  "reps": 1,
+  "frames": 10,
+  "warm": 5,
+  "commit": "1f2497cc0c07d2b47969b97c69aecb073dd0f3d2",
+  "node": "v24.21.0",
+  "os": "win32 10.0.26300",
+  "cpu": "AMD Ryzen 7 7730U with Radeon Graphics         ",
+  "ramBytes": 16539414528,
+  "headless": true,
+  "version": "158.0.8127.108",
+  "list": [
+    "formats",
+    "plan",
+    "lifecycle"
+  ],
+  "renderer": "ANGLE (AMD, AMD Radeon (TM) Graphics (0x000015E7) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "versionGL": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "dpr": 1,
+  "three": "187",
+  "extensions": [
+    "EXT_clip_control",
+    "EXT_color_buffer_float",
+    "EXT_color_buffer_half_float",
+    "EXT_conservative_depth",
+    "EXT_depth_clamp",
+    "EXT_disjoint_timer_query_webgl2",
+    "EXT_float_blend",
+    "EXT_polygon_offset_clamp",
+    "EXT_render_snorm",
+    "EXT_texture_compression_bptc",
+    "EXT_texture_compression_rgtc",
+    "EXT_texture_filter_anisotropic",
+    "EXT_texture_mirror_clamp_to_edge",
+    "EXT_texture_norm16",
+    "KHR_parallel_shader_compile",
+    "NV_shader_noperspective_interpolation",
+    "OES_draw_buffers_indexed",
+    "OES_sample_variables",
+    "OES_shader_multisample_interpolation",
+    "OES_texture_float_linear",
+    "OVR_multiview2",
+    "WEBGL_blend_func_extended",
+    "WEBGL_clip_cull_distance",
+    "WEBGL_compressed_texture_s3tc",
+    "WEBGL_compressed_texture_s3tc_srgb",
+    "WEBGL_debug_renderer_info",
+    "WEBGL_debug_shaders",
+    "WEBGL_lose_context",
+    "WEBGL_multi_draw",
+    "WEBGL_polygon_mode",
+    "WEBGL_provoking_vertex",
+    "WEBGL_shader_pixel_local_storage",
+    "WEBGL_stencil_texturing"
+  ],
+  "timer": true,
+  "limits": {
+    "texture": 16384,
+    "vertexTextures": 16,
+    "samples": [
+      8,
+      4,
+      2,
+      1
+    ],
+    "points": [
+      1,
+      1024
+    ]
+  },
+  "playingArea": 3.2184932401044786,
+  "clothTiles": 19980,
+  "boundaryTiles": 52,
+  "cases": [
+    {
+      "id": "formats",
+      "ext": true,
+      "lin": true,
+      "rows": [
+        {
+          "name": "RGBA8",
+          "renderable": true,
+          "read": [
+            64,
+            128,
+            191,
+            255
+          ],
+          "filter": [
+            255,
+            128
+          ],
+          "error": 0
+        },
+        {
+          "name": "RGBA16F",
+          "renderable": true,
+          "read": [
+            0.25,
+            0.5,
+            0.75,
+            1
+          ],
+          "filter": [
+            255,
+            128
+          ],
+          "error": 0
+        },
+        {
+          "name": "RGBA32F",
+          "renderable": true,
+          "read": [
+            0.25,
+            0.5,
+            0.75,
+            1
+          ],
+          "filter": [
+            255,
+            128
+          ],
+          "error": 0
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "plans": [
+        {
+          "p": "Performance",
+          "represented": 0,
+          "expected": 0,
+          "submitted": 0,
+          "drawn": 0,
+          "tiles": 0,
+          "visibleTiles": 0,
+          "area": 0,
+          "coverage": 0,
+          "density": 0,
+          "hot": 0,
+          "contact": 10,
+          "high": 0,
+          "relativeSpeed": 0,
+          "planMs": 0.20000004768371582,
+          "uploadMs": 0,
+          "draws": 0,
+          "budget": 3500000,
+          "chunks": 0,
+          "capacity": 8192,
+          "used": 0
+        },
+        {
+          "p": "Balanced",
+          "represented": 0,
+          "expected": 0,
+          "submitted": 0,
+          "drawn": 0,
+          "tiles": 0,
+          "visibleTiles": 0,
+          "area": 0,
+          "coverage": 0,
+          "density": 0,
+          "hot": 0,
+          "contact": 10,
+          "high": 0,
+          "relativeSpeed": 0,
+          "planMs": 0.10000002384185791,
+          "uploadMs": 0,
+          "draws": 0,
+          "budget": 2333333,
+          "chunks": 0,
+          "capacity": 8192,
+          "used": 0
+        },
+        {
+          "p": "Realistic",
+          "represented": 0,
+          "expected": 0,
+          "submitted": 0,
+          "drawn": 0,
+          "tiles": 0,
+          "visibleTiles": 0,
+          "area": 0,
+          "coverage": 0,
+          "density": 0,
+          "hot": 0,
+          "contact": 10,
+          "high": 0,
+          "relativeSpeed": 0,
+          "planMs": 0.5,
+          "uploadMs": 0,
+          "draws": 0,
+          "budget": 1750000,
+          "chunks": 0,
+          "capacity": 8192,
+          "used": 0
+        },
+        {
+          "p": "Extreme",
+          "represented": 0,
+          "expected": 0,
+          "submitted": 0,
+          "drawn": 0,
+          "tiles": 0,
+          "visibleTiles": 0,
+          "area": 0,
+          "coverage": 0,
+          "density": 0,
+          "hot": 0,
+          "contact": 10,
+          "high": 0,
+          "relativeSpeed": 0,
+          "planMs": 0.09999996423721313,
+          "uploadMs": 0,
+          "draws": 0,
+          "budget": 1166666,
+          "chunks": 0,
+          "capacity": 8192,
+          "used": 0
+        },
+        {
+          "p": "Unrestricted",
+          "represented": 1482384097,
+          "expected": 1480506859.8787231,
+          "submitted": 1482384097,
+          "drawn": 0,
+          "tiles": 19980,
+          "visibleTiles": 19980,
+          "area": 3.2184932401044786,
+          "coverage": 100,
+          "density": 459.99999050197255,
+          "hot": 140,
+          "contact": 10,
+          "high": 19980,
+          "relativeSpeed": 0,
+          "planMs": 55.19999998807907,
+          "uploadMs": 11.600000023841858,
+          "draws": 0,
+          "budget": 1166666,
+          "chunks": 1271,
+          "capacity": 4194304,
+          "used": 2237760
+        }
+      ]
+    },
+    {
+      "id": "lifecycle",
+      "counts": [
+        [
+          54,
+          15,
+          14,
+          8388608
+        ],
+        [
+          86,
+          26,
+          23,
+          33554432
+        ],
+        [
+          101,
+          27,
+          24,
+          33554432
+        ],
+        [
+          101,
+          27,
+          24,
+          8388608
+        ],
+        [
+          101,
+          27,
+          24,
+          33554432
+        ],
+        [
+          101,
+          27,
+          24,
+          33554432
+        ],
+        [
+          101,
+          27,
+          24,
+          8388608
+        ],
+        [
+          101,
+          27,
+          24,
+          33554432
+        ],
+        [
+          101,
+          27,
+          24,
+          33554432
+        ],
+        [
+          101,
+          27,
+          24,
+          8388608
+        ],
+        [
+          101,
+          27,
+          24,
+          33554432
+        ],
+        [
+          101,
+          27,
+          24,
+          33554432
+        ],
+        [
+          101,
+          27,
+          24,
+          8388608
+        ],
+        [
+          101,
+          27,
+          24,
+          33554432
+        ],
+        [
+          101,
+          27,
+          24,
+          33554432
+        ],
+        [
+          101,
+          27,
+          24,
+          8388608
+        ],
+        [
+          101,
+          27,
+          24,
+          33554432
+        ],
+        [
+          101,
+          27,
+          24,
+          33554432
+        ],
+        [
+          101,
+          27,
+          24,
+          8388608
+        ],
+        [
+          101,
+          27,
+          24,
+          33554432
+        ],
+        [
+          101,
+          27,
+          24,
+          33554432
+        ],
+        [
+          101,
+          27,
+          24,
+          8388608
+        ],
+        [
+          101,
+          27,
+          24,
+          33554432
+        ],
+        [
+          101,
+          27,
+          24,
+          33554432
+        ],
+        [
+          101,
+          27,
+          24,
+          8388608
+        ],
+        [
+          101,
+          27,
+          24,
+          33554432
+        ],
+        [
+          101,
+          27,
+          24,
+          33554432
+        ],
+        [
+          101,
+          27,
+          24,
+          8388608
+        ],
+        [
+          101,
+          27,
+          24,
+          33554432
+        ],
+        [
+          101,
+          27,
+          24,
+          33554432
+        ]
+      ],
+      "error": 0
+    }
+  ]
+}

@@ -3,12 +3,13 @@ import { initialShot } from './sim/cue.ts';
 import { Director } from './sim/scenarios.ts';
 import type { Extension } from './extension.ts';
 import { View } from './view/render.ts';
+import { ResolutionController } from './resolution-controller';
 import { Meter } from './view/metrics.ts';
 import { Sound } from './audio.ts';
 import {
   textileConfig as textile,
   validate,
-  preset,
+  visualPreset,
   type Preset,
   type FiberSettings,
 } from './fiber-settings.ts';
@@ -18,9 +19,13 @@ import { UI } from './ui/interface.ts';
 import { input } from './ui/input.ts';
 import { Vector3 } from 'three';
 import { pockets } from './sim/table.ts';
-import { ShotTracker, type Feedback } from '../effects/shot-tracker.ts';
-import { FeedbackOverlay, type EffectLevel } from '../effects/feedback-overlay.ts';
-import { GameAudio } from '../audio/game-audio.ts';
+import type { Impact } from './sim/world.ts';
+
+export interface TableFeedback {
+  reset(): void;
+  impact(event: Impact): void;
+  update(time: number, resting: boolean, left: number, elapsed: number): void;
+}
 
 const projected = new Vector3();
 
@@ -30,15 +35,9 @@ export class App {
   shot = { ...initialShot };
   director = new Director(this.w, this.view.rig, this.shot);
   meter = new Meter(this.view);
+  private resolution = new ResolutionController();
   sound = new Sound();
-  tracker = new ShotTracker();
-  feedbackAudio = new GameAudio(() => this.sound.ctx);
-  overlay = new FeedbackOverlay(
-    document.body,
-    (i) => this.pocketOnScreen(i),
-    () => this.effectLevel(),
-    () => matchMedia('(prefers-reduced-motion: reduce)').matches,
-  );
+  private readonly feedback?: TableFeedback;
   selected = 0;
   moving = false;
   lost = false;
@@ -49,34 +48,63 @@ export class App {
   private animation = 0;
   last = 0;
   lastStats = 0;
-  constructor() {
+  constructor(connect?: (app: App) => TableFeedback) {
+    this.feedback = connect?.(this);
+    this.w.hz = config.hz;
+    this.w.iterations = config.iterations;
     this.w.cloth.configure(textile, 0);
     this.load(9);
     this.w.onImpact = (e) => {
       this.sound.impact(e);
       this.view.particles.hit(e);
-      this.feedback(this.tracker.contact(e, e.impulse));
+      this.feedback?.impact(e);
+      if (e.kind === 'ball') this.view.bursts.burst('impact', e.p, e.impulse);
       if (e.kind === 'cue') this.shot.chalk = Math.max(0, this.shot.chalk - 0.14);
     };
     input(this);
-    this.view.renderer.domElement.addEventListener('webglcontextlost', (e) => {
-      e.preventDefault();
-      this.lost = true;
-      config.paused = true;
-      this.view.post.cancel();
-      try {
-        sessionStorage.setItem('ignite-recovery', 'true');
-      } catch {
-        /* Storage is optional. */
-      }
-      this.ui.notice(
-        'Contexto gráfico perdido. Al recuperarlo se reiniciará en Performance.',
-        30000,
-      );
-    });
-    this.view.renderer.domElement.addEventListener('webglcontextrestored', () => location.reload());
+    const events = new AbortController();
+    const options = { signal: events.signal };
+    this.view.renderer.domElement.addEventListener(
+      'webglcontextlost',
+      (e) => {
+        e.preventDefault();
+        this.lost = true;
+        cancelAnimationFrame(this.animation);
+        config.paused = true;
+        this.view.post.cancel();
+        try {
+          sessionStorage.setItem('ignite-recovery', 'true');
+        } catch {
+          /* Storage is optional. */
+        }
+        this.ui.notice(
+          'Contexto gráfico perdido. Al recuperarlo se conservará la mesa en pausa.',
+          30000,
+        );
+      },
+      options,
+    );
+    this.view.renderer.domElement.addEventListener(
+      'webglcontextrestored',
+      () => {
+        this.meter = new Meter(this.view);
+        this.safe();
+        this.lost = false;
+        this.saving = false;
+        this.last = this.elapsed = 0;
+        try {
+          sessionStorage.removeItem('ignite-recovery');
+        } catch {
+          /* Optional storage. */
+        }
+        this.animation = requestAnimationFrame(this.frame);
+      },
+      options,
+    );
     window.addEventListener('pagehide', (e) => {
       if (e.persisted) return;
+      events.abort();
+      this.meter.dispose();
       cancelAnimationFrame(this.animation);
       void this.sound.ctx?.close();
       this.view.dispose();
@@ -92,20 +120,10 @@ export class App {
     this.ui.sync();
   }
   safe() {
-    this.configureFibers(preset('Performance'), 'Performance');
+    this.configureFibers(visualPreset('Performance', textile), 'Performance');
     textile.view = 0;
     this.ui.close();
     this.ui.notice('Performance · textura sin geometría. Se conserva el estado de la mesa.', 4600);
-  }
-  /** Sound and 2D effects for potting, near misses, combos and a cleared table. */
-  feedback(list: Feedback[]) {
-    for (const f of list) {
-      this.feedbackAudio.play(f);
-      this.overlay.show(f);
-    }
-  }
-  effectLevel(): EffectLevel {
-    return config.particles <= 0 ? 'off' : 'full';
   }
   pocketOnScreen(i: number) {
     const q = pockets[i];
@@ -130,10 +148,10 @@ export class App {
     return { resting, left };
   }
   load(index: number) {
-    this.tracker.reset();
-    this.overlay.clear();
+    this.feedback?.reset();
     this.view.post.cancel();
     this.view.particles.reset();
+    this.view.bursts.reset();
     this.selected = 0;
     this.extension?.beforeLoad();
     this.director.load(index);
@@ -176,8 +194,8 @@ export class App {
     }
     this.manual();
     this.view.particles.reset();
-    this.tracker.reset();
-    this.overlay.clear();
+    this.feedback?.reset();
+    this.view.bursts.reset();
     this.replay();
     const sim = this.w.cloth.settings;
     if (
@@ -237,9 +255,22 @@ export class App {
         this.extension?.update();
         this.meter.simCPU = performance.now() - start;
       }
+      if (!post.pending) this.view.bursts.advance(config.paused ? 0 : dt * config.rate);
       this.view.frame(this.shot, dt);
       this.sendTime += performance.now() - start;
       this.meter.end(q, this.sendTime, real);
+      if (!post.pending && !post.accum && !this.saving) {
+        const enabled = config.adaptive && textile.mode !== 'Full Table Geometry';
+        const factor = !enabled
+          ? this.resolution.reset()
+          : config.paused || document.hidden
+            ? post.resolutionFactor
+            : this.resolution.sample(real * 1000, this.meter.cpu, this.meter.freshGpu);
+        if (post.resolutionFactor !== factor) {
+          post.resolutionFactor = factor;
+          post.resize();
+        }
+      }
       if (this.verifyAllocation) {
         this.verifyAllocation = false;
         const gl = this.meter.gl;
@@ -265,9 +296,7 @@ export class App {
       if (!post.pending && this.saving) this.download();
       this.sound.update(this.view.rig.listener, this.w);
       const { resting, left } = this.settle();
-      this.feedback(this.tracker.update(this.w.time, resting, left));
-      this.feedbackAudio.update(config);
-      this.overlay.update(real);
+      this.feedback?.update(this.w.time, resting, left, real);
     } else this.meter.elapsed += real;
     if (now - this.lastStats > 220) {
       this.lastStats = now;

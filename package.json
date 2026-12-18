@@ -10,6 +10,14 @@
   },
   "scripts": {
     "dev": "vite",
+    "labs": "vite --config vite.labs.ts",
+    "build:labs": "vite build --config vite.labs.ts",
+    "test:consumers": "node scripts/ignite-isolated.mjs",
+    "templates": "pnpm build:sdk && node scripts/ignite-templates.mjs",
+    "build:sdk": "tsc -p tsconfig.sdk.json && node scripts/ignite-package.mjs",
+    "bench:ignite": "node scripts/ignite-bench.mjs",
+    "prepare:labs": "pnpm templates && pnpm build:labs && vite build --outDir .ignite/game",
+    "test:labs": "playwright test --config tests/browser/labs.config.ts",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
@@ -18,12 +26,17 @@
     "test:browser:production": "playwright test --config tests/browser/playwright.production.config.ts",
     "build:worker-test": "vite build --config tests/browser/vite.config.ts",
     "coverage": "vitest run --coverage",
-    "lint": "eslint .",
+    "lint": "eslint . && node scripts/ignite-boundaries.mjs",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "check": "pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "pnpm": {
+    "overrides": {
+      "workbox-build>glob": "14.0.6"
+    }
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -43,6 +56,7 @@
     "workbox-window": "^7.4.1"
   },
   "dependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0",
     "sirv": "^3.0.2",
     "three": "^0.187.0",
     "zod": "^4.6.7"

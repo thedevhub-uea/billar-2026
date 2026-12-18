@@ -6,6 +6,10 @@ ES · Motor de física y gráficos 3D de billar basado en WebGL 2 y Three.js. Po
 
 EN · Billiards physics and 3D graphics engine built on WebGL 2 and Three.js. Pocket Chaos uses it as its official engine, but IGNITE does not depend on the game: it knows nothing about it and can be reused in other projects. It comes from the Billiards Reality project; its provenance is in [docs/origin](../../docs/origin/README.md).
 
+ES · Para otros juegos usa el [SDK generalista](../../docs/ignite/README.md) y sus [demos](../../docs/ignite/GETTING_STARTED.md). Esta página describe el subsistema de billar.
+
+EN · For other games see the [general SDK](../../docs/ignite/README.md) and [examples](../../docs/ignite/GETTING_STARTED.md). This page describes the billiards subsystem.
+
 ## Estructura / Layout
 
 | Carpeta / Folder | ES | EN |
@@ -30,7 +34,7 @@ EN · Copy `src/ignite/` and add `three` (the version is in `package.json`). Wri
 
 ## Limitaciones conocidas / Known limitations
 
-- ES · No hay un `index.ts` con una API pública estable. Los adaptadores importan los módulos directamente.
-- EN · There is no `index.ts` with a stable public API. Adapters import modules directly.
+- ES · El billar aún carece de una API de paquete estable. Los adaptadores importan los módulos directamente.
+- EN · Billiards does not yet have a stable package API. Adapters import modules directly.
 - ES · `sim/scenarios.ts` depende del `Rig` de cámara de `view/`.
 - EN · `sim/scenarios.ts` depends on the camera `Rig` in `view/`.

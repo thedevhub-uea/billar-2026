@@ -1,0 +1,22 @@
+- ID: 2026-12-16-ignite-sdk
+- Date: 2026-12-16
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | architecture, SDK, adapters, physics, rendering, tests
+- Roles: Santiago Fernández Sánchez definió el alcance y los criterios de aceptación / Santiago Fernández Sánchez defined the scope and acceptance criteria
+- Type: Added / Añadido
+- ES: IGNITE incorpora un SDK 3D local con física opcional, escenas y recursos reutilizables. Pocket Chaos conserva su simulación de billar.
+- EN: IGNITE gains a local 3D SDK with optional physics, reusable scenes and resources. Pocket Chaos keeps its billiard simulation.
+- Motivation: Crear juegos 3D sin importar Pocket Chaos / Build 3D games independently of Pocket Chaos
+- Components: src/ignite/sdk, src/ignite/app.ts, src/ignite/main.ts, src/ignite/sim/table.ts, src/adapters/ignite/sandbox.ts, tests/ignite, eslint.config.js, scripts/ignite-boundaries.mjs, scripts/ignite-package.mjs, package.json, pnpm-lock.yaml, tsconfig.json, tsconfig.sdk.json
+- Decisions: Inyectar los efectos y mantener el solver especializado. Separar Rapier 0.21 y WebGPU del núcleo ESM / Inject table feedback, retain the specialized solver and isolate Rapier 0.21 and WebGPU behind ESM entries
+- Tests: pnpm check, pnpm coverage, pnpm build:sdk, pnpm build --outDir .ignite/game, pnpm test:browser, pnpm test:browser:production
+- Results: 161 pruebas Vitest y seis ejecuciones de worker superadas. Se conserva el hash del saque / 161 Vitest tests and six worker runs passed. Representative break hash unchanged
+- Limitations: Alfa privada. La red carece de autoridad de servidor y WebGPU es experimental / Private alpha. No network authority server. Experimental WebGPU
+- Breaking: Sin cambios de contratos públicos. El adaptador migra el arranque interno a startSandbox / No public contract change. The adapter migrates the internal bootstrap to startSandbox
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: docs/ignite/MIGRATION_GUIDE.md, docs/ignite/PROVENANCE.md, docs/origin/MANIFEST.md
+- Origin: none

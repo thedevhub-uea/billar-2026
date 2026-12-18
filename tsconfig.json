@@ -17,9 +17,11 @@
     "noEmit": true,
     "allowImportingTsExtensions": true,
     "paths": {
+      "@ignite/sdk": ["./src/ignite/sdk/index.ts"],
+      "@ignite/sdk/*": ["./src/ignite/sdk/*"],
       "@shared": ["./shared/index.ts"],
       "@shared/*": ["./shared/*"]
     }
   },
-  "include": ["src", "shared", "tests", "vite.config.ts", "eslint.config.js"]
+  "include": ["src", "shared", "tests", "vite.config.ts", "vite.labs.ts", "eslint.config.js"]
 }

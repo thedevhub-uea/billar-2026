@@ -1,0 +1,7 @@
+# 001 · Composición / Composition · 2026-12-16
+
+ES · Decisión adoptada. Un solo árbol TS con entradas ESM evita publicar múltiples paquetes antes de tener consumidores. PhysicsScene nació del código repetido al enlazar la vista con cuerpos. El solver de billar no se sustituye. Se extrae el PRNG sin cambiar la secuencia. Se inyectan los efectos desde el adaptador para eliminar las tres importaciones del juego. La generación síncrona de sectores evita workers y transferencias para bloques pequeños. El coste es que una transición grande puede bloquear el hilo. Volver a medir antes de ampliarla.
+EN · Accepted. Use one TS tree with multiple ESM entry points. PhysicsScene extracts repeated scene/body binding from real consumers. Keep the billiard solver, share its RNG sequence and inject game feedback through the adapter. Synchronous sector creation avoids worker transfers for small blocks but can stall on large jumps. Re-evaluate after profiling.
+
+ES · Se eligió Object3D con componentes clonables para jerarquías y matrices. Las partículas y mallas de agua usan arrays contiguos. El inventario de entidades no necesita otro asignador de IDs mientras no se reciclen. Separamos la compilación de demos del juego para no modificar dist ni precargar WASM en la PWA.
+EN · Reuse Object3D transforms, hierarchy and monotonic IDs with cloneable components. Keep particle and water arrays contiguous. A separate demo build prevents WASM precaching and avoids changing the portable game distribution.

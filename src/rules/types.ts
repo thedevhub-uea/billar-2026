@@ -1,13 +1,21 @@
 import type { BallId, PhysicsEvent, PhysicsState, RuleResult } from '@shared';
 import type { Shooter } from '../engine/ports';
 
+export type Variant = 'eight' | 'nine';
+export type DuelStyle = 'classic' | 'chaos';
+export interface TableRules {
+  /** Optional for existing eight-ball consumers. New games always specify both. */
+  variant?: Variant;
+  style?: DuelStyle;
+}
+
 export type BallGroup = 'solids' | 'stripes';
 
 export interface EightBallRulesState {
   groups: Record<Shooter, BallGroup | null>;
 }
 
-export interface RuleInput {
+export interface RuleInput extends TableRules {
   mode: 'run' | 'duel';
   shooter: Shooter;
   isBreak: boolean;
@@ -24,7 +32,7 @@ export interface RuleEvaluation {
   pendingDecision?: 'eight_on_break';
 }
 
-export interface LegalTargetsInput {
+export interface LegalTargetsInput extends TableRules {
   shooter: Shooter;
   state: EightBallRulesState;
   table: PhysicsState;

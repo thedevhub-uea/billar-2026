@@ -47,7 +47,7 @@ export function loadTable(world: World, state: PhysicsState, shot?: ShotInput) {
 }
 
 export const gamePhysics: PhysicsPort = {
-  createRack: (seed, mode) => ({ ...createRack(seed, mode), engineVersion: ENGINE_VERSION }),
+  createRack,
   simulate(state, shot) {
     if (![shot.angle, shot.power, shot.spin.x, shot.spin.y].every(Number.isFinite))
       throw Error('Invalid shot');
@@ -102,7 +102,8 @@ export const gamePhysics: PhysicsPort = {
     }
     return { events, finalState };
   },
-  placeCueBall(state, pos: Vec2) {
+  placeCueBall(state, pos: Vec2, isBreak = false) {
+    if (isBreak && pos.x > -state.table.width / 4) throw Error('Place behind the head string');
     if (![pos.x, pos.z].every(Number.isFinite)) throw new Error('Invalid cue-ball position');
     if (Math.abs(pos.x) > X - R || Math.abs(pos.z) > Z - R)
       throw new Error('Cue-ball position is outside the playable table');

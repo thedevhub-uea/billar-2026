@@ -1,8 +1,8 @@
 import type { BallId, CpuLevel, PhysicsState, ShotInput, Vec2 } from '@shared';
-import type { EightBallRulesState } from '../rules/types';
+import type { TableRules, EightBallRulesState } from '../rules/types';
 import type { Shooter } from '../engine/ports';
 
-export interface CpuDecisionContext {
+export interface CpuDecisionContext extends TableRules {
   shooter: Shooter;
   state: PhysicsState;
   rules: EightBallRulesState;

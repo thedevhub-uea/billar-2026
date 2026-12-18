@@ -1,5 +1,11 @@
 # IGNITE · Progreso / Progress
 
+### 18-12-2026 · Consolidación / Consolidation
+
+ES · Una sola rama, codex/ignite-consolidation. [Mapa](integration/commit-map.csv) de 55 commits, 35 sin cambios y 20 con identidad corregida. El árbol de c5d5a0c es el de 8805503. Se mantiene la tabla de 36 fases en su estado parcial. IG-36 requiere revisión humana. Las diez revisiones locales del M1 quedan fuera.
+
+EN · Use the [unified plan](integration/INTEGRATION_PLAN.md) and [M1 handoff](integration/M1-FOLLOW-UP.md). Preserve earlier entries as dated evidence. No version bump, release or change to the tested runtime.
+
 Base 5580c530a6e0906f4c7fca6dab4f354a1b59bbb0 · codex/ignite-general-purpose-engine · 2026-12-16.
 ES · Orden por dependencias. Cada bloque indica fases, estado, prueba, riesgo y próximo paso. Para obtener SHA y archivos exactos usa `git log --reverse --name-status origin/main..HEAD` y el asunto indicado. Fases sin entrada siguen NOT_STARTED.
 EN · Dependency order. Each block gives phases, status, evidence, risk and next step. Resolve commit subjects and paths with the log above. Unlisted phases remain NOT_STARTED.
@@ -129,4 +135,4 @@ EN · Original requirements and dependencies remain above. Follow each ID for th
 |34|PARTIAL|0.9.0|Usabilidad / Adoption — Dos equipos externos con plantillas vs control Three.js / Independent template study with a Three.js baseline|[IG-34](roadmap/MASTER_BACKLOG.md#ig-34) · Dep. 31|
 |35|PARTIAL|1.0.0|Publicación / Release — Candidata privada, revisión de cambios y migraciones vs publicación inmediata / Private rehearsal or immediate release|[IG-35](roadmap/MASTER_BACKLOG.md#ig-35) · Dep. 0–34|
 
-[IG-36](roadmap/MASTER_BACKLOG.md#ig-36) · Revisión y reconciliación posteriores a #19 / Human review and post-#19 reconciliation.
+[IG-36](roadmap/MASTER_BACKLOG.md#ig-36) · Revisión del PR unificado contra main / Human review of the unified PR against main.

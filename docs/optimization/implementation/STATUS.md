@@ -1,3 +1,5 @@
+18-12-2026 · [Consolidación / Consolidation](../../ignite/integration/INTEGRATION_PLAN.md) · Una única revisión de codex/ignite-consolidation. #19 y #32 identifican las fuentes originales. Se preservan las pruebas y las limitaciones ópticas, urbanas y de plataforma. / One PR against main, unchanged runtime, original evidence and open platform limits. [Estado vigente / Current status](../../ignite/PROGRESS.md).
+
 17-12-2026 · [Resistencia y familias / Endurance and effects](RTX-20261217.md#resistencia--endurance) · [Límites y criterios / Limits and gates](KNOWN-LIMITATIONS.md). Una hora, 240 ventanas y 30 niveles medidos. Los registros del día 16 se conservan como historial. / One hour, 240 windows and 30 stress points. Earlier entries remain historical.
 
 ## Estado actual / Current status
@@ -10,7 +12,7 @@
 
 # Estado compartido · 16-12-2026
 
-Rama codex/full-optimization. [PR #19](https://github.com/thedevhub-uea/billar-2026/pull/19) en borrador. Último punto publicado anterior al cierre documental 1a0f81f. [Informe](FINAL-REPORT.md) y [reanudación](RESUME.md).
+Estado histórico de la rama codex/full-optimization y del [PR #19](https://github.com/thedevhub-uea/billar-2026/pull/19). Último punto publicado anterior al cierre documental 1a0f81f. [Informe](FINAL-REPORT.md) y [reanudación](RESUME.md).
 
 | Fase | Estado | Evidencia y decisión |
 |---|---|---|

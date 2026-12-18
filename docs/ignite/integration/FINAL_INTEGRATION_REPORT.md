@@ -4,9 +4,9 @@
 
 ## 1. Resumen ejecutivo / Executive summary
 
-**ES** · Ambos borradores están preparados para revisión técnica humana. Se resolvieron los conflictos locales de #19 con main y se incorporó el resultado en #32. El juego conserva el solver, la vista cenital y el Worker. La integración reproduce cinco resultados de tiro y cinco capturas fijas. El SDK añade límites de precarga, recupera recursos y corrige el transporte del personaje. Los principales riesgos abiertos son la variabilidad macro, la validación visual y de periféricos, la descarga de Rapier y el rendimiento en otros equipos. No se ha aprobado, fusionado en main, publicado ni desplegado.
+**ES** · La integración pasa a un único PR de codex/ignite-consolidation contra main. #19 y #32 se conservan como antecedentes. Se resolvieron los conflictos locales de #19 con main y se incorporó el resultado en #32. El juego conserva el solver, la vista cenital y el Worker. La integración reproduce cinco resultados de tiro y cinco capturas fijas. El SDK añade límites de precarga, recupera recursos y corrige el transporte del personaje. Los principales riesgos abiertos son la variabilidad macro, la validación visual y de periféricos, la descarga de Rapier y el rendimiento en otros equipos. No se ha aprobado, fusionado en main, publicado ni desplegado.
 
-**EN** · Both drafts are candidates for human review. The optimized game and the SDK coexist on the integrated branch. Shot results and fixed views match the selected references. World prefetch, lifecycle and moving supports were repaired. Macro tail variance, human visual assessment, physical devices, the optional physics payload and cross-platform performance remain open. No remote merge, approval, release or deployment.
+**EN** · Review the unified branch against main. The earlier drafts are historical references. The optimized game and the SDK coexist on the integrated branch. Shot results and fixed views match the selected references. World prefetch, lifecycle and moving supports were repaired. Macro tail variance, human visual assessment, physical devices, the optional physics payload and cross-platform performance remain open. No remote merge, approval, release or deployment.
 
 ## 2. Git y procedencia / Git and provenance
 
@@ -23,10 +23,10 @@
 | #32 · matriz GPU / profiling harness | 9f62d196cb66254e601a7d0d8a9d780c2feb2f4f |
 | #32 · candidato final medido / final measured candidate | [6ddcc913711fdc64bdf9e4444e5505c6b1d56825](https://github.com/thedevhub-uea/billar-2026/commit/6ddcc913711fdc64bdf9e4444e5505c6b1d56825) · [CI](https://github.com/thedevhub-uea/billar-2026/actions/runs/50135632756) · [Contribuciones](https://github.com/thedevhub-uea/billar-2026/actions/runs/50135632732) |
 
-El último cambio añade la sonda de memoria y los resultados sin modificar el producto de 6ddcc91. El SHA final del borrador #32 incluye este archivo. Resolverlo con el comando siguiente y contrastar con el SHA y los checks publicados en la [descripción de #32](https://github.com/thedevhub-uea/billar-2026/pull/32). El registro de cada medida fija su propia revisión. / Resolve the final draft including this report from Git. The PR description records the pushed SHA. Each sample identifies the exact tree it measured.
+[Consolidación](INTEGRATION_PLAN.md) · [Correspondencia de SHA](commit-map.csv) · [Guía M1](M1-FOLLOW-UP.md). El SHA final de #32 fue 88055036826e9c4b977ce3d8a461ea7404da487b. c5d5a0cf96e1f2ea2a0026bfa2e665b0063cfe76 reproduce su árbol completo. Se corrigieron autor y committer en 20 commits de Santiago manteniendo la declaración de asistencia de Codex. Se conservaron intactos los 23 commits anteriores de Santiago y los 12 de Dani Fielding. El trabajo M1 queda fuera. / All 55 original trees match. The new documentation commit follows the reconstructed tip. Resolve the PR head and eventual merge SHA separately.
 
 ~~~sh
-git ls-remote origin refs/heads/codex/full-optimization refs/heads/codex/ignite-general-purpose-engine
+gh pr list --state all --head codex/ignite-consolidation --json number,state,headRefOid,mergeCommit
 git log -1 --format=%H -- docs/ignite/integration/FINAL_INTEGRATION_REPORT.md
 ~~~
 
@@ -36,7 +36,7 @@ git log -1 --format=%H -- docs/ignite/integration/FINAL_INTEGRATION_REPORT.md
 - ada45b8 · src/ignite/app.ts y src/ignite/main.ts. Conservar presets visuales, recuperación y reloj. Resolver el solape de efectos en src/adapters/ignite/sandbox.ts sin duplicar la suscripción. 488575a conservó las entradas de ambos lados del segundo conflicto de notas. / Keep injected feedback at the adapter and retain both sets of records.
 - cc95293, fa31653, eac6336, 416f9e8, 09135fd y f0f55b0 · SDK, assets, consumidores, soporte y pruebas. Se mantienen los commits originales de los colaboradores. La intervención de Codex está identificada en docs/changes. Santiago figura como responsable de revisión. / Original authorship remains in Git. Review ownership does not imply implementation or approval.
 
-**Orden / Order** · Revisar #19 y fusionar solo por persona autorizada. Actualizar #32 con el nuevo main, revisar árbol equivalente si hay squash, sin duplicar parches, repetir CI y validar. Después revisión y decisión humana de #32. / Review and merge #19 first, refresh #32 from main, check tree equivalence after any squash, rerun checks, then seek fresh human review and a separate merge decision.
+**Orden / Order** · Revisar una sola vez el candidato unificado. Exigir los cuatro controles, resolución de hilos, revisión de otro grupo y aprobación independiente de CODEOWNERS. Preferir commit de fusión, validar el nuevo main y solo entonces comenzar el PR M1. / Require all four checks and independent approval of the current head. Keep the source branches, validate the merged tree, then start the M1 branch.
 
 ## 3. Pocket Chaos · #19
 
@@ -175,6 +175,23 @@ En una instancia nueva se hicieron [diez viajes de 10 s](rtx-20261217/confirm/re
 
 ## 6. Validación / Validation
 
+### 18-12-2026 · Candidato unificado / Unified candidate
+
+Las pruebas de producto se repitieron sobre c5d5a0c en un checkout separado. El commit documental siguiente solo modifica el plan, los registros y las instrucciones. La ruta de verificación está en [RESUME](../RESUME.md) y el [protocolo](PROTOCOL.md). GitHub publica el resultado de los cuatro controles y de la revisión para el SHA final. Confirmarlos antes de fusionar.
+
+| Comprobación / Check | Resultado / Outcome |
+|---|---|
+| Integridad / Integrity | 55 árboles equivalentes, mismos padres en orden según el mapa, fechas y mensajes. Cero cambios de producto, pruebas, datos crudos, dist, shared o workflows por la reconstrucción. |
+| Instalación y build / Build | Node 24.14.0, pnpm 10.0.0, lock congelado, ESM y declaraciones de las seis entradas, juego compilado fuera de dist, 19 entradas PWA. |
+| Juego / Game | Cobertura y 214 Vitest en 36 archivos. Los tres casos del Worker pasaron en desarrollo y producción. Recuperación del contexto y carga offline de 15 recursos con CSP y MIME. Dos 404 de CSRF previstos en la sonda estática sin Django. |
+| Demos / Labs | 20 casos × Chromium, Firefox y WebKit = 60. Repetición D3D11 de los mismos 20. Cero fallos y cero omisiones. Pasaron además ocho perfiles, incluidos 100 ciclos de Stage y cinco restauraciones, audio, entrada, calidad, terreno y ciudad a tres radios. |
+| Consumidores / Consumers | 7 instalaciones aisladas sin red con caché preparada. Los seis consumidores físicos incluyen una copia de Rapier 0.21.0 cada uno. Visual conserva 553163 bytes JS y excluye Rapier. |
+| Dependencias / Dependencies | Auditorías completa y de producción sin avisos conocidos. Se verificaron los avisos MIT y Apache-2.0 del SDK. Rapier 0.12.0 es transitivo de @types/three en desarrollo. No aparece como segunda copia en los bundles de consumidores. |
+
+**EN** · The reconstructed product tree passed the isolated builds, seven consumer installs, browser and Worker checks above. The original hour-long measurements remain dated evidence. We recalculated both averages, the paired tracking and macro percentiles and the break latency from the unchanged raw records. Code, fixtures, benchmarks and licenses remain identical. No M1 commits were used. A green build does not substitute for independent approval.
+
+### Campaña original / Original campaign
+
 | Prueba / Test | Resultado y alcance / Result and scope |
 |---|---|
 | #19 · 3846b0b | 163 Vitest, 27 archivos. 7 de gobernanza y 16 Django. [CI](https://github.com/thedevhub-uea/billar-2026/actions/runs/50131558933) y [política](https://github.com/thedevhub-uea/billar-2026/actions/runs/50131558280) correctas. |
@@ -214,8 +231,8 @@ Se mantuvieron CSP de scripts del mismo origen, rutas relativas, MIME y Workers 
 
 ## 9. Respuestas para revisión / Review decisions
 
-1. **¿#19 listo para revisión?** Sí, como borrador con CI verde y límites abiertos. / Yes, for review.
-2. **¿#32 listo para revisión?** Sí, para revisión técnica del candidato. La aprobación depende de la actualización posterior a #19. / Yes, refresh after #19 before approval.
+1. **¿#19 listo para revisión?** Su contenido está incluido en el candidato único. Conservar el PR de origen como referencia. / Review the optimization through the unified PR.
+2. **¿#32 listo para revisión?** Su árbol se conserva en c5d5a0c. Revisar el SDK junto con el juego. / Review both together.
 3. **¿Sin perder funciones?** No se detectó una regresión bloqueante en los casos probados. Repetir tras cambiar la base. / Selected cases preserved behavior. Recheck the new base.
 4. **¿Conflictos?** Notas, arranque, GameEngine, app y main de IGNITE y solape semántico de feedback. Se retuvieron ambos historiales. / Both histories and adapter injection retained.
 5. **¿Física de Pocket Chaos?** Sí en el corpus. Mismo solver, reloj y secuencia aleatoria. Sin garantía bit a bit entre CPU distintas. / Same solver within this environment.
@@ -231,4 +248,4 @@ Se mantuvieron CSP de scripts del mismo origen, rutas relativas, MIME y Workers 
 15. **¿M2?** [NOT_TESTED](../roadmap/M2.md). ARM64, 16 GB, presión, DPR, térmica pasiva, Safari y perfiles conservadores. / Check sustained low-power operation.
 16. **¿M5 Pro?** [NOT_TESTED](../roadmap/M5-PRO.md). ARM64, 48 GB, refrigeración activa, perfiles altos, Safari, WebGL 2 y WebGPU. / Compare matching and native workloads.
 17. **¿Qué queda?** Render avanzado, persistencia, tráfico, agua abierta, cloth, editor, servidor, GPU generalista, migraciones y validación externa. / See the milestone gates.
-18. **¿Orden?** #19 humano → actualizar #32 → revalidar → revisión y decisión humana de #32. / No automated merges.
+18. **¿Orden?** PR único → CI y revisión humana → fusión autorizada → verificar main → PR independiente del M1. / Merge the unified PR only after checks and approval, then verify main before M1 work.

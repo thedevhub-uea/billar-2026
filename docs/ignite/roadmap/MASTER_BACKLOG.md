@@ -338,7 +338,7 @@ Estados / States · NOT_STARTED, IN_PROGRESS, IMPLEMENTED, VERIFIED, PARTIAL, BL
 
 **Integración humana / Human integration** · P0 · BLOCKED · 0.1.0-alpha.2 · Dep. IG-02, IG-29, revisión humana / human review
 
-- ES · #32 incluye temporalmente #19. Riesgo de duplicar cambios con squash. Revisar #19 antes de actualizar la base de #32. Alternativa si se aplasta el historial, hacer merge local de la nueva base y comprobar equivalencia de árboles y atribuciones.
-- EN · Review #19 first. If history is squashed, reconcile the new base locally and compare trees instead of repeating patches. Preserve attribution.
-- Salida / Exit — Registrar ambos SHA, cero conflictos, cero diferencias inesperadas en dist y shared, cuatro checks verdes por head y revisiones independientes, sin marcar aprobación propia. / Record both SHAs, clean integration, unchanged protected outputs, four green checks and independent sign-off.
+- ES · Usar un único PR de codex/ignite-consolidation. Riesgo de duplicar el trabajo de #19 si se reaplica. Conservar ambos orígenes, comprobar el mapa de árboles y preferir un commit de fusión que mantenga los SHA corregidos. Si main cambia, actualizar la rama, revisar el diff y repetir controles y aprobaciones.
+- EN · Keep the two original heads as historical references and review the consolidated branch once. A merge commit preserves the corrected history. Squashing would obscure the per-commit attribution. Leave [M1](../integration/M1-FOLLOW-UP.md) for a separate PR.
+- Salida / Exit — [Mapa](../integration/commit-map.csv) verificado, cero conflictos o hilos abiertos, dist y shared intactos, cuatro checks verdes en el último SHA y revisión de otro grupo y CODEOWNERS. / Verify trees, clean diff, all four checks and independent approval on the current head.
 - [Procedimiento / Policy](../../../CONTRIBUTING.md) · [Inventario / Inventory](../integration/INTEGRATION_PLAN.md)

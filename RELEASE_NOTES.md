@@ -62,6 +62,8 @@
 
 ### Documentation / Documentación
 
+- [2026-12-18-ignite-consolidation](docs/changes/2026-12-18-ignite-consolidation.md) — Se unifican la revisión de IGNITE y las optimizaciones de Pocket Chaos, con trazabilidad de autorías y una guía separada para M1. / Consolidate IGNITE and Pocket Chaos into one review with an authorship map and a separate M1 guide.
+
 - [2026-12-18-ignite-city-endurance](docs/changes/2026-12-18-ignite-city-endurance.md) — Se registran una hora de conducción, los picos al cambiar de sector y la memoria tras cerrar la ciudad. / Record one hour of driving, sector frame intervals and browser memory after closing the city.
 
 - [2026-12-17-ignite-rtx-integration](docs/changes/2026-12-17-ignite-rtx-integration.md) — Se registra la integración de IGNITE con sus pruebas, límites y hoja de ruta. / Record the IGNITE integration, verification, limitations and roadmap.

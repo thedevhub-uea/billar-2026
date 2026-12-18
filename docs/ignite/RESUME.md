@@ -4,21 +4,22 @@
 
 ## 1–5 · Objetivo, estado y referencias / Goal, status and references
 
-ES · Infraestructura compartida para juegos 3D originales de The Dev Hub. Pocket Chaos conserva el solver especializado y usa adaptadores. La rama generalista añade un SDK ESM privado, ocho demos y seis consumidores más un control visual. Ambas PR son borradores, sin publicación. Las 36 fases originales siguen PARTIAL. La base operativa es Windows RTX.
+ES · Infraestructura compartida para juegos 3D originales de The Dev Hub. Pocket Chaos conserva el solver especializado y usa adaptadores. La rama generalista añade un SDK ESM privado, ocho demos y seis consumidores más un control visual. El PR unificado sustituye la secuencia de dos borradores. El SDK sigue sin publicar. Las 36 fases originales siguen PARTIAL. La base operativa es Windows RTX.
 EN · Build reusable infrastructure for original 3D web games. Preserve the specialized simulation. This is a private SDK and a review candidate. The original 36 phases remain partial. Only the recorded Windows hardware has local evidence.
 
 - Aplicación / App 0.1.0 · shared/version.ts CONTRACTS_VERSION 0.1.0, ENGINE_VERSION 0.2.0 · SDK privado / private SDK 0.1.0-alpha.1. Alpha.2 es propuesta, sin etiqueta ni cambio de manifiesto / proposal only.
+- **Vigente / Current** · codex/ignite-consolidation → main. c5d5a0cf96e1f2ea2a0026bfa2e665b0063cfe76 reproduce el árbol de #32 en 88055036826e9c4b977ce3d8a461ea7404da487b. [Mapa / Commit map](integration/commit-map.csv) · [M1](integration/M1-FOLLOW-UP.md).
 - [#19](https://github.com/thedevhub-uea/billar-2026/pull/19) codex/full-optimization · 7c7b821 → 3846b0b31aafd4dc016087a90335ba27d3d6e427. main observado / observed e20f4550ee3829c632512976b6495809e30d5ec5.
-- [#32](https://github.com/thedevhub-uea/billar-2026/pull/32) codex/ignite-general-purpose-engine · 6d818d048c22aa6ec9e6d1422adb4fd6fd980588 → ada45b8 + 488575a → f0f55b0fffad40aec07a4216ad5a7674d6395031. El último es código de laboratorio y SDK. Para la punta actual y posteriores cambios documentales usar el comando inferior. / The last SHA identifies the SDK and lab code. Resolve current tips separately.
+- [#32](https://github.com/thedevhub-uea/billar-2026/pull/32) codex/ignite-general-purpose-engine · 6d818d048c22aa6ec9e6d1422adb4fd6fd980588 → ada45b8 + 488575a → f0f55b0fffad40aec07a4216ad5a7674d6395031. Este SHA identifica el código de laboratorio y SDK. La referencia histórica final es 8805503. / This SHA identifies the SDK and lab code. The final source tip is 8805503.
 
-- 18-12-2026 · [6ddcc91 en serie / sequential checks](integration/rtx-20261217/confirm/) y [hora de City / one-hour drive](integration/rtx-20261217/city-hour.json) en cc95293. Repetir una hora sin cargas paralelas tras integrar #19, investigar ventanas lentas y comparar con los [contadores tras el cierre](integration/rtx-20261217/confirm/recovery.json). / Repeat the full hour in isolation after refreshing the base. Inspect slow windows and cooled memory.
+- 18-12-2026 · [6ddcc91 en serie / sequential checks](integration/rtx-20261217/confirm/) y [hora de City / one-hour drive](integration/rtx-20261217/city-hour.json) en cc95293. Al investigar picos o cambiar el código medido, repetir una hora sin cargas paralelas, revisar las ventanas lentas y comparar con los [contadores tras el cierre](integration/rtx-20261217/confirm/recovery.json). / Repeat the full hour in isolation when investigating spikes or changing the measured code. Inspect slow windows and cooled memory.
 
 ~~~sh
 git status -sb
-git fetch origin main codex/full-optimization codex/ignite-general-purpose-engine
-git rev-parse origin/main origin/codex/full-optimization origin/codex/ignite-general-purpose-engine
-git log --graph --oneline -20 origin/codex/ignite-general-purpose-engine
-git diff --stat origin/codex/full-optimization...origin/codex/ignite-general-purpose-engine
+git fetch origin main
+gh pr list --state all --head codex/ignite-consolidation --json number,state,headRefOid,mergeCommit
+git log --graph --oneline -20
+git diff --stat origin/main...HEAD
 ~~~
 
 ## 6–8 · Arquitectura y lectura / Architecture and reading
@@ -79,13 +80,13 @@ node docs/optimization/lab/latency.mjs chrome 12
 - **Consumidores / Consumers** · pnpm templates produce .ignite/templates/{physics,obby,adventure,drive,city,first}. visual es control sin física. Copiar un proyecto fuera del árbol antes de editar. / Copy one project to a new directory before editing and run pnpm install and pnpm dev there.
 - **Restricciones / Restrictions** · Solo ramas autorizadas. No modificar main, dist, CI, permisos, contratos o autorías como parte de una medición. No desplegar ni publicar. / Use only authorized branches. Preserve protected files, rights and attribution. Do not deploy or publish.
 - **Límites / Limits** · Sectores síncronos con cola parcial, modelos de conducción arcade, agua de cuenca cerrada, WebGPU experimental, red sin autoridad. / Synchronous bounded prefetch, arcade vehicles, closed-basin flow, experimental WebGPU and no authoritative server.
-- **Prioridad / Priority** · IG-02, IG-29, IG-36 para los borradores. Después IG-15, IG-27 e IG-33. / Review integration first, then decoded allocations, platform validation and retention.
+- **Prioridad / Priority** · IG-02, IG-29, IG-36 para el PR único. Después IG-15, IG-27 e IG-33. / Review integration first, then decoded allocations, platform validation and retention.
 - **Equipo / Hardware** · Windows 11, i7-10700K, RTX 3060 Ti 8 GB, 32 GB RAM, driver 610.88. [M2 16 GB](roadmap/M2.md), [M5 Pro 48 GB](roadmap/M5-PRO.md) y Safari real / real Safari **NOT_TESTED**. Sin extrapolación / no extrapolation.
 
 ## 20–24 · Siguiente paso, Git y publicación / Next task, Git and release
 
-ES · Empezar por PC-01 e IG-36. Santiago debe revisar #19 y comprobar tiro cenital, giro, Worker, reglas, carga y fibras en ambas mesas. Otro grupo y CODEOWNERS deben valorar el diff y la evidencia. Tras el merge humano, actualizar #32 sobre el nuevo main, revisar árbol contra el candidato anterior incluso con squash y repetir controles. Aceptar cuando no haya diferencias inexplicadas, hilos o bloqueantes y los cuatro checks del nuevo SHA pasen. Después corresponde la revisión humana de #32.
-EN · Review #19 first. Check overhead aim, spin, Worker, rules, save/restore and both cloth surfaces. After an authorized human merge, refresh #32 from main and compare the resulting tree with the previous candidate. Account for equivalent squashed changes without duplicating them. Rerun validation. Require successful checks and fresh cross-group and owner review before a separate human decision.
+ES · Empezar por PC-01 e IG-36. Revisar tiro cenital, giro, Worker, reglas, carga y fibras en ambas mesas. Exigir cuatro controles verdes, revisión de otro grupo y aprobación independiente de CODEOWNERS en el SHA vigente. No fusionar #19 ni #32 por separado. Tras la integración consultar el SHA de fusión y validar main antes de aplicar la guía M1.
+EN · Review the consolidated branch against main. Verify frame and shot parity, controls and saved state. Check for unresolved threads, require independent approval, use a merge commit and verify the resulting main. Start M1 work in its own branch afterwards.
 
 ES · Leer [AGENTS](../../AGENTS.md) y [CONTRIBUTING](../../CONTRIBUTING.md) al empezar. Usar registros bilingües con responsable verificado, roles, IA y procedencia. Conservar commits de colaboradores. Tras cada commit y antes del push ejecutar los controles de la política. Comandos POSIX a continuación. En Windows usar python con Django instalado y asignar DJANGO_DEBUG=true en el entorno de PowerShell.
 EN · Follow the root policy. Record exact bilingual release entries with verified roles and provenance. Make English imperative commits. Fetch before pushing and repeat these checks after each final commit. Never force push.

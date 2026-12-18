@@ -1,5 +1,21 @@
 # Protocolo reproducible / Reproduction protocol
 
+## Consolidación / Consolidation · 18-12-2026
+
+ES · Revisar únicamente codex/ignite-consolidation. [Mapa](commit-map.csv) y [referencias](INTEGRATION_PLAN.md). Desde un clon con historia completa, contrastar las puntas originales con la reconstrucción. Los identificadores históricos se conservan en los datos. El último diff permitido sobre c5d5a0c se limita a docs y RELEASE_NOTES.md.
+
+~~~sh
+git fetch origin main codex/full-optimization codex/ignite-general-purpose-engine
+git merge-base --is-ancestor 3846b0b 8805503
+git merge-base --is-ancestor 8c9eb44 c5d5a0c
+git diff --exit-code 8805503 c5d5a0c
+git diff --exit-code c5d5a0c HEAD -- . ':(exclude)docs/**' ':(exclude)RELEASE_NOTES.md'
+git diff --exit-code origin/main HEAD -- dist shared .github
+git log --format='%h %an | %cn %(trailers:key=Co-authored-by)' origin/main..HEAD
+~~~
+
+EN · Verify each object and parent sequence against the map. Only documentation and release notes may differ from the reconstructed tree. Do not fetch or apply M1 work. Preserve the two hour-long sessions if runtime and test inputs are identical. Repeat long tests for significant runtime changes, or to investigate a reproducible issue. Run the [candidate checks](../RESUME.md) and inspect frontend, backend, secrets and contributions at the latest SHA. Require independent human approval before merge.
+
 [Windows RTX](rtx-20261217/) · [MacBook Air M2 · NOT_TESTED](../roadmap/M2.md) · [MacBook Pro M5 Pro · NOT_TESTED](../roadmap/M5-PRO.md) · [Referencia de juego / Game reference](../../optimization/implementation/RTX-20261217.md)
 
 ES · Desde la raíz de un checkout limpio con los objetos Git de referencia. Usar pnpm 10.0.0 y Node de .nvmrc para la ruta del proyecto. Registrar la versión real y fijar Node 24.14.0 si se reproduce la campaña del 17. Copiar las salidas antes de repetir. No ejecutar dos perfiles o escenas en paralelo para medir rendimiento aislado.
@@ -84,7 +100,7 @@ EN · The matrix covers eight medium workloads, four resolution and quality swee
 
 ## Comparación / Comparison
 
-Fijar PAIR_BEFORE=7c7b821 y PAIR_AFTER=855eebe, o SHAs alternativos declarados. Los directorios deben ser nuevos. / Pin the two revisions. Use fresh destinations and record both input trees.
+Fijar PAIR_BEFORE=7c7b821 y PAIR_AFTER=855eebe para la referencia histórica o 6bba611 para su árbol equivalente en el historial reconstruido. Los directorios deben ser nuevos. / Pin the two revisions. Use fresh destinations and record both input trees.
 
 ~~~sh
 node docs/optimization/implementation/paired.mjs .ignite/results/bc chrome 1920 'macro,follow,contact,orbital,break' BC

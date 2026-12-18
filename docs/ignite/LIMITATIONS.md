@@ -1,4 +1,11 @@
 # Límites / Limits
 
+## 18-12-2026 · Candidato unificado / Unified candidate
+
+- **Integración** · IG-36 requiere revisión de otro grupo y CODEOWNERS. La aprobación debe cubrir el último SHA. No se identificó una regresión bloqueante en la reconstrucción. / Independent approval is an integration gate. Identity edits preserved every Git tree.
+- **Riesgos medidos** · Cinco ventanas bajo 60 FPS en la hora de City y P95 macro sensible al orden. Se mantiene el seguimiento de ambos. / The sustained slowdown and inconsistent macro tails remain open. Refresh-capped frames do not guarantee display latency.
+- **Externo** · M2 de 16 GB, M5 Pro de 48 GB y Safari real siguen NOT_TESTED. Los diez commits del M1 quedan para un [PR independiente](integration/M1-FOLLOW-UP.md). / PC measurements cannot certify Apple hardware.
+- **Mejoras futuras** · Calibración óptica y VFX, memoria, reducción de Rapier, hidráulica, Studio, red autoritativa y WebGPU completo permanecen en la [hoja de ruta](ROADMAP.md). / Advanced rendering, physics and tools remain future milestones.
+
 ES · Esta entrega es una versión alfa parcial. El motor y el sandbox clásico comparten utilidades y repositorio. La simulación de billar no se distribuye con el paquete nuevo. No se validó equivalencia visual exhaustiva de todas las combinaciones de fibras y materiales. La ciudad genera sectores en memoria, ofrece interiores abiertos sencillos y tráfico ilustrativo. No guarda cambios por barrio. Las acciones de red no incluyen servidor. El agua no resuelve el río completo de Sierra Water.
 EN · This is a partial alpha. The independent package excludes the existing billiard implementation. No exhaustive pixel or gameplay parity across all classic settings. Synchronous city generation, simple open interiors and scripted traffic do not provide persistence or full simulation LOD. Water is a closed basin. The network helpers lack an authority server. No worker pool, full editor, navmesh pipeline, cloth solver, volumetric weather, skinned character showcase, advanced post stack or full WebGPU parity. See [roadmap](ROADMAP.md).

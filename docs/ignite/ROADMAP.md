@@ -38,8 +38,8 @@ No delivery dates are implied. Validate exit criteria on the candidate tree. Spl
 
 ### 0.1.0-alpha.2 · Estabilización propuesta / Proposed stabilization
 
-- ES · Requiere revisión de #19 y actualización posterior de #32. Incluye fibra, Worker, latencia, PWA, reglas, recuperación de recursos, plataformas móviles, GLB, avisos de desarrollo, instalación y medición RTX. Exigir paridad de casos, CI de ambos SHA, cero bloqueantes reproducibles, revisión independiente y de propietarios. Revisar la cola macro y controles físicos en persona.
-- EN · Integrate #19 first, then refresh #32. Require saved-state and shot parity, context recovery, local consumers, reproducible measurements, passing CI and human review. Keep macro timing variance visible. The manifest still says alpha.1. This proposal changes neither package version nor release status.
+- ES · Revisar la [rama consolidada](integration/INTEGRATION_PLAN.md) en un solo PR. Incluye fibra, Worker, latencia, PWA, reglas, recuperación de recursos, plataformas móviles, GLB, avisos de desarrollo, instalación y medición RTX. Exigir paridad, cuatro controles verdes del último SHA, cero bloqueantes reproducibles, revisión independiente y de propietarios. Revisar la cola macro y controles físicos en persona.
+- EN · Review the unified PR once. Check shot parity, save and restore, context recovery, local consumers, reproducible measurements and CI on the current head. Keep macro timing variance visible. The private SDK stays at alpha.1. Start the [separate M1 contribution](integration/M1-FOLLOW-UP.md) from the merged main.
 
 ### 0.1.x · Validación de plataformas / Platform validation
 

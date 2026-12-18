@@ -1,6 +1,6 @@
 # Continuar IGNITE / Resume IGNITE
 
-17-12-2026 · [Plan](ROADMAP.md) · [Fases / Phases](PROGRESS.md) · [Registro / Backlog](roadmap/MASTER_BACKLOG.md) · [Informe / Report](integration/FINAL_INTEGRATION_REPORT.md)
+18-12-2026 · [Plan](ROADMAP.md) · [Fases / Phases](PROGRESS.md) · [Registro / Backlog](roadmap/MASTER_BACKLOG.md) · [Informe / Report](integration/FINAL_INTEGRATION_REPORT.md)
 
 ## 1–5 · Objetivo, estado y referencias / Goal, status and references
 
@@ -10,6 +10,8 @@ EN · Build reusable infrastructure for original 3D web games. Preserve the spec
 - Aplicación / App 0.1.0 · shared/version.ts CONTRACTS_VERSION 0.1.0, ENGINE_VERSION 0.2.0 · SDK privado / private SDK 0.1.0-alpha.1. Alpha.2 es propuesta, sin etiqueta ni cambio de manifiesto / proposal only.
 - [#19](https://github.com/thedevhub-uea/billar-2026/pull/19) codex/full-optimization · 7c7b821 → 3846b0b31aafd4dc016087a90335ba27d3d6e427. main observado / observed e20f4550ee3829c632512976b6495809e30d5ec5.
 - [#32](https://github.com/thedevhub-uea/billar-2026/pull/32) codex/ignite-general-purpose-engine · 6d818d048c22aa6ec9e6d1422adb4fd6fd980588 → ada45b8 + 488575a → f0f55b0fffad40aec07a4216ad5a7674d6395031. El último es código de laboratorio y SDK. Para la punta actual y posteriores cambios documentales usar el comando inferior. / The last SHA identifies the SDK and lab code. Resolve current tips separately.
+
+- 18-12-2026 · [6ddcc91 en serie / sequential checks](integration/rtx-20261217/confirm/) y [hora de City / one-hour drive](integration/rtx-20261217/city-hour.json) en cc95293. Repetir una hora sin cargas paralelas tras integrar #19, investigar ventanas lentas y comparar con los [contadores tras el cierre](integration/rtx-20261217/confirm/recovery.json). / Repeat the full hour in isolation after refreshing the base. Inspect slow windows and cooled memory.
 
 ~~~sh
 git status -sb

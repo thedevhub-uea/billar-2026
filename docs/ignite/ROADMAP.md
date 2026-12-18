@@ -1,6 +1,8 @@
 # IGNITE · Hoja de ruta / Roadmap
 
-Interactive Graphics and Next-generation Integrated Technology Engine · The Dev Hub · 17-12-2026
+Interactive Graphics and Next-generation Integrated Technology Engine · The Dev Hub · 18-12-2026
+
+[IG-33](roadmap/MASTER_BACKLOG.md#ig-33) · [Trayecto de 60 minutos / 60-minute drive](integration/rtx-20261217/city-hour.json) · [Recuperación / Recovery](integration/rtx-20261217/confirm/recovery.json). El ensayo de Windows mantiene abierta la revisión de picos largos y memoria en otros equipos. / Investigate the slow windows and check memory on other devices before closing this milestone.
 
 **ES** · Este es el plan canónico. Queremos que un equipo pueda crear un juego 3D original para la web a partir de una escena pequeña, añadir únicamente los módulos necesarios y medir el coste antes de crecer. Pocket Chaos protege el caso de precisión. El resto de consumidores cubre plataformas, aventura, exploración urbana, conducción y simulación. Construcción, deportes, sandbox y multijugador son objetivos a largo plazo. La referencia de complejidad es una ciudad pequeña de principios de los 2000, con contenido propio.
 

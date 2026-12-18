@@ -34,6 +34,6 @@ export type CpuWorkerRequest = {
 
 export type CpuWorkerResponse =
   | { type: 'ready'; requestId: string; fallback: CpuDecision }
-  | { type: 'best'; requestId: string; decision: CpuDecision }
+  | { type: 'best'; simulations?: number; requestId: string; decision: CpuDecision }
   | { type: 'done'; requestId: string; decision: CpuDecision; simulations: number }
   | { type: 'error'; requestId: string; message: string };

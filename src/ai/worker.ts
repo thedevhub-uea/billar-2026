@@ -43,12 +43,12 @@ scope.onmessage = (event: MessageEvent<unknown>) => {
     const decision = searchCpuDecision(
       data.context,
       gamePhysics,
-      createGameRules(),
+      createGameRules('loss'),
       (best) => {
         const response: CpuWorkerResponse =
           best.validation === 'executable'
             ? { type: 'ready', requestId, fallback: best }
-            : { type: 'best', requestId, decision: best };
+            : { type: 'best', requestId, decision: best, simulations };
         scope.postMessage(response);
       },
       () => {

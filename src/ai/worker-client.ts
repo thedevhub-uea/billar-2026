@@ -11,7 +11,14 @@ interface WorkerLike {
   terminate(): void;
 }
 
+export interface CpuMetrics {
+  ms: number;
+  simulations: number;
+  validation: CpuDecision['validation'];
+  reason: 'done' | 'timeout' | 'error' | 'cancel';
+}
 export interface CpuWorkerOptions {
+  observe?: (metric: CpuMetrics) => void;
   physics?: PhysicsPort;
   timeoutMs?: number;
   workerFactory?: () => WorkerLike;
@@ -31,7 +38,7 @@ function isDecision(value: unknown): value is CpuDecision {
     typeof item.action.shot?.angle === 'number' &&
     Number.isFinite(item.action.shot.angle) &&
     typeof item.action.shot?.power === 'number' &&
-    item.action.shot.power >= 0 &&
+    item.action.shot.power > 0 &&
     item.action.shot.power <= 1 &&
     typeof item.action.shot?.spin?.x === 'number' &&
     Number.isFinite(item.action.shot.spin.x) &&
@@ -63,14 +70,40 @@ export function createCpuPort(options: CpuWorkerOptions = {}): CpuPort {
   const physics = options.physics ?? gamePhysics;
   const timeoutMs = Math.min(2_000, Math.max(1, options.timeoutMs ?? 1_900));
   const workerFactory = options.workerFactory ?? createWorker;
+  let cancel: (() => void) | undefined;
   return {
+    cancel() {
+      cancel?.();
+    },
     async chooseDecision(context) {
+      cancel?.();
       const started = performance.now();
+      let simulations = 0;
+      const report = (decision: CpuDecision, reason: CpuMetrics['reason']) =>
+        options.observe?.({
+          ms: performance.now() - started,
+          simulations,
+          validation: decision.validation,
+          reason,
+        });
+      const usable = (value: unknown): value is CpuDecision => {
+        if (!isDecision(value) || (value.action.kind === 'place-and-shot') !== context.ballInHand)
+          return false;
+        if (context.ballInHand) {
+          try {
+            physics.placeCueBall(context.state, value.action.cuePos!, context.isBreak);
+          } catch {
+            return false;
+          }
+        }
+        return true;
+      };
       const fallback = chooseFallback(context, physics);
       let worker: WorkerLike;
       try {
         worker = workerFactory();
       } catch {
+        report(fallback, 'error');
         return fallback;
       }
 
@@ -78,11 +111,11 @@ export function createCpuPort(options: CpuWorkerOptions = {}): CpuPort {
         let settled = false;
         let latest: CpuDecision = fallback;
         const timer = setTimeout(
-          () => finish(latest),
+          () => finish(latest, 'timeout'),
           Math.max(1, timeoutMs - (performance.now() - started)),
         );
         const requestId = createRequestId();
-        const finish = (decision: CpuDecision) => {
+        const finish = (decision: CpuDecision, reason: CpuMetrics['reason'] = 'error') => {
           if (settled) return;
           settled = true;
           clearTimeout(timer);
@@ -90,8 +123,11 @@ export function createCpuPort(options: CpuWorkerOptions = {}): CpuPort {
           worker.onerror = null;
           worker.onmessageerror = null;
           worker.terminate();
+          cancel = undefined;
           resolve(decision);
+          report(decision, reason);
         };
+        cancel = () => finish(latest, 'cancel');
         worker.onmessage = (event) => {
           if (!isResponse(event.data)) {
             finish(latest);
@@ -99,14 +135,15 @@ export function createCpuPort(options: CpuWorkerOptions = {}): CpuPort {
           }
           const response = event.data;
           if (response.requestId !== requestId) return;
-          if (response.type === 'ready' && isDecision(response.fallback)) {
+          if (response.type === 'ready' && usable(response.fallback)) {
             latest = response.fallback;
           } else if (
             (response.type === 'best' || response.type === 'done') &&
-            isDecision(response.decision)
+            usable(response.decision)
           ) {
+            simulations = response.simulations ?? simulations;
             latest = response.decision;
-            if (response.type === 'done') finish(latest);
+            if (response.type === 'done') finish(latest, 'done');
           } else if (response.type === 'error') {
             finish(latest);
           } else {

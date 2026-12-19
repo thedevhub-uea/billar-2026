@@ -4,7 +4,7 @@
 - GitHub: @S-Santiago
 - Collaborators: none
 - AI: Codex | OpenAI | GPT-6 | unknown | audit, implementation, automated testing, benchmarks, documentation and PR preparation
-- Roles: Responsable principal según CONTRIBUTING.md y titular de la cuenta de trabajo. Revisión humana pendiente / Primary owner per CONTRIBUTING.md and holder of the working account. Human review pending.
+- Roles: Responsable principal según CONTRIBUTING.md y titular de la cuenta de trabajo. Requiere revisión humana / Primary owner per CONTRIBUTING.md and holder of the working account. Human review required.
 - Type: Added / Añadido
 - ES: Run y Duelo Chaos suman puntos, muestran rachas y guardan el progreso.
 - EN: Run and Chaos Duel score shots, display streaks and save progress.
@@ -13,7 +13,7 @@
 - Decisions: D-14, D-17, provisional D-19 and D-20. Six shots each, explicit boss gates and practice.
 - Tests: pnpm check, pnpm format:check, node scripts/run-balance.mjs, python3 -B -m unittest discover -s scripts, python manage.py test
 - Results: 224 Vitest, 48 budgets, 7 scripts, 16 backend tests. Formatting passed.
-- Limitations: Jefes y habilidades excluidos. Equilibrio pendiente / Bosses and powers excluded. Balance pending.
+- Limitations: Jefes y habilidades excluidos. Falta validar el equilibrio / Bosses and powers excluded. Balance requires validation.
 - Breaking: none
 - SemVer: minor
 - Commits: git

@@ -4,7 +4,7 @@
 - GitHub: @S-Santiago
 - Collaborators: none
 - AI: Codex | OpenAI | GPT-6 | unknown | audit, implementation, automated testing, benchmarks, documentation and PR preparation
-- Roles: Responsable principal según CONTRIBUTING.md y titular de la cuenta de trabajo. Revisión humana pendiente / Primary owner per CONTRIBUTING.md and holder of the working account. Human review pending.
+- Roles: Responsable principal según CONTRIBUTING.md y titular de la cuenta de trabajo. Requiere revisión humana / Primary owner per CONTRIBUTING.md and holder of the working account. Human review required.
 - Type: Added / Añadido
 - ES: El menú bilingüe permite escoger calidad antes de jugar, apuntar, pausar y reanudar.
 - EN: Choose quality before play, aim, pause and resume from a bilingual menu.

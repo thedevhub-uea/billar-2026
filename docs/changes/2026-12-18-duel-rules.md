@@ -4,7 +4,7 @@
 - GitHub: @S-Santiago
 - Collaborators: none
 - AI: Codex | OpenAI | GPT-6 | unknown | audit, implementation, automated testing, benchmarks, documentation and PR preparation
-- Roles: Responsable principal según CONTRIBUTING.md y titular de la cuenta de trabajo. Revisión humana pendiente / Primary owner per CONTRIBUTING.md and holder of the working account. Human review pending.
+- Roles: Responsable principal según CONTRIBUTING.md y titular de la cuenta de trabajo. Requiere revisión humana / Primary owner per CONTRIBUTING.md and holder of the working account. Human review required.
 - Type: Added / Añadido
 - ES: Se conectan bola 8 y bola 9 a las reglas, el guardado y la CPU real de IGNITE.
 - EN: Connect eight-ball and nine-ball to rules, saves and the IGNITE CPU.

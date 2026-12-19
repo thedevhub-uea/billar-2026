@@ -25,7 +25,7 @@ for (const file of files) {
       if (
         file.startsWith('src/labs/') &&
         !local &&
-        !/^@ignite\/sdk(\/(graphics|game|physics|assets|webgpu))?$/.test(name)
+        !/^@ignite\/sdk(\/(graphics|game|physics|assets|webgpu|performance))?$/.test(name)
       )
         problems.push(file + ' -> ' + name);
       if (

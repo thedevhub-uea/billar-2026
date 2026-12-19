@@ -2,3 +2,5 @@
 
 INT-001 · VERIFIED · 085f079 · Git, PR, Actions, SDK, ADR, scripts, machine. #34 and #35 included. M1 excluded.
 QA-005 · PARTIAL · 085f079 · [A](BASELINE.md). No synchronized GC trace.
+
+EP-038–046 · PARTIAL · Local CPU sweep caught a stack overflow at teardown. Chunked removals let 250k active entities finish. Six tests cover budgets, worker lifetime, LOD and bounds. Static boxes now write instance matrices directly. Rerun scripts/ignite-costs.mjs after SDK build for the committed sample.

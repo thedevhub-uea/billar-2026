@@ -42,6 +42,27 @@ export function material(name: Finish, options: T.MeshPhysicalMaterialParameters
   });
 }
 
+export interface BoxSpec {
+  position: [number, number, number];
+  size: [number, number, number];
+  color: number;
+}
+export function boxInstances(boxes: readonly BoxSpec[], geometry: T.BoxGeometry) {
+  const mesh = new T.InstancedMesh(
+    geometry,
+    new T.MeshStandardMaterial({ roughness: 0.72 }),
+    boxes.length,
+  );
+  const m = new T.Matrix4(),
+    c = new T.Color();
+  boxes.forEach(({ position, size, color }, i) => {
+    mesh.setMatrixAt(i, m.makeScale(...size).setPosition(...position));
+    mesh.setColorAt(i, c.setHex(color));
+  });
+  mesh.castShadow = mesh.receiveShadow = true;
+  mesh.computeBoundingSphere();
+  return mesh;
+}
 export class Resolution {
   private average = 0;
   private cooldown = 0;
@@ -281,6 +302,16 @@ export class Stage extends Runtime {
     mesh.castShadow = mesh.receiveShadow = true;
     parent.add(mesh);
     return mesh;
+  }
+  /** Build one static batch without allocating an Object3D per instance. */
+  boxes(parent: T.Object3D, boxes: readonly BoxSpec[]) {
+    const mesh = boxInstances(boxes, this.cube);
+    parent.add(mesh);
+    return () => {
+      mesh.removeFromParent();
+      mesh.dispose();
+      mesh.material.dispose();
+    };
   }
   /** Replace direct, static Stage.box children by one colored instance batch. */
   batch(parent: T.Group) {

@@ -45,6 +45,18 @@ export class Entities<T extends object> {
   }
   dispose() {
     this.byId.clear();
-    this.root.clear();
+    // Three.clear spreads every sibling into a single call, exceeding the JS
+    // argument limit in large flat scenes. Preserve Three's removal events.
+    const children = this.root.children;
+    if (children.length <= 4096) {
+      this.root.clear();
+      return;
+    }
+    const detached = children.splice(0);
+    for (let i = 0; i < detached.length; i += 512) {
+      const group = detached.slice(i, i + 512);
+      children.push(...group);
+      this.root.remove(...group);
+    }
   }
 }

@@ -1,9 +1,9 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 const { dependencies, devDependencies } = JSON.parse(readFileSync('package.json', 'utf8'));
-const entries = ['index', 'graphics', 'physics', 'assets', 'webgpu', 'game'];
+const entries = ['index', 'graphics', 'physics', 'assets', 'webgpu', 'game', 'performance'];
 const manifest = {
   name: '@ignite/sdk',
-  version: '0.1.0-alpha.2',
+  version: '0.1.0-alpha.3',
   private: true,
   type: 'module',
   sideEffects: false,

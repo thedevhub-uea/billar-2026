@@ -1,4 +1,33 @@
-# API · 0.1.0-alpha.1
+# API · 0.1.0-alpha.2
+
+## Presentación / Presentation
+
+ES · Alpha.2 mantiene las rutas y firmas anteriores. El reloj lo aporta el consumidor. Los clips son intervalos semiabiertos y gana la prioridad mayor. Una muestra no ejecuta callbacks. Cancela al cambiar de escena y libera el mezclador al cerrar. [Uso real y límites](../club/README.md).
+
+EN · Alpha.2 retains the previous entries and signatures. Supply a clock in consistent units. Highest priority wins on half-open intervals. Sampling has no side effects. Cancel on scene changes and dispose the mixer on shutdown.
+
+| API | Función / Use | Pruebas / Tests |
+|---|---|---|
+| Director.add, sample, cancel | Planos o avisos / Camera or overlay cues | [Vitest](../../tests/ignite/presentation.test.ts) |
+| EffectsBudget.sample, allowance | Ajustar adornos por p95 / Adapt decoration to p95 | Same suite |
+| CosmeticPool.add, remove, clear | Expulsión FIFO por grupo / FIFO per container, consumer owns bodies | [Integration](../../tests/adapters/director.test.ts) |
+| ease, countTo, screenAnchor | Marcador y etiquetas / Score and world labels, null offscreen | Vitest |
+| MusicClock.update, state | Programación por compases en segundos / Bar-aligned audio in seconds | Vitest |
+| AudioMixer.bus, duck, tone | Buses por nombre, at en segundos de AudioContext / Named buses, at in AudioContext seconds | Browser smoke, no peak measurement |
+
+```js
+import { Director, MusicClock, EffectsBudget, countTo } from '@ignite/sdk'
+const camera = new Director()
+camera.add({id:'arrival', start:0, end:2, priority:2, data:'bridge'})
+const frame = camera.sample(1)
+console.info(frame.data, countTo(0, 100, frame.progress))
+const budget = new EffectsBudget()
+for (let i=0; i<90; i++) budget.sample(28)
+console.info(budget.allowance(60))
+const music = new MusicClock('ambient', 92)
+music.update(0, (state, step, time) => console.info(state, step, time))
+camera.cancel()
+```
 
 ES · Paquete privado. Las firmas exactas están en .ignite/sdk/*.d.ts tras `pnpm build:sdk`. Metros, kg, segundos, radianes y eje Y hacia arriba.
 EN · Private package. Build declarations locally for exact signatures. Use metres, kg, seconds and radians with Y up.

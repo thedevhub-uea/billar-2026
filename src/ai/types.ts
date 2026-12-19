@@ -1,4 +1,4 @@
-import type { BallId, CpuLevel, PhysicsState, ShotInput, Vec2 } from '@shared';
+import type { Streak, BallId, CpuLevel, PhysicsState, ShotInput, Vec2 } from '@shared';
 import type { TableRules, EightBallRulesState } from '../rules/types';
 import type { Shooter } from '../engine/ports';
 
@@ -10,6 +10,7 @@ export interface CpuDecisionContext extends TableRules {
   ballInHand: boolean;
   isBreak: boolean;
   difficulty: CpuLevel;
+  streak?: Streak;
   seed: string;
 }
 

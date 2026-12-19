@@ -50,7 +50,7 @@ export interface ScoreInput {
   events: PhysicsEvent[];
   before: PhysicsState;
   after: PhysicsState;
-  run: RunState;
+  run: Pick<RunState, 'streak'>;
   rule: RuleResult;
 }
 

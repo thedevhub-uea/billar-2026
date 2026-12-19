@@ -3,6 +3,8 @@ import type { Shooter } from './ports';
 import type { DetailedScoreBreakdown } from '../scoring/types';
 import type { DuelStyle, Variant } from '../rules/types';
 
+export const CHAOS_SHOTS = 6;
+
 export interface Side {
   shots: number;
   fouls: number;

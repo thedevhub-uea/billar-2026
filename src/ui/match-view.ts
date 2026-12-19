@@ -1,20 +1,12 @@
 import type { App } from '../app';
 import type { EngineSnapshot } from '../engine/game-engine';
-import type { FoulType, Vec2 } from '@shared';
+import type { Vec2 } from '@shared';
 import { mountIgnite } from '../adapters/ignite/game-view';
 import { flatTable } from '../adapters/ignite/flat-table';
 import { createGameRules } from '../rules';
 import { byId, t, button, levelNames, levels, instructions, type Profile } from './preferences';
 
-function foulText(f: FoulType) {
-  return {
-    scratch: t('Blanca embocada', 'Scratch'),
-    wrong_ball_first: t('Primera bola incorrecta', 'Wrong first ball'),
-    no_contact: t('Sin contacto', 'No contact'),
-    no_cushion_after_contact: t('Sin banda tras el contacto', 'No rail after contact'),
-    ball_off_table: t('Bola fuera de mesa', 'Ball off table'),
-  }[f];
-}
+import { board, breakdown, foulText, roundSummary } from './scoreboard';
 function mode(g: EngineSnapshot) {
   const rack = g.variant === 'eight' ? t('Bola 8', '8-ball') : t('Bola 9', '9-ball');
   if (g.run) return `Run · ${t('Ronda', 'Round')} ${g.run.round}/20 · ${rack}`;
@@ -65,7 +57,7 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
  <svg id="zone" aria-hidden="true"><polygon fill="#f3c98233" stroke="#f3c982" stroke-dasharray="6 4"/></svg>
  <header class="bar top"><div id="status" role="status"></div>
  <select id="camera" aria-label="${t('Cámara', 'Camera')}">${cameras.map((c, i) => `<option value="${i}">${c}</option>`).join('')}</select>
- ${button('pause', t('Pausa', 'Pause'))}</header>
+ <span id="details"></span>${button('pause', t('Pausa', 'Pause'))}</header>
  <footer class="bar bottom"><div id="actions"></div><span id="issue" role="alert"></span></footer>
  <dialog id="dialog" class="deck" aria-labelledby="heading"></dialog>`;
   let canvas = byId<HTMLCanvasElement>('surface');
@@ -179,7 +171,7 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
     engine.suspend();
     modal(
       t('Pausa', 'Pause'),
-      `<p>${instructions()}</p>${button('return', t('Seguir', 'Resume'), true)}${view ? button('sound', muted ? t('Activar sonido', 'Enable sound') : t('Silenciar', 'Mute')) : ''}${button('restart', t('Reiniciar', 'Restart'))}${button('save', t('Guardar y salir', 'Save and exit'))}${button('quit', t('Abandonar', 'Abandon'))}`,
+      `${paused ? breakdown(paused) : ''}<p>${instructions()}</p>${button('return', t('Seguir', 'Resume'), true)}${view ? button('sound', muted ? t('Activar sonido', 'Enable sound') : t('Silenciar', 'Mute')) : ''}${button('restart', t('Reiniciar', 'Restart'))}${button('save', t('Guardar y salir', 'Save and exit'))}${button('quit', t('Abandonar', 'Abandon'))}`,
     );
   }
   function resume() {
@@ -215,7 +207,7 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
       final,
       `<strong>${mode(g)}</strong><p>${g.winner ? t('Ganador', 'Winner') + ' · ' + who(g.winner) + '<br>' : ''}${reason}<br>${result(g)}</p>
  <div>${t('Tiros', 'Shots')} · ${a.shots} / ${b.shots}<br>${t('Faltas', 'Fouls')} · ${a.fouls} / ${b.fouls}<br>${t('Embocadas', 'Potted')} · ${a.pots} / ${b.pots}</div>
- ${button('again', g.run ? t('Nueva run', 'New run') : t('Revancha', 'Rematch'), true)}${button('exit', t('Volver al menú', 'Back to menu'))}`,
+ ${board(g)}${breakdown(g)}${button('again', g.run ? t('Nueva run', 'New run') : t('Revancha', 'Rematch'), true)}${button('exit', t('Volver al menú', 'Back to menu'))}`,
     );
   }
   function refresh() {
@@ -237,7 +229,9 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
               ? t('Calculando tiro…', 'Simulating shot…')
               : who(g.turn);
     byId('status').innerHTML =
-      `<strong>${turn}</strong> · ${mode(g)}<small>${[target(g), result(g)].filter(Boolean).join(' · ')}</small>`;
+      `<strong>${turn}</strong> · ${mode(g)}${board(g) ? '<br>' + board(g) : ''}<small>${[target(g), result(g)].filter(Boolean).join(' · ')}</small>`;
+    byId('details').innerHTML =
+      breakdown(g) && canPause() ? button('score', t('Puntos', 'Points')) : '';
     byId<HTMLButtonElement>('pause').disabled = !canPause();
     byId('zone').toggleAttribute('hidden', phase !== 'placing');
     const focused = actions.contains(document.activeElement);
@@ -260,6 +254,8 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
     else if (phase === 'cpu_turn' && lastError)
       actions.innerHTML = button('retry', t('Reintentar CPU', 'Retry CPU'));
     else if (phase === 'game_over') finish(g);
+    else if (g.run && ['round_end', 'reward', 'shop'].includes(phase))
+      modal(t('Ronda superada', 'Round won') + ' · ' + g.run.round, roundSummary(g));
     if (focused) canvas.focus();
   }
   function open() {
@@ -302,6 +298,19 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
           break;
         }
       }
+    }
+    if (id === 'score') {
+      pause();
+      const detail = dialog.querySelector('details');
+      if (detail) detail.open = true;
+    }
+    if (id === 'claim' || id === 'next') {
+      if (engine.phase === 'round_end') engine.continueAfterRound();
+      if (id === 'next') {
+        if (engine.phase === 'reward') engine.finishReward();
+        engine.leaveShop(true);
+        open();
+      } else refresh();
     }
     if (id === 'shoot') shoot();
     if (id === 'skip') {
@@ -380,7 +389,7 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
         canvas.dataset.ready = 'true';
       }
       if (engine.phase === 'placing') {
-        const x = engine.snapshot()?.isBreak ? -0.635 : 1.24;
+        const x = engine.isBreak ? -0.635 : 1.24;
         const proj = (view ?? flat)!.screen;
         byId('zone').firstElementChild!.setAttribute(
           'points',

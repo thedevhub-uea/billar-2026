@@ -105,6 +105,7 @@ export function scoreShot(input: ScoreInput): {
     chaosClearMultiplier: chaosFactor,
     subtotal,
     scoringSuppressedByFoul: foul,
+    suppressionReason: input.rule.foul ?? undefined,
   };
   return { breakdown, streak: next.streak };
 }

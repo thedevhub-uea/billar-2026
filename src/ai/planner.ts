@@ -2,6 +2,7 @@ import type { BallId, PhysicsState, ShotInput, Vec2 } from '@shared';
 import type { PhysicsPort, RulesPort } from '../engine/ports';
 import type { CpuDecisionContext, CpuDecision, ExecutableCpuAction } from './types';
 
+import { scoreShot } from '../scoring';
 interface Candidate {
   action: ExecutableCpuAction;
   state: PhysicsState;
@@ -249,25 +250,31 @@ function evaluateCandidate(
   let score = rule.result.winner === context.shooter ? 100_000 : rule.result.winner ? -100_000 : 0;
   if (rule.pendingDecision) score -= 10_000;
   if (rule.result.foul) score -= rule.result.foul === 'scratch' ? 12_000 : 8_000;
-  for (const id of scoredIds) {
-    if (!id) continue;
-    if (
-      context.style === 'chaos' ||
-      context.variant === 'nine' ||
-      context.legalTargetBalls.includes(id)
-    )
-      score += 1000;
-    else score -= id === 8 ? 5000 : 250;
-  }
+  if (context.style === 'chaos') {
+    score +=
+      scoreShot({
+        before: candidate.state,
+        after: shotResult.finalState,
+        events: shotResult.events,
+        rule: rule.result,
+        run: { streak: context.streak ?? { last: null, k: 0 } },
+      }).breakdown.total * 10;
+  } else
+    for (const id of scoredIds) {
+      if (!id) continue;
+      if (context.variant === 'nine' || context.legalTargetBalls.includes(id)) score += 1000;
+      else score -= id === 8 ? 5000 : 250;
+    }
   const cue = shotResult.finalState.balls.find((ball) => ball.id === 0);
   if (!cue || cue.potted) score -= 15_000;
   else {
     if (context.difficulty === 'hard' && !rule.result.winner) {
-      const next = rule.result.keepsTurn
-        ? context.shooter
-        : context.shooter === 'cpu'
-          ? 'player'
-          : 'cpu';
+      const next =
+        context.style !== 'chaos' && rule.result.keepsTurn
+          ? context.shooter
+          : context.shooter === 'cpu'
+            ? 'player'
+            : 'cpu';
       const table = shotResult.finalState;
       const ids = rules.getLegalTargets({
         state: rule.nextState,

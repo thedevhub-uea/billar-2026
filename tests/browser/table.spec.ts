@@ -38,3 +38,22 @@ test('graphics gate, real canvas, cameras, pointer placement and settings', asyn
   await click(page, 'language');
   await expect(page.locator('#confirm')).toHaveText('Enter game');
 });
+
+test('mobile layout, keyboard access and blocked storage', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() =>
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw Error('Storage disabled');
+      },
+    }),
+  );
+  await page.reload();
+  await page.screenshot({ path: 'output/playwright/mobile.png' });
+  await page.locator('#confirm').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#notice')).toContainText('Almacenamiento bloqueado');
+  await click(page, 'duel');
+  await expect(page.locator('#play')).toBeInViewport();
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(390);
+});

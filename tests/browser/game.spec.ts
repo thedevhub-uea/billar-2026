@@ -34,8 +34,8 @@ async function shoot(page: Page, power: number, angle = 0) {
   await click(page, 'shoot');
   await skip(page);
 }
-test.use({ launchOptions: { args: ['--disable-webgl'] } });
-test.describe('deterministic games on the compatibility canvas', () => {
+test.use({ channel: 'chromium' });
+test.describe('deterministic games on the public table', () => {
   for (const variant of ['eight', 'nine'])
     test(
       variant + ' from public break through CPU victory, reload and rematch',
@@ -99,4 +99,75 @@ test.describe('deterministic games on the compatibility canvas', () => {
       await click(page, 'exit');
       await expect(page.locator('#duel')).toBeVisible();
     });
+});
+
+for (const variant of ['eight', 'nine'])
+  test(
+    variant + ' Chaos scores alternate, survive reload and finish on equal shots',
+    async ({ page }) => {
+      await click(page, 'confirm');
+      await duel(page, variant, 'normal', 'chaos');
+      const state = () =>
+        page.evaluate(() => JSON.parse(localStorage.getItem('pocket-chaos:save')!).data.game);
+      for (let i = 0; i < 6; i++) {
+        if (await page.locator('#place').count()) await click(page, 'place');
+        await shoot(page, i ? 3 : 85);
+        const g = await state();
+        expect(g.sides.player.shots).toBe(i + 1);
+        expect(g.sides.cpu.shots).toBe(i + 1);
+        if (i === 1) {
+          await click(page, 'score');
+          await expect(page.locator('#dialog details')).toHaveAttribute('open', '');
+          await click(page, 'save');
+          await page.reload();
+          await click(page, 'confirm');
+          await click(page, 'resume');
+          expect((await state()).sides).toEqual(g.sides);
+        }
+      }
+      const g = await state();
+      expect(g.phase).toBe('game_over');
+      expect(g.winner).toBe(
+        g.sides.player.score === g.sides.cpu.score
+          ? null
+          : g.sides.player.score > g.sides.cpu.score
+            ? 'player'
+            : 'cpu',
+      );
+      await expect(page.locator('#dialog')).toBeVisible();
+    },
+  );
+test('Run reveals a foul, pays reward once, advances and restores the new round', async ({
+  page,
+}) => {
+  await click(page, 'confirm');
+  await click(page, 'run');
+  await click(page, 'place');
+  await shoot(page, 3);
+  await expect(page.locator('#status')).toContainText('Sin contacto');
+  await expect(page.locator('#place')).toBeVisible();
+  await click(page, 'place');
+  await page.evaluate(() => {
+    const k = 'pocket-chaos:save',
+      save = JSON.parse(localStorage.getItem(k)!);
+    const game = save.data.game;
+    game.run.score = 250;
+    game.run.coins = 10;
+    for (const b of game.physics.balls) {
+      b.potted = b.id > 1;
+      if (!b.potted) b.pos = { x: 0, z: b.id ? -0.3 : 0.3 };
+    }
+    localStorage.setItem(k, JSON.stringify(save));
+  });
+  await page.reload();
+  await click(page, 'confirm');
+  await click(page, 'resume');
+  await shoot(page, 42, -90);
+  await expect(page.locator('#dialog')).toContainText('+11 monedas');
+  await click(page, 'next');
+  await expect(page.locator('#status')).toContainText('Ronda 2/20');
+  await page.reload();
+  await click(page, 'confirm');
+  await click(page, 'resume');
+  await expect(page.locator('#status')).toContainText('21 monedas');
 });

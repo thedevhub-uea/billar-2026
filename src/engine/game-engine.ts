@@ -31,7 +31,7 @@ import type { EnginePorts, Shooter } from './ports';
 import type { CpuDecision } from '../ai/types';
 import { StateMachine } from './state-machine';
 import { emptyEightBallRulesState } from '../rules';
-import { newMatch, type Match } from './match';
+import { CHAOS_SHOTS, newMatch, type Match } from './match';
 import type { Variant, DuelStyle, EightBallRulesState } from '../rules/types';
 import type { DetailedScoreBreakdown } from '../scoring/types';
 
@@ -146,6 +146,9 @@ export class GameEngine {
     return this.cpuDecisionError;
   }
 
+  get isBreak() {
+    return !!this.game?.isBreak;
+  }
   get ballInHand(): boolean {
     return this.game?.ballInHand ?? false;
   }
@@ -414,23 +417,27 @@ export class GameEngine {
     if (tableCleared) this.bus.emit('table_cleared', {});
 
     if (game.mode === 'run') this.evaluateRunShot(game, pb, rule, tableCleared);
-    else this.evaluateDuelShot(game, pb.shooter, rule);
+    else if (game.style === 'chaos') {
+      this.score(game, pb, rule);
+      const { player, cpu } = game.sides;
+      if (player.shots >= CHAOS_SHOTS && cpu.shots >= CHAOS_SHOTS) {
+        game.winner =
+          player.score === cpu.score ? null : player.score > cpu.score ? 'player' : 'cpu';
+        this.fsm.transition('game_over');
+        return;
+      }
+      if (tableCleared) this.reloadRack(game);
+      this.evaluateDuelShot(game, pb.shooter, { ...rule, keepsTurn: false });
+    } else this.evaluateDuelShot(game, pb.shooter, rule);
   }
 
-  private evaluateRunShot(
-    game: GameState,
-    pb: Playback,
-    rule: RuleResult,
-    tableCleared: boolean,
-  ): void {
-    const run = game.run;
-    if (!run) throw new Error('Run mode without RunState');
-
+  private score(game: GameState, pb: Playback, rule: RuleResult) {
+    const old = game.run?.streak ?? game.sides[pb.shooter].streak;
     const score = this.ports.scoring.score({
       events: pb.result.events,
       before: pb.before,
       after: game.physics,
-      run,
+      run: { streak: old },
       rule,
     });
     const side = game.sides[pb.shooter];
@@ -443,10 +450,30 @@ export class GameEngine {
       this.bus.emit('combo_detected', { n: potted });
     }
     if (score.breakdown.chaosClear) this.bus.emit('chaos_clear', {});
-    if (score.streak.k !== run.streak.k || score.streak.last !== run.streak.last) {
+    if (score.streak.k !== old.k || score.streak.last !== old.last) {
       this.bus.emit('streak_changed', score.streak);
     }
 
+    return score;
+  }
+  private reloadRack(game: GameState) {
+    game.physics = this.ports.physics.createRack(
+      `${game.seed}:${game.shotCount}`,
+      game.mode,
+      game.variant,
+    );
+    game.isBreak = true;
+  }
+  private evaluateRunShot(
+    game: GameState,
+    pb: Playback,
+    rule: RuleResult,
+    tableCleared: boolean,
+  ): void {
+    const run = game.run;
+    if (!run) throw new Error('Run mode without RunState');
+
+    const score = this.score(game, pb, rule);
     const nextRun = this.ports.run.applyShot(run, score, rule);
     this.setRun(nextRun);
 
@@ -463,13 +490,7 @@ export class GameEngine {
     }
 
     // Round still going: re-rack if the table was emptied so the player can keep shooting.
-    if (tableCleared) {
-      game.physics = this.ports.physics.createRack(
-        `${game.seed}:${game.shotCount}`,
-        game.mode,
-        game.variant,
-      );
-    }
+    if (tableCleared) this.reloadRack(game);
     game.ballInHand = rule.ballInHand;
     this.fsm.transition(rule.ballInHand ? 'placing' : 'aiming');
   }
@@ -513,6 +534,7 @@ export class GameEngine {
         legalTargetBalls,
         ballInHand: game.ballInHand,
         difficulty: game.cpuLevel,
+        streak: game.sides.cpu.streak,
         isBreak: game.isBreak,
         seed: `${game.seed}:cpu:${game.shotCount}`,
       });

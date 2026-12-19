@@ -62,6 +62,13 @@ const eightBallRulesState = z.object({
 const count = z.number().int().nonnegative();
 const streak = z.object({ last: count.nullable(), k: count });
 const factors = z.array(z.object({ source: z.string(), value: z.number() }));
+const foul = z.enum([
+  'scratch',
+  'no_contact',
+  'wrong_ball_first',
+  'no_cushion_after_contact',
+  'ball_off_table',
+]);
 const breakdown = z.object({
   perBall: z.array(
     z.object({
@@ -84,6 +91,7 @@ const breakdown = z.object({
   chaosClearMultiplier: z.number(),
   subtotal: z.number(),
   scoringSuppressedByFoul: z.boolean(),
+  suppressionReason: foul.optional(),
 });
 const side = z.object({
   score: count,
@@ -102,15 +110,7 @@ export const engineSnapshotSchema = z
     last: z
       .object({
         shooter,
-        foul: z
-          .enum([
-            'scratch',
-            'no_contact',
-            'wrong_ball_first',
-            'no_cushion_after_contact',
-            'ball_off_table',
-          ])
-          .nullable(),
+        foul: foul.nullable(),
         pots: z.array(count),
       })
       .nullable(),

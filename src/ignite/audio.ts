@@ -22,19 +22,21 @@ export class Sound {
   noise!: AudioBuffer;
   loops = new Map<number, Continuous>();
   last = new Map<string, number>();
+  private tails: number[] = [];
+  constructor(private output?: { context: AudioContext; physics: GainNode; ambience: GainNode }) {}
   async start() {
     if (!window.AudioContext || config.muted) return;
     if (this.ctx) {
       if (this.ctx.state === 'suspended') await this.ctx.resume();
       return;
     }
-    const c = (this.ctx = new AudioContext()),
+    const c = (this.ctx = this.output?.context ?? new AudioContext()),
       rng = random();
     this.master = c.createGain();
     this.master.gain.value = config.volume;
     const comp = c.createDynamicsCompressor();
     this.master.connect(comp);
-    comp.connect(c.destination);
+    comp.connect(this.output?.physics ?? c.destination);
     this.room = c.createConvolver();
     const ir = c.createBuffer(2, Math.floor(c.sampleRate * 0.72), c.sampleRate);
     for (let channel = 0; channel < 2; channel++) {
@@ -56,7 +58,7 @@ export class Sound {
     const ambient = c.createGain();
     ambient.gain.value = 0.006;
     air.connect(ambient);
-    ambient.connect(this.master);
+    ambient.connect(this.output?.ambience ?? this.master);
     this.rustle(air);
     await c.resume();
   }
@@ -93,6 +95,9 @@ export class Sound {
     if (!c || config.muted) return;
     const time = c.currentTime;
     if (time - (this.last.get(kind) ?? -1) < (kind === 'net' ? 0.047 : 0.002)) return;
+    this.tails = this.tails.filter((t) => t > time);
+    if (this.tails.length >= (kind === 'cue' || kind === 'drop' ? 16 : 12)) return;
+    this.tails.push(time + tones[kind][2] + 0.01);
     this.last.set(kind, time);
     const pan = this.spatial(p, true);
     const [low, high, tau, hiss] = tones[kind],

@@ -236,6 +236,20 @@ export class Stage extends Runtime {
       for (const pass of this.passes.values()) pass(this);
     });
   }
+  /** Replace the scene pass in place. Disposing restores the original pass order. */
+  present(draw: (stage: Stage) => void) {
+    const previous = this.passes.get('scene');
+    if (!previous || this.presenting) throw Error('Scene pass unavailable');
+    this.presenting = true;
+    this.passes.set('scene', draw);
+    return () => {
+      if (!this.destroyed && this.passes.get('scene') === draw) {
+        this.passes.set('scene', previous);
+        this.presenting = false;
+      }
+    };
+  }
+  private presenting = false;
   pass(key: string, fn: (stage: Stage) => void, after?: string) {
     if (this.destroyed) throw Error('Stage disposed');
     if (this.passes.has(key) || (after && !this.passes.has(after)))

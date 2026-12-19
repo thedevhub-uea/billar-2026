@@ -10,6 +10,7 @@ const entries = [
   'performance',
   'authority',
   'network',
+  'rendering',
 ];
 const manifest = {
   name: '@ignite/sdk',

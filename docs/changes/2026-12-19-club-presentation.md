@@ -1,0 +1,22 @@
+- ID: 2026-12-19-club-presentation
+- Date: 2026-12-19
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, captures, documentation and PR preparation
+- Roles: Responsable principal según CONTRIBUTING.md, sin aprobación implícita / Primary owner per CONTRIBUTING.md, no implied approval.
+- Type: Added / Añadido
+- ES: El HUD bilingüe muestra objetivos, turnos y puntos y coordina las cámaras, las cestas y la música.
+- EN: The bilingual HUD shows targets, turns and points and coordinates cameras, baskets and music.
+- Motivation: Dar presencia a las jugadas sin alterar el resultado / Make shots readable while preserving their results.
+- Components: src/main.ts, src/ui, src/audio, src/engine, src/storage, src/adapters/ignite, src/ignite/audio.ts, src/ignite/view/render.ts, public/break.webp, tests/adapters, tests/browser, scripts/club-*, docs/club
+- Decisions: Eventos del Worker, reloj visual, estadísticas opcionales, recursos propios / Worker events, presentation clock, optional stats and in-house assets.
+- Tests: pnpm check, pnpm coverage, pnpm build --outDir .ignite/club-dist, pnpm test:browser, pnpm test:browser:production, node scripts/club-bench.mjs after
+- Results: 235 unit tests and production build passed. See docs/club/README.md for browser runs and benchmarks.
+- Limitations: Carga de CPU y dispositivos modestos por verificar / Further CPU and low-end validation required.
+- Breaking: none
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: docs/club/README.md, docs/ignite/API_REFERENCE.md, PR 34
+- Origin: none

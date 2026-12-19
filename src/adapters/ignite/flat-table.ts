@@ -3,10 +3,12 @@ import { gameWorld, loadTable } from './game-physics';
 import { PHYSICS_TICK_RATE } from '@shared';
 import { R, X, Z } from '../../ignite/sim/table';
 
+import { club } from '../../audio/club';
 // A canvas projection of IGNITE for devices which cannot create a WebGL context.
 export function flatTable(canvas: HTMLCanvasElement, engine: GameEngine) {
   const ctx = canvas.getContext('2d')!;
   const world = gameWorld();
+  world.onImpact = (e) => club.physical?.impact(e);
   let previous: unknown;
   let tick = 0;
   const scale = () =>
@@ -89,6 +91,12 @@ export function flatTable(canvas: HTMLCanvasElement, engine: GameEngine) {
     }
   }
   return Object.assign(frame, {
+    anchor: (i: number) => {
+      const p = engine.table?.table.pockets[i];
+      if (!p) return null;
+      const [x, y] = screen(p.center.x, p.center.z);
+      return { x: x!, y: y! };
+    },
     screen,
     point: (u: number, v: number) => ({
       x: ((u - 0.5) * canvas.clientWidth) / scale(),

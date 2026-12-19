@@ -4,6 +4,9 @@
 
 ### Added / Añadido
 
+- [2026-12-19-club-presentation](docs/changes/2026-12-19-club-presentation.md) — El HUD bilingüe muestra objetivos, turnos y puntos y coordina las cámaras, las cestas y la música. / The bilingual HUD shows targets, turns and points and coordinates cameras, baskets and music.
+- [2026-12-19-ignite-presentation](docs/changes/2026-12-19-ignite-presentation.md) — IGNITE incorpora secuencias cancelables, presupuestos de efectos y mezcla programable. / IGNITE adds cancellable sequences, effects budgets and scheduled audio mixing.
+
 - [2026-12-18-duel-rules](docs/changes/2026-12-18-duel-rules.md) — Se conectan bola 8 y bola 9 a las reglas, el guardado y la CPU real de IGNITE. / Connect eight-ball and nine-ball to rules, saves and the IGNITE CPU.
 - [2026-12-19-public-table](docs/changes/2026-12-19-public-table.md) — El menú bilingüe permite escoger calidad antes de jugar, apuntar, pausar y reanudar. / Choose quality before play, aim, pause and resume from a bilingual menu.
 - [2026-12-19-chaos-rounds](docs/changes/2026-12-19-chaos-rounds.md) — Run y Duelo Chaos suman puntos, muestran rachas y guardan el progreso. / Run and Chaos Duel score shots, display streaks and save progress.

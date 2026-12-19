@@ -3,14 +3,17 @@ import type { EngineSnapshot } from '../engine/game-engine';
 import type { Vec2 } from '@shared';
 import { mountIgnite } from '../adapters/ignite/game-view';
 import { flatTable } from '../adapters/ignite/flat-table';
-import { createGameRules } from '../rules';
+import { hud, stats, animateTotal } from './hud';
+import { club } from '../audio/club';
+import { presentation } from './presentation';
+import { controls, bindControls, applySettings, settings, reduced } from './settings';
 import { byId, t, button, levelNames, levels, instructions, type Profile } from './preferences';
 
 import { board, breakdown, foulText, roundSummary } from './scoreboard';
 function mode(g: EngineSnapshot) {
   const rack = g.variant === 'eight' ? t('Bola 8', '8-ball') : t('Bola 9', '9-ball');
   if (g.run) return `Run · ${t('Ronda', 'Round')} ${g.run.round}/20 · ${rack}`;
-  return `${g.style === 'chaos' ? 'Chaos' : t('Clásico', 'Classic')} · ${rack} · CPU ${levelNames()[levels.indexOf(g.cpuLevel)]}`;
+  return `${g.style === 'chaos' ? 'Chaos' : t('Clásico', 'Classic')} · ${rack}`;
 }
 const player = () => t('Tú', 'You');
 const who = (s: string) => (s === 'cpu' ? 'CPU' : player());
@@ -19,27 +22,6 @@ function result(g: EngineSnapshot) {
   if (!last) return '';
   return `${who(last.shooter)} · ${last.foul ? t('Falta', 'Foul') + ' · ' + foulText(last.foul) : last.pots.length ? t('Embocadas', 'Potted') + ' ' + last.pots.join(', ') : t('Sin embocar', 'No pots')}`;
 }
-function target(g: EngineSnapshot) {
-  if (g.run || (g.style === 'chaos' && g.variant === 'eight')) return '';
-  const ids = createGameRules().getLegalTargets({
-    ...g,
-    shooter: g.turn,
-    state: g.rulesState,
-    table: g.physics,
-  });
-  const group = (s: 'cpu' | 'player') =>
-    g.rulesState.groups[s] === 'solids' ? t('Lisas', 'Solids') : t('Rayadas', 'Stripes');
-  const groups =
-    g.variant === 'nine'
-      ? ''
-      : g.rulesState.groups.player
-        ? `${player()} · ${group('player')} / CPU · ${group('cpu')}`
-        : t('Mesa abierta', 'Open table');
-  return [groups, ids.length === 1 ? t('Objetivo', 'Target') + ' ' + ids[0] : '']
-    .filter(Boolean)
-    .join(' · ');
-}
-
 export function mountMatch(app: App, profile: Profile, home: () => void) {
   const { engine, autosave } = app;
   const area = document.createElement('section');
@@ -56,9 +38,10 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
   area.innerHTML = `<canvas id="surface" tabindex="0" aria-label="${t('Mesa de billar', 'Pool table')}"></canvas>
  <svg id="zone" aria-hidden="true"><polygon fill="#f3c98233" stroke="#f3c982" stroke-dasharray="6 4"/></svg>
  <header class="bar top"><div id="status" role="status"></div>
- <select id="camera" aria-label="${t('Cámara', 'Camera')}">${cameras.map((c, i) => `<option value="${i}">${c}</option>`).join('')}</select>
- <span id="details"></span>${button('pause', t('Pausa', 'Pause'))}</header>
- <footer class="bar bottom"><div id="actions"></div><span id="issue" role="alert"></span></footer>
+</header>
+ <div id="events"></div>
+ <footer class="bar bottom"><select id="camera" aria-label="${t('Cámara', 'Camera')}">${cameras.map((c, i) => `<option value="${i}">${c}</option>`).join('')}</select>
+ <div id="actions"></div><span id="details"></span>${button('pause', t('Pausa', 'Pause'))}<span id="issue" role="alert"></span></footer>
  <dialog id="dialog" class="deck" aria-labelledby="heading"></dialog>`;
   let canvas = byId<HTMLCanvasElement>('surface');
   const camera = byId<HTMLSelectElement>('camera'),
@@ -78,7 +61,16 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
   const issue = (s: string) => {
     byId('issue').textContent = s;
   };
+  const show = presentation(
+    engine,
+    (id) => (view ?? flat)?.anchor(id) ?? null,
+    (id, clear, n) => view?.burst(id, clear, n),
+  );
+  const spin = { x: 0, y: 0 };
+  let livePause = false;
+  let totals: Record<string, number> = {};
   const fallback = () => {
+    show.cancel();
     const previous = view;
     view = undefined;
     previous?.dispose();
@@ -103,6 +95,7 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
           }
         },
         profile,
+        true,
       );
       camera.value = '5';
       view.camera(5);
@@ -123,6 +116,7 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
     ),
   );
   camera.onchange = () => {
+    show.cancel();
     view?.camera(Number(camera.value));
     canvas.focus();
   };
@@ -143,7 +137,7 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
   function shoot() {
     if (engine.phase !== 'aiming' || dialog.open || !Number.isFinite(angle)) return;
     engine.startCharging();
-    engine.shoot({ angle: (angle * Math.PI) / 180, power: power / 100, spin: { x: 0, y: 0 } });
+    engine.shoot({ angle: (angle * Math.PI) / 180, power: power / 100, spin: { ...spin } });
     refresh();
   }
   area.addEventListener('pointerdown', (e) => {
@@ -161,36 +155,24 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
       byId<HTMLInputElement>('angle').value = angle.toFixed(3);
     }
   });
-  let slowUntil = 0;
-  engine.bus.on('ball_potted', ({ ball }) => {
-    const pb = engine.currentPlayback;
-    if (
-      !ball ||
-      !pb ||
-      pb.tick >= pb.endTick ||
-      matchMedia('(prefers-reduced-motion: reduce)').matches
-    )
-      return;
-    const count = pb.result.events.filter((e) => e.type === 'ball_potted' && e.ball).length;
-    if (count < 2 || slowUntil) return;
-    engine.setTimeScale(count >= 4 ? 0.2 : count === 3 ? 0.3 : 0.5);
-    slowUntil = performance.now() + 1200;
-  });
-  engine.bus.on('shot_ended', () => {
-    slowUntil = 0;
-  });
-  const canPause = () => !['simulating', 'evaluating', 'playback'].includes(engine.phase);
+  const canPause = () => !['simulating', 'evaluating'].includes(engine.phase);
   function modal(title: string, html: string) {
+    delete dialog.dataset.outcome;
     dialog.innerHTML = `<h2 id="heading">${title}</h2>${html}`;
     if (!dialog.open) dialog.showModal();
   }
   function pause() {
     if (!canPause() || dialog.open) return;
     paused = engine.snapshot();
-    engine.suspend();
+    livePause = engine.phase === 'playback';
+    show.cancel();
+    view?.cancel();
+    club.apply(true);
+    if (!livePause) engine.suspend();
     modal(
       t('Pausa', 'Pause'),
-      `${paused ? breakdown(paused) : ''}<p>${instructions()}</p>${button('return', t('Seguir', 'Resume'), true)}${view ? button('sound', muted ? t('Activar sonido', 'Enable sound') : t('Silenciar', 'Mute')) : ''}${button('restart', t('Reiniciar', 'Restart'))}${button('save', t('Guardar y salir', 'Save and exit'))}${button('quit', t('Abandonar', 'Abandon'))}`,
+      `${paused ? breakdown(paused) : ''}<p>${instructions()}</p>${button('return', t('Seguir', 'Resume'), true)}${button('sound', muted ? t('Activar sonido', 'Enable sound') : t('Silenciar', 'Mute'))}
+ ${button('customize', t('Ajustes', 'Settings'))}${button('restart', t('Reiniciar', 'Restart'))}${button('save', t('Guardar y salir', 'Save and exit'))}${button('quit', t('Abandonar', 'Abandon'))}`,
     );
   }
   function resume() {
@@ -198,7 +180,10 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
     const snapshot = paused;
     paused = null;
     dialog.close();
-    engine.restore(snapshot);
+    club.apply(false);
+    if (!livePause) engine.restore(snapshot);
+    livePause = false;
+    now = performance.now();
     refresh();
   }
   dialog.oncancel = (event) => {
@@ -224,13 +209,15 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
           : t('Bola decisiva legal', 'Legal game ball');
     modal(
       final,
-      `<strong>${mode(g)}</strong><p>${g.winner ? t('Ganador', 'Winner') + ' · ' + who(g.winner) + '<br>' : ''}${reason}<br>${result(g)}</p>
- <div>${t('Tiros', 'Shots')} · ${a.shots} / ${b.shots}<br>${t('Faltas', 'Fouls')} · ${a.fouls} / ${b.fouls}<br>${t('Embocadas', 'Potted')} · ${a.pots} / ${b.pots}</div>
+      `<strong>${mode(g)}${g.run ? '' : ' · CPU ' + levelNames()[levels.indexOf(g.cpuLevel)]}</strong><p>${g.winner ? t('Ganador', 'Winner') + ' · ' + who(g.winner) + '<br>' : ''}${reason}<br>${result(g)}</p>
+ ${stats(g)}
  ${board(g)}${breakdown(g)}${button('again', g.run ? t('Nueva run', 'New run') : t('Revancha', 'Rematch'), true)}${button('exit', t('Volver al menú', 'Back to menu'))}`,
     );
+    dialog.dataset.outcome = g.winner ?? (g.run ? 'cpu' : 'draw');
   }
   function refresh() {
     if (paused || !active) return;
+    const evaluated = lastPhase === 'playback' && engine.phase !== 'playback';
     const phase = (lastPhase = engine.phase);
     if (phase === 'placing' && view && camera.value !== '5') {
       camera.value = '5';
@@ -251,8 +238,16 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
             : phase === 'simulating'
               ? t('Calculando tiro…', 'Simulating shot…')
               : who(g.turn);
-    byId('status').innerHTML =
-      `<strong>${turn}</strong> · ${mode(g)}${board(g) ? '<br>' + board(g) : ''}<small>${[target(g), result(g)].filter(Boolean).join(' · ')}</small>`;
+    const status = byId('status');
+    const current = engine.turn ?? g.turn;
+    const info = phase === 'playback' ? who(current) + ' · ' + t('En juego', 'In play') : turn;
+    status.innerHTML = hud({ ...g, turn: current }, info, mode(g), result(g));
+    for (const el of status.querySelectorAll<HTMLElement>('[data-total]')) {
+      const key = el.dataset.total!;
+      const next = Number(el.textContent);
+      animateTotal(el, totals[key] ?? next);
+      totals[key] = next;
+    }
     byId('details').innerHTML =
       breakdown(g) && canPause() ? button('score', t('Puntos', 'Points')) : '';
     byId<HTMLButtonElement>('pause').disabled = !canPause();
@@ -262,27 +257,77 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
     if (phase === 'placing') {
       actions.innerHTML = `<strong>${g.isBreak ? t('Coloca la blanca en la zona de saque', 'Place inside the break zone') : t('Coloca la blanca en el paño', 'Place the cue ball on the cloth')}</strong>${button('place', t('Posición automática', 'Auto place'), true)}`;
     } else if (phase === 'aiming') {
-      actions.innerHTML = `<label>${t('Ángulo', 'Angle')} ° <input id="angle" type="number" step="0.1" value="${angle.toFixed(3)}"></label>
+      actions.innerHTML = `<button id="spin" aria-label="${t('Efecto de la blanca. Flechas para ajustar y espacio para centrar', 'Cue spin. Adjust with arrows and centre with space')}" title="${t('Efecto', 'Spin')}"><i></i></button><label>${t('Ángulo', 'Angle')} ° <input id="angle" type="number" step="0.1" value="${angle.toFixed(3)}"></label>
  <label>${t('Potencia', 'Power')} <input id="power" type="range" min="3" max="100" value="${power}"><output id="percent">${power}%</output></label>
  ${button('shoot', t('Disparar', 'Shoot'), true)}`;
+      const pad = byId('spin');
+      const setSpin = (x: number, y: number) => {
+        const d = Math.max(1, Math.hypot(x, y));
+        spin.x = x / d;
+        spin.y = y / d;
+        pad.style.setProperty('--x', spin.x * 38 + 50 + '%');
+        pad.style.setProperty('--y', 50 - spin.y * 38 + '%');
+        pad.setAttribute(
+          'aria-description',
+          Math.round(100 * spin.x) + '%, ' + Math.round(100 * spin.y) + '%',
+        );
+      };
+      setSpin(spin.x, spin.y);
+      pad.onpointerdown = (e) => {
+        const rect = pad.getBoundingClientRect();
+        setSpin(
+          ((e.clientX - rect.left) / rect.width - 0.5) * 2,
+          (0.5 - (e.clientY - rect.top) / rect.height) * 2,
+        );
+      };
+      pad.onkeydown = (e) => {
+        if (e.key.startsWith('Arrow')) {
+          e.preventDefault();
+          setSpin(
+            spin.x + (e.key === 'ArrowRight' ? 0.1 : e.key === 'ArrowLeft' ? -0.1 : 0),
+            spin.y + (e.key === 'ArrowUp' ? 0.1 : e.key === 'ArrowDown' ? -0.1 : 0),
+          );
+        } else if (e.key === ' ' || e.key === 'Enter') setSpin(0, 0);
+      };
+      byId('power').style.setProperty('--power', power + '%');
       byId('angle').oninput = () => {
         angle = Number(byId<HTMLInputElement>('angle').value);
       };
       byId('power').oninput = () => {
         power = Number(byId<HTMLInputElement>('power').value);
+        byId('power').style.setProperty('--power', power + '%');
         byId('percent').textContent = power + '%';
       };
     } else if (phase === 'playback')
-      actions.innerHTML = button('skip', t('Saltar tiro', 'Skip shot'));
+      actions.innerHTML =
+        button('skip', t('Saltar tiro', 'Skip shot')) +
+        button('cut', t('Saltar cámara', 'Skip camera'));
     else if (phase === 'cpu_turn' && lastError)
       actions.innerHTML = button('retry', t('Reintentar CPU', 'Retry CPU'));
     else if (phase === 'game_over') finish(g);
     else if (g.run && ['round_end', 'reward', 'shop'].includes(phase))
       modal(t('Ronda superada', 'Round won') + ' · ' + g.run.round, roundSummary(g));
+    if (evaluated) {
+      for (const orb of status.querySelectorAll('.orb.gone')) {
+        const id = Number(orb.querySelector('i')?.textContent);
+        if (g.last?.pots.includes(id)) orb.classList.add('new');
+      }
+      const coins = byId('coins');
+      if (coins) animateTotal(coins, 0);
+    }
+    if (phase === 'playback') byId('cut').hidden = !show.sample();
     if (focused) canvas.focus();
   }
   function open() {
     area.hidden = false;
+    livePause = false;
+    totals = {};
+    show.reset();
+    view?.reset();
+    club.apply(false);
+    club.clock.state = 'aim';
+    spin.x = spin.y = 0;
+    now = performance.now();
     active = true;
     paused = null;
     dialog.close();
@@ -290,6 +335,15 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
     angle = 0;
     power = 85;
     refresh();
+    if (!dialog.open) {
+      const cpu = engine.turn === 'cpu';
+      show.announce(
+        cpu ? t('Turno de la CPU', 'CPU turn') : t('Tu turno', 'Your turn'),
+        engine.isBreak ? t('Saque', 'Break') : mode(engine.snapshot()!),
+        cpu ? 'cpu' : 'turn',
+      );
+      club.play('start');
+    }
     canvas.focus();
     cancelAnimationFrame(frameId);
     frameId = requestAnimationFrame(loop);
@@ -297,10 +351,16 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
   async function exit(clear: boolean) {
     await autosave.flush();
     if (clear) {
-      if (paused) await app.saves.clearGame();
-      else engine.backToMenu();
+      if (paused) {
+        if (livePause) engine.suspend();
+        await app.saves.clearGame();
+      } else engine.backToMenu();
     } else engine.suspend();
     active = false;
+    show.cancel();
+    view?.cancel();
+    club.apply(false);
+    club.clock.state = 'menu';
     paused = null;
     area.hidden = true;
     dialog.close();
@@ -338,6 +398,8 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
     }
     if (id === 'shoot') shoot();
     if (id === 'skip') {
+      show.skip();
+      view?.cancel();
       engine.skipPlayback();
       refresh();
     }
@@ -345,11 +407,30 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
       engine.retryCpuTurn();
       refresh();
     }
+    if (id === 'cut') {
+      show.cancel();
+      view?.cancel();
+      canvas.focus();
+    }
+    if (id === 'customize') {
+      modal(
+        t('Ajustes', 'Settings'),
+        controls() +
+          button('applyMatch', t('Aplicar', 'Apply'), true) +
+          button('return', t('Cancelar', 'Cancel')),
+      );
+      bindControls();
+    }
+    if (id === 'applyMatch') {
+      if (!applySettings()) issue(t('Preferencia temporal', 'Temporary preference'));
+      view?.quality(profile);
+      resume();
+    }
     if (id === 'pause') pause();
     if (id === 'return') resume();
     if (id === 'sound') {
       muted = !muted;
-      view?.mute(muted);
+      club.apply(true, muted);
       byId('sound').textContent = muted
         ? t('Activar sonido', 'Enable sound')
         : t('Silenciar', 'Mute');
@@ -402,18 +483,26 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
   });
   function loop(time: number) {
     if (!active) return;
+    if (settings.fps && time - now < 1000 / settings.fps - 0.7) {
+      frameId = requestAnimationFrame(loop);
+      return;
+    }
     const dt = Math.max(0, Math.min(0.25, (time - now) / 1000));
     now = time;
     if (!dialog.open) {
-      if (slowUntil && time >= slowUntil) {
-        engine.setTimeScale(1);
-        slowUntil = 0;
-      }
+      const pressure = show.step(dt);
       engine.update(dt);
+      const clip = show.sample();
+      if (lastPhase === 'playback') {
+        const cut = byId('cut');
+        const hidden = !clip || reduced();
+        if (cut && cut.hidden !== hidden) cut.hidden = hidden;
+      }
+
       if (lastPhase !== engine.phase || lastError !== engine.lastCpuDecisionError) refresh();
       if (view) {
         try {
-          view(dt, (angle * Math.PI) / 180, power / 100);
+          view(dt, (angle * Math.PI) / 180, power / 100, clip, pressure, spin);
         } catch (error) {
           console.warn('Switching to canvas after render failure', error);
           fallback();
@@ -433,5 +522,11 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
     }
     frameId = requestAnimationFrame(loop);
   }
-  return { open, quality: (next: Profile) => view?.quality(next) };
+  return {
+    open,
+    quality: (next: Profile) => {
+      profile = next;
+      view?.quality(next);
+    },
+  };
 }

@@ -3,7 +3,7 @@ const { dependencies, devDependencies } = JSON.parse(readFileSync('package.json'
 const entries = ['index', 'graphics', 'physics', 'assets', 'webgpu', 'game'];
 const manifest = {
   name: '@ignite/sdk',
-  version: '0.1.0-alpha.1',
+  version: '0.1.0-alpha.2',
   private: true,
   type: 'module',
   sideEffects: false,

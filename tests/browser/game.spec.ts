@@ -172,3 +172,48 @@ test('Run reveals a foul, pays reward once, advances and restores the new round'
   await click(page, 'resume');
   await expect(page.locator('#status')).toContainText('21 monedas');
 });
+test('a player can cut the lens, resume playback, and toggle cinema without scoring twice', async ({
+  page,
+}) => {
+  await click(page, 'confirm');
+  await click(page, 'run');
+  await click(page, 'place');
+  await page.evaluate(() => {
+    const k = 'pocket-chaos:save',
+      save = JSON.parse(localStorage.getItem(k)!);
+    const game = save.data.game;
+    game.isBreak = false;
+    for (const b of game.physics.balls) {
+      b.potted = b.id > 2;
+      if (!b.potted) b.pos = b.id === 2 ? { x: -0.7, z: 0.12 } : { x: 0, z: b.id ? -0.3 : 0.3 };
+    }
+    localStorage.setItem(k, JSON.stringify(save));
+  });
+  await page.reload();
+  await click(page, 'confirm');
+  await click(page, 'resume');
+  await page.locator('#angle').fill('-90');
+  await page.locator('#power').fill('42');
+  await click(page, 'shoot');
+  await expect(page.locator('#surface')).toHaveAttribute('data-shot', /follow|drop|basket/);
+  await click(page, 'cut');
+  await expect(page.locator('#surface')).toHaveAttribute('data-shot', '');
+  await click(page, 'pause');
+  for (const active of [false, true]) {
+    await click(page, 'customize');
+    await page.locator('.prefs summary').first().click();
+    const checkbox = page.locator('[data-flag=cinema]');
+    await expect(checkbox).toBeChecked({ checked: !active });
+    await checkbox.setChecked(active);
+    await click(page, 'applyMatch');
+    if (!active) await click(page, 'pause');
+  }
+  if (await page.locator('#skip').count()) await click(page, 'skip');
+  await expect(page.locator('[data-total=player]')).toHaveText('100');
+  await expect(page.locator('#camera')).toHaveValue('5');
+  await page.reload();
+  await click(page, 'confirm');
+  await click(page, 'resume');
+  await expect(page.locator('[data-total=player]')).toHaveText('100');
+  await expect(page.locator('.points')).toHaveCount(0);
+});

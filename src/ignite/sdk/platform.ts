@@ -7,23 +7,61 @@ export class AudioMixer {
   private closed = false;
   private active = new Set<OscillatorNode>();
   constructor(readonly limit = 16) {
-    this.master.connect(this.context.destination);
+    const limiter = this.context.createDynamicsCompressor();
+    limiter.threshold.value = -9;
+    limiter.ratio.value = 12;
+    limiter.attack.value = 0.003;
+    this.master.connect(limiter).connect(this.context.destination);
     this.effects.connect(this.master);
     this.music.connect(this.master);
+  }
+  private channels = new Map<string, GainNode>();
+  bus(name: string) {
+    if (this.closed) throw Error('Mixer disposed');
+    const existing = this.channels.get(name);
+    if (existing) return existing;
+    const channel = this.context.createGain();
+    channel.connect(this.master);
+    this.channels.set(name, channel);
+    return channel;
+  }
+  duck(seconds = 0.32) {
+    if (this.closed) return;
+    const g = this.music.gain,
+      t = this.context.currentTime;
+    g.cancelScheduledValues(t);
+    g.setTargetAtTime(0.32, t, 0.016);
+    g.setTargetAtTime(1, t + seconds, 0.17);
   }
   async unlock() {
     if (this.closed) throw Error('Mixer disposed');
     await this.context.resume();
   }
-  tone(hz: number, duration: number, volume = 0.05, pan = 0, bus = this.effects) {
-    if (this.closed || this.active.size >= this.limit) return false;
+  tone(
+    hz: number,
+    duration: number,
+    volume = 0.05,
+    pan = 0,
+    bus = this.effects,
+    options: { at?: number; wave?: OscillatorType; priority?: boolean; endHz?: number } = {},
+  ) {
+    if (
+      this.closed ||
+      this.active.size >= this.limit ||
+      (!options.priority &&
+        options.at !== undefined &&
+        this.active.size >= Math.max(1, this.limit - 6))
+    )
+      return false;
     const c = this.context,
       s = c.createOscillator(),
       gain = c.createGain(),
       p = c.createStereoPanner();
-    const t = c.currentTime;
+    const t = Math.max(c.currentTime, options.at ?? 0);
+    s.type = options.wave ?? 'sine';
     p.pan.value = Math.min(1, Math.max(-1, pan));
-    s.frequency.value = hz;
+    s.frequency.setValueAtTime(hz, t);
+    if (options.endHz) s.frequency.exponentialRampToValueAtTime(options.endHz, t + duration);
     gain.gain.setValueAtTime(0, t);
     gain.gain.linearRampToValueAtTime(volume, t + 0.015);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.03, duration));
@@ -35,7 +73,7 @@ export class AudioMixer {
       gain.disconnect();
       p.disconnect();
     };
-    s.start();
+    s.start(t);
     s.stop(t + Math.max(0.03, duration));
     return true;
   }
@@ -44,7 +82,9 @@ export class AudioMixer {
     this.closed = true;
     for (const s of this.active) s.stop();
     this.active.clear();
-    void this.context.close();
+    for (const channel of this.channels.values()) channel.disconnect();
+    this.channels.clear();
+    if (this.context.state !== 'closed') void this.context.close();
   }
 }
 

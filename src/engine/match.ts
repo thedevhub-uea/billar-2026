@@ -9,6 +9,8 @@ export interface Side {
   shots: number;
   fouls: number;
   pots: number;
+  bestCombo?: number;
+  bestStreak?: number;
   score: number;
   streak: Streak;
   breakdown: DetailedScoreBreakdown | null;
@@ -27,6 +29,8 @@ export function newMatch(variant: Variant, style: DuelStyle): Match {
     shots: 0,
     fouls: 0,
     pots: 0,
+    bestCombo: 0,
+    bestStreak: 0,
     score: 0,
     streak: { last: null, k: 0 },
     breakdown: null,

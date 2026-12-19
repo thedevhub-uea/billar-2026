@@ -1,0 +1,22 @@
+- ID: 2026-12-19-ignite-presentation
+- Date: 2026-12-19
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, captures, documentation and PR preparation
+- Roles: Responsable principal según CONTRIBUTING.md, sin aprobación implícita / Primary owner per CONTRIBUTING.md, no implied approval.
+- Type: Added / Añadido
+- ES: IGNITE incorpora secuencias cancelables, presupuestos de efectos y mezcla programable.
+- EN: IGNITE adds cancellable sequences, effects budgets and scheduled audio mixing.
+- Motivation: Reutilizar efectos sin depender del billar / Share effects without a game dependency.
+- Components: src/ignite/sdk, scripts/ignite-package.mjs, tests/ignite/presentation.test.ts, docs/ignite
+- Decisions: SDK privado alpha.2 con exports compatibles / Private alpha.2 SDK with additive exports.
+- Tests: pnpm build:sdk, pnpm templates, pnpm test:consumers, pnpm check
+- Results: SDK and template builds passed. Five new presentation tests passed.
+- Limitations: Sin publicación de paquete ni prueba perceptual / No package release or listening panel.
+- Breaking: none
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: docs/club/README.md, docs/ignite/API_REFERENCE.md, PR 34
+- Origin: none

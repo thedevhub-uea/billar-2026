@@ -409,6 +409,8 @@ export class GameEngine {
     const side = game.sides[pb.shooter];
     side.shots++;
     side.pots += pots.length;
+    if (!rule.foul && side.bestCombo !== undefined)
+      side.bestCombo = Math.max(side.bestCombo, pots.length);
     if (rule.foul) side.fouls++;
     game.physics = clone(finalState);
     if (rule.foul) this.bus.emit('foul', { type: rule.foul });
@@ -443,6 +445,7 @@ export class GameEngine {
     const side = game.sides[pb.shooter];
     side.breakdown = score.breakdown;
     side.streak = score.streak;
+    if (side.bestStreak !== undefined) side.bestStreak = Math.max(side.bestStreak, score.streak.k);
     side.score += score.breakdown.total;
     this.bus.emit('score_computed', score.breakdown);
     const potted = score.breakdown.perBall.length;

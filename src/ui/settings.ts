@@ -63,8 +63,9 @@ export function normalize(raw: unknown, reduced = false) {
   next.fps = [30, 60, 120].includes(v.fps!) ? v.fps! : 0;
   return next;
 }
-const prefers = () =>
-  typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const system =
+  typeof matchMedia !== 'undefined' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+const prefers = () => system?.matches ?? false;
 function load() {
   try {
     return normalize(JSON.parse(localStorage.getItem('pocket:experience') ?? '{}'), prefers());

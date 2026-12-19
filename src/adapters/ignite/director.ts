@@ -30,10 +30,10 @@ export function sequence(pb: Readonly<Playback>, gameBall: number, serial: numbe
     const bag = pocketIndex[p.pocket]!;
     const duration = (s.duration / 100) * (pb.shooter === 'cpu' ? 0.68 : 1);
     const lead = hz * duration * (important ? 0.64 : 0.5);
-    const tail = hz * duration * (important ? 0.47 : 0.36);
+    const tail = hz * duration * (important ? 0.54 : 0.47);
     const start = Math.max(0, p.tick - lead);
     // Simultaneous pots share a view. Only the game ball can interrupt a drop.
-    if (p.tick < until + hz * 0.15 && !final) continue;
+    if (until >= 0 && p.tick < until + hz * 0.15 && !final) continue;
     const data: Plan = {
       ball: p.ball,
       bag,
@@ -92,6 +92,7 @@ export class Lens {
   private previous = '';
   private active = false;
   private focus = 0;
+  private focal = 0;
   private fov = 0;
   private near = 0;
   private up = new Vector3();
@@ -108,6 +109,7 @@ export class Lens {
     c.updateProjectionMatrix();
     c.updateMatrixWorld();
     config.focus = this.focus;
+    config.focal = this.focal;
     config.dof = false;
     this.active = false;
   }
@@ -118,6 +120,8 @@ export class Lens {
     const c = rig.camera;
     this.active = true;
     this.focus = config.focus;
+    this.focal = config.focal;
+    config.focal = 34;
     this.fov = c.fov;
     this.near = c.near;
     this.up.copy(c.up);
@@ -181,7 +185,7 @@ export class Lens {
     c.fov = (basket ? 39 : 34) + 8 * (1 - amount);
     c.updateProjectionMatrix();
     c.updateMatrixWorld();
-    config.focus = eye.distanceTo(this.point) - (basket ? 0 : R * 0.6);
+    config.focus = basket ? eye.distanceTo(this.point) : eye.distanceTo(b.p) - R * 0.8;
     config.dof = depth && s.depth;
     return basket ? 'basket' : drop && progress > 0.45 ? 'drop' : data.kind;
   }

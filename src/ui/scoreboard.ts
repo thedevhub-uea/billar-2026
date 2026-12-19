@@ -1,3 +1,4 @@
+import { ball } from './hud';
 import type { EngineSnapshot } from '../engine/game-engine';
 import type { FoulType } from '@shared';
 import { CHAOS_SHOTS } from '../engine/match';
@@ -33,7 +34,7 @@ export function breakdown(g: EngineSnapshot) {
       const rows = b.perBall
         .map(
           (p) =>
-            `<li>${t('Bola', 'Ball')} ${p.ball} · ${p.cushions} ${t('bandas', 'rails')} · ${p.basePoints} × ${p.orderFactor.toFixed(1)} = ${Math.round(p.pointsAwarded)}</li>`,
+            `<li>${ball(p.ball)} ${p.cushions} ${t('bandas', 'rails')} · ${p.basePoints} × ${p.orderFactor.toFixed(1)} = ${Math.round(p.pointsAwarded)}</li>`,
         )
         .join('');
       const abilities = b.abilityMultipliers.map((m) => m.value).reduce((a, c) => a * c, 1);
@@ -57,7 +58,7 @@ export function roundSummary(g: EngineSnapshot) {
       )
     : t('Siguiente ronda', 'Next round');
   return `<p>${board(g)}</p>${breakdown(g)}
- ${pending ? `<strong>+${reward(r)} ${t('monedas', 'coins')} · 3 + ${r.shotsLeft} + ${reward(r) - 3 - r.shotsLeft} ${t('de interés', 'interest')}</strong>` : ''}
+ ${pending ? `<strong class="payout">+<span id="coins">${reward(r)}</span> ${t('monedas', 'coins')}</strong><small>3 + ${r.shotsLeft} + ${reward(r) - 3 - r.shotsLeft} ${t('de interés', 'interest')}</small>` : ''}
  ${boss ? `<p>${t('El jefe del acto aún no está disponible. Tu progreso se guarda aquí.', 'The act boss is not available yet. Progress is saved here.')}</p>` : ''}
  ${r.round < 19 ? button('next', next, true) : pending ? button('claim', t('Cobrar recompensa', 'Claim reward'), true) : ''}
  ${button('save', t('Guardar y salir', 'Save and exit'))}`;

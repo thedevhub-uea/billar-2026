@@ -98,6 +98,8 @@ const side = z.object({
   shots: count,
   fouls: count,
   pots: count,
+  bestCombo: count.optional(),
+  bestStreak: count.optional(),
   streak,
   breakdown: breakdown.nullable(),
 });

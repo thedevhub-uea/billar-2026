@@ -1,4 +1,4 @@
-import { Vector3, type Camera } from 'three';
+import type { Vector3, Camera } from 'three';
 
 export function ease(t: number) {
   const x = Math.min(1, Math.max(0, t));

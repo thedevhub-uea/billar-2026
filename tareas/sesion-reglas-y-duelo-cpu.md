@@ -421,3 +421,11 @@ Shop, cards, amulets, special balls, bosses (Guardian, The Banker, Blackout and 
 ### Validación observada
 
 El 2026-12-16: `pnpm test` (20 archivos, 173 pruebas), `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`, `pnpm test:browser` y `pnpm test:browser:production` pasaron. El build imprime una advertencia de chunk de audio mayor de 500 kB. Los servidores Vite de las validaciones anteriores siguen activos en los procesos de esta sesión; no se terminaron.
+
+## Seguimiento de integración · ES · 19-12-2026
+
+**Implementado con limitaciones.** La [matriz de evidencia](../docs/duel/README.md) actualiza el diagnóstico histórico. Fase 0 y A1–A6 cuentan con racks, reglas, Worker, interfaz, guardado y partidas completas en Chromium. Difícil ganó 16/16 contra Fácil en la [liga](../docs/duel/league.csv). B1 y B3 funcionan con puntuación real y cierre provisional. B2 permite rondas ordinarias y práctica tras los límites de jefe. B4 detecta objetivos tardíos pendientes de equilibrio. G1 espera la confirmación antes de crear la escena. En RTX 3060 Ti a 960 × 540, Bajo/Medio/Alto/Ultra tardaron 2721/1138/1291/1097 ms hasta primer frame desde Jugar, con unos 144 FPS en reposo. Falta validar en hardware modesto. Sin aprobación de las políticas D-18 a D-20 ni cierre de jefes.
+
+## Integration status · EN · 2026-12-19
+
+**Implemented with limitations.** The [evidence matrix](../docs/duel/README.md) updates the historical assessment. Phase 0 and A1–A6 have racks, rules, a Worker, UI, saves and complete Chromium games. Hard won 16/16 against Easy in the [league](../docs/duel/league.csv). B1 and B3 use real scoring with a provisional end policy. B2 supports ordinary rounds and practice beyond boss gates. B4 flags late targets for balancing. G1 waits for confirmation before constructing the scene. On an RTX 3060 Ti at 960 × 540, Low/Medium/High/Ultra reached first frame in 2721/1138/1291/1097 ms after Play at about 144 idle FPS. Physical low-end hardware, approval of D-18 to D-20 and boss encounters remain pending.

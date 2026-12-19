@@ -142,6 +142,8 @@ test('Pocket Chaos sandbox', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto('/game/index.html?test=1');
+  await page.locator('#confirm').click();
+  await page.locator('#sandbox').click();
   test.skip(
     !(await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'))),
     'WebGL2 unavailable',

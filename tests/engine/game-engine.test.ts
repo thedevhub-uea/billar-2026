@@ -220,7 +220,7 @@ describe('GameEngine — snapshots', () => {
     };
     const ports = { ...mocks, physics, rules: createGameRules() };
     const first = new GameEngine({ ports, createSeed: () => 'groups' });
-    first.startDuel('normal');
+    first.startDuel('normal', undefined, 'eight');
     first.beginRound();
     first.placeCueBall({ x: -0.5, z: 0 });
     first.startCharging();
@@ -253,7 +253,7 @@ describe('GameEngine — snapshots', () => {
       },
     };
     const engine = new GameEngine({ ports: { ...mocks, physics, rules: createGameRules() } });
-    engine.startDuel('normal');
+    engine.startDuel('normal', undefined, 'eight');
     engine.beginRound();
     engine.placeCueBall({ x: -0.5, z: 0 });
     engine.startCharging();

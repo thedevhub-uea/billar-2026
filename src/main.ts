@@ -1,6 +1,53 @@
 import { registerSW } from 'virtual:pwa-register';
-import './adapters/ignite/sandbox.ts';
+import './ui/game.css';
+import {
+  byId,
+  t,
+  remember,
+  preference,
+  profiles,
+  qualityOptions,
+  button,
+  value,
+  type Profile,
+} from './ui/preferences';
 
-// The official game page: opening the site starts the IGNITE table with the Pocket Chaos jokers.
-// PWA: installs the service worker so the game works offline and updates itself.
-registerSW({ immediate: true });
+const host = byId('pocket');
+document.documentElement.lang = preference('lang', ['es', 'en']);
+let profile = preference('quality', profiles);
+function welcome() {
+  host.innerHTML = `<section class="lobby">
+ <div class="brand"><div class="art" aria-hidden="true"><i>9</i><b>8</b></div><h1>Pocket<br><em>Chaos</em></h1></div>
+ <div class="deck">
+ <div id="menu"><div class="languages">${button('language', t('English', 'Español'))}</div>
+ ${qualityOptions(profile)}
+ <p>${t('Empieza en Bajo si no conoces el rendimiento de tu equipo. Puedes cambiarlo en Ajustes.', 'Start on Low if you’re unsure about your device. You can change this in Settings.')}</p>
+ ${button('confirm', t('Entrar al juego', 'Enter game'), true)}</div>
+ <p role="status" id="notice"></p>
+ </div></section>`;
+  byId('language').onclick = () => {
+    profile = value('quality') as Profile;
+    const lang = t('en', 'es');
+    document.documentElement.lang = lang;
+    remember('lang', lang);
+    welcome();
+  };
+  byId('confirm').onclick = async () => {
+    profile = value('quality') as Profile;
+    const saved = remember('quality', profile);
+    byId('menu').textContent = t('Abriendo menú…', 'Opening menu…');
+    try {
+      const { lobby } = await import('./ui/lobby');
+      await lobby(profile, saved);
+      registerSW({ immediate: true });
+    } catch (error) {
+      console.error(error);
+      welcome();
+      byId('notice').textContent = t(
+        'No se pudo cargar el juego. Vuelve a intentarlo.',
+        'Could not load the game. Try again.',
+      );
+    }
+  };
+}
+welcome();

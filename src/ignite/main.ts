@@ -7,7 +7,10 @@ import {
 import { App, type TableFeedback } from './app.ts';
 import { config, quality } from './config.ts';
 /** Undefined when the browser cannot run IGNITE. */
-export function startSandbox(connect?: (app: App) => TableFeedback) {
+export function startSandbox(
+  connect?: (app: App) => TableFeedback,
+  requested: keyof typeof quality = 'Low',
+) {
   try {
     if (
       !document
@@ -28,9 +31,9 @@ export function startSandbox(connect?: (app: App) => TableFeedback) {
     } catch {
       /* Storage is optional. */
     }
-    if (reduced || recovering)
+    if (reduced || recovering || requested === 'Low')
       Object.assign(textile, visualPreset('Performance', textile), { preset: 'Performance' });
-    const preset = reduced || recovering ? 'Low' : 'Medium';
+    const preset = reduced || recovering ? 'Low' : requested;
     Object.assign(config, quality[preset], { profile: preset });
     const app = new App(connect);
     if (location.search.includes('test=1'))

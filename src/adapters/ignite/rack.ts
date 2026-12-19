@@ -5,7 +5,12 @@ import {
   type PhysicsState,
   type TableGeometry,
 } from '@shared';
-export function createRack(seed: string, mode: GameMode): PhysicsState {
+import type { Variant } from '../../rules/types';
+export function createRack(
+  seed: string,
+  mode: GameMode,
+  variant: Variant = mode === 'duel' ? 'nine' : 'eight',
+): PhysicsState {
   const table = createDefaultTable();
   const radius = table.ballRadius;
   const random = seededRandom(seed);
@@ -13,7 +18,7 @@ export function createRack(seed: string, mode: GameMode): PhysicsState {
   const spacing = radius * 2 * 1.0005;
   const balls: BallState[] = [createBall(0, -table.width * 0.25, 0)];
 
-  if (mode === 'duel') {
+  if (variant === 'nine') {
     const remaining = shuffle([2, 3, 4, 5, 6, 7, 8], random);
     const layout = [
       [1],
@@ -34,7 +39,7 @@ export function createRack(seed: string, mode: GameMode): PhysicsState {
   } else {
     const remaining = shuffle(
       Array.from({ length: 15 }, (_, index) => index + 1).filter(
-        (id) => id !== 1 && id !== 8 && id !== 15,
+        (id) => id !== 1 && id !== 2 && id !== 8 && id !== 15,
       ),
       random,
     );
@@ -43,6 +48,7 @@ export function createRack(seed: string, mode: GameMode): PhysicsState {
         let id: number;
         if (row === 0) id = 1;
         else if (row === 2 && position === 1) id = 8;
+        else if (row === 4 && position === 0) id = 2;
         else if (row === 4 && position === 4) id = 15;
         else id = remaining.shift() ?? 1;
         const z = (position - row / 2) * spacing;

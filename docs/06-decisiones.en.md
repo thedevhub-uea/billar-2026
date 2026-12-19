@@ -19,3 +19,9 @@
 1. Acceptance of D-03 (streak rule) over the original example.
 2. Acceptance of D-01 (9-ball as "classic").
 3. Club server resources: CPU, RAM, subdomain, available Python and PostgreSQL.
+
+## Product policies under review · 2026-12-19
+
+- D-18 (provisional). The default evaluator retains D-15. Live games and the CPU resolve an eight on the break as a loss to avoid an indefinite pause. A foul on the nine also loses. No calls. Apply D-13 and require a subsequent rail by any ball on a dry classic shot.
+- D-19 (provisional). Chaos alternates six shots each. Highest total wins, including a draw on equal scores. Free object selection on a triangle, lowest first on a diamond. D-14 applies to both scores and D-17 to each shot. Chaos Clear wins Run rounds and triples points in duels without shortening the quota.
+- D-20 (provisional). Retain §3.4 of 04. Boss encounters stop progression. Practice can skip to the next act without paying a boss reward. Proposal 08 remains unapproved. [Evidence, limitations and WPA comparison](duel/README.md).

@@ -1,4 +1,4 @@
-import type { ScoreBreakdown, Streak } from '@shared';
+import type { FoulType, ScoreBreakdown, Streak } from '@shared';
 
 export interface MultiplierEntry {
   source: string;
@@ -23,4 +23,5 @@ export interface DetailedScoreBreakdown extends ScoreBreakdown {
   chaosClearMultiplier: number;
   subtotal: number;
   scoringSuppressedByFoul: boolean;
+  suppressionReason?: FoulType;
 }

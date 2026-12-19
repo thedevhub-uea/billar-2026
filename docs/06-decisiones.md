@@ -24,3 +24,9 @@
 1. Que se acepte D-03 (regla de racha) frente al ejemplo original.
 2. Que se acepte D-01 (bola 9 como "clásico").
 3. Los recursos del servidor del club: CPU, RAM, subdominio, Python y PostgreSQL disponibles.
+
+## Políticas de juego en revisión · 19-12-2026
+
+- D-18 (provisional). D-15 se conserva en la evaluación sin política. El juego y la CPU resuelven la 8 en saque como derrota para evitar una pausa sin salida. La 9 con falta también pierde. Sin tronera cantada. Se aplica D-13 y se exige banda de cualquier bola después del contacto si no hay embocadura en clásico.
+- D-19 (provisional). Chaos alterna seis tiros por persona. Gana la puntuación mayor y se admite empate. En triángulo hay tiro libre a cualquier objeto. En rombo rige el contacto con la menor viva. D-14 se aplica a ambos marcadores y D-17 a cada tiro. Chaos Clear gana la ronda del Run. En el duelo de puntos aporta ×3 sin acortar el cupo.
+- D-20 (provisional). Sigue vigente §3.4 de 04. Un jefe pendiente detiene la progresión. El salto opcional al acto siguiente es práctica sin pago por el jefe. La propuesta 08 no se aprueba con este cambio. [Pruebas, límites y diferencias con WPA](duel/README.md).

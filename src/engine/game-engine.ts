@@ -31,7 +31,8 @@ import type { EnginePorts, Shooter } from './ports';
 import type { CpuDecision } from '../ai/types';
 import { StateMachine } from './state-machine';
 import { emptyEightBallRulesState } from '../rules';
-import type { EightBallRulesState } from '../rules/types';
+import { CHAOS_SHOTS, newMatch, type Match } from './match';
+import type { Variant, DuelStyle, EightBallRulesState } from '../rules/types';
 import type { DetailedScoreBreakdown } from '../scoring/types';
 
 export type EngineEventMap = Omit<GameEventMap, 'score_computed'> & {
@@ -39,7 +40,7 @@ export type EngineEventMap = Omit<GameEventMap, 'score_computed'> & {
 };
 
 /** Everything needed to resume a game. Plain JSON: this is what SaveManager stores. */
-export interface EngineSnapshot {
+export interface EngineSnapshot extends Match {
   mode: GameMode;
   cpuLevel: CpuLevel;
   seed: string;
@@ -145,6 +146,9 @@ export class GameEngine {
     return this.cpuDecisionError;
   }
 
+  get isBreak() {
+    return !!this.game?.isBreak;
+  }
   get ballInHand(): boolean {
     return this.game?.ballInHand ?? false;
   }
@@ -161,14 +165,28 @@ export class GameEngine {
 
   startRun(seed: string = this.createSeed()): void {
     const run = this.ports.run.createRun(seed);
-    this.newGame({ mode: 'run', cpuLevel: 'normal', seed, run });
+    this.newGame({
+      variant: 'eight',
+      style: 'classic',
+      mode: 'run',
+      cpuLevel: 'normal',
+      seed,
+      run,
+    });
   }
 
-  startDuel(cpuLevel: CpuLevel, seed: string = this.createSeed()): void {
-    this.newGame({ mode: 'duel', cpuLevel, seed, run: null });
+  startDuel(
+    cpuLevel: CpuLevel,
+    seed: string = this.createSeed(),
+    variant: Variant = 'nine',
+    style: DuelStyle = 'classic',
+  ): void {
+    this.newGame({ variant, style, mode: 'duel', cpuLevel, seed, run: null });
   }
 
   private newGame(init: {
+    variant: Variant;
+    style: DuelStyle;
     mode: GameMode;
     cpuLevel: CpuLevel;
     seed: string;
@@ -181,9 +199,10 @@ export class GameEngine {
     this.cpuDecisionError = null;
     this.game = {
       ...init,
+      ...newMatch(init.variant, init.style),
       turn: 'player',
-      ballInHand: init.mode === 'duel', // break with ball in hand behind the head string
-      physics: this.ports.physics.createRack(init.seed, init.mode),
+      ballInHand: init.mode === 'duel' || !!this.ports.run.variant, // break with ball in hand behind the head string
+      physics: this.ports.physics.createRack(init.seed, init.mode, init.variant),
       rulesState: emptyEightBallRulesState(),
       winner: null,
       shotCount: 0,
@@ -203,7 +222,7 @@ export class GameEngine {
   placeCueBall(pos: Vec2): void {
     this.assertPhase('placing');
     const game = this.requireGame();
-    game.physics = this.ports.physics.placeCueBall(game.physics, pos);
+    game.physics = this.ports.physics.placeCueBall(game.physics, pos, game.isBreak);
     game.ballInHand = false;
     this.fsm.transition('aiming');
   }
@@ -236,6 +255,7 @@ export class GameEngine {
     const cancel = (error: unknown) => {
       if (session !== this.session) return;
       console.error('[GameEngine] physics.simulate failed, shot cancelled', error);
+      if (shooter === 'cpu') this.cpuDecisionError = 'Simulation failed';
       this.fsm.force(resumePhase === 'charging' ? 'aiming' : resumePhase);
     };
     if (physics.simulateAsync) {
@@ -367,8 +387,10 @@ export class GameEngine {
     const { events, finalState } = pb.result;
     const evaluation = this.ports.rules.evaluate({
       mode: game.mode,
+      variant: game.variant,
+      style: game.style,
       shooter: pb.shooter,
-      isBreak: game.mode === 'duel' && game.shotCount === 1,
+      isBreak: game.isBreak,
       state: clone(game.rulesState),
       events,
       before: pb.before,
@@ -381,6 +403,13 @@ export class GameEngine {
     }
     const rule = evaluation.result;
     game.rulesState = evaluation.nextState;
+    game.isBreak = false;
+    const pots = events.flatMap((e) => (e.type === 'ball_potted' && e.ball ? [e.ball] : []));
+    game.last = { shooter: pb.shooter, foul: rule.foul, pots };
+    const side = game.sides[pb.shooter];
+    side.shots++;
+    side.pots += pots.length;
+    if (rule.foul) side.fouls++;
     game.physics = clone(finalState);
     if (rule.foul) this.bus.emit('foul', { type: rule.foul });
 
@@ -388,9 +417,53 @@ export class GameEngine {
     if (tableCleared) this.bus.emit('table_cleared', {});
 
     if (game.mode === 'run') this.evaluateRunShot(game, pb, rule, tableCleared);
-    else this.evaluateDuelShot(game, pb.shooter, rule);
+    else if (game.style === 'chaos') {
+      this.score(game, pb, rule);
+      const { player, cpu } = game.sides;
+      if (player.shots >= CHAOS_SHOTS && cpu.shots >= CHAOS_SHOTS) {
+        game.winner =
+          player.score === cpu.score ? null : player.score > cpu.score ? 'player' : 'cpu';
+        this.fsm.transition('game_over');
+        return;
+      }
+      if (tableCleared) this.reloadRack(game);
+      this.evaluateDuelShot(game, pb.shooter, { ...rule, keepsTurn: false });
+    } else this.evaluateDuelShot(game, pb.shooter, rule);
   }
 
+  private score(game: GameState, pb: Playback, rule: RuleResult) {
+    const old = game.run?.streak ?? game.sides[pb.shooter].streak;
+    const score = this.ports.scoring.score({
+      events: pb.result.events,
+      before: pb.before,
+      after: game.physics,
+      run: { streak: old },
+      rule,
+    });
+    const side = game.sides[pb.shooter];
+    side.breakdown = score.breakdown;
+    side.streak = score.streak;
+    side.score += score.breakdown.total;
+    this.bus.emit('score_computed', score.breakdown);
+    const potted = score.breakdown.perBall.length;
+    if (!rule.foul && (score.breakdown.simultaneous >= 2 || potted >= 2)) {
+      this.bus.emit('combo_detected', { n: potted });
+    }
+    if (score.breakdown.chaosClear) this.bus.emit('chaos_clear', {});
+    if (score.streak.k !== old.k || score.streak.last !== old.last) {
+      this.bus.emit('streak_changed', score.streak);
+    }
+
+    return score;
+  }
+  private reloadRack(game: GameState) {
+    game.physics = this.ports.physics.createRack(
+      `${game.seed}:${game.shotCount}`,
+      game.mode,
+      game.variant,
+    );
+    game.isBreak = true;
+  }
   private evaluateRunShot(
     game: GameState,
     pb: Playback,
@@ -400,27 +473,11 @@ export class GameEngine {
     const run = game.run;
     if (!run) throw new Error('Run mode without RunState');
 
-    const score = this.ports.scoring.score({
-      events: pb.result.events,
-      before: pb.before,
-      after: game.physics,
-      run,
-      rule,
-    });
-    this.bus.emit('score_computed', score.breakdown);
-    const potted = score.breakdown.perBall.length;
-    if (score.breakdown.simultaneous >= 2 || potted >= 2) {
-      this.bus.emit('combo_detected', { n: potted });
-    }
-    if (score.breakdown.chaosClear) this.bus.emit('chaos_clear', {});
-    if (score.streak.k !== run.streak.k || score.streak.last !== run.streak.last) {
-      this.bus.emit('streak_changed', score.streak);
-    }
-
+    const score = this.score(game, pb, rule);
     const nextRun = this.ports.run.applyShot(run, score, rule);
     this.setRun(nextRun);
 
-    const status = this.ports.run.roundStatus(nextRun, game.physics);
+    const status = this.ports.run.roundStatus(nextRun, game.physics, score.breakdown);
     if (status === 'won') {
       this.bus.emit('round_won', this.roundSummary(nextRun));
       this.fsm.transition('round_end');
@@ -433,9 +490,7 @@ export class GameEngine {
     }
 
     // Round still going: re-rack if the table was emptied so the player can keep shooting.
-    if (tableCleared) {
-      game.physics = this.ports.physics.createRack(`${game.seed}:${game.shotCount}`, game.mode);
-    }
+    if (tableCleared) this.reloadRack(game);
     game.ballInHand = rule.ballInHand;
     this.fsm.transition(rule.ballInHand ? 'placing' : 'aiming');
   }
@@ -465,20 +520,26 @@ export class GameEngine {
     try {
       const legalTargetBalls = this.ports.rules.getLegalTargets({
         shooter: 'cpu',
+        variant: game.variant,
+        style: game.style,
         state: clone(game.rulesState),
         table: clone(game.physics),
       });
       decision = await this.ports.cpu.chooseDecision({
         shooter: 'cpu',
+        variant: game.variant,
+        style: game.style,
         state: clone(game.physics),
         rules: clone(game.rulesState),
         legalTargetBalls,
         ballInHand: game.ballInHand,
         difficulty: game.cpuLevel,
-        isBreak: game.mode === 'duel' && game.shotCount === 0,
+        streak: game.sides.cpu.streak,
+        isBreak: game.isBreak,
         seed: `${game.seed}:cpu:${game.shotCount}`,
       });
     } catch (error) {
+      if (session !== this.session) return;
       this.cpuDecisionError = error instanceof Error ? error.message : String(error);
       console.error('[GameEngine] CPU could not produce an executable decision', error);
       return;
@@ -492,7 +553,7 @@ export class GameEngine {
         return;
       }
       try {
-        game.physics = this.ports.physics.placeCueBall(game.physics, action.cuePos);
+        game.physics = this.ports.physics.placeCueBall(game.physics, action.cuePos, game.isBreak);
       } catch (error) {
         this.cpuDecisionError = error instanceof Error ? error.message : String(error);
         return;
@@ -525,12 +586,20 @@ export class GameEngine {
   }
 
   /** Leaves the shop and prepares the next round with a fresh rack. */
-  leaveShop(): void {
+  leaveShop(practice = false): void {
     this.assertPhase('shop');
     const game = this.requireGame();
-    const next = this.ports.run.startNextRound(this.requireRun());
-    game.physics = this.ports.physics.createRack(`${game.seed}:r${next.round}`, game.mode);
-    game.ballInHand = false;
+    const next = this.ports.run.startNextRound(this.requireRun(), practice);
+    game.variant = this.ports.run.variant?.(next.round) ?? 'eight';
+    game.isBreak = true;
+    game.last = null;
+    game.sides = newMatch(game.variant, game.style).sides;
+    game.physics = this.ports.physics.createRack(
+      `${game.seed}:r${next.round}`,
+      game.mode,
+      game.variant,
+    );
+    game.ballInHand = !!this.ports.run.variant;
     this.setRun(next);
     this.fsm.transition('round_intro');
   }
@@ -556,8 +625,21 @@ export class GameEngine {
     ) {
       throw new Error(`Cannot leave the game during "${this.fsm.state}"`);
     }
-    this.fsm.transition('menu');
+    if (this.fsm.can('menu')) this.fsm.transition('menu');
+    else {
+      const from = this.phase;
+      this.fsm.force('menu');
+      this.bus.emit('phase_changed', { from, to: 'menu' });
+    }
+    this.suspend();
+  }
+
+  /** Leave a stable game without clearing its autosave. */
+  suspend(): void {
     this.session++;
+    this.ports.cpu.cancel?.();
+    this.ports.physics.cancelSimulation?.();
+    this.fsm.force('menu');
     this.game = null;
     this.lastStable = null;
     this.playback = null;
@@ -585,6 +667,7 @@ export class GameEngine {
     }
     const { phase, ...state } = clone(snapshot);
     this.session++;
+    this.ports.cpu.cancel?.();
     this.ports.physics.cancelSimulation?.();
     this.pendingDecision = null;
     this.pendingRuleResult = null;

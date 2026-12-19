@@ -1,5 +1,7 @@
 # ⚙️ Motor de partida y guardado: guía para los demás grupos
 
+> Actualización 19-12-2026. La [guía del juego público](duel/README.md) describe el esquema 3 y la reanudación explícita desde el menú. El ejemplo de mocks y el arranque automático siguientes corresponden al panel histórico.
+
 Esta guía explica cómo se conecta cada grupo con el motor (`src/engine/`) y qué se guarda (`src/storage/`). Los contratos de datos están en `shared/` y en `docs/05-arquitectura-y-contratos.md`.
 
 ## La idea en un dibujo

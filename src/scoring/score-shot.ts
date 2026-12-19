@@ -36,9 +36,16 @@ function streakAfter(
 }
 
 function countCushions(events: PhysicsEvent[], ball: BallId, potTick: number): number {
-  let count = 0;
+  let count = 0,
+    ended = false;
   for (const event of events) {
-    if (event.type === 'cushion_hit' && event.ball === ball && event.tick <= potTick) count++;
+    if (event.type === 'ball_potted' && event.ball === ball && event.tick === potTick) ended = true;
+    if (
+      event.type === 'cushion_hit' &&
+      event.ball === ball &&
+      (event.tick < potTick || (event.tick === potTick && !ended))
+    )
+      count++;
   }
   return Math.min(count, 4);
 }
@@ -98,6 +105,7 @@ export function scoreShot(input: ScoreInput): {
     chaosClearMultiplier: chaosFactor,
     subtotal,
     scoringSuppressedByFoul: foul,
+    suppressionReason: input.rule.foul ?? undefined,
   };
   return { breakdown, streak: next.streak };
 }

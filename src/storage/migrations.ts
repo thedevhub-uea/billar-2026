@@ -13,6 +13,8 @@
  * Migrations receive `unknown` because old data may not match current types.
  * Never delete an old migration: someone may still have a very old save.
  */
+import { newMatch } from '../engine/match';
+import type { EngineSnapshot } from '../engine/game-engine';
 export type Migration = (data: unknown) => unknown;
 export type MigrationTable = Readonly<Record<number, Migration>>;
 
@@ -27,6 +29,20 @@ export const MIGRATIONS: MigrationTable = {
       ...source,
       game: { ...game, rulesState: { groups: { player: null, cpu: null } } },
     };
+  },
+  2: (data) => {
+    const source = data as { game?: EngineSnapshot };
+    const game = source?.game;
+    if (!game) return data;
+    // Historical IGNITE saves retain every ID, including potted balls. Never guess from live counts.
+    const ids = new Set(game.physics.balls.map((b) => b.id));
+    const full = (last: number) =>
+      ids.size === last + 1 &&
+      Array.from({ length: last + 1 }, (_, id) => id).every((id) => ids.has(id));
+    const variant = full(15) ? 'eight' : full(9) ? 'nine' : null;
+    if (!variant) throw new Error('Unrecognised legacy rack');
+    const match = newMatch(variant, 'classic');
+    return { ...source, game: { ...game, ...match, isBreak: game.shotCount === 0 } };
   },
 };
 

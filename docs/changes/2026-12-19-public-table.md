@@ -1,0 +1,22 @@
+- ID: 2026-12-19-public-table
+- Date: 2026-12-19
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | audit, implementation, automated testing, benchmarks, documentation and PR preparation
+- Roles: Responsable principal según CONTRIBUTING.md y titular de la cuenta de trabajo. Requiere revisión humana / Primary owner per CONTRIBUTING.md and holder of the working account. Human review required.
+- Type: Added / Añadido
+- ES: El menú bilingüe permite escoger calidad antes de jugar, apuntar, pausar y reanudar.
+- EN: Choose quality before play, aim, pause and resume from a bilingual menu.
+- Motivation: Abrir el juego sin panel de desarrollo / Play without the developer panel.
+- Components: index.html, src/main.ts, src/ui, src/ignite/main.ts, src/adapters/ignite, src/audio, src/effects, tests/browser, scripts/duel-graphics.mjs, docs/duel
+- Decisions: Selección previa, perfil Bajo predeterminado, fallback 2D con World / Explicit gate, Low default, 2D fallback using World.
+- Tests: pnpm test:browser, pnpm test:browser:production, pnpm build --outDir .ignite/duel-dist, node scripts/duel-graphics.mjs
+- Results: 14 + 14 browser tests, PWA build passed, four profiles measured.
+- Limitations: RTX 3060 Ti y CPU limitada por CDP. Falta equipo modesto / RTX 3060 Ti and CPU throttling via CDP. Low-end device still needed.
+- Breaking: none
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: tareas/sesion-reglas-y-duelo-cpu.md, docs/duel/README.md, docs/06-decisiones.md
+- Origin: none

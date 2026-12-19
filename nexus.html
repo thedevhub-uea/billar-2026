@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>IGNITE Nexus · Aster</title>
+    <link rel="icon" href="./src/labs/ignite.svg" />
+  </head>
+  <body>
+    <canvas id="world" tabindex="0" aria-label="Nexus"></canvas>
+    <header>
+      <strong
+        ><svg viewBox="0 0 42 32" width="40" aria-hidden="true">
+          <path fill="#ffc48b" d="M1 30V2h8l14 18V2h7v28h-8L8 12v18zm34-28h6v28h-6z" />
+        </svg>
+        Nexus</strong
+      >
+      <select id="view" aria-label="Scene"></select
+      ><select id="quality" aria-label="Preset"></select>
+      <button id="online">Online</button
+      ><button id="options" aria-expanded="false" aria-controls="panel">FX</button>
+    </header>
+    <aside id="panel" hidden></aside>
+    <footer>
+      <div><b id="name">Aster</b><span id="hint"></span></div>
+      <div class="actions">
+        <button id="tour"></button><button id="compare"></button
+        ><button id="inspect" aria-expanded="false" aria-controls="stats">Profiler</button>
+      </div>
+    </footer>
+    <section id="stats" hidden>
+      <pre id="report"></pre>
+      <button id="csv">CSV</button> <button id="json">JSON</button>
+    </section>
+    <div id="table" hidden></div>
+    <output id="message" role="status"></output>
+    <script type="module" src="./src/labs/nexus.ts"></script>
+  </body>
+</html>

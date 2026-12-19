@@ -190,7 +190,13 @@ export class AdvancedRenderer {
     this.quad.material.dispose();
     this.camera.position.z = 1;
     this.restore = stage.present(() => this.draw());
-    const reset = () => this.reset();
+    const reset = (e: Event) => {
+      this.reset();
+      if (e.type === 'webglcontextlost') {
+        this.quad.geometry.dispose();
+        for (const m of this.materials.values()) m.dispose();
+      }
+    };
     stage.canvas.addEventListener('webglcontextlost', reset);
     stage.canvas.addEventListener('webglcontextrestored', reset);
     this.off = () => {

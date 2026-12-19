@@ -43,7 +43,11 @@ try {
     if (e.type() === 'error') errors.push(e.text());
   });
   await page.goto(
-    'http://127.0.0.1:' + server.address().port + '/labs.html?test&demo=city&quality=' + quality,
+    'http://127.0.0.1:' +
+      server.address().port +
+      '/labs.html?test&demo=city&quality=' +
+      quality +
+      (process.env.IGNITE_TRACE ? '&trace' : ''),
   );
   await page.waitForFunction(() => window.lab?.stage.tick >= 60);
   const capabilities = await page.evaluate(() => {
@@ -125,6 +129,7 @@ try {
         intervals.sort((a, b) => a - b);
         return {
           duration: prev - start,
+          profile: stage.scene.userData.profile?.report(),
           ticks: stage.tick - tick,
           droppedSeconds: stage.droppedSeconds - dropped,
           frames: intervals.length,

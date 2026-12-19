@@ -99,7 +99,7 @@ export class Resolution {
 export function disposeTree(root: T.Object3D) {
   releaseTree(root, new Set());
 }
-function releaseTree(root: T.Object3D, resources: Set<{ dispose(): void }>) {
+function releaseTree(root: T.Object3D, resources: Set<{ dispose(): void }>, detach = true) {
   root.traverse((o) => {
     if (o instanceof T.InstancedMesh) resources.add(o);
     if (o instanceof T.Mesh || o instanceof T.Points || o instanceof T.Line) {
@@ -110,8 +110,10 @@ function releaseTree(root: T.Object3D, resources: Set<{ dispose(): void }>) {
       }
     }
   });
-  root.removeFromParent();
-  root.clear();
+  if (detach) {
+    root.removeFromParent();
+    root.clear();
+  }
   for (const r of resources) r.dispose();
 }
 
@@ -207,6 +209,17 @@ export class Stage extends Runtime {
       (e) => {
         e.preventDefault();
         this.lost = true;
+        // Drop GPU bindings while their original context is still current.
+        // Three reuploads the same CPU buffers and textures after restoration.
+        releaseTree(this.scene, new Set([this.cube, ...this.colors.values()]), false);
+        if (studio) {
+          if (this.scene.environment === studio.texture) this.scene.environment = null;
+          studio.dispose();
+          studio = undefined;
+        }
+        light.shadow.dispose();
+        light.shadow.map = null;
+        light.shadow.needsUpdate = true;
       },
       { signal },
     );

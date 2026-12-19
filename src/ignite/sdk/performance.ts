@@ -1,3 +1,4 @@
+export { VisualStream } from './streaming.js';
 import type { Phase, Runtime } from './runtime.js';
 
 interface Series {

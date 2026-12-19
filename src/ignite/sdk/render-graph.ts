@@ -110,7 +110,7 @@ class Timers {
     this.pending.push({ q, name: pass.name, budget: pass.budget });
   }
   dispose() {
-    for (const p of this.pending) this.gl.deleteQuery(p.q);
+    if (!this.gl.isContextLost()) for (const p of this.pending) this.gl.deleteQuery(p.q);
     this.pending.length = 0;
   }
 }

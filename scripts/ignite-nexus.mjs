@@ -1,3 +1,4 @@
+import { controller } from '../.ignite/table/track.js';
 import { Worker } from 'node:worker_threads';
 import { randomUUID } from 'node:crypto';
 import { host } from './ignite-host.mjs';
@@ -54,7 +55,11 @@ export function serve(port = 0) {
     room: (name) => {
       if (name.startsWith('table-'))
         return tables >= 4 ? undefined : { capacity: 2, create: table };
-      return { capacity: 32, create: () => ({}) };
+      return {
+        capacity: 32,
+        radius: 24,
+        create: () => ({ control: controller(name.split('-')[0]) }),
+      };
     },
   });
 }

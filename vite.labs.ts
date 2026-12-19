@@ -20,5 +20,5 @@ export default defineConfig({
   resolve: {
     alias: { '@ignite/sdk': fileURLToPath(new URL('./src/ignite/sdk', import.meta.url)) },
   },
-  build: { outDir: '.ignite/labs', rollupOptions: { input: 'labs.html' } },
+  build: { outDir: '.ignite/labs', rollupOptions: { input: ['labs.html', 'nexus.html'] } },
 });

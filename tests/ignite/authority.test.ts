@@ -1,0 +1,114 @@
+import { it, expect, vi } from 'vitest';
+import { Authority } from '../../src/ignite/sdk/authority';
+import {
+  Prediction,
+  parseServer,
+  parseClient,
+  encode,
+  type ClientMessage,
+  type Frame,
+  type ServerMessage,
+} from '../../src/ignite/sdk/network';
+function peer(a: Authority, room = 'a', ticket?: string, secret?: string, create?: boolean) {
+  const frames: ServerMessage[] = [];
+  const c = {
+    buffered: 0,
+    close: vi.fn(),
+    send: (text: string) => frames.push(parseServer(text)!),
+  };
+  const send = (m: ClientMessage) => a.receive(c, encode(m));
+  send({ type: 'hello', room, ticket, secret, create });
+  const welcome = frames[0];
+  return { c, frames, send, welcome: welcome?.type === 'welcome' ? welcome : undefined };
+}
+it('authenticates private rooms and rotates a disconnected session only once', () => {
+  const a = new Authority({ grace: 3 });
+  const p = peer(a, 'private', undefined, 'roomcode', true);
+  expect(peer(a, 'private').welcome).toBeUndefined();
+  expect(peer(a, 'private', p.welcome!.ticket).welcome).toBeUndefined();
+  a.disconnect(p.c);
+  const q = peer(a, 'private', p.welcome!.ticket);
+  expect(q.welcome!.id).toBe(p.welcome!.id);
+  expect(q.welcome!.ticket).not.toBe(p.welcome!.ticket);
+  expect(p.send({ type: 'move', seq: 1, x: 1, z: 0 })).toBe(false);
+  a.disconnect(q.c);
+  expect(peer(a, 'private', p.welcome!.ticket).welcome).toBeUndefined();
+  for (let i = 0; i < 3; i++) a.step();
+  expect(peer(a, 'private', q.welcome!.ticket).welcome).toBeUndefined();
+  expect(a.roomCount).toBe(0);
+});
+it('limits movement by tick, rejects invalid envelopes and disconnects slow peers', () => {
+  const a = new Authority(),
+    p = peer(a),
+    q = peer(a);
+  for (const data of [
+    'null',
+    '{',
+    ' '.repeat(2050),
+    '{"v":2,"type":"leave"}',
+    '{"v":1,"type":"move","seq":1,"x":1,"z":0,"score":999}',
+    '{"v":1,"type":"move","seq":1,"x":1,"z":0,"id":2}',
+  ])
+    expect(parseClient(data)).toBeUndefined();
+  const m = { type: 'move', x: 1, z: 1, seq: 1 } as const;
+  expect(p.send({ ...m, x: 2 })).toBe(false);
+  expect(p.send(m)).toBe(true);
+  expect(p.send(m)).toBe(false);
+  for (let seq = 2; seq <= 8; seq++) expect(p.send({ ...m, seq })).toBe(true);
+  expect(p.send({ ...m, seq: 9 })).toBe(false);
+  q.c.buffered = 200000;
+  a.step();
+  expect(q.c.close).toHaveBeenCalledOnce();
+  const state = (p.frames.at(-1) as Frame).entities[0]!;
+  expect(Math.hypot(state.x, state.z)).toBeCloseTo(0.2);
+  expect(state.score).toBe(0);
+  expect(a.connections).toBe(1);
+});
+it.each([10, 20, 30, 60])('replicates at %i Hz, removes peers and rejects missing deltas', (hz) => {
+  const a = new Authority({ hz: 60, replicate: hz });
+  const p = peer(a),
+    q = peer(a),
+    state = new Prediction(p.welcome!.id, 60);
+  const initial = p.frames[1] as Frame;
+  state.apply(initial);
+  expect(state.input(1, 0)).toBeDefined();
+  p.send({ type: 'move', seq: 1, x: 0, z: 0 });
+  for (let i = 0; i < 60; i++) a.step();
+  const frames = p.frames.slice(2) as Frame[];
+  expect(frames).toHaveLength(hz);
+  expect(state.apply(frames[1]!)).toBe(false);
+  expect(state.apply(frames.at(-1)!)).toBe(true);
+  expect(state.corrections).toBe(1);
+  expect(state.entities.size).toBe(2);
+  expect(state.apply(initial)).toBe(false);
+  q.send({ type: 'leave' });
+  for (let i = 0; i < 60 / hz; i++) a.step();
+  state.apply(p.frames.at(-1) as Frame);
+  expect(state.entities.size).toBe(1);
+});
+it.each([0, 25, 50, 100, 150, 200, 300])(
+  'replays pending moves with %i ms simulated RTT plus ordered jitter',
+  (rtt) => {
+    const a = new Authority(),
+      p = peer(a),
+      q = peer(a),
+      state = new Prediction(p.welcome!.id);
+    state.apply(p.frames[1] as Frame);
+    const pipe: { at: number; frame: Frame }[] = [];
+    for (let i = 1; i <= 90; i++) {
+      const m = state.input(1, 0)!;
+      p.send({ type: 'move', ...m });
+      q.send({ type: 'move', seq: i, x: 0, z: 1 });
+      a.step();
+      pipe.push({
+        at: i + Math.ceil((rtt + (i % 3) * 12) * 0.03),
+        frame: p.frames.at(-1) as Frame,
+      });
+      while (pipe.length && pipe[0]!.at <= i) state.apply(pipe.shift()!.frame);
+    }
+    for (const item of pipe) state.apply(item.frame);
+    expect(state.entities.get(state.id)?.x).toBeCloseTo(18);
+    expect(state.sample(q.welcome!.id, 89.5)?.z).toBeCloseTo(17.9);
+    expect(state.sample(q.welcome!.id, 120)?.z).toBeCloseTo(18.4);
+  },
+);

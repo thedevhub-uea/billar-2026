@@ -25,7 +25,7 @@ for (const file of files) {
       if (
         file.startsWith('src/labs/') &&
         !local &&
-        !/^@ignite\/sdk(\/(graphics|game|physics|assets|webgpu|performance))?$/.test(name)
+        !/^@ignite\/sdk(\/(graphics|game|physics|assets|webgpu|performance|network))?$/.test(name)
       )
         problems.push(file + ' -> ' + name);
       if (
@@ -38,6 +38,11 @@ for (const file of files) {
         file.startsWith('src/ignite/sdk/') &&
         /\/(runtime|fields|world|entities|platform)\.ts$/.test(file) &&
         /(physics|graphics|webgpu|game|assets|timing|@dimforge)/.test(name)
+      )
+        problems.push(file + ' -> ' + name);
+      if (
+        /sdk\/(authority|protocol|network)\.ts$/.test(file) &&
+        !/^\.\/(protocol|performance)\.js$/.test(name)
       )
         problems.push(file + ' -> ' + name);
       const base = local ? path.join(path.dirname(file), name).replace(/\.[jt]s$/, '') : name;

@@ -1,0 +1,102 @@
+import { test, expect, type Page } from '@playwright/test';
+test.setTimeout(120000);
+const errors: string[] = [];
+test.beforeEach(async ({ page }) => {
+  errors.length = 0;
+  page.on('pageerror', (err) => errors.push(err.message));
+  await page.goto('/');
+  await expect(page.locator('canvas')).toHaveCount(0);
+  await expect(page.locator('[name=quality]:checked')).toHaveValue('Low');
+});
+test.afterEach(() => expect(errors).toEqual([]));
+const click = (page: Page, id: string) => page.locator('#' + id).click({ timeout: 15000 });
+async function duel(page: Page, variant: string, level: string, style = 'classic') {
+  await click(page, 'duel');
+  for (const [name, value] of Object.entries({ variant, level, style }))
+    await page.locator(`[name=${name}][value=${value}]`).check();
+  await page.locator('summary').click();
+  await page.locator('#seed').fill('acceptance');
+  await click(page, 'play');
+  await expect(page.locator('#surface')).toHaveAttribute('data-ready', 'true', { timeout: 30000 });
+}
+async function skip(page: Page) {
+  await page.locator('#skip,#shoot,#place,#again,#next').first().waitFor({ timeout: 12000 });
+  while (await page.locator('#skip').count()) {
+    await click(page, 'skip');
+    await page.locator('#skip,#shoot,#place,#again,#next').first().waitFor({ timeout: 12000 });
+  }
+}
+async function shoot(page: Page, power: number, angle = 0) {
+  await page.locator('#angle').fill(String(angle));
+  await page.locator('#power').focus();
+  await page.keyboard.press('Home');
+  if (power > 3) await page.locator('#power').fill(String(power));
+  await click(page, 'shoot');
+  await skip(page);
+}
+test.use({ launchOptions: { args: ['--disable-webgl'] } });
+test.describe('deterministic games on the compatibility canvas', () => {
+  for (const variant of ['eight', 'nine'])
+    test(
+      variant + ' from public break through CPU victory, reload and rematch',
+      async ({ page }) => {
+        await click(page, 'confirm');
+        await duel(page, variant, 'hard');
+        await click(page, 'place');
+        await click(page, 'pause');
+        await click(page, 'save');
+        await page.reload();
+        await click(page, 'confirm');
+        await click(page, 'resume');
+        await expect(page.locator('#status')).toContainText(
+          variant === 'eight' ? 'Bola 8' : 'Bola 9',
+        );
+        for (let i = 0; i < 38 && !(await page.locator('#again').count()); i++) {
+          if (await page.locator('#place').count()) await click(page, 'place');
+          await shoot(page, i === 0 ? 85 : 3);
+        }
+        await expect(page.locator('#heading')).toHaveText('Derrota');
+        const metrics = await page.evaluate(() =>
+          performance.getEntriesByName('pocket:cpu').map((m) => (m as PerformanceMark).detail),
+        );
+        expect(metrics.length).toBeGreaterThan(0);
+        expect(metrics.every((m) => m.reason === 'done' && m.simulations > 0 && m.ms < 2000)).toBe(
+          true,
+        );
+        await click(page, 'again');
+        await click(page, 'pause');
+        await click(page, 'restart');
+        await expect(page.locator('#place')).toBeVisible();
+        page.on('dialog', (d) => d.accept());
+        await click(page, 'pause');
+        await click(page, 'quit');
+        await expect(page.locator('#resume')).toBeDisabled();
+      },
+    );
+  for (const variant of ['eight', 'nine'])
+    test(variant + ' legal human finish from a late save', async ({ page }) => {
+      await click(page, 'confirm');
+      await duel(page, variant, 'easy');
+      await click(page, 'place');
+      await page.evaluate((variant) => {
+        const key = 'pocket-chaos:save';
+        const save = JSON.parse(localStorage.getItem(key)!);
+        const game = save.data.game;
+        game.isBreak = false;
+        game.shotCount = 10;
+        if (variant === 'eight') game.rulesState.groups = { player: 'solids', cpu: 'stripes' };
+        for (const b of game.physics.balls) {
+          b.potted = b.id !== 0 && b.id !== (variant === 'eight' ? 8 : 9);
+          if (!b.potted) b.pos = { x: 0, z: b.id ? -0.3 : 0.3 };
+        }
+        localStorage.setItem(key, JSON.stringify(save));
+      }, variant);
+      await page.reload();
+      await click(page, 'confirm');
+      await click(page, 'resume');
+      await shoot(page, 42, -90);
+      await expect(page.locator('#heading')).toHaveText('¡Victoria!');
+      await click(page, 'exit');
+      await expect(page.locator('#duel')).toBeVisible();
+    });
+});

@@ -8,7 +8,7 @@ import { Sound } from '../../ignite/audio';
 import { config, quality } from '../../ignite/config';
 import { textileConfig, preset } from '../../ignite/fiber-settings';
 import { pockets } from '../../ignite/sim/table';
-import { Vector3 } from 'three';
+import { Vector3, Raycaster, Plane, Vector2 } from 'three';
 import { BusFeedback } from '../../effects/bus-feedback';
 import { FeedbackOverlay } from '../../effects/feedback-overlay';
 import type { Feedback } from '../../effects/shot-tracker';
@@ -20,8 +20,9 @@ export function mountIgnite(
   engine: GameEngine,
   fibers: HTMLInputElement,
   observe?: (moved: boolean, complete: boolean) => void,
+  profile: keyof typeof quality = 'Low',
 ) {
-  Object.assign(config, quality.Low, { profile: 'Low' });
+  Object.assign(config, quality[profile], { profile });
   Object.assign(textileConfig, preset('Performance'), { preset: 'Performance' });
   const world = gameWorld();
   const configure = () => {
@@ -69,7 +70,7 @@ export function mountIgnite(
     view.dispose();
   };
   window.addEventListener('pagehide', close);
-  return (dt: number, angle: number, power: number) => {
+  const draw = (dt: number, angle: number, power: number) => {
     const pb = engine.currentPlayback;
     if (pb) {
       if (pb !== playback) {
@@ -95,8 +96,29 @@ export function mountIgnite(
       dt,
     );
     if (!view.post.pending && !view.renderer.getContext().isContextLost()) observe?.(moved, true);
-    sound.update(view.rig.camera, world);
+    sound.update(view.rig.listener, world);
   };
+  return Object.assign(draw, {
+    camera: (index: number) => view.rig.setMode(index, world, initialShot),
+    point: (x: number, y: number) => {
+      const ray = new Raycaster();
+      ray.setFromCamera(new Vector2(x * 2 - 1, 1 - y * 2), view.rig.camera);
+      return ray.ray.intersectPlane(new Plane(new Vector3(0, 1, 0), -0.028575), new Vector3());
+    },
+    screen: (x: number, z: number) => {
+      const v = new Vector3(x, 0.028575, z).project(view.rig.camera);
+      return [((v.x + 1) * canvas.clientWidth) / 2, ((1 - v.y) * canvas.clientHeight) / 2];
+    },
+    quality: (next: keyof typeof quality) => {
+      Object.assign(config, quality[next], { profile: next });
+      view.post.cancel();
+      view.apply();
+    },
+    mute: (value: boolean) => {
+      config.muted = value;
+    },
+    dispose: () => close(new PageTransitionEvent('pagehide')),
+  });
 }
 
 /**
@@ -111,7 +133,7 @@ function mountFeedback(canvas: HTMLCanvasElement, engine: GameEngine, view: View
   const overlay = new FeedbackOverlay(
     document.body,
     (i) => {
-      const q = pockets[i];
+      const q = pockets[[4, 3, 5, 1, 0, 2][i] ?? -1];
       if (!q) return null;
       const r = area();
       point.copy(q).project(view.rig.camera);
@@ -121,7 +143,7 @@ function mountFeedback(canvas: HTMLCanvasElement, engine: GameEngine, view: View
         y: r.top + ((1 - point.y) / 2) * r.height,
       };
     },
-    () => (config.particles <= 0 ? 'off' : 'full'),
+    () => (config.particles <= 0 ? 'off' : config.profile === 'Low' ? 'low' : 'full'),
     reduced,
     area,
   );

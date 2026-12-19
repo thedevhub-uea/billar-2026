@@ -198,7 +198,7 @@ export class GameEngine {
       ...init,
       ...newMatch(init.variant, init.style),
       turn: 'player',
-      ballInHand: init.mode === 'duel', // break with ball in hand behind the head string
+      ballInHand: init.mode === 'duel' || !!this.ports.run.variant, // break with ball in hand behind the head string
       physics: this.ports.physics.createRack(init.seed, init.mode, init.variant),
       rulesState: emptyEightBallRulesState(),
       winner: null,
@@ -433,9 +433,13 @@ export class GameEngine {
       run,
       rule,
     });
+    const side = game.sides[pb.shooter];
+    side.breakdown = score.breakdown;
+    side.streak = score.streak;
+    side.score += score.breakdown.total;
     this.bus.emit('score_computed', score.breakdown);
     const potted = score.breakdown.perBall.length;
-    if (score.breakdown.simultaneous >= 2 || potted >= 2) {
+    if (!rule.foul && (score.breakdown.simultaneous >= 2 || potted >= 2)) {
       this.bus.emit('combo_detected', { n: potted });
     }
     if (score.breakdown.chaosClear) this.bus.emit('chaos_clear', {});
@@ -446,7 +450,7 @@ export class GameEngine {
     const nextRun = this.ports.run.applyShot(run, score, rule);
     this.setRun(nextRun);
 
-    const status = this.ports.run.roundStatus(nextRun, game.physics);
+    const status = this.ports.run.roundStatus(nextRun, game.physics, score.breakdown);
     if (status === 'won') {
       this.bus.emit('round_won', this.roundSummary(nextRun));
       this.fsm.transition('round_end');
@@ -460,7 +464,11 @@ export class GameEngine {
 
     // Round still going: re-rack if the table was emptied so the player can keep shooting.
     if (tableCleared) {
-      game.physics = this.ports.physics.createRack(`${game.seed}:${game.shotCount}`, game.mode);
+      game.physics = this.ports.physics.createRack(
+        `${game.seed}:${game.shotCount}`,
+        game.mode,
+        game.variant,
+      );
     }
     game.ballInHand = rule.ballInHand;
     this.fsm.transition(rule.ballInHand ? 'placing' : 'aiming');
@@ -556,12 +564,20 @@ export class GameEngine {
   }
 
   /** Leaves the shop and prepares the next round with a fresh rack. */
-  leaveShop(): void {
+  leaveShop(practice = false): void {
     this.assertPhase('shop');
     const game = this.requireGame();
-    const next = this.ports.run.startNextRound(this.requireRun());
-    game.physics = this.ports.physics.createRack(`${game.seed}:r${next.round}`, game.mode);
-    game.ballInHand = false;
+    const next = this.ports.run.startNextRound(this.requireRun(), practice);
+    game.variant = this.ports.run.variant?.(next.round) ?? 'eight';
+    game.isBreak = true;
+    game.last = null;
+    game.sides = newMatch(game.variant, game.style).sides;
+    game.physics = this.ports.physics.createRack(
+      `${game.seed}:r${next.round}`,
+      game.mode,
+      game.variant,
+    );
+    game.ballInHand = !!this.ports.run.variant;
     this.setRun(next);
     this.fsm.transition('round_intro');
   }

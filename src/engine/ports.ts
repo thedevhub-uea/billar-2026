@@ -66,14 +66,15 @@ export interface ScoringPort {
 export type RoundStatus = 'playing' | 'won' | 'lost';
 
 export interface RunPort {
+  variant?(round: number): Variant;
   createRun(seed: string): RunState;
   /** Returns a new RunState with the shot applied (score, shots left, streak...). */
   applyShot(run: RunState, score: ScoreOutput, rule: RuleResult): RunState;
-  roundStatus(run: RunState, after: PhysicsState): RoundStatus;
+  roundStatus(run: RunState, after: PhysicsState, score?: DetailedScoreBreakdown): RoundStatus;
   /** Coins and other rewards for winning the current round. */
   grantRoundReward(run: RunState): RunState;
   /** Prepares the next round: increases `round`, sets the new target and shots. */
-  startNextRound(run: RunState): RunState;
+  startNextRound(run: RunState, practice?: boolean): RunState;
 }
 
 export interface CpuPort {

@@ -223,3 +223,19 @@ describe('scoreShot', () => {
     expect(result.breakdown.total).toBe(100);
   });
 });
+
+it('ignores duplicate pots and cushions after the pot, including later events in one tick', () => {
+  const score = scoreShot({
+    before: state([0, 2]),
+    after: state([0, 2], [2]),
+    run: run(),
+    rule: legal,
+    events: events(
+      { tick: 2, type: 'ball_potted', ball: 2, pocket: 1 },
+      { tick: 2, type: 'cushion_hit', ball: 2, speed: 1 },
+      { tick: 3, type: 'ball_potted', ball: 2, pocket: 0 },
+      { tick: 4, type: 'cushion_hit', ball: 2, speed: 1 },
+    ),
+  });
+  expect(score.breakdown.total).toBe(100);
+});

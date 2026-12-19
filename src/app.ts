@@ -3,7 +3,7 @@ import { ENGINE_VERSION } from '@shared';
 import { ApiClient } from './api/api-client';
 import { SyncService, type SyncOutcome } from './api/sync-service';
 import { GameEngine } from './engine/game-engine';
-import { MockRun } from './engine/mocks';
+import { progression } from './run';
 import type { EnginePorts } from './engine/ports';
 import { browserPhysics } from './adapters/ignite/browser-physics';
 import { createGameRules } from './rules';
@@ -103,7 +103,7 @@ export function createAppPorts(): EnginePorts {
   return {
     physics: browserPhysics(),
     rules: createGameRules('loss'),
-    run: new MockRun(),
+    run: progression,
     scoring: { score: scoreShot },
     cpu: createCpuPort({ observe: (m) => performance.mark('pocket:cpu', { detail: m }) }),
   };

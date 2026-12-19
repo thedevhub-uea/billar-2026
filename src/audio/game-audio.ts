@@ -71,6 +71,13 @@ export class GameAudio {
     }
   }
 
+  transition(event: 'cpu' | 'win' | 'lose' | 'round') {
+    if (!this.ready()) return;
+    const steps = { cpu: [2], win: [0, 2, 4, 7], lose: [3, 1, 0], round: [2, 5] }[event];
+    const now = this.ctx!.currentTime;
+    steps.forEach((step, i) => this.tone(pentatonicHz(step), now + i * 0.14, 0.25, 'sine', 0.15));
+  }
+
   private combo(n: number, now: number): void {
     const tier = comboTier(n);
     if (tier === 0) return;

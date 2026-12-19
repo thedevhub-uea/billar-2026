@@ -57,3 +57,11 @@ test('mobile layout, keyboard access and blocked storage', async ({ page }) => {
   await expect(page.locator('#play')).toBeInViewport();
   expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+test('free play also waits for an explicit profile and mounts the sandbox', async ({ page }) => {
+  await click(page, 'confirm');
+  await expect(page.locator('canvas')).toHaveCount(0);
+  await click(page, 'sandbox');
+  await expect(page.locator('#ui button').first()).toBeAttached({ timeout: 30000 });
+  await expect(page.locator('#problem')).toHaveCount(0);
+});

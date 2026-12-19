@@ -1,6 +1,8 @@
+import type { mountMatch } from './match-view';
 import { createApp } from '../app';
 import { MemoryStore } from '../storage/key-value-store';
 import {
+  instructions,
   byId,
   t,
   remember,
@@ -18,7 +20,6 @@ import {
 import type { DuelStyle, Variant } from '../rules/types';
 import type { CpuLevel } from '@shared';
 
-import { instructions } from './preferences';
 export async function lobby(profile: Profile, saved: boolean) {
   const app = await createApp(undefined, true);
   const { engine, saves, loadResult } = app;
@@ -48,7 +49,14 @@ export async function lobby(profile: Profile, saved: boolean) {
         'Save damaged or incompatible. It was set aside. A previous copy is used if available.',
       ),
     );
-  let game: Awaited<ReturnType<typeof import('./match-view').mountMatch>> | undefined;
+  else if (loadResult.status === 'ok' && loadResult.migratedFrom !== null)
+    notice(
+      t(
+        'Guardado actualizado. Se conserva la ronda en curso. Las estadísticas nuevas empiezan en cero.',
+        'Save upgraded. The current round is preserved. New statistics start at zero.',
+      ),
+    );
+  let game: ReturnType<typeof mountMatch> | undefined;
   function home() {
     byId('pocket').querySelector<HTMLElement>('.lobby')!.hidden = false;
     show(`<h2>${t('¿Qué jugamos?', 'Choose a game')}</h2>

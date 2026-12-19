@@ -155,3 +155,29 @@ describe('CPU decision port', () => {
     expect(Number.isFinite(decision.action.shot.angle)).toBe(true);
   });
 });
+
+it('terminates on cancellation and rejects a missing placement in a worker answer', async () => {
+  const worker = new TestWorker();
+  const reasons: string[] = [];
+  const port = createCpuPort({
+    physics,
+    workerFactory: () => worker,
+    observe: (m) => reasons.push(m.reason),
+  });
+  const pending = port.chooseDecision(context());
+  port.cancel!();
+  await pending;
+  expect(worker.terminated).toBe(true);
+  worker.response = {
+    type: 'done',
+    requestId: '',
+    simulations: 1,
+    decision: {
+      validation: 'rules-legal',
+      score: 100,
+      action: { kind: 'shot', shot: { angle: 0, power: 0.3, spin: { x: 0, y: 0 } } },
+    },
+  };
+  expect((await port.chooseDecision(context(true))).validation).toBe('executable');
+  expect(reasons).toEqual(['cancel', 'error']);
+});

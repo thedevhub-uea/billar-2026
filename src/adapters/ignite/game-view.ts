@@ -57,8 +57,10 @@ export function mountIgnite(
   world.rack();
   const resize = new ResizeObserver(() => view.post.resize());
   resize.observe(canvas);
+  let disposed = false;
   const close = (e: PageTransitionEvent) => {
-    if (e.persisted) return;
+    if (e.persisted || disposed) return;
+    disposed = true;
     window.removeEventListener('pagehide', close);
     window.removeEventListener('pointerdown', start);
     fibers.removeEventListener('change', configure);
@@ -66,7 +68,7 @@ export function mountIgnite(
     resize.disconnect();
     world.onImpact = undefined;
     stopFeedback();
-    void sound.ctx?.close();
+    if (sound.ctx && sound.ctx.state !== 'closed') void sound.ctx.close();
     view.dispose();
   };
   window.addEventListener('pagehide', close);
@@ -117,6 +119,9 @@ export function mountIgnite(
     mute: (value: boolean) => {
       config.muted = value;
     },
+    get disposed() {
+      return disposed;
+    },
     dispose: () => close(new PageTransitionEvent('pagehide')),
   });
 }
@@ -160,6 +165,12 @@ function mountFeedback(canvas: HTMLCanvasElement, engine: GameEngine, view: View
   };
   const bus = engine.bus;
   const offs = [
+    bus.on('phase_changed', ({ to }) => {
+      if (to === 'cpu_turn') audio.transition('cpu');
+      if (to === 'round_end') audio.transition('round');
+      if (to === 'game_over' && (engine.mode === 'run' || engine.winner))
+        audio.transition(engine.winner === 'player' ? 'win' : 'lose');
+    }),
     bus.on('shot_started', () => show(map.shotStarted())),
     bus.on('ball_potted', (e) => show(map.potted(e))),
     bus.on('pocket_rattle', (e) => show(map.rattle(e))),

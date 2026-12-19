@@ -11,12 +11,12 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
   await page.goto(server.resolvedUrls.local[0] + 'tests/browser/worker-harness.html');
-  console.log(
+  console.info(
     cpus()[0].model,
     browser.version(),
     execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
   );
-  console.table(
+  console.info(
     await page.evaluate(async () => {
       const { gamePhysics: p } = await import('/src/adapters/ignite/game-physics.ts');
       const full = p.createRack('probe', 'run');

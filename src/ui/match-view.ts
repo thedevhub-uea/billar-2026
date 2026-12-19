@@ -79,8 +79,9 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
     byId('issue').textContent = s;
   };
   const fallback = () => {
-    view?.dispose();
+    const previous = view;
     view = undefined;
+    previous?.dispose();
     const copy = canvas.cloneNode() as HTMLCanvasElement;
     canvas.replaceWith(copy);
     canvas = copy;
@@ -108,7 +109,7 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
       canvas.addEventListener(
         'webglcontextlost',
         () => {
-          if (view) fallback();
+          if (view && !view.disposed) fallback();
         },
         { once: true },
       );
@@ -159,6 +160,24 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
       angle = (Math.atan2(spot.z - cue.pos.z, spot.x - cue.pos.x) * 180) / Math.PI;
       byId<HTMLInputElement>('angle').value = angle.toFixed(3);
     }
+  });
+  let slowUntil = 0;
+  engine.bus.on('ball_potted', ({ ball }) => {
+    const pb = engine.currentPlayback;
+    if (
+      !ball ||
+      !pb ||
+      pb.tick >= pb.endTick ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return;
+    const count = pb.result.events.filter((e) => e.type === 'ball_potted' && e.ball).length;
+    if (count < 2 || slowUntil) return;
+    engine.setTimeScale(count >= 4 ? 0.2 : count === 3 ? 0.3 : 0.5);
+    slowUntil = performance.now() + 1200;
+  });
+  engine.bus.on('shot_ended', () => {
+    slowUntil = 0;
   });
   const canPause = () => !['simulating', 'evaluating', 'playback'].includes(engine.phase);
   function modal(title: string, html: string) {
@@ -213,6 +232,10 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
   function refresh() {
     if (paused || !active) return;
     const phase = (lastPhase = engine.phase);
+    if (phase === 'placing' && view && camera.value !== '5') {
+      camera.value = '5';
+      view.camera(5);
+    }
     lastError = engine.lastCpuDecisionError;
     const g = engine.snapshot();
     if (!g) return;
@@ -272,6 +295,7 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
     frameId = requestAnimationFrame(loop);
   }
   async function exit(clear: boolean) {
+    await autosave.flush();
     if (clear) {
       if (paused) await app.saves.clearGame();
       else engine.backToMenu();
@@ -381,10 +405,20 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
     const dt = Math.max(0, Math.min(0.25, (time - now) / 1000));
     now = time;
     if (!dialog.open) {
+      if (slowUntil && time >= slowUntil) {
+        engine.setTimeScale(1);
+        slowUntil = 0;
+      }
       engine.update(dt);
       if (lastPhase !== engine.phase || lastError !== engine.lastCpuDecisionError) refresh();
-      if (view) view(dt, (angle * Math.PI) / 180, power / 100);
-      else {
+      if (view) {
+        try {
+          view(dt, (angle * Math.PI) / 180, power / 100);
+        } catch (error) {
+          console.warn('Switching to canvas after render failure', error);
+          fallback();
+        }
+      } else {
         flat!(dt, (angle * Math.PI) / 180);
         canvas.dataset.ready = 'true';
       }

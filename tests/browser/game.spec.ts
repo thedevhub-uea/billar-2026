@@ -17,6 +17,7 @@ async function duel(page: Page, variant: string, level: string, style = 'classic
   await page.locator('summary').click();
   await page.locator('#seed').fill('acceptance');
   await click(page, 'play');
+  await expect(page.locator('#camera')).toBeVisible({ timeout: 30000 });
   await expect(page.locator('#surface')).toHaveAttribute('data-ready', 'true', { timeout: 30000 });
 }
 async function skip(page: Page) {

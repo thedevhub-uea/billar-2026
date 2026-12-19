@@ -145,7 +145,16 @@ export const engineSnapshotSchema = z
     if ((g.phase === 'placing' && !g.ballInHand) || (g.phase === 'aiming' && g.ballInHand))
       return false;
     if (g.phase !== 'game_over' && (g.turn === 'cpu') !== (g.phase === 'cpu_turn')) return false;
-    if (g.phase === 'aiming' && g.physics.balls.find((b) => b.id === 0)?.potted) return false;
+    const active = ['aiming', 'placing', 'cpu_turn', 'round_intro'].includes(g.phase);
+    if (active && (!g.physics.balls.some((b) => b.id && !b.potted) || g.run?.shotsLeft === 0))
+      return false;
+    if (active && !g.ballInHand && g.physics.balls.find((b) => b.id === 0)?.potted) return false;
+    if (
+      g.style === 'chaos' &&
+      active &&
+      g.sides.player.shots - g.sides.cpu.shots !== (g.turn === 'cpu' ? 1 : 0)
+    )
+      return false;
     if (g.mode === 'duel' && ['round_end', 'reward', 'shop'].includes(g.phase)) return false;
     if (
       (groups.cpu === null) !== (groups.player === null) ||

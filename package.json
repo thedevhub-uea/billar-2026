@@ -10,6 +10,8 @@
   },
   "scripts": {
     "dev": "vite",
+    "build:nexus": "pnpm build:sdk && node scripts/ignite-table-build.mjs && pnpm build:labs",
+    "nexus": "pnpm build:nexus && node scripts/ignite-nexus.mjs",
     "labs": "vite --config vite.labs.ts",
     "build:labs": "vite build --config vite.labs.ts",
     "test:consumers": "node scripts/ignite-isolated.mjs",

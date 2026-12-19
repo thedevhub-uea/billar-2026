@@ -25,7 +25,15 @@ export type Frame = {
 };
 export type ServerMessage =
   | Frame
-  | { type: 'welcome'; id: number; hz: number; ticket: string; room: string; tick: number }
+  | {
+      type: 'welcome';
+      seat: number;
+      id: number;
+      hz: number;
+      ticket: string;
+      room: string;
+      tick: number;
+    }
   | { type: 'pong'; time: number; tick: number }
   | { type: 'event'; tick: number; data: unknown }
   | { type: 'error'; code: string };
@@ -81,6 +89,7 @@ export function parseServer(text: string): ServerMessage | undefined {
     if (!uint(m.tick)) return;
     if (
       m.type === 'welcome' &&
+      uint(m.seat) &&
       uint(m.id) &&
       typeof m.ticket === 'string' &&
       typeof m.room === 'string' &&

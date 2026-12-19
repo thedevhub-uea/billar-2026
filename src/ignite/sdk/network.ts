@@ -17,6 +17,7 @@ export class Session {
   private ticket?: string;
   private room: string;
   private actionSeq = 0;
+  seat = -1;
   prediction?: Prediction;
   status = 'idle';
   rtt = 0;
@@ -104,6 +105,7 @@ export class Session {
         this.retries = 0;
         this.ticket = m.ticket;
         this.room = m.room;
+        this.seat = m.seat;
         this.prediction = new Prediction(m.id, m.hz, this.options.control);
         this.options.session?.(this.room, m.ticket);
       } else if (m.type === 'event') this.options.event?.(m.data);

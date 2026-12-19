@@ -155,7 +155,9 @@ export class Authority {
     } else {
       if (room.secret !== m.secret || room.sealed || room.peers.size >= room.config.capacity)
         return this.reject(c, 'unavailable');
-      const seat = room.peers.size;
+      let seat = 0;
+      const seats = new Set(Array.from(room.peers, (p) => p.seat));
+      while (seats.has(seat)) seat++;
       peer = {
         seat,
         ticket: crypto.randomUUID(),
@@ -183,6 +185,7 @@ export class Authority {
     this.send(c, {
       type: 'welcome',
       ticket: peer.ticket,
+      seat: peer.seat,
       id: peer.state.id,
       hz: this.hz,
       room: name,

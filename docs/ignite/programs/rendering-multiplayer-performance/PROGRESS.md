@@ -6,3 +6,5 @@ QA-005 · PARTIAL · 085f079 · [A](BASELINE.md). No synchronized GC trace.
 EP-038–046 · PARTIAL · Local CPU sweep caught a stack overflow at teardown. Chunked removals let 250k active entities finish. Six tests cover budgets, worker lifetime, LOD and bounds. Static boxes now write instance matrices directly. Rerun scripts/ignite-costs.mjs after SDK build for the committed sample.
 
 MP-022–034 · PARTIAL · Local v1 WebSocket server, independent SDK entries, strict client envelope, rotation, prediction, interpolation and interest radius. 13 tests pass. No account store or distributed rooms. EP CPU raw samples were measured on 9717843.
+
+MP-035 · EXPERIMENTAL · 12 Chaos turns tested in-process. Server isolates tables in Node Workers. MP-037 · 399622f · Burst load reached 128, ECONNREFUSED during simultaneous opening at 256. Preserve partial series, retry in waves of 32.

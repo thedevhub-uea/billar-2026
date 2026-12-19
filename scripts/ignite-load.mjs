@@ -26,7 +26,8 @@ const report = {
 };
 for (const n of runs) {
   const h = await host({ hz: +rate, replicate: Math.min(+rate, 20) });
-  const clients = [],
+  const opening = [],
+    clients = [],
     rtt = [];
   let errors = 0,
     frames = 0;
@@ -34,6 +35,7 @@ for (const n of runs) {
     for (let i = 0; i < n; i++) {
       const ws = new WebSocket('ws://' + h.address + '/sync', { origin: 'http://' + h.address });
       clients.push(ws);
+      opening.push(once(ws, 'open'));
       ws.on('error', () => errors++);
       ws.on('message', (data) => {
         const m = JSON.parse(data);
@@ -44,8 +46,8 @@ for (const n of runs) {
       ws.on('open', () =>
         ws.send(JSON.stringify({ v: 1, type: 'hello', room: 'arena-' + Math.floor(i / 32) })),
       );
+      if (opening.length === 32 || i === n - 1) await Promise.all(opening.splice(0));
     }
-    await Promise.all(clients.map((ws) => once(ws, 'open')));
     await wait(1000);
     if (h.authority.connections !== n) throw Error('handshake');
     const start = performance.now(),

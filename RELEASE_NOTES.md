@@ -4,6 +4,10 @@
 
 ### Added / Añadido
 
+- [2026-12-18-duel-rules](docs/changes/2026-12-18-duel-rules.md) — Se conectan bola 8 y bola 9 a las reglas, el guardado y la CPU real de IGNITE. / Connect eight-ball and nine-ball to rules, saves and the IGNITE CPU.
+- [2026-12-19-public-table](docs/changes/2026-12-19-public-table.md) — El menú bilingüe permite escoger calidad antes de jugar, apuntar, pausar y reanudar. / Choose quality before play, aim, pause and resume from a bilingual menu.
+- [2026-12-19-chaos-rounds](docs/changes/2026-12-19-chaos-rounds.md) — Run y Duelo Chaos suman puntos, muestran rachas y guardan el progreso. / Run and Chaos Duel score shots, display streaks and save progress.
+
 - [2026-12-17-ignite-visual-parity](docs/changes/2026-12-17-ignite-visual-parity.md) — Se verifica el movimiento intermedio de las bolas con cinco configuraciones visuales. / Check intermediate ball motion under five visual configurations.
 
 - [2026-12-17-ignite-stage-probes](docs/changes/2026-12-17-ignite-stage-probes.md) — Se prueban la recuperación de los cinco perfiles y la generación de terrenos en Worker. / Exercise recovery at five quality levels and compare terrain generation in a Worker.

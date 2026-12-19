@@ -1,4 +1,5 @@
 import { chromium } from '@playwright/test';
+import process from 'node:process';
 import { preview } from 'vite';
 const server = await preview({
   configFile: 'tests/browser/vite.config.ts',
@@ -9,9 +10,14 @@ const browser = await chromium.launch({
   args: ['--enable-precise-memory-info'],
 });
 try {
-  for (const profile of ['Low', 'Medium', 'High', 'Ultra']) {
+  const rate = Number(process.argv[2] ?? 1);
+  for (const profile of rate > 1 ? ['Low'] : ['Low', 'Medium', 'High', 'Ultra']) {
     const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
     page.setDefaultTimeout(90000);
+    if (rate > 1)
+      await (
+        await page.context().newCDPSession(page)
+      ).send('Emulation.setCPUThrottlingRate', { rate });
     await page.goto(server.resolvedUrls.local[0]);
     await page.locator('#confirm').waitFor();
     const gate = await page.evaluate(() => performance.now());

@@ -1,0 +1,22 @@
+- ID: 2026-12-18-duel-rules
+- Date: 2026-12-18
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | audit, implementation, automated testing, benchmarks, documentation and PR preparation
+- Roles: Responsable principal según CONTRIBUTING.md y titular de la cuenta de trabajo. Revisión humana pendiente / Primary owner per CONTRIBUTING.md and holder of the working account. Human review pending.
+- Type: Added / Añadido
+- ES: Se conectan bola 8 y bola 9 a las reglas, el guardado y la CPU real de IGNITE.
+- EN: Connect eight-ball and nine-ball to rules, saves and the IGNITE CPU.
+- Motivation: Retirar el enrutado por tamaño de rack / Remove rack-size dispatch.
+- Components: src/engine, src/rules, src/ai, src/app.ts, src/storage, src/adapters/ignite, tests, scripts/duel-physics.mjs, scripts/duel-league.mjs, docs/duel-audit.md
+- Decisions: Schema 3 local, D-13, D-15, D-16, D-18 provisional, no shared changes.
+- Tests: pnpm check, pnpm coverage, node scripts/duel-physics.mjs, node scripts/duel-league.mjs 4
+- Results: 224 Vitest, 320 physics measurements, 48 games, Hard 16/16 vs Easy, max 907 ms.
+- Limitations: Migración de racks históricos completos. El esquema 2 no abre el nuevo formato / Complete legacy racks migrate. Schema 2 clients cannot read the new format.
+- Breaking: none
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: tareas/sesion-reglas-y-duelo-cpu.md, docs/duel/README.md, docs/06-decisiones.md
+- Origin: none

@@ -1,5 +1,7 @@
 # Pocket Chaos · Traspaso / Handoff
 
+> **19-12-2026 · [Juego público / Public game](docs/duel/README.md)**. En `/` confirma la calidad y elige Duelo, Run o Mesa libre para el sandbox. El panel sigue en `/debug.html`. La composición real y el esquema 3 sustituyen las indicaciones históricas que siguen. / At `/` confirm quality, then choose CPU duel, Run or Free play for the sandbox. The panel remains at `/debug.html`. Live ports and schema 3 supersede the following historical instructions.
+
 ## Inicio / Start
 
 Node 20 · pnpm 10 · [Django opcional / optional Django](backend/README.md)

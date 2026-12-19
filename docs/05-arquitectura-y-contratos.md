@@ -103,3 +103,7 @@ El snapshot local pasa a schema 2 y migra schema 1 agregando grupos sin asignar.
 ### Pruebas de Worker
 
 La prueba Playwright importa IGNITE/Three.js de verdad desde un Worker en los modos Vite de desarrollo y producción, ejecuta simulaciones físicas, comprueba los mensajes, el timeout y el latido del hilo de UI. Procedimiento reproducible: `pnpm test:browser` y `pnpm test:browser:production`; detalles en [worker CPU](ai-worker.md).
+
+## 9. Integración del juego público · 19-12-2026
+
+La descripción histórica del apartado 8 se sustituye para la partida pública por la [arquitectura y verificación de duelos y Run](duel/README.md). Ahora la selección de variante es explícita. Los puertos se resuelven en src/app.ts sin mocks. Snapshot local 3, shared 0.1.0, IGNITE 0.2.0. No hay cambios en shared.

@@ -196,7 +196,14 @@ export class View {
     if (resolution !== config.shadow)
       this.post.warnings.push('GPU · sombras limitadas a ' + resolution + ' px.');
   }
-  frame(shot: Shot, dt: number) {
+  frame(
+    shot: Shot,
+    dt: number,
+    presentation?: {
+      camera: () => void;
+      body: (b: World['balls'][number]) => World['balls'][number];
+    },
+  ) {
     if (this.disposed || this.renderer.getContext().isContextLost()) return;
     if (this.post.pending) {
       this.post.render(this.scene, this.fibers);
@@ -206,6 +213,7 @@ export class View {
     this.renderer.info.reset();
     sync(this.g, w, this.upload);
     this.rig.frame(w, shot, dt);
+    presentation?.camera();
     this.studio.cutaway(this.rig.camera.position);
     // The room's haze would veil the table seen from several metres up.
     if (this.scene.fog instanceof T.FogExp2) {
@@ -214,8 +222,13 @@ export class View {
     }
     this.bags.forEach((b) => b.update());
     this.stick.sync(w, shot, this.g);
-    for (const b of w.balls) {
+    for (const body of w.balls) {
+      const b = presentation?.body(body) ?? body;
       const o = this.balls[b.id]!;
+      if (b !== body) {
+        this.g.centers.value[b.id]!.copy(b.p);
+        this.g.orient.value[b.id]!.set(-b.q.x, -b.q.y, -b.q.z, b.q.w);
+      }
       o.visible = b.active;
       o.position.copy(b.p);
       o.quaternion.copy(b.q);

@@ -69,12 +69,13 @@ export function hud(g: EngineSnapshot, turn: string, mode: string, last: string,
     const name =
       names?.[s].name ??
       (human ? t('Tú', 'You') : 'CPU · ' + levelNames()[levels.indexOf(g.cpuLevel)]);
-    return `<section class="side ${s} ${names?.[s].color ?? ''} ${g.turn === s ? 'active' : ''}"><b>${name}</b>${names && a.fouls ? '<small>' + a.fouls + ' ' + t('faltas', 'fouls') + '</small>' : ''}
+    const fouls = a.fouls === 1 ? t('falta', 'foul') : t('faltas', 'fouls');
+    return `<section class="side ${s} ${names?.[s].color ?? ''} ${g.turn === s ? 'active' : ''}"><b>${name}</b>${names && a.fouls ? '<small>' + a.fouls + ' ' + fouls + '</small>' : ''}
  ${
    classic
      ? !open && g.variant === 'eight'
        ? group(s)
-       : `<small>${a.pots} ${t('embocadas', 'potted')} · ${a.shots} ${t('tiros', 'shots')}</small>`
+       : `<small>${a.pots} ${t(a.pots === 1 ? 'embocada' : 'embocadas', 'potted')} · ${a.shots} ${a.shots === 1 ? t('tiro', 'shot') : t('tiros', 'shots')}</small>`
      : `<strong><span data-total="${s}">${g.run?.score ?? a.score}</span> pts</strong>
  <small>${t('Racha', 'Streak')} +${a.streak.k} · ×${(1 + 0.2 * a.streak.k).toFixed(1)} ${g.run ? '' : ' · ' + a.shots + '/' + CHAOS_SHOTS}</small>`
  }

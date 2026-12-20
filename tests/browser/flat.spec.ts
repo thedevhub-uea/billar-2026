@@ -1,5 +1,11 @@
 import { test, expect } from '@playwright/test';
 test.use({ launchOptions: { args: ['--disable-webgl'] } });
+test('local IGNITE package metadata stays outside the frontend', async ({ request }) => {
+  const response = await request.get('/.ignite/sdk/package.json', {
+    headers: { Accept: 'application/json' },
+  });
+  expect([403, 404]).toContain(response.status());
+});
 test('warns about a future schema, preserves the backup and plays without WebGL', async ({
   page,
 }) => {

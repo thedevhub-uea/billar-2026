@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
+import { localFiles } from './vite.local';
 import { fileURLToPath } from 'node:url';
 export default defineConfig({
+  server: localFiles,
   base: './',
   publicDir: false,
   plugins: [

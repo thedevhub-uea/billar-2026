@@ -3,6 +3,7 @@ import process from 'node:process';
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { localFiles } from './vite.local';
 
 export default defineConfig({
   build: {
@@ -17,6 +18,7 @@ export default defineConfig({
     },
   },
   server: {
+    ...localFiles,
     port: 5173,
     // In development, API calls go to the local Django server (see backend/README.md).
     proxy: {

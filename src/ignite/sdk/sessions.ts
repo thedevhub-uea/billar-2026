@@ -1,9 +1,9 @@
 import type { Connection } from './authority.js';
 
 export type SessionMessage<C, A> =
-  | { type: 'create'; name: string; config: C; access: string }
-  | { type: 'join'; name: string; room: string; invitation: string }
-  | { type: 'resume'; room: string; ticket: string }
+  | { type: 'create'; name: string; config: C; access: string; delta?: true }
+  | { type: 'join'; name: string; room: string; invitation: string; delta?: true }
+  | { type: 'resume'; room: string; ticket: string; delta?: true }
   | { type: 'ping'; time: number }
   | { type: 'leave' }
   | { type: 'ready' | 'again' | 'settled'; revision: number; seq: number }
@@ -13,6 +13,8 @@ export interface TurnAdapter<C, S, A> {
   start(config: C, id: string): S;
   resolve(state: S, seat: number, data: A): Promise<{ game: S; play?: unknown; duration?: number }>;
   canPreview?(state: S, seat: number, data: A): boolean;
+  /** Resolve must preserve the previous state. Return undefined for a full snapshot. */
+  delta?(before: S, after: S): unknown;
   over(state: S): boolean;
   forfeit(state: S, winner: number): S;
 }
@@ -26,6 +28,7 @@ export interface StoredRoom<C, S> {
   seats: { name: string; digest: string; until: number }[];
 }
 interface Seat {
+  delta?: boolean;
   name: string;
   digest: string;
   until: number;
@@ -87,6 +90,9 @@ export class SessionAuthority<C, S, A> {
   get status() {
     return { rooms: this.rooms.size, players: this.links.size, maintenance: this.failed };
   }
+  get supportsDelta() {
+    return !!this.options.game.delta;
+  }
   restore(record: StoredRoom<C, S>) {
     if (
       this.rooms.has(record.room) ||
@@ -141,7 +147,7 @@ export class SessionAuthority<C, S, A> {
     }
     link.send(frame);
   }
-  private broadcast(r: Room<C, S>, fields: object = {}, only?: Connection) {
+  private broadcast(r: Room<C, S>, fields: object = {}, only?: Connection, delta?: unknown) {
     const payload = {
       room: r.room,
       revision: r.revision,
@@ -156,7 +162,11 @@ export class SessionAuthority<C, S, A> {
       this.send(
         s.link,
         'state',
-        only && s.link === only ? { ...payload, game: r.game, recovery: true } : payload,
+        only && s.link === only
+          ? { ...payload, game: r.game, recovery: true }
+          : delta !== undefined && s.delta
+            ? { ...payload, game: undefined, base: r.revision - 1, delta }
+            : payload,
       );
   }
   private end(r: Room<C, S>, reason: string, loser?: Seat) {
@@ -231,6 +241,7 @@ export class SessionAuthority<C, S, A> {
         if (this.rooms.has(room)) return this.error(link, 'capacity');
         const invite = this.options.token();
         const seat = seatFor(m.name);
+        seat.delta = m.delta;
         const r = {
           room,
           config: m.config,
@@ -252,13 +263,16 @@ export class SessionAuthority<C, S, A> {
       if (m.type === 'resume') {
         const hash = this.options.digest(m.ticket);
         const s = r.seats.find((s) => s.digest === hash);
-        return s ? this.bind(link, r, s) : this.error(link, 'denied');
+        if (!s) return this.error(link, 'denied');
+        s.delta = m.delta;
+        return this.bind(link, r, s);
       }
       if (r.seats.length >= 2) return this.error(link, 'full');
       if (r.invitation !== this.options.digest(m.invitation)) return this.error(link, 'denied');
       if (r.seats[0]!.name.toLowerCase() === m.name.toLowerCase()) return this.error(link, 'name');
       r.invitation = undefined;
       const s = seatFor(m.name);
+      s.delta = m.delta;
       r.seats.push(s);
       return this.bind(link, r, s);
     }
@@ -314,11 +328,15 @@ export class SessionAuthority<C, S, A> {
       return this.error(link, 'phase');
     if (!spend(seat, now) || !spend(r, now)) return this.error(link, 'rate');
     r.busy = true;
-    const revision = r.revision;
+    const revision = r.revision,
+      before = r.game;
     void this.options.game
       .resolve(r.game, r.seats.indexOf(seat), m.data)
       .then((result) => {
         if (this.rooms.get(r.room) !== r || revision !== r.revision) return;
+        const delta = r.seats.some((s) => s.delta)
+          ? this.options.game.delta?.(before, result.game)
+          : undefined;
         r.game = result.game;
         r.busy = false;
         r.revision++;
@@ -327,7 +345,7 @@ export class SessionAuthority<C, S, A> {
           for (const s of r.seats) s.done = !s.link;
         }
         this.save(r);
-        this.broadcast(r, { game: r.game, play: result.play });
+        this.broadcast(r, { game: r.game, play: result.play }, undefined, delta);
       })
       .catch(() => {
         if (this.rooms.get(r.room) !== r) return;

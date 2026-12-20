@@ -1,4 +1,4 @@
-import { host } from './ignite-host.mjs';
+import { loadHost } from './ignite-load-host.mjs';
 import { WebSocket } from 'ws';
 import { once } from 'node:events';
 import { cpuUsage, memoryUsage, argv, version } from 'node:process';
@@ -8,6 +8,8 @@ import { setTimeout as wait } from 'node:timers/promises';
 const [out = '.ignite/load.json', duration = '4', sizes = '2,4,8,16,32,64,128,256', rate = '30'] =
   argv.slice(2);
 const runs = sizes.split(',').map(Number);
+const isolated = argv.includes('--isolated');
+const batch = argv.includes('--burst') ? 256 : 32;
 if (
   !Number.isInteger(+duration) ||
   +duration < 2 ||
@@ -22,10 +24,12 @@ const report = {
   node: version,
   seconds: +duration,
   hz: +rate,
+  isolated,
+  batch,
   records: [],
 };
 for (const n of runs) {
-  const h = await host({ hz: +rate, replicate: Math.min(+rate, 20) });
+  const h = await loadHost(+rate, isolated);
   const opening = [],
     clients = [],
     rtt = [];
@@ -46,14 +50,15 @@ for (const n of runs) {
       ws.on('open', () =>
         ws.send(JSON.stringify({ v: 1, type: 'hello', room: 'arena-' + Math.floor(i / 32) })),
       );
-      if (opening.length === 32 || i === n - 1) await Promise.all(opening.splice(0));
+      if (opening.length === batch || i === n - 1) await Promise.all(opening.splice(0));
     }
     await wait(1000);
-    if (h.authority.connections !== n) throw Error('handshake');
+    const initial = await h.sample();
+    if (initial.connections !== n) throw Error('handshake');
     const start = performance.now(),
       cpu = cpuUsage(),
-      before = { ...h.stats },
-      tick = h.authority.tick;
+      before = initial.stats,
+      tick = initial.tick;
     const windows = [];
     frames = 0;
     rtt.length = 0;
@@ -83,21 +88,32 @@ for (const n of runs) {
         await wait(Math.min(15000, Math.max(1, duration * 1000 - performance.now() + start)));
         const now = performance.now();
         const memory = memoryUsage();
+        const sample = await h.sample();
         const row = {
           elapsed: now - start,
           window: now - prev,
           memory,
-          stats: { ...h.stats },
+          stats: sample.stats,
+          server: isolated
+            ? {
+                memory: sample.memory,
+                cpu: {
+                  user: sample.cpu.user - initial.cpu.user,
+                  system: sample.cpu.system - initial.cpu.system,
+                },
+                rooms: sample.rooms,
+              }
+            : undefined,
           cpu: cpuUsage(cpu),
-          ticks: h.authority.tick - tick,
+          ticks: sample.tick - tick,
           frames,
           errors,
-          connections: h.authority.connections,
-          profile: h.profile.report(),
+          connections: sample.connections,
+          profile: sample.profile,
           rtt: rtt.splice(0),
-          tickMs: h.profile
-            .samples('server.tick')
-            .slice(-Math.max(1, h.authority.tick - tick - (windows.at(-1)?.ticks ?? 0))),
+          tickMs: sample.samples.slice(
+            -Math.max(1, sample.tick - tick - (windows.at(-1)?.ticks ?? 0)),
+          ),
         };
         windows.push(row);
         prev = now;
@@ -106,7 +122,8 @@ for (const n of runs) {
           out,
           JSON.stringify({ ...report, records: [...report.records, result] }) + '\n',
         );
-        if (memory.rss > 1024 ** 3 || errors || row.connections !== n) throw Error('Unstable load');
+        if (Math.max(memory.rss, sample.memory.rss) > 1024 ** 3 || errors || row.connections !== n)
+          throw Error('Unstable load');
       }
     } finally {
       clearInterval(timer);
@@ -114,10 +131,24 @@ for (const n of runs) {
     report.records.push({ n, before, windows });
     console.info(
       n,
-      h.authority.tick - tick,
-      h.profile.report().find((p) => p.name === 'server.tick')?.p95,
+      windows.at(-1).ticks,
+      windows.at(-1).profile.find((p) => p.name === 'server.tick')?.p95,
       errors,
     );
+  } catch (error) {
+    writeFileSync(
+      out,
+      JSON.stringify({
+        ...report,
+        failure: {
+          n,
+          opened: clients.filter((c) => c.readyState === 1).length,
+          errors,
+          code: error.code ?? error.name,
+        },
+      }) + '\n',
+    );
+    throw error;
   } finally {
     for (const ws of clients) ws.terminate();
     await h.close();

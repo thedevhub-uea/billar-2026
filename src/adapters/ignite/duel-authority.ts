@@ -9,6 +9,7 @@ import { humanSnapshotSchema } from '../../storage/save-schema';
 import { nickname } from '../../match-session';
 
 export { nickname };
+export { duelDelta, applyDuelDelta } from './duel-delta';
 export const configuration = z.strictObject({
   variant: z.enum(['eight', 'nine']),
   style: z.enum(['classic', 'chaos']),

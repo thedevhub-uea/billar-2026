@@ -102,11 +102,27 @@ export class Authority {
   get roomCount() {
     return this.rooms.size;
   }
-  private send(c: Connection, m: ServerMessage) {
+  private send(c: Connection, m: ServerMessage, identical?: Map<string, string>) {
     try {
       if (c.buffered > 131072) throw Error('Backpressure');
-      const start = this.options.profile && performance.now();
-      const data = encode(m);
+      const start = this.options.profile?.enabled ? performance.now() : undefined;
+      // The cache belongs to one room and one tick. Peers only share a frame
+      // if their ordered interest set, removals, baseline and input ack match.
+      const key =
+        identical && 'entities' in m
+          ? [
+              m.type,
+              m.base,
+              m.ack,
+              m.entities.map((e) => e.id).join(','),
+              m.removed.join(','),
+            ].join('|')
+          : undefined;
+      let data = key === undefined ? undefined : identical!.get(key);
+      if (data === undefined) {
+        data = encode(m);
+        if (key !== undefined) identical!.set(key, data);
+      }
       if (data.length > 65536) throw Error('Frame size');
       if (start !== undefined)
         this.options.profile!.record('server.serialize', performance.now() - start);
@@ -283,6 +299,7 @@ export class Authority {
     p: Peer,
     cache = new Map<number, string>(),
     candidates: Iterable<Peer> = room.peers,
+    identical?: Map<string, string>,
   ) {
     if (!p.link) return;
     const full = p.base < 0 || Math.floor(p.base / this.hz) !== Math.floor(this.tick / this.hz);
@@ -304,14 +321,18 @@ export class Authority {
       next.set(e.id, key);
     }
     if (!full) for (const id of p.sent.keys()) if (!next.has(id)) removed.push(id);
-    this.send(p.link, {
-      type: full ? 'snapshot' : 'delta',
-      base: full ? 0 : p.base,
-      tick: this.tick,
-      ack: p.ack,
-      entities,
-      removed,
-    });
+    this.send(
+      p.link,
+      {
+        type: full ? 'snapshot' : 'delta',
+        base: full ? 0 : p.base,
+        tick: this.tick,
+        ack: p.ack,
+        entities,
+        removed,
+      },
+      identical,
+    );
     p.sent = next;
     p.base = this.tick;
   }
@@ -354,11 +375,12 @@ export class Authority {
       );
       if (replicate) {
         const keys = new Map<number, string>();
+        const frames = room.peers.size >= 4 ? new Map<string, string>() : undefined;
         // Small rooms have a cheaper contiguous scan. Larger rooms index once per broadcast.
         const index = room.peers.size > 32;
         if (index) room.grid.rebuild(room.peers);
         for (const p of room.peers)
-          this.publish(room, p, keys, index ? room.grid.around(p.state) : room.peers);
+          this.publish(room, p, keys, index ? room.grid.around(p.state) : room.peers, frames);
       }
     }
   }

@@ -6,6 +6,7 @@ import {
   type MatchEvent,
 } from '../match-session';
 import { humanSnapshotSchema } from '../storage/save-schema';
+import { applyDuelDelta } from '../adapters/ignite/duel-delta';
 import { byId, t, button, value } from './preferences';
 import type { mountMatch } from './match-view';
 
@@ -70,6 +71,8 @@ export function privateDuel(
     lastSeen = 0;
   let socket: WebSocket | undefined, timer: number | undefined, heartbeat: number | undefined;
   let credentialState = stored();
+  let baseline: ReturnType<typeof humanSnapshotSchema.parse> | undefined;
+  let delta = false;
   const set = (message: string) => {
     status = message;
     const target = byId(active ? 'linkState' : 'roomNotice');
@@ -113,9 +116,10 @@ export function privateDuel(
       set(t('Recarga sin recuperación.', 'Reload recovery unavailable.'));
     }
   };
-  function stop() {
+  function stop(keepTicket = false) {
+    if (closed) return;
     closed = true;
-    store();
+    if (!keepTicket) store();
     clearInterval(heartbeat);
     clearTimeout(timer);
     socket?.close();
@@ -123,8 +127,8 @@ export function privateDuel(
     menu.removeEventListener('click', click);
     byId('linkState').textContent = '';
   }
-  function fail(message: string) {
-    stop();
+  function fail(message: string, keepTicket = false) {
+    stop(keepTicket);
     if (active)
       void view.exit(true).then(() => {
         byId('notice').textContent = message;
@@ -157,6 +161,7 @@ export function privateDuel(
         const data = await response.json();
         if (!marker.isConnected || closed) return;
         if (data.version !== 1) return set(errors.invalid!());
+        delta = data.delta === true;
         if (data.maintenance) return set(errors.maintenance!());
         if (data.mode !== 'local' && data.mode !== mode)
           return set(t('Elige el perfil del servidor.', 'Choose the server profile.'));
@@ -172,7 +177,8 @@ export function privateDuel(
         if (credentialState)
           byId('roomForm').insertAdjacentHTML(
             'afterbegin',
-            button('reconnect', t('Recuperar sala', 'Resume room'), true),
+            button('reconnect', t('Recuperar sala', 'Resume room'), true) +
+              button('forgetTicket', t('Olvidar sala', 'Forget room')),
           );
       })
       .catch(() => {
@@ -222,6 +228,19 @@ export function privateDuel(
       byId('roomFields').innerHTML =
         `<label>${t('Código e invitación', 'Room and invitation')}<input id="joinCode" type="password" maxlength="77" autocomplete="off"></label>` +
         button('enterRoom', t('Entrar en sala', 'Enter room'), true);
+    if (id === 'forgetTicket' && !socket && credentialState) {
+      if (
+        window.confirm(
+          t(
+            'Perderás el acceso a la sala guardada. ¿Continuar?',
+            'You will lose access to the saved room. Continue?',
+          ),
+        )
+      ) {
+        store();
+        form();
+      }
+    }
     if (id === 'reconnect' && credentialState) connect({ type: 'resume', ...credentialState });
     if (id === 'hostGame' || id === 'enterRoom') {
       const name = nickname.safeParse(read('nickname'));
@@ -276,11 +295,11 @@ export function privateDuel(
       }
       if (ws.readyState === 1) send({ type: 'ping', time: Date.now() });
     }, 2500);
-    ws.onopen = () => send(login);
+    ws.onopen = () => send(delta ? { ...login, delta: true } : login);
     ws.onclose = () => {
       if (closed || ws !== socket) return;
       clearInterval(heartbeat);
-      if (!credentialState || ++retrying > 10) return fail(errors.offline!());
+      if (!credentialState || ++retrying > 10) return fail(errors.offline!(), true);
       remote.enabled = false;
       remote.status = t('Reconectando…', 'Reconnecting…');
       set(remote.status);
@@ -319,7 +338,7 @@ export function privateDuel(
             !active ||
             ['expired', 'denied', 'maintenance', 'invalid', 'sequence'].includes(m.code)
           )
-            return fail(message);
+            return fail(message, m.code === 'maintenance');
           remote.enabled = m.code === 'command' || m.code === 'rate';
           if (byId('again')) byId<HTMLButtonElement>('again').disabled = false;
           view.refresh();
@@ -361,6 +380,15 @@ export function privateDuel(
           .max(2)
           .parse(m.seats);
         const changed = m.revision !== revision;
+        if (m.delta !== undefined) {
+          if (!baseline || m.base !== revision || m.revision !== revision + 1) {
+            remote.enabled = false;
+            delta = false;
+            ws.close();
+            return;
+          }
+          m.game = applyDuelDelta(baseline, m.delta);
+        }
         revision = m.revision;
         if (changed) remote.aim = undefined;
         remote.enabled = !m.waiting && !m.busy;
@@ -383,7 +411,8 @@ export function privateDuel(
           return;
         }
         if (m.game) {
-          const game = humanSnapshotSchema.parse(m.game);
+          const game = (baseline =
+            m.delta !== undefined ? m.game : humanSnapshotSchema.parse(m.game));
           if (!active || m.start || m.recovery) {
             engine.suspend();
             session.configure(

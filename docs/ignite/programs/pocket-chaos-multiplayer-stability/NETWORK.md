@@ -15,3 +15,11 @@ Ping de aplicación cada 2,5 s. Cliente sin respuesta durante 8,5 s reintenta co
 ## Entorno
 
 Ethernet es preferible para la campaña. Wi-Fi con aislamiento de clientes, redes universitarias sin tráfico entre dispositivos o VLAN separadas pueden impedirla. Elegir la interfaz física privada aprobada, comprobar ruta y políticas del centro. No seleccionar un adaptador virtual por ser el primero. El listener LAN solo acepta IPv4 RFC1918 en interfaz local y pares privados. IPv6 nativo queda pendiente. Una VPN necesita su propio control de acceso y una entrada privada hacia el perfil online. La IPv4 observada no demuestra disponibilidad pública ni ausencia de CGNAT. Verificar con el operador o el administrador antes de considerar entrada directa. No se han consultado direcciones públicas.
+
+## Entrega incremental compatible
+
+El host anuncia delta en /status si el adaptador lo permite. Solo las conexiones que piden delta=true en create, join o resume reciben cambios incrementales. Las demás conservan la instantánea completa v1. Un inicio, revancha, recuperación o cierre con resultado siempre contiene la mesa completa. Cada comando resuelto lleva la revisión anterior como base, el estado de reglas, ambos marcadores y la lista de bolas. Un elemento nulo conserva la bola de la revisión anterior. Si cambia la geometría, la versión, el número de bolas o la semilla, el servidor envía la instantánea completa. No se cuantizan coordenadas ni eventos. No se calcula la diferencia a partir de lo que diga el cliente.
+
+La réplica del cliente se conserva separada de la mesa animada. Si la base no coincide, se cierra esa conexión y se reanuda sin solicitar deltas. Un fallo temporal prolongado o mantenimiento conserva el ticket en esa pestaña para otro intento. Olvidar sala lo borra tras confirmación, sin ceder la plaza. Perder el ticket no se puede solucionar con el nombre.
+
+La autoridad de movimiento comparte una serialización únicamente para una sala y un tick, con lista ordenada de entidades, bajas, tipo, base y confirmación de entrada iguales. El reloj compensa los pasos descartados a partir de la fecha planificada. Conserva el máximo de tres pasos de recuperación y los límites de conexión.

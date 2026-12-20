@@ -4,7 +4,14 @@ import { pathToFileURL } from 'node:url';
 import { z } from 'zod';
 import { host } from './ignite-host.mjs';
 import { SessionAuthority } from '../.ignite/sdk/sessions.js';
-import { action, snapshot, nickname, configuration, deal } from '../.ignite/table/duel.js';
+import {
+  action,
+  snapshot,
+  nickname,
+  configuration,
+  deal,
+  duelDelta,
+} from '../.ignite/table/duel.js';
 import { roomStore } from './ignite-room-store.mjs';
 import { turnPool } from './ignite-turn-pool.mjs';
 import { config } from './multiplayer-config.mjs';
@@ -13,17 +20,18 @@ const uint = z.number().int().nonnegative();
 const room = z.string().regex(/^[0-9a-f]{12}$/),
   secret = z.string().regex(/^[0-9a-f]{64}$/);
 const base = { v: z.literal(1) };
+const login = { ...base, delta: z.literal(true).optional() };
 const revision = { revision: uint, seq: uint };
 const message = z.discriminatedUnion('type', [
   z.strictObject({
-    ...base,
+    ...login,
     type: z.literal('create'),
     name: nickname,
     access: z.string().max(128),
     config: configuration,
   }),
-  z.strictObject({ ...base, type: z.literal('join'), name: nickname, room, invitation: secret }),
-  z.strictObject({ ...base, type: z.literal('resume'), room, ticket: secret }),
+  z.strictObject({ ...login, type: z.literal('join'), name: nickname, room, invitation: secret }),
+  z.strictObject({ ...login, type: z.literal('resume'), room, ticket: secret }),
   z.strictObject({ ...base, type: z.literal('ping'), time: uint }),
   z.strictObject({ ...base, type: z.literal('leave') }),
   z.strictObject({ ...base, type: z.enum(['ready', 'again', 'settled']), ...revision }),
@@ -55,6 +63,7 @@ export async function serve(policy, directory = '.ignite/private-rooms/' + polic
     commit: storage?.commit,
     game: {
       start: deal,
+      delta: duelDelta,
       resolve: pool.run,
       canPreview: (g, i, d) =>
         g.phase === 'aiming' && i === (g.turn === 'player' ? 0 : 1) && 'shot' in d,

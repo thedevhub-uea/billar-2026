@@ -21,6 +21,23 @@ function peer(a: Authority, room = 'a', ticket?: string, secret?: string, create
   const welcome = frames[0];
   return { c, frames, send, welcome: welcome?.type === 'welcome' ? welcome : undefined };
 }
+it('keeps ack, visibility and rooms isolated while reusing encoded movement frames', () => {
+  const a = new Authority({ room: () => ({ capacity: 8, radius: 32, create: () => ({}) }) });
+  const first = Array.from({ length: 5 }, () => peer(a, 'one'));
+  const second = Array.from({ length: 4 }, () => peer(a, 'two'));
+  first[0]!.send({ type: 'move', seq: 1, x: 1, z: 0 });
+  a.step();
+  for (const room of [first, second]) {
+    for (const p of room) {
+      const frame = p.frames.at(-1) as Frame;
+      expect(frame.ack).toBe(p === first[0] ? 1 : 0);
+      const prediction = new Prediction(p.welcome!.id);
+      for (const m of p.frames) if ('entities' in m) expect(prediction.apply(m)).toBe(true);
+      expect([...prediction.entities.keys()]).toEqual(room.map((q) => q.welcome!.id));
+    }
+  }
+  a.dispose();
+});
 it('authenticates private rooms and rotates a disconnected session only once', () => {
   const a = new Authority({ grace: 3 });
   const p = peer(a, 'private', undefined, 'roomcode', true);

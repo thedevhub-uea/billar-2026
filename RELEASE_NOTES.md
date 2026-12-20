@@ -76,6 +76,8 @@
 
 ### Performance / Rendimiento
 
+- [2026-12-20-ignite-turn-deltas](docs/changes/2026-12-20-ignite-turn-deltas.md) — Reduce la replicación de partidas y separa las mediciones del anfitrión. / Reduce match replication and isolate host measurements.
+
 - [2026-12-20-ignite-frame-budgets](docs/changes/2026-12-20-ignite-frame-budgets.md) — Acota la precarga urbana, reutiliza objetivos y mide los pasos de la ciudad. / Bound city preloading, reuse targets and measure city steps.
 
 - [2026-12-19-ignite-performance](docs/changes/2026-12-19-ignite-performance.md) — IGNITE mide los costes por fase, crea instancias directamente y prepara sectores visuales en Workers. / IGNITE profiles runtime phases, builds instances directly and prepares visual cells in workers.

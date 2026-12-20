@@ -29,3 +29,30 @@ No hay confirmación de rendimiento en dos equipos o Internet.
 [Datos del servidor](data/duel-3600.json) con `node scripts/multiplayer-campaign.mjs 3600 2`. Cuatro clientes sintéticos en un proceso, dos salas y un servidor independiente. 126 partidas a 906 s, 252 a 1800 s y 494 a 3605,924 s. Cada una acabó con 12 tiros y una reconexión. 108 167 ticks ejecutados, 10 descartados. Máximo de trabajo por tick de 5,761 ms, máximo de intervalo de 101,519 ms. La ventana final de 4096 muestras tuvo P99 de 61,038 ms entre ticks. RSS del servidor máximo muestreado de 253 931 520 bytes, final de 245 415 936. Transmitió 101 801 968 bytes y recibió 1 993 742, sin incluir cabeceras. Terminó sin jugadores ni salas.
 
 Estas campañas se iniciaron durante el desarrollo de B, antes de e22bc01, y coincidieron parcialmente entre sí y con pruebas funcionales. Se conservan para comprobar estabilidad. En el JSON de una hora el campo measured de los pings tiene el error de orden de evaluación descrito arriba y se excluye del análisis. La serie de ocho partidas usa el instrumento corregido.
+
+## Red después de B
+
+En [control](data/pc-net-a.json) y [candidato](data/duel-45-delta.json) se completaron seis partidas legales Chaos con cuatro clientes, dos salas y seis reconexiones en aproximadamente 46 s. Salida de aplicación de 1 242 684 a 707 883 bytes. El número de mensajes fue distinto (556 y 544). Las semillas son aleatorias. El [ensayo mixto](data/duel-16-mixed.json) comparó dos partidas completas con un cliente por codificación. Verificación tras cada cambio y en la recuperación.
+
+### Movimiento de Nexus
+
+Controles con 30 Hz, réplicas a 20 Hz, grupos de 32, entrada sinusoidal y conexión local. Cada tamaño mantuvo su carga 6 s en [referencia](data/pc-load-a.json) y [candidato](data/pc-load-b.json) en un solo proceso. P99 del trabajo del servidor a 32 clientes 10,85 → 7,09 ms, a 128 clientes 35,33 → 22,16 ms y a 256 clientes 33,16 → 31,25 ms. La muestra final de 256 conservó un tick superior al presupuesto. Las comparaciones cortas no miden capacidad sostenida.
+
+En el [ensayo separado](data/pc-split.json) se usó `node scripts/ignite-load.mjs .ignite/pc-split.json 5 2,4,8,16,32,64,128,256 30 --isolated`. Un servidor Node independiente y un proceso de clientes sintéticos sin solver. Series del profiler desde el arranque, incluido el segundo de calentamiento. Intervalos, cola y CPU en el JSON. RSS y consumo de proceso del servidor solo en server. Tráfico de salida por cliente calculado sobre la ventana activa, sin cabeceras.
+
+| Clientes | Trabajo P50 / P95 / P99 / máximo en ms | >33,33 ms | P99 intervalo ms | Bytes/s por cliente | RSS servidor / clientes MiB |
+| ---: | --- | ---: | ---: | ---: | --- |
+| 2 | 0,25 / 0,72 / 0,90 / 1,02 | 0 | 48,95 | 5948 | 52 / 51 |
+| 4 | 0,31 / 1,05 / 1,57 / 1,71 | 0 | 61,12 | 10622 | 57 / 53 |
+| 8 | 0,50 / 1,89 / 2,88 / 2,89 | 0 | 47,53 | 20555 | 59 / 53 |
+| 16 | 0,74 / 3,00 / 4,05 / 4,35 | 0 | 48,76 | 40055 | 61 / 53 |
+| 32 | 1,36 / 6,00 / 7,11 / 7,14 | 0 | 60,97 | 80211 | 62 / 57 |
+| 64 | 2,61 / 12,67 / 14,08 / 16,04 | 0 | 48,16 | 80440 | 64 / 58 |
+| 128 | 5,77 / 20,95 / 27,87 / 32,99 | 0 | 56,44 | 80622 | 72 / 63 |
+| 256 | 8,51 / 23,98 / 39,52 / 40,78 | 9 | 56,48 | 80606 | 90 / 66 |
+
+La [ráfaga de 256](data/pc-burst.json) con las opciones `6 256 30 --isolated --burst` conectó y completó 182 ticks sin descartes. Trabajo P99 44,46 ms y nueve por encima del presupuesto. No se reprodujo ECONNREFUSED. No se conoce su causa anterior. Fijar el backlog no aumenta la capacidad autorizada. El coste de serialización por envío fue pequeño en el escalonado de 256 (P99 de 0,045 ms). No se aislaron el sistema operativo ni el coste de cada envío de socket. A 128 no se observó ningún exceso de trabajo durante el ensayo corto. La irregularidad entre ticks persiste a todos los tamaños. Mantener el límite de la alpha privada y evitar promesas de capacidad.
+
+### Dos navegadores y un host en el mismo PC
+
+[Chrome Online](data/chrome-online.json) y [Chromium LAN](data/chromium-lan.json) en loopback con dos procesos de navegador a 1280 × 720, Low y Medium. Ambos duelos de 12 tiros recibieron 46 deltas entre los dos clientes. El muestreo de requestAnimationFrame cubrió los tres primeros tiros antes de la primera recarga en juego. Chrome promedió aproximadamente 140 y 139 callbacks/s, Chromium 139 y 137. RSS final muestreado del servidor de 96 y 105 MiB, respectivamente. El heap de JS de cada cliente excluye GPU y otras partes del navegador. Los tiempos de clic incluyen Playwright y la espera hasta el control de reproducción en los dos procesos. Sin contrafactual idéntico con host externo, temperatura ni uso total de GPU.

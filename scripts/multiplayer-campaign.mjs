@@ -1,10 +1,14 @@
 import { fork } from 'node:child_process';
+import { Buffer } from 'node:buffer';
 import { once } from 'node:events';
 import process from 'node:process';
 import { writeFileSync } from 'node:fs';
 import { WebSocket } from 'ws';
 import { setTimeout as wait } from 'node:timers/promises';
 import assert from 'node:assert/strict';
+import { applyDuelDelta } from '../.ignite/table/duel.js';
+const mode = process.argv[4] ?? 'full';
+if (!['full', 'delta', 'mixed'].includes(mode)) throw Error('Mode');
 const duration = Number(process.argv[2] ?? 0);
 const rooms = Number(process.argv[3] ?? 2);
 if (!Number.isInteger(duration) || duration < 0 || duration > 3600 || ![1, 2].includes(rooms))
@@ -33,8 +37,8 @@ async function sample() {
     matches: rows.length,
   });
   writeFileSync(
-    '.ignite/duel-' + duration + '.json',
-    JSON.stringify({ duration, rooms, rows, windows }),
+    '.ignite/duel-' + duration + (mode === 'full' ? '' : '-' + mode) + '.json',
+    JSON.stringify({ duration, rooms, mode, rows, windows }),
   );
   console.info(
     'elapsed',
@@ -79,17 +83,31 @@ async function match(index, rtt, adverse) {
   const delay = (bytes) => rtt / 2 + (adverse ? Math.round(Math.random() * 18 + bytes / 64) : 0);
   const a = await connect(delay);
   const variant = index % 2 ? 'nine' : 'eight';
-  await a.send('create', { access: '', config: { variant, style: 'chaos' }, name: 'A' });
+  const delta = mode === 'delta' || undefined;
+  await a.send('create', {
+    access: '',
+    config: { variant, style: 'chaos' },
+    name: 'A',
+    delta: mode !== 'full' || undefined,
+  });
   const { room, invitation } = await a.read('welcome');
   let b = await connect(delay);
-  await b.send('join', { room, invitation, name: 'B' });
+  await b.send('join', { room, invitation, name: 'B', delta });
   let { ticket } = await b.read('welcome');
   await a.read('state', (s) => !s.waiting);
   await a.send('ready', { revision: 0 });
   await b.send('ready', { revision: 0 });
   let { game, revision } = await a.read('state', (s) => s.start);
   await b.read('state', (s) => s.start);
-  const row = { variant, rtt, adverse, shots: [], reconnects: 0 };
+  const row = {
+    variant,
+    rtt,
+    adverse,
+    shots: [],
+    reconnects: 0,
+    deltaBytes: 0,
+    equivalentFullBytes: 0,
+  };
   for (let i = 0; i < 12; i++) {
     const p = game.turn === 'player' ? a : b;
     const ping = Date.now();
@@ -102,6 +120,17 @@ async function match(index, rtt, adverse) {
       const pair = await Promise.all(
         [a, b].map((peer) => peer.read('state', (m) => m.revision === revision + 1)),
       );
+      for (const [k, frame] of pair.entries()) {
+        if (mode === 'delta' || (mode === 'mixed' && !k)) {
+          assert.equal(frame.base, revision);
+          assert.equal(frame.game, undefined);
+          row.deltaBytes += Buffer.byteLength(JSON.stringify(frame));
+          frame.game = applyDuelDelta(game, frame.delta);
+          row.equivalentFullBytes += Buffer.byteLength(
+            JSON.stringify({ ...frame, base: undefined, delta: undefined }),
+          );
+        } else assert.ok(frame.game);
+      }
       assert.deepEqual(pair[0].game, pair[1].game);
       game = pair[0].game;
       revision++;
@@ -131,7 +160,7 @@ async function match(index, rtt, adverse) {
     if (i === 3) {
       b.socket.terminate();
       b = await connect(delay);
-      await b.send('resume', { room, ticket });
+      await b.send('resume', { room, ticket, delta });
       ticket = (await b.read('welcome')).ticket;
       assert.deepEqual((await b.read('state', (m) => m.recovery)).game, game);
       row.reconnects++;

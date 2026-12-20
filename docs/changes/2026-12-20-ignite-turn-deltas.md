@@ -1,0 +1,22 @@
+- ID: 2026-12-20-ignite-turn-deltas
+- Date: 2026-12-20
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, measurement, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Performance / Rendimiento
+- ES: Reduce la replicación de partidas y separa las mediciones del anfitrión.
+- EN: Reduce match replication and isolate host measurements.
+- Motivation: Evitar geometría y bolas repetidas / Avoid resending geometry and unchanged balls
+- Components: Authority, SessionAuthority, duel adapter, host, UI, load probes, tests and reports
+- Decisions: Deltas por conexión con instantánea completa al recuperar, límites conservados / Per-connection deltas with full recovery snapshots and existing bounds
+- Tests: Vitest, multiplayer:test, ignite-host-test, Chrome online, Chromium LAN, isolated load and burst
+- Results: Dos duelos gráficos y dos mixtos completos, ráfaga de 256 aceptada / Two full graphical and two mixed duels, 256 connections accepted in a burst
+- Limitations: Solo loopback, P99 de 39,52 ms a 256 clientes escalonados en proceso aparte / Loopback only, 39.52 ms P99 with 256 staged clients in a separate process
+- Breaking: none
+- SemVer: patch
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/pocket-chaos-multiplayer-stability/PLAN.md
+- Origin: none

@@ -93,23 +93,23 @@ La puerta 70 exige pruebas locales y controles de autoridad antes de iniciar A. 
 | IGN-PF-087 | SDK | IN_PROGRESS |
 | IGN-PF-088 | Assets | IN_PROGRESS |
 | IGN-PF-089 | VFX | PARTIAL |
-| IGN-MP-090 | Procesos | IN_PROGRESS |
-| IGN-MP-091 | Replicación | IN_PROGRESS |
-| IGN-MP-092 | Escala | IN_PROGRESS |
-| IGN-MP-093 | Ráfagas | IN_PROGRESS |
-| IGN-MP-094 | Tick | IN_PROGRESS |
-| IGN-MP-095 | Alojamiento simultáneo | IN_PROGRESS |
-| IGN-MP-096 | Recuperación | IN_PROGRESS |
-| QA-097 | Regresiones | NOT_STARTED |
-| QA-098 | Comparativa | NOT_STARTED |
-| QA-099 | Resistencia final | NOT_STARTED |
+| IGN-MP-090 | Procesos | VERIFIED |
+| IGN-MP-091 | Replicación | VERIFIED |
+| IGN-MP-092 | Escala | PARTIAL |
+| IGN-MP-093 | Ráfagas | VERIFIED |
+| IGN-MP-094 | Tick | PARTIAL |
+| IGN-MP-095 | Alojamiento simultáneo | PARTIAL |
+| IGN-MP-096 | Recuperación | PARTIAL |
+| QA-097 | Regresiones | IN_PROGRESS |
+| QA-098 | Comparativa | IN_PROGRESS |
+| QA-099 | Resistencia final | IN_PROGRESS |
 | QA-100 | Revisión visual | IN_PROGRESS |
 | QA-101 | Compatibilidad | VERIFIED |
-| QA-102 | Auditoría final | NOT_STARTED |
+| QA-102 | Auditoría final | IN_PROGRESS |
 | QA-103 | Manual de juego | IMPLEMENTED |
 | QA-104 | Manual del host | IMPLEMENTED |
 | QA-105 | Guía SDK | VERIFIED |
-| QA-106 | Roadmap | NOT_STARTED |
+| QA-106 | Roadmap | IN_PROGRESS |
 | QA-107 | Versionado | IMPLEMENTED |
 | QA-108 | CI | IN_PROGRESS |
 | QA-109 | PR | NOT_STARTED |

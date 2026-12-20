@@ -56,6 +56,7 @@ export async function host({
         return res.end(
           JSON.stringify({
             version: 1,
+            delta: !!sessions?.supportsDelta,
             mode: policy.mode,
             ...authority.status,
             uptime: Math.round((performance.now() - started) / 1000),
@@ -80,7 +81,7 @@ export async function host({
   server.maxConnections = policy ? policy.connections + 24 : 300;
   const wss = new WebSocketServer({ noServer: true, maxPayload: 2048, perMessageDeflate: false });
   const host = policy?.bind ?? '127.0.0.1';
-  server.listen(port, host);
+  server.listen(port, host, policy ? Math.min(128, policy.connections + 24) : 300);
   await once(server, 'listening');
   const address = policy?.address ?? host + ':' + server.address().port;
   let upgrades = 0,
@@ -161,20 +162,20 @@ export async function host({
   function run() {
     let steps = 0;
     while (performance.now() >= next && steps++ < 3) {
-      if (policy) {
-        const now = performance.now();
-        profile.record('server.interval', now - lastTick);
-        profile.record('server.lag', now - next);
-        lastTick = now;
-      }
+      const now = performance.now();
+      profile.record('server.interval', now - lastTick);
+      profile.record('server.lag', now - next);
+      lastTick = now;
       profile.measure('server.tick', () => authority.step());
       next += interval;
     }
-    if (performance.now() >= next) {
-      stats.droppedTicks += Math.ceil((performance.now() - next) / interval);
-      next = performance.now() + interval;
+    const now = performance.now();
+    if (now >= next) {
+      const dropped = Math.floor((now - next) / interval) + 1;
+      stats.droppedTicks += dropped;
+      next += dropped * interval;
     }
-    timer = setTimeout(run, Math.max(1, next - performance.now()));
+    timer = setTimeout(run, Math.max(1, Math.ceil(next - now)));
   }
   run();
   return {

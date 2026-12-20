@@ -3,6 +3,7 @@ import { fork } from 'node:child_process';
 import { once } from 'node:events';
 import process from 'node:process';
 import { performance } from 'node:perf_hooks';
+import { writeFileSync } from 'node:fs';
 const [channel = 'chromium', mode = 'lan', variant = 'nine'] = process.argv.slice(2);
 const port = 4289;
 const server = fork('scripts/multiplayer.mjs', ['local'], {
@@ -13,6 +14,11 @@ const browsers = [];
 const errors = [];
 const report = [];
 let previews = 0;
+let deltas = 0;
+async function sampleHost() {
+  server.send('sample');
+  return (await once(server, 'message'))[0];
+}
 async function restore(page) {
   await page.reload();
   await click(page, 'confirm');
@@ -42,6 +48,7 @@ async function open(name, quality) {
   page.on('websocket', (ws) =>
     ws.on('framereceived', ({ payload }) => {
       const m = JSON.parse(String(payload));
+      if (m.delta) deltas++;
       if (m.type === 'preview') previews++;
       if (m.type === 'error') errors.push(m.code);
       if (m.type === 'error') console.error('Protocol error', m.code);
@@ -90,6 +97,23 @@ try {
     ),
   );
   await snap(a, 'break');
+  const startHost = await sampleHost();
+  const frames = [];
+  await Promise.all(
+    [a, b].map((p) =>
+      p.evaluate(() => {
+        const start = performance.now();
+        const times = [];
+        window.duelFrameStats = () => ({ start, times, heap: performance.memory?.usedJSHeapSize });
+        const record = (t) => {
+          if (times.length >= 18000) return;
+          times.push(t);
+          requestAnimationFrame(record);
+        };
+        requestAnimationFrame(record);
+      }),
+    ),
+  );
   console.info('Two seats', channel, browsers[0].version(), mode, variant);
   for (let i = 0; i < 12; i++) {
     const [shooter, other] = i % 2 ? [b, a] : [a, b];
@@ -114,12 +138,22 @@ try {
       await expect(other.locator('#skip')).toHaveCount(0);
     } else await Promise.all([shooter, other].map((p) => click(p, 'skip')));
     if (i === 2) {
+      // Capture both renderers before either document is replaced by recovery.
+      frames.push(
+        ...(await Promise.all([a, b].map((p) => p.evaluate(() => window.duelFrameStats())))),
+      );
       await restore(other);
       await other.locator('#place,#shoot').first().waitFor();
       await snap(other, 'restored');
     }
   }
   for (const p of [a, b]) await expect(p.locator('#again')).toBeVisible();
+  const endHost = await sampleHost();
+  expect(deltas).toBeGreaterThanOrEqual(24);
+  writeFileSync(
+    root + 'metrics.json',
+    JSON.stringify({ channel, mode, variant, deltas, startHost, endHost, frames, report }),
+  );
   expect(await a.locator('#dialog table').textContent()).toEqual(
     await b.locator('#dialog table').textContent(),
   );

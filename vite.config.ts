@@ -5,7 +5,11 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
-  build: { rollupOptions: { input: ['index.html', 'debug.html'] } },
+  build: {
+    rollupOptions: {
+      input: process.env.IGNITE_GAME_ONLY === '1' ? ['index.html'] : ['index.html', 'debug.html'],
+    },
+  },
   base: process.env.PUBLIC_BASE_PATH ?? './',
   resolve: {
     alias: {

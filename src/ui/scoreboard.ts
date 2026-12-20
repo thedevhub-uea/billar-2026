@@ -1,4 +1,4 @@
-import type { Players } from '../engine/session';
+import type { Players } from '../match-session';
 import { ball } from './hud';
 import type { EngineSnapshot } from '../engine/game-engine';
 import type { FoulType } from '@shared';

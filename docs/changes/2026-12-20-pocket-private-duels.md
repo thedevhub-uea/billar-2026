@@ -1,0 +1,22 @@
+- ID: 2026-12-20-pocket-private-duels
+- Date: 2026-12-20
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, measurement, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Added / Añadido
+- ES: El menú abre duelos LAN y online en la mesa 3D con invitación y revancha.
+- EN: The menu opens LAN and online duels on the 3D table with invitations and rematches.
+- Motivation: Dar acceso a partidas privadas / Provide access to private games
+- Components: Lobby, private duel client, match view, HUD, presentation, Playwright and deterministic games
+- Decisions: Limitar vistas de apuntado y reproducir los eventos confirmados / Throttle aim previews and replay confirmed events
+- Tests: node scripts/multiplayer-browser.mjs chromium lan nine, node scripts/multiplayer-browser.mjs chrome online eight, vitest run tests/duel-fixtures.test.ts
+- Results: Dos partidas Chaos en loopback y dos clásicas deterministas completas / Two loopback Chaos games and two complete deterministic classic games
+- Limitations: En una repetición Chromium y Edge agotaron el plazo de reproducción. Validación física pendiente / A repeat hit playback timeouts in Chromium and Edge. Physical validation pending
+- Breaking: none
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/pocket-chaos-multiplayer-stability/PLAN.md
+- Origin: none

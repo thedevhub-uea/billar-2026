@@ -1,0 +1,22 @@
+- ID: 2026-12-20-ignite-private-sessions
+- Date: 2026-12-20
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, measurement, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Added / Añadido
+- ES: IGNITE incorpora salas privadas por turnos con TLS, recuperación y almacenamiento opcional.
+- EN: IGNITE adds private turn-based rooms with TLS, recovery and optional storage.
+- Motivation: Alojar duelos con autoridad y acceso limitado / Host authoritative duels with limited access
+- Components: SDK sessions, host, duel SSR, worker pool, storage, scripts, tests and operator guide
+- Decisions: Reutilizar host, adaptar la autoridad y aislar secretos / Reuse the host, adapt authority and isolate secrets
+- Tests: pnpm multiplayer:test, vitest run tests/ignite/turn-sessions.test.ts, node scripts/multiplayer-campaign.mjs 0 1
+- Results: Cuatro pruebas de servidor y cuatro del SDK superadas, ocho partidas sintéticas completas / Four server and four SDK checks passed with eight complete synthetic games
+- Limitations: Solo loopback, falta LAN física y WAN / Loopback only, physical LAN and WAN pending
+- Breaking: none
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/pocket-chaos-multiplayer-stability/PLAN.md
+- Origin: none

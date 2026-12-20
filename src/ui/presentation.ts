@@ -1,4 +1,4 @@
-import type { MatchSession } from '../engine/session';
+import type { MatchSession } from '../match-session';
 import type { GameEngine, EngineSnapshot } from '../engine/game-engine';
 import { playbackRate, sequence } from '../adapters/ignite/director';
 import { EffectsBudget } from '../ignite/sdk/presentation';

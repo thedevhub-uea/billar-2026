@@ -6,7 +6,7 @@ import { scoreShot } from '../../scoring';
 import { progression } from '../../run';
 import { gamePhysics } from './game-physics';
 import { humanSnapshotSchema } from '../../storage/save-schema';
-import { nickname } from '../../engine/session';
+import { nickname } from '../../match-session';
 
 export { nickname };
 export const configuration = z.strictObject({

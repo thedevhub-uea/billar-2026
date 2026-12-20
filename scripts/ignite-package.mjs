@@ -10,12 +10,13 @@ const entries = [
   'performance',
   'gpu',
   'authority',
+  'sessions',
   'network',
   'rendering',
 ];
 const manifest = {
   name: '@ignite/sdk',
-  version: '0.1.0-alpha.3',
+  version: '0.1.0-alpha.4',
   private: true,
   type: 'module',
   sideEffects: false,

@@ -59,6 +59,7 @@
 }
 #pocket #linkState:not(:empty) {
   display: block;
+  white-space: nowrap;
   text-align: center;
   color: var(--gold);
   background: #071318df;
@@ -227,6 +228,15 @@
   text-align: left;
   padding-inline: 1.35em;
   font-size: 1.15em;
+}
+#pocket #menu > button:has(small) {
+  position: relative;
+}
+#pocket #menu > button:has(small):enabled:after {
+  position: absolute;
+  right: 1em;
+  top: 50%;
+  transform: translateY(-50%);
 }
 #pocket #menu > button:enabled:after {
   content: '›';
@@ -449,6 +459,12 @@
   background: linear-gradient(-105deg, #14272e, transparent);
 }
 #pocket .side.run {
+  --team: var(--gold);
+}
+#pocket .side.sky {
+  --team: #8ce7ff;
+}
+#pocket .side.gold {
   --team: var(--gold);
 }
 #pocket .side.active {

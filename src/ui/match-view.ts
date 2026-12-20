@@ -1,4 +1,4 @@
-import type { MatchSession } from '../engine/session';
+import type { MatchSession } from '../match-session';
 import type { App } from '../app';
 import type { EngineSnapshot } from '../engine/game-engine';
 import type { Vec2 } from '@shared';
@@ -34,6 +34,7 @@ export function mountMatch(
 
   const area = document.createElement('section');
   area.className = 'match';
+  area.hidden = true;
   byId('pocket').append(area);
   const cameras = [
     t('Orbital', 'Orbit'),
@@ -530,6 +531,8 @@ export function mountMatch(
     );
     refresh();
   });
+  let previewTime = 0,
+    lastAim = '';
   function loop(time: number) {
     if (!active) return;
     if (settings.fps && time - now < 1000 / settings.fps - 0.7) {
@@ -554,15 +557,43 @@ export function mountMatch(
         lastError !== engine.lastCpuDecisionError
       )
         refresh();
+      const radians = (angle * Math.PI) / 180;
+      const link = session.remote;
+      if (
+        link &&
+        session.canAct &&
+        engine.phase === 'aiming' &&
+        time >= previewTime &&
+        Number.isFinite(radians)
+      ) {
+        previewTime = time + 250;
+        const key = [angle, power, spin.x, spin.y].join('/');
+        if (lastAim !== key) {
+          link.preview({
+            angle: Math.atan2(Math.sin(radians), Math.cos(radians)),
+            power: power / 100,
+            spin: { ...spin },
+          });
+          lastAim = key;
+        }
+      } else if (engine.phase !== 'aiming') lastAim = '';
+      const aim = link?.aim;
       if (view) {
         try {
-          view(dt, (angle * Math.PI) / 180, power / 100, clip, pressure, spin);
+          view(
+            dt,
+            aim?.angle ?? radians,
+            aim?.power ?? power / 100,
+            clip,
+            pressure,
+            aim?.spin ?? spin,
+          );
         } catch (error) {
           console.warn('Switching to canvas after render failure', error);
           fallback();
         }
       } else {
-        flat!(dt, (angle * Math.PI) / 180);
+        flat!(dt, aim?.angle ?? radians);
         canvas.dataset.ready = 'true';
       }
       if (engine.phase === 'placing') {

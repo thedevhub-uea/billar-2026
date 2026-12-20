@@ -1,4 +1,4 @@
-import { MatchSession, players } from '../engine/session';
+import { MatchSession, players } from '../match-session';
 import { controls, bindControls, applySettings } from './settings';
 import { club } from '../audio/club';
 import { rack } from './hud';
@@ -85,14 +85,17 @@ export async function lobby(profile: Profile, saved: boolean) {
  </div>`);
     byId<HTMLButtonElement>('resume').disabled = !saves.data?.game;
   }
+  function tableOptions() {
+    return `${options('style', t('Modalidad', 'Mode'), styles, [t('Clásico', 'Classic'), 'Chaos'], preference('style', styles))}
+ ${options('variant', t('Mesa', 'Table'), variants, [rack(false) + t('Bola 8', '8-ball'), rack(true) + t('Bola 9', '9-ball')], preference('variant', variants))}`;
+  }
   function setup() {
     const local = kindOfGame === 'local';
     const nameField = (i: number) =>
       `<label>${t('Jugador ', 'Player ') + i}<input id="p${i}" maxlength="18" value="${t('Jugador ', 'Player ') + i}"></label>`;
     show(`<h2>${local ? t('Duelo local', 'Local duel') : t('Duelo contra CPU', 'CPU duel')}</h2>
  ${local ? '<div class="versus">' + nameField(1) + nameField(2) + '</div>' + options('palette', t('Colores', 'Colors'), ['club', 'ice'], [t('Menta / Coral', 'Mint / Coral'), t('Cielo / Oro', 'Sky / Gold')], 'club') : ''}
- ${options('style', t('Modalidad', 'Mode'), styles, [t('Clásico', 'Classic'), 'Chaos'], preference('style', styles))}
- ${options('variant', t('Mesa', 'Table'), variants, [rack(false) + t('Bola 8', '8-ball'), rack(true) + t('Bola 9', '9-ball')], preference('variant', variants))}
+ ${tableOptions()}
  ${local ? '' : options('level', 'CPU', levels, levelNames(), preference('level', levels))}
  <p id="rules"></p>
  <details><summary>${t('Partida reproducible', 'Repeatable game')}</summary><label>${t('Semilla opcional', 'Optional seed')} <input id="seed" maxlength="40"></label></details>
@@ -199,6 +202,17 @@ export async function lobby(profile: Profile, saved: boolean) {
     if (id === 'duel' || id === 'local') {
       kindOfGame = id;
       setup();
+    }
+    if (id === 'lan' || id === 'online') {
+      show('<h2>' + t('Preparando sala…', 'Preparing room…') + '</h2>');
+      try {
+        const { privateDuel } = await import('./private-duel');
+        if (!game) game = (await import('./match-view')).mountMatch(app, profile, home, session);
+        privateDuel(id, session, game, show, home, tableOptions());
+      } catch {
+        home();
+        notice(t('Error al abrir la sala.', 'Could not open room.'));
+      }
     }
     if (id === 'settings') {
       show(

@@ -1,7 +1,7 @@
 import { PHYSICS_TICK_RATE } from '@shared';
 import { it, expect, describe } from 'vitest';
 import { deal, resolveAction, tableEngine, action } from '../src/adapters/ignite/duel-authority';
-import { players, MatchSession } from '../src/engine/session';
+import { players, MatchSession } from '../src/match-session';
 import { MemoryStore } from '../src/storage/key-value-store';
 import { engineSnapshotSchema } from '../src/storage/save-schema';
 const shot = { angle: 0, power: 0.85, spin: { x: 0, y: 0 } };

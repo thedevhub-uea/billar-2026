@@ -1,4 +1,4 @@
-import type { Players } from '../engine/session';
+import type { Players } from '../match-session';
 import type { EngineSnapshot } from '../engine/game-engine';
 import { CHAOS_SHOTS } from '../engine/match';
 import { t, levelNames, levels } from './preferences';

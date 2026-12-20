@@ -14,10 +14,10 @@ La puerta 70 exige pruebas locales y controles de autoridad antes de iniciar A. 
 | PC-MP-008 | Auditoría del juego | VERIFIED |
 | PC-MP-009 | Sesión | IMPLEMENTED |
 | PC-MP-010 | Autoridad | IMPLEMENTED |
-| PC-MP-011 | Límites de módulos | IMPLEMENTED |
-| PC-UI-012 | Menú | PARTIAL |
+| PC-MP-011 | Límites de módulos | VERIFIED |
+| PC-UI-012 | Menú | IMPLEMENTED |
 | PC-UI-013 | Configuración | IMPLEMENTED |
-| PC-UI-014 | Navegación | PARTIAL |
+| PC-UI-014 | Navegación | IMPLEMENTED |
 | PC-UI-015 | HUD | IMPLEMENTED |
 | PC-MP-016 | CPU | VERIFIED |
 | PC-MP-017 | Partidas CPU | VERIFIED |
@@ -29,50 +29,50 @@ La puerta 70 exige pruebas locales y controles de autoridad antes de iniciar A. 
 | PC-MP-023 | Resultados | IMPLEMENTED |
 | PC-MP-024 | Pruebas locales | VERIFIED |
 | IGN-MP-025 | Auditoría de red | VERIFIED |
-| IGN-MP-026 | Servidor headless | NOT_STARTED |
+| IGN-MP-026 | Servidor headless | VERIFIED |
 | IGN-MP-027 | Solver | VERIFIED |
-| IGN-MP-028 | Comandos | IMPLEMENTED |
-| IGN-MP-029 | Replicación | IMPLEMENTED |
-| IGN-MP-030 | Sincronización | PARTIAL |
-| IGN-MP-031 | Salas | NOT_STARTED |
-| IGN-MP-032 | Identidad | NOT_STARTED |
-| IGN-MP-033 | Reconexión | NOT_STARTED |
-| IGN-MP-034 | Abandono | NOT_STARTED |
-| IGN-MP-035 | Persistencia | NOT_STARTED |
-| IGN-MP-036 | Perfiles | NOT_STARTED |
-| IGN-MP-037 | Crear LAN | NOT_STARTED |
-| IGN-MP-038 | Unirse LAN | NOT_STARTED |
-| IGN-MP-039 | Red privada | NOT_STARTED |
-| IGN-MP-040 | Pruebas LAN | NOT_STARTED |
-| IGN-MP-041 | Alojamiento | NOT_STARTED |
-| IGN-MP-042 | Conectividad | NOT_STARTED |
-| IGN-MP-043 | Alternativas | NOT_STARTED |
-| IGN-MP-044 | TLS | NOT_STARTED |
-| IGN-MP-045 | Configuración de servidor | NOT_STARTED |
-| IGN-MP-046 | Scripts | NOT_STARTED |
-| IGN-MP-047 | Windows | NOT_STARTED |
-| IGN-MP-048 | Menú online | NOT_STARTED |
-| IGN-MP-049 | Estado | NOT_STARTED |
-| IGN-MP-050 | Pruebas online | NOT_STARTED |
-| SEC-051 | Amenazas | NOT_STARTED |
-| SEC-052 | Validación | NOT_STARTED |
-| SEC-053 | Integridad | NOT_STARTED |
-| SEC-054 | Recursos | NOT_STARTED |
-| SEC-055 | Sesiones | NOT_STARTED |
-| SEC-056 | Aislamiento | NOT_STARTED |
-| SEC-057 | Auditoría | NOT_STARTED |
-| PC-GF-058 | Mesa 3D | NOT_STARTED |
-| PC-GF-059 | Cámaras | NOT_STARTED |
-| PC-GF-060 | Audio | NOT_STARTED |
-| PC-GF-061 | VFX | NOT_STARTED |
-| PC-GF-062 | Espectador | NOT_STARTED |
-| PC-GF-063 | Paridad | NOT_STARTED |
-| QA-064 | Unitarias | NOT_STARTED |
-| QA-065 | Integración | NOT_STARTED |
-| QA-066 | E2E | NOT_STARTED |
-| QA-067 | Red adversa | NOT_STARTED |
-| QA-068 | Partidas completas | NOT_STARTED |
-| QA-069 | Resistencia | NOT_STARTED |
+| IGN-MP-028 | Comandos | VERIFIED |
+| IGN-MP-029 | Replicación | VERIFIED |
+| IGN-MP-030 | Sincronización | IMPLEMENTED |
+| IGN-MP-031 | Salas | VERIFIED |
+| IGN-MP-032 | Identidad | VERIFIED |
+| IGN-MP-033 | Reconexión | VERIFIED |
+| IGN-MP-034 | Abandono | VERIFIED |
+| IGN-MP-035 | Persistencia | VERIFIED |
+| IGN-MP-036 | Perfiles | IMPLEMENTED |
+| IGN-MP-037 | Crear LAN | IMPLEMENTED |
+| IGN-MP-038 | Unirse LAN | IMPLEMENTED |
+| IGN-MP-039 | Red privada | IMPLEMENTED |
+| IGN-MP-040 | Pruebas LAN | PARTIAL |
+| IGN-MP-041 | Alojamiento | IMPLEMENTED |
+| IGN-MP-042 | Conectividad | IMPLEMENTED |
+| IGN-MP-043 | Alternativas | IMPLEMENTED |
+| IGN-MP-044 | TLS | VERIFIED |
+| IGN-MP-045 | Configuración de servidor | VERIFIED |
+| IGN-MP-046 | Scripts | IMPLEMENTED |
+| IGN-MP-047 | Windows | IMPLEMENTED |
+| IGN-MP-048 | Menú online | IMPLEMENTED |
+| IGN-MP-049 | Estado | IMPLEMENTED |
+| IGN-MP-050 | Pruebas online | PARTIAL |
+| SEC-051 | Amenazas | IMPLEMENTED |
+| SEC-052 | Validación | VERIFIED |
+| SEC-053 | Integridad | VERIFIED |
+| SEC-054 | Recursos | VERIFIED |
+| SEC-055 | Sesiones | VERIFIED |
+| SEC-056 | Aislamiento | IMPLEMENTED |
+| SEC-057 | Auditoría | PARTIAL |
+| PC-GF-058 | Mesa 3D | IMPLEMENTED |
+| PC-GF-059 | Cámaras | IMPLEMENTED |
+| PC-GF-060 | Audio | IMPLEMENTED |
+| PC-GF-061 | VFX | IMPLEMENTED |
+| PC-GF-062 | Espectador | IMPLEMENTED |
+| PC-GF-063 | Paridad | PARTIAL |
+| QA-064 | Unitarias | VERIFIED |
+| QA-065 | Integración | PARTIAL |
+| QA-066 | E2E | PARTIAL |
+| QA-067 | Red adversa | PARTIAL |
+| QA-068 | Partidas completas | PARTIAL |
+| QA-069 | Resistencia | PARTIAL |
 | QA-070 | Puerta B | NOT_STARTED |
 | IGN-ST-071 | Baseline A | NOT_STARTED |
 | IGN-ST-072 | Profiler | NOT_STARTED |

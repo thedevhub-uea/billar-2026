@@ -5,9 +5,15 @@ await build({
   publicDir: false,
   resolve: { alias: { '@shared': resolve('shared') } },
   build: {
-    ssr: 'src/adapters/ignite/online.ts',
+    ssr: true,
     outDir: '.ignite/table',
-    rollupOptions: { output: { entryFileNames: 'online.js' } },
+    rollupOptions: {
+      input: {
+        online: 'src/adapters/ignite/online.ts',
+        duel: 'src/adapters/ignite/duel-authority.ts',
+      },
+      output: { entryFileNames: '[name].js' },
+    },
   },
 });
 await build({

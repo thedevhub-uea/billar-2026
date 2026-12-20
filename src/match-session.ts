@@ -1,9 +1,9 @@
 import { z } from 'zod';
 import type { ShotInput, Vec2, PhysicsEvent } from '@shared';
-import type { Shooter } from './ports';
-import type { EngineSnapshot, GameEngine } from './game-engine';
-import type { KeyValueStore } from '../storage/key-value-store';
-import { humanSnapshotSchema } from '../storage/save-schema';
+import type { Shooter } from './engine/ports';
+import type { GameEngine } from './engine/game-engine';
+import type { KeyValueStore } from './storage/key-value-store';
+import { humanSnapshotSchema } from './storage/save-schema';
 
 export const nickname = z
   .string()
@@ -32,6 +32,8 @@ export interface RemoteAuthority {
   seat: Shooter;
   status: string;
   enabled: boolean;
+  aim?: ShotInput;
+  preview(shot: ShotInput): void;
   conceded?: boolean;
   send(command: MatchCommand): void;
   rematch(): void;

@@ -4,6 +4,10 @@
 
 ### Added / Añadido
 
+- [2026-12-20-pocket-private-duels](docs/changes/2026-12-20-pocket-private-duels.md) — El menú abre duelos LAN y online en la mesa 3D con invitación y revancha. / The menu opens LAN and online duels on the 3D table with invitations and rematches.
+
+- [2026-12-20-ignite-private-sessions](docs/changes/2026-12-20-ignite-private-sessions.md) — IGNITE incorpora salas privadas por turnos con TLS, recuperación y almacenamiento opcional. / IGNITE adds private turn-based rooms with TLS, recovery and optional storage.
+
 - [2026-12-20-pocket-sessions](docs/changes/2026-12-20-pocket-sessions.md) — Pocket Chaos añade duelos locales con dos personas, guardado independiente y resultados compartidos. / Pocket Chaos adds two-person local duels, separate saves and shared results.
 
 - [2026-12-20-ignite-gpu-probes](docs/changes/2026-12-20-ignite-gpu-probes.md) — El SDK permite consultar oclusión de forma asíncrona y cargar atlas BC1 con alternativa RGBA8. / The SDK adds asynchronous visibility queries and BC1 atlas uploads with an RGBA8 fallback.

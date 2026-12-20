@@ -1,0 +1,127 @@
+import { chromium, firefox, webkit, expect } from '@playwright/test';
+import { fork } from 'node:child_process';
+import { once } from 'node:events';
+import process from 'node:process';
+import { performance } from 'node:perf_hooks';
+const [channel = 'chromium', mode = 'lan', variant = 'nine'] = process.argv.slice(2);
+const port = 4289;
+const server = fork('scripts/multiplayer.mjs', ['local'], {
+  env: { ...process.env, IGNITE_PORT: String(port) },
+});
+const urls = 'http://127.0.0.1:' + port;
+const browsers = [];
+const errors = [];
+const report = [];
+const root = 'output/playwright/duel-' + channel + '-' + mode + '/';
+const snap = (page, name) =>
+  page.screenshot({ path: root + name + '.jpg', quality: 86, mask: [page.locator('#invitation')] });
+const click = (p, id) => p.locator('#' + id).click({ timeout: 15000 });
+async function open(name, quality) {
+  const browser = await (
+    channel === 'firefox' ? firefox : channel === 'webkit' ? webkit : chromium
+  ).launch({ channel: ['firefox', 'webkit'].includes(channel) ? undefined : channel });
+  browsers.push(browser);
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  page.on('pageerror', (e) => {
+    errors.push(e.message);
+    console.error(e.message);
+  });
+  page.on('websocket', (ws) =>
+    ws.on('framereceived', ({ payload }) => {
+      const m = JSON.parse(String(payload));
+      if (m.type === 'error') errors.push(m.code);
+      if (m.type === 'error') console.error('Protocol error', m.code);
+    }),
+  );
+  page.on('console', (m) => {
+    if (m.type() === 'error' && m.text().includes('Content Security'))
+      console.error(m.text().slice(0, 100));
+  });
+  await page.goto(urls);
+  await page.locator('[name=quality][value=' + quality + ']').check();
+  await click(page, 'confirm');
+  await page.locator('#lan').waitFor();
+  if (name === 'Eva') await snap(page, 'menu');
+  await click(page, mode);
+  await page.locator('#nickname').fill(name);
+  return page;
+}
+try {
+  await Promise.race([
+    once(server, 'message'),
+    once(server, 'exit').then(() => {
+      throw Error('Host failed');
+    }),
+  ]);
+  const a = await open('Eva', 'Low'),
+    b = await open('Noa', 'Medium');
+  await click(a, 'createRoom');
+  await a.locator('[name=style][value=chaos]').check();
+  await a.locator('[name=variant][value=' + variant + ']').check();
+  await snap(a, 'setup');
+  await click(a, 'hostGame');
+  const invitation = await a.locator('#invitation').textContent();
+  await snap(a, 'room');
+  await click(b, 'joinRoom');
+  await b.locator('#joinCode').fill(invitation);
+  await click(b, 'enterRoom');
+  await click(b, 'ready');
+  await click(a, 'ready');
+  await Promise.all(
+    [a, b].map((p) =>
+      expect(p.locator('#surface')).toHaveAttribute('data-ready', 'true', { timeout: 30000 }),
+    ),
+  );
+  await snap(a, 'break');
+  console.info('Two seats', channel, browsers[0].version(), mode, variant);
+  for (let i = 0; i < 12; i++) {
+    const [shooter, other] = i % 2 ? [b, a] : [a, b];
+    await shooter.locator('#place,#shoot').first().waitFor({ timeout: 20000 });
+    expect(await other.locator('#place,#shoot').count()).toBe(0);
+    if (await shooter.locator('#place').count()) await click(shooter, 'place');
+    await shooter.locator('#power').fill(i ? '18' : '85');
+    const start = performance.now();
+    await click(shooter, 'shoot');
+    console.info('shot', i + 1);
+    await Promise.all([shooter, other].map((p) => p.locator('#skip').waitFor({ timeout: 15000 })));
+    report.push(Math.round(performance.now() - start));
+    if (!i) {
+      await snap(other, 'shot');
+      await other.locator('#skip').waitFor({ state: 'hidden', timeout: 30000 });
+    } else await Promise.all([shooter, other].map((p) => click(p, 'skip')));
+    if (i === 2) {
+      await other.reload();
+      await click(other, 'confirm');
+      await click(other, mode);
+      await click(other, 'reconnect');
+      await other.locator('#place,#shoot').first().waitFor();
+      await snap(other, 'restored');
+    }
+  }
+  for (const p of [a, b]) await expect(p.locator('#again')).toBeVisible();
+  expect(await a.locator('#dialog table').textContent()).toEqual(
+    await b.locator('#dialog table').textContent(),
+  );
+  expect(await a.locator('#heading').textContent()).toEqual(
+    await b.locator('#heading').textContent(),
+  );
+  await snap(a, 'results');
+  await click(a, 'again');
+  await click(b, 'again');
+  await a.locator('#place').waitFor();
+  await snap(a, 'rematch');
+  b.once('dialog', (d) => d.accept());
+  await click(b, 'pause');
+  await click(b, 'quit');
+  await expect(a.locator('#dialog')).toContainText('Abandono');
+  await click(a, 'exit');
+  await expect(a.locator('#lan')).toBeVisible();
+  expect(errors).toEqual([]);
+  console.info(JSON.stringify({ channel, mode, variant, clickToBothPlaybackMs: report }));
+} finally {
+  for (const browser of browsers) await browser.close();
+  if (server.connected) {
+    server.send('stop');
+    await once(server, 'exit');
+  }
+}

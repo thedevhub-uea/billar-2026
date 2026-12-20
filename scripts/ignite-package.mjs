@@ -8,6 +8,7 @@ const entries = [
   'webgpu',
   'game',
   'performance',
+  'gpu',
   'authority',
   'network',
   'rendering',

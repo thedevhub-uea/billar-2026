@@ -1,3 +1,4 @@
+import { checkpoint, finish, onCourse, barriers } from './course';
 import { move, type Controller } from '@ignite/sdk/network';
 export function controller(mode: string): Controller {
   if (mode === 'drive')
@@ -20,19 +21,33 @@ export function controller(mode: string): Controller {
     return (p, m, dt) => {
       move(p, m, dt);
       const next = checkpoint(p.score + 1);
-      if (Math.hypot(p.x - next.x, p.z - next.z) < 1.35) p.score++;
-      if (p.x < -6 || p.x > 6 || p.z < -80 || p.z > 3 || Math.abs(p.z + 5 * p.score) > 6.6) {
+      if (p.score < finish && Math.hypot(p.x - next.x, p.z - next.z) < 1.35) p.score++;
+      if (!onCourse(p.x, p.z, p.score)) {
         const c = checkpoint(p.score);
         p.x = c.x;
         p.z = c.z;
+        p.vx = p.vz = 0;
       }
     };
   return (p, m, dt) => {
+    const x = p.x,
+      z = p.z;
     move(p, m, dt);
+    if (mode === 'arena') {
+      for (const b of barriers) {
+        if (Math.abs(p.x - b.x) < 1.9 && Math.abs(p.z - b.z) < 0.96) {
+          if (Math.abs(x - b.x) >= 1.9) {
+            p.x = x;
+            p.vx = 0;
+          } else {
+            p.z = z;
+            p.vz = 0;
+          }
+        }
+      }
+      p.z = Math.min(14, Math.max(-14, p.z));
+    }
     p.x = Math.min(10, Math.max(-10, p.x));
     p.z = Math.min(90, Math.max(-90, p.z));
   };
-}
-export function checkpoint(n: number) {
-  return { x: n ? Math.sin(n * 1.9) * 3 : 0, z: -5 * n };
 }

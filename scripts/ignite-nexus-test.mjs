@@ -148,6 +148,7 @@ async function multiplayer(view) {
     await a.keyboard.down('KeyW');
     await b.waitForFunction((id) => window.nexus.session.prediction.entities.get(id)?.z < -0.5, id);
     await a.keyboard.up('KeyW');
+    await snap(a, view);
   }
   await a.reload();
   await ready(a);

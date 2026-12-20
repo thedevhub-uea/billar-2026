@@ -1,3 +1,4 @@
+import { finish } from './course';
 import './nexus.css';
 import { Stage, Three as T } from '@ignite/sdk/graphics';
 import {
@@ -238,7 +239,9 @@ get('hint').textContent = table
       'Apunta sobre el paño. Coloca la blanca a la izquierda.',
       'Aim on the cloth. Place the cue ball on the left.',
     )
-  : tr('WASD para moverte · Arrastra para girar', 'WASD to move · Drag to orbit');
+  : view === 'obby'
+    ? tr('WASD · Sigue la línea hasta el último disco', 'WASD · Follow the line to the last disc')
+    : tr('WASD para moverte · Arrastra para girar', 'WASD to move · Drag to orbit');
 const avatars = new Map<number, T.Group>();
 function actor(id: number, local: boolean) {
   if (!avatars.has(id)) {
@@ -287,13 +290,19 @@ const connect = async () => {
         failed = '';
       },
       event: (data) => {
+        failed = '';
         if ((data as { type?: string })?.type === 'failed')
           failed = tr('Reinicia la mesa', 'Restart the table');
         table?.event(data);
       },
       error: (code) => {
         table?.retry();
-        failed = code;
+        failed = ['expired', 'ended'].includes(code)
+          ? tr(
+              'Sesión caducada. Desconecta y vuelve a entrar.',
+              'Session expired. Disconnect and rejoin.',
+            )
+          : tr('Petición rechazada · ', 'Request denied · ') + code;
         if (['expired', 'ended'].includes(code)) sessionStorage.removeItem(key);
       },
     }));
@@ -367,8 +376,11 @@ s.on('late', (dt) => {
       const state = net.sample(id)!;
       const player = actor(id, id === p.id);
       player.position.set(state.x, 0.21, state.z);
-      player.rotation.y = state.angle;
-      if (id === p.id) origin.set(state.x, 0, state.z);
+      player.rotation.y = view === 'drive' ? -state.angle : state.angle;
+      if (id === p.id) {
+        origin.set(state.x, 0, state.z);
+        if (view === 'drive') yaw = -state.angle;
+      }
     }
   }
   for (const [id, obj] of avatars)
@@ -439,7 +451,15 @@ s.on('maintenance', () => {
   const gpu = rows.filter((p) => p.name.startsWith('gpu.'));
   const online = net?.prediction;
   const status = net
-    ? net.status + ' · ' + (online?.entities.size ?? 0) + ' · ' + net.rtt.toFixed(0) + ' ms'
+    ? net.status +
+      ' · ' +
+      (online?.entities.size ?? 0) +
+      ' · ' +
+      net.rtt.toFixed(0) +
+      ' ms' +
+      (view === 'obby' && online
+        ? ' · ' + (online.entities.get(online.id)?.score ?? 0) + ' / ' + finish
+        : '')
     : '';
   get('online').textContent = net ? tr('Desconectar', 'Disconnect') : tr('Conectar', 'Connect');
   get('message').textContent =

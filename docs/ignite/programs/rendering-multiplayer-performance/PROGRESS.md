@@ -16,3 +16,5 @@ EP-049 · PARTIAL · VisualStream tested for cancellation, bounded installation 
 MP-029–031 · PARTIAL · Tick history, ready gating and grid search pass 15 authority tests. AR-056 · Complete pass sets supply GPU feedback to the adaptive controller. pnpm check passed 260 tests. INT-060 · Nine public starters built after correcting the prediction check to expect the tree-shaken protocol entry.
 
 MP-033, MP-035 · EXPERIMENTAL · Saved second-seat recovery passed with schema rejection. Optional table-aster checkpoint omits session credentials. Replay is a bounded visual resimulation on the server worker. Existing local physics and saves remain unchanged.
+
+AR-009, AR-012 · EXPERIMENTAL · 28ec010 · SH blend and dirty cube capture. QA-066 · 20/20 existing D3D lab tests, 15/15 development and 15/15 production browser tests on the previous build. MP-036 · Share the floor and barrier definitions with authoritative movement. Unit test walked all 16 strips.

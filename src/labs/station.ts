@@ -1,3 +1,4 @@
+import { bridge, checkpoint, finish, barriers } from './course';
 import { Particles, random } from '@ignite/sdk';
 import { Three as T, material, type Stage, type BoxSpec } from '@ignite/sdk/graphics';
 import { VisualStream, WorkerPool, highDetail, type Profiler } from '@ignite/sdk/performance';
@@ -80,7 +81,8 @@ export function station(
   s.sun.shadow.needsUpdate = true;
   scene.environmentIntensity = 0.42;
   const cube = new T.BoxGeometry();
-  function block(pos: XYZ, size: XYZ, m: T.Material, parent: T.Object3D = scene) {
+  let container: T.Object3D = scene;
+  function block(pos: XYZ, size: XYZ, m: T.Material, parent: T.Object3D = container) {
     const mesh = new T.Mesh(cube, m);
     mesh.position.set(...pos);
     mesh.scale.set(...size);
@@ -112,13 +114,16 @@ export function station(
     trim.push({ position: [-4, 0.001, z], size: [2.6, 0.02, 0.28], color: 0x191c29 });
   }
   s.defer(s.boxes(detail, trim));
+  const architecture = new T.Group();
+  scene.add(architecture);
+  container = architecture;
   const deck = block(
     [4, 0.09, 0],
     [10, 0.22, 29],
     material('stone', { color: 0x51637a, metalness: 0.25, roughness: 0.28 }),
   );
   const ribs = new T.Group();
-  scene.add(ribs);
+  architecture.add(ribs);
   for (let z = -14; z <= 14; z += 3.5) {
     for (const side of [-1, 1]) {
       const x = 4 + side * 4.48;
@@ -167,7 +172,7 @@ export function station(
     for (const x of [2.4, 5.4]) block([x, 4.75, z], [0.04, 1, 0.04], steel);
   }
   const tram = new T.Group();
-  scene.add(tram);
+  architecture.add(tram);
   tram.position.set(-4, 0, 3);
   for (let i = 0; i < 3; i++) {
     const z = -i * 8.6;
@@ -191,6 +196,31 @@ export function station(
     tram,
   );
   for (const side of [-1, 1]) block([side, 1.03, 4.2], [0.76, 0.19, 0.12], ice, tram);
+  container = scene;
+  if (['drive', 'arena', 'obby'].includes(view)) {
+    architecture.visible = false;
+    for (const x of [-11, 11]) block([x, 0.32, 0], [0.4, 0.64, 200], steel);
+    if (view === 'arena') {
+      for (const b of barriers) {
+        block([b.x, 0.65, b.z], [3.2, 1.3, 1.32], enamel);
+        block([b.x, 1.36, b.z], [3.2, 0.12, 1.32], warm);
+      }
+      for (const z of [-14.5, 14.5]) block([0, 0.4, z], [22, 0.8, 0.36], ice);
+    }
+    if (view === 'obby') {
+      const disc = new T.CylinderGeometry(1.4, 1.4, 0.22, 32);
+      for (let n = 0; n <= finish; n++) {
+        const a = checkpoint(n);
+        const pad = new T.Mesh(disc, n === finish ? warm : ice);
+        pad.position.set(a.x, 0.1, a.z);
+        scene.add(pad);
+        if (n === finish) break;
+        const b = bridge(n);
+        block([b.x, 0.08, b.z], [1.88, 0.18, b.length], slate).rotation.y = b.angle;
+        block([b.x, 0.18, b.z], [0.08, 0.015, b.length], warm).rotation.y = b.angle;
+      }
+    }
+  }
   const mirror = new Reflector(new T.PlaneGeometry(9.8, 28), {
     color: 0x5b6876,
     clipBias: 0.003,

@@ -332,11 +332,12 @@ const origin = new T.Vector3(),
 let t = 0,
   last = 0,
   frame = 0,
+  frameMs = 0,
   cpu = 0,
   begin = 0;
 s.on('input', () => {
   begin = performance.now();
-  if (last) profile.record('frame', begin - last);
+  if (last) profile.record('frame', (frameMs = begin - last));
   last = begin;
 });
 s.on('fixed', (dt) => {
@@ -412,6 +413,16 @@ s.on('maintenance', () => {
   cpu = performance.now() - begin;
   profile.record('cpu.total', cpu);
   frame++;
+  profile.record('draws', s.renderer.info.render.calls);
+  profile.record('triangles', s.renderer.info.render.triangles);
+  profile.record('stream.pending', city.stream.pending);
+  profile.record('particles', city.fx.count);
+  if (net) {
+    profile.record('net.rtt', net.rtt);
+    profile.record('net.jitter', net.jitter);
+    profile.record('net.entities', net.prediction?.entities.size ?? 0);
+    profile.record('net.corrections', net.prediction?.corrections ?? 0);
+  }
   if (frame % 20) return;
   const { info } = s.renderer;
   const rows = profile.report(),
@@ -452,11 +463,12 @@ s.on('maintenance', () => {
 s.on('maintenance', () => {
   if (!adaptive) return;
   const change = control.sample({
-    frame: cpu,
+    frame: frameMs,
+    gpu: pipeline.gpuMs,
     cpu,
     draws: s.renderer.info.render.calls,
     particles: city.fx.count,
-    lights,
+    lights: Math.floor(lights * control.levels.lighting),
     streaming: city.stream.pending ? 3 : 0,
   });
   if (change === 'scale')

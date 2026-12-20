@@ -1,3 +1,5 @@
+import { InterestGrid, TickHistory } from './history.js';
+export { InterestGrid, TickHistory };
 import {
   encode,
   move,
@@ -24,6 +26,8 @@ export interface Game {
 export interface RoomOptions {
   capacity: number;
   radius?: number;
+  historyTicks?: number;
+  requireReady?: boolean;
   /** Private rooms can only be joined with their creation secret. */
   create(emit: (value: unknown) => void): Game;
 }
@@ -39,8 +43,17 @@ type Peer = {
   sent: Map<number, string>;
   base: number;
   lastAction: number;
+  ready: boolean;
 };
-type Room = { peers: Set<Peer>; game: Game; config: RoomOptions; secret?: string; sealed: boolean };
+type Room = {
+  history?: TickHistory;
+  grid: InterestGrid<Peer>;
+  peers: Set<Peer>;
+  game: Game;
+  config: RoomOptions;
+  secret?: string;
+  sealed: boolean;
+};
 type Login = Extract<ClientMessage, { type: 'hello' }>;
 export class Authority {
   private rooms = new Map<string, Room>();
@@ -123,14 +136,19 @@ export class Authority {
       if (m.ticket) return this.reject(c, 'expired');
       if (this.rooms.size >= this.maxRooms || (m.secret && !m.create))
         return this.reject(c, 'unavailable');
-      const config = this.options.room
+      const config: RoomOptions | undefined = this.options.room
         ? this.options.room(name)
         : { capacity: 32, create: () => ({}) };
       if (
         !config ||
         !Number.isInteger(config.capacity) ||
         config.capacity < 1 ||
-        config.capacity > 256
+        config.capacity > 256 ||
+        (config.radius !== undefined && !(config.radius >= 0 && Number.isFinite(config.radius))) ||
+        (config.historyTicks !== undefined &&
+          (!Number.isInteger(config.historyTicks) ||
+            config.historyTicks < 1 ||
+            config.historyTicks > 120))
       )
         return this.reject(c, 'unavailable');
       const peers = new Set<Peer>();
@@ -138,7 +156,15 @@ export class Authority {
         for (const peer of peers)
           if (peer.link) this.send(peer.link, { type: 'event', tick: this.tick, data });
       });
-      room = { config, peers, game, secret: m.secret, sealed: false };
+      room = {
+        config,
+        peers,
+        game,
+        secret: m.secret,
+        sealed: false,
+        grid: new InterestGrid((config.radius ?? 32) + 2),
+        history: config.historyTicks ? new TickHistory(config.historyTicks) : undefined,
+      };
       this.rooms.set(name, room);
     }
     if (room.sealed) return this.reject(c, 'ended');
@@ -168,6 +194,7 @@ export class Authority {
         sent: new Map(),
         base: -1,
         lastAction: -Infinity,
+        ready: !room.config.requireReady,
         state: {
           id: ++this.id,
           x: (seat % 8) * 1.5,
@@ -195,6 +222,9 @@ export class Authority {
     this.publish(room, peer);
     return true;
   }
+  rewind(name: string, id: number, requestedTick: number, allowedTicks: number) {
+    return this.rooms.get(name)?.history?.sample(id, requestedTick, this.tick, allowedTicks);
+  }
   receive(c: Connection, text: string) {
     const m = parseClient(text);
     if (!m) return this.reject(c, 'invalid');
@@ -211,12 +241,17 @@ export class Authority {
       return true;
     }
     const { peer, room } = entry;
+    if (m.type === 'ready') {
+      peer.ready = m.ready;
+      return true;
+    }
+    if (!peer.ready) return this.reject(c, 'not-ready');
     if (m.seq <= peer.seq || m.seq - peer.seq > 64) return this.reject(c, 'sequence');
     if (m.type === 'action') {
       if (
         !room.game.action ||
         room.peers.size !== room.config.capacity ||
-        [...room.peers].some((p) => !p.link) ||
+        [...room.peers].some((p) => !p.link || !p.ready) ||
         this.tick - peer.lastAction < Math.ceil(this.hz / 5)
       )
         return this.reject(c, 'not-ready');
@@ -242,13 +277,18 @@ export class Authority {
     peer.ack = peer.seq;
     peer.state.vx = peer.state.vz = 0;
   }
-  private publish(room: Room, p: Peer, cache = new Map<number, string>()) {
+  private publish(
+    room: Room,
+    p: Peer,
+    cache = new Map<number, string>(),
+    candidates: Iterable<Peer> = room.peers,
+  ) {
     if (!p.link) return;
     const full = p.base < 0 || Math.floor(p.base / this.hz) !== Math.floor(this.tick / this.hz);
     const next = new Map<number, string>(),
       entities: EntityState[] = [],
       removed: number[] = [];
-    for (const other of room.peers) {
+    for (const other of candidates) {
       const e = other.state,
         dx = e.x - p.state.x,
         dz = e.z - p.state.z;
@@ -307,9 +347,17 @@ export class Authority {
         this.rooms.delete(name);
         continue;
       }
+      room.history?.capture(
+        this.tick,
+        Array.from(room.peers, (p) => p.state),
+      );
       if (replicate) {
         const keys = new Map<number, string>();
-        for (const p of room.peers) this.publish(room, p, keys);
+        // Small rooms have a cheaper contiguous scan. Larger rooms index once per broadcast.
+        const index = room.peers.size > 32;
+        if (index) room.grid.rebuild(room.peers);
+        for (const p of room.peers)
+          this.publish(room, p, keys, index ? room.grid.around(p.state) : room.peers);
       }
     }
   }

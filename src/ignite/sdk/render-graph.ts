@@ -66,14 +66,22 @@ export function compileGraph(passes: readonly Pass[], output: string) {
 }
 class Timers {
   private ext;
-  private pending: { q: WebGLQuery; name: string; budget: number }[] = [];
+  private counter = 0;
+  private sum = 0;
+  private group = -1;
+  private collected = 0;
+  last?: number;
+  private pending: { q: WebGLQuery; name: string; budget: number; frame: number }[] = [];
   constructor(
     private gl: WebGL2RenderingContext,
     private profile: Profiler,
+    private count: number,
   ) {
     this.ext = gl.getExtension('EXT_disjoint_timer_query_webgl2');
   }
   poll() {
+    this.last = undefined;
+    this.counter++;
     const gl = this.gl;
     if (!this.ext || gl.isContextLost()) return;
     if (gl.getParameter(this.ext.GPU_DISJOINT_EXT)) {
@@ -84,9 +92,19 @@ class Timers {
       this.pending.length &&
       gl.getQueryParameter(this.pending[0]!.q, gl.QUERY_RESULT_AVAILABLE)
     ) {
-      const { q, name, budget } = this.pending.shift()!;
+      const { q, name, budget, frame } = this.pending.shift()!;
       const ms = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6;
       gl.deleteQuery(q);
+      if (frame !== this.group) {
+        this.sum = 0;
+        this.group = frame;
+        this.collected = 0;
+      }
+      this.sum += ms;
+      if (++this.collected === this.count) {
+        this.last = this.sum;
+        this.profile.record('gpuFrame', this.sum);
+      }
       this.profile.record('gpu.' + name, ms);
       this.profile.record('excess.' + name, Math.max(0, ms - budget));
     }
@@ -107,7 +125,7 @@ class Timers {
   end(q: WebGLQuery, pass: Pass) {
     if (!this.ext || this.gl.isContextLost()) return;
     this.gl.endQuery(this.ext.TIME_ELAPSED_EXT);
-    this.pending.push({ q, name: pass.name, budget: pass.budget });
+    this.pending.push({ q, frame: this.counter, name: pass.name, budget: pass.budget });
   }
   dispose() {
     if (!this.gl.isContextLost()) for (const p of this.pending) this.gl.deleteQuery(p.q);
@@ -160,7 +178,16 @@ export class RenderGraph {
       if (target) outputs.set(pass.name, target);
       this.steps.push({ pass, target, inputs: pass.reads.map((k) => outputs.get(k)!) });
     }
-    if (profile) this.timers = new Timers(renderer.getContext() as WebGL2RenderingContext, profile);
+    if (profile)
+      this.timers = new Timers(
+        renderer.getContext() as WebGL2RenderingContext,
+        profile,
+        plan.length,
+      );
+  }
+  /** Sum only non-overlapping pass queries from the same complete frame. */
+  get gpuMs() {
+    return this.timers?.last;
   }
   execute() {
     if (this.closed) throw Error('Graph disposed');

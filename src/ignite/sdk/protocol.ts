@@ -5,6 +5,7 @@ export type ClientMessage =
   | ({ type: 'move' } & Motion)
   | { type: 'action'; seq: number; data: unknown }
   | { type: 'ping'; time: number }
+  | { type: 'ready'; ready: boolean }
   | { type: 'leave' };
 export type EntityState = {
   id: number;
@@ -71,6 +72,9 @@ export function parseClient(text: string): ClientMessage | undefined {
         break;
       case 'ping':
         if (only('time') && uint(m.time)) return m;
+        break;
+      case 'ready':
+        if (only('ready') && typeof m.ready === 'boolean') return m;
         break;
       case 'leave':
         if (only()) return m;

@@ -177,6 +177,9 @@ export class AdvancedRenderer {
   private off: () => void;
   private closed = false;
   fallback?: string;
+  get gpuMs() {
+    return this.graph?.gpuMs;
+  }
   get bytes() {
     return this.graph?.bytes ?? 0;
   }

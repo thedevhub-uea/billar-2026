@@ -57,6 +57,10 @@ export class Session {
     this.status = 'connecting';
     const socket = (this.socket = new WebSocket(this.url));
     socket.onopen = () => {
+      if (this.stopped) {
+        socket.close();
+        return;
+      }
       this.last = performance.now();
       this.send({
         type: 'hello',
@@ -135,6 +139,9 @@ export class Session {
   input(x: number, z: number) {
     const m = this.prediction?.input(x, z);
     if (m) this.send({ type: 'move', ...m });
+  }
+  ready(ready = true) {
+    return this.send({ type: 'ready', ready });
   }
   action(data: unknown) {
     if (!this.prediction || this.prediction.tick < 0) return false;

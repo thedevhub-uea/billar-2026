@@ -112,3 +112,41 @@ it.each([0, 25, 50, 100, 150, 200, 300])(
     expect(state.sample(q.welcome!.id, 120)?.z).toBeCloseTo(18.4);
   },
 );
+it('respects room readiness, caps server rewind and isolates historical values', () => {
+  const a = new Authority({
+    room: () => ({ capacity: 2, historyTicks: 3, requireReady: true, create: () => ({}) }),
+  });
+  const p = peer(a);
+  const m = { type: 'move', seq: 1, x: 1, z: 0 } as const;
+  expect(p.send(m)).toBe(false);
+  p.send({ type: 'ready', ready: true });
+  expect(p.send(m)).toBe(true);
+  a.step();
+  a.step();
+  const id = p.welcome!.id;
+  const old = a.rewind('a', id, 1, 1)!;
+  expect(old.x).toBeCloseTo(0.2);
+  old.x = 77;
+  expect(a.rewind('a', id, 1, 1)!.x).toBeCloseTo(0.2);
+  for (const t of [NaN, -1, 3, 1.5]) expect(a.rewind('a', id, t, 5)).toBeUndefined();
+  expect(a.rewind('a', id, 1, 0)).toBeUndefined();
+  a.step();
+  a.step();
+  a.step();
+  expect(a.rewind('a', id, 1, 5)).toBeUndefined();
+});
+it('keeps spawn and despawn symmetric around a negative grid boundary', () => {
+  const a = new Authority({ room: () => ({ capacity: 64, radius: 1, create: () => ({}) }) });
+  const p = peer(a);
+  const q = peer(a);
+  for (let i = 0; i < 32; i++) peer(a);
+  const state = new Prediction(p.welcome!.id);
+  state.apply(p.frames[1] as Frame);
+  for (let seq = 1; seq <= 28; seq++) {
+    q.send({ type: 'move', x: -1, z: 0, seq });
+    a.step();
+    state.apply(p.frames.at(-1) as Frame);
+    if (seq === 8) expect(state.entities.has(q.welcome!.id)).toBe(true);
+  }
+  expect(state.entities.has(q.welcome!.id)).toBe(false);
+});

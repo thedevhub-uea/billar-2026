@@ -67,7 +67,7 @@ for (const n of [96, 1000, 10000, 50000, 100000]) {
   measure('boxInstances', n, direct);
   if (n <= 10000) measure('stage.box+batch.reverse', n, legacy);
 }
-console.table(results.map(({ name, n, p50, p95 }) => ({ name, n, p50, p95 })));
+console.info(results.map(({ name, n, p50, p95 }) => ({ name, n, p50, p95 })));
 writeFileSync(
   process.argv[2] ?? '.ignite/costs.json',
   JSON.stringify({

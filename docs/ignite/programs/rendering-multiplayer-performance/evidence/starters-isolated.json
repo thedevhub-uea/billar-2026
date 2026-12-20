@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "offline": true,
+  "commit": "c25ae3085b868e11d1d8b1a85f8c527f485c9a10",
+  "version": "160.0.8195.19",
+  "headless": true,
+  "node": "v24.14.0",
+  "arch": "x64",
+  "platform": "win32",
+  "projects": [
+    {
+      "name": "visual",
+      "installMs": 3095.6279999999997,
+      "buildMs": 2057.5766000000003,
+      "connections": 0,
+      "errors": []
+    },
+    {
+      "name": "lighting",
+      "installMs": 2431.0153999999993,
+      "buildMs": 2070.706400000001,
+      "connections": 0,
+      "errors": []
+    },
+    {
+      "name": "first",
+      "installMs": 2543.3804999999993,
+      "buildMs": 2301.1908000000003,
+      "connections": 0,
+      "errors": []
+    },
+    {
+      "name": "multiplayer",
+      "installMs": 1026.8549999999996,
+      "buildMs": 1440.7906000000003,
+      "connections": 1,
+      "errors": []
+    },
+    {
+      "name": "server",
+      "installMs": 576.4186000000009,
+      "buildMs": 455.4982999999993,
+      "connections": 1,
+      "errors": []
+    },
+    {
+      "name": "prediction",
+      "installMs": 955.550900000002,
+      "buildMs": 1449.0535999999993,
+      "connections": 0,
+      "errors": []
+    },
+    {
+      "name": "stream",
+      "installMs": 2235.500399999997,
+      "buildMs": 2119.0663000000022,
+      "connections": 0,
+      "errors": []
+    },
+    {
+      "name": "profile",
+      "installMs": 2130.2679000000026,
+      "buildMs": 1953.9090999999971,
+      "connections": 0,
+      "errors": []
+    },
+    {
+      "name": "adaptive",
+      "installMs": 2345.5956000000006,
+      "buildMs": 2051.8789999999935,
+      "connections": 0,
+      "errors": []
+    }
+  ]
+}

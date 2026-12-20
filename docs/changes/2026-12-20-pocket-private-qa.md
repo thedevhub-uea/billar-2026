@@ -13,7 +13,7 @@
 - Decisions: Verificar el paquete generado y separar HMR del socket de juego / Verify the built package and distinguish HMR from game traffic
 - Tests: vitest run, node --test scripts/multiplayer.test.mjs, node scripts/ignite-turn-example.mjs, node scripts/multiplayer-browser.mjs chromium lan nine
 - Results: 277 unitarias y cuatro de servidor superadas. Chromium recuperó sala, tiro y resultado / 277 unit and four server tests passed. Chromium recovered room, shot and result
-- Limitations: Certificado local efímero. Pruebas físicas pendientes / Ephemeral local certificate. Physical tests pending
+- Limitations: Certificado local efímero. Pruebas físicas pendientes / Ephemeral local certificate. No physical network tests
 - Breaking: none
 - SemVer: none
 - Commits: git

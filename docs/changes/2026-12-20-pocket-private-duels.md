@@ -13,7 +13,7 @@
 - Decisions: Limitar vistas de apuntado y reproducir los eventos confirmados / Throttle aim previews and replay confirmed events
 - Tests: node scripts/multiplayer-browser.mjs chromium lan nine, node scripts/multiplayer-browser.mjs chrome online eight, vitest run tests/duel-fixtures.test.ts
 - Results: Dos partidas Chaos en loopback y dos clásicas deterministas completas / Two loopback Chaos games and two complete deterministic classic games
-- Limitations: En una repetición Chromium y Edge agotaron el plazo de reproducción. Validación física pendiente / A repeat hit playback timeouts in Chromium and Edge. Physical validation pending
+- Limitations: Chromium y Edge superaron la repetición tras ajustar los límites. Sin segundo equipo / Chromium and Edge passed on rerun after adjusting limits. No second device
 - Breaking: none
 - SemVer: minor
 - Commits: git

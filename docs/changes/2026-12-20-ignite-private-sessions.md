@@ -13,7 +13,7 @@
 - Decisions: Reutilizar host, adaptar la autoridad y aislar secretos / Reuse the host, adapt authority and isolate secrets
 - Tests: pnpm multiplayer:test, vitest run tests/ignite/turn-sessions.test.ts, node scripts/multiplayer-campaign.mjs 0 1
 - Results: Cuatro pruebas de servidor y cuatro del SDK superadas, ocho partidas sintéticas completas / Four server and four SDK checks passed with eight complete synthetic games
-- Limitations: Solo loopback, falta LAN física y WAN / Loopback only, physical LAN and WAN pending
+- Limitations: Solo loopback, falta LAN física y WAN / Loopback only, physical LAN and WAN untested
 - Breaking: none
 - SemVer: minor
 - Commits: git

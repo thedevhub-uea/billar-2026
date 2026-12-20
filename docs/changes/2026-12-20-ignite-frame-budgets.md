@@ -1,0 +1,22 @@
+- ID: 2026-12-20-ignite-frame-budgets
+- Date: 2026-12-20
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, measurement, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Performance / Rendimiento
+- ES: Acota la precarga urbana, reutiliza objetivos y mide los pasos de la ciudad.
+- EN: Bound city preloading, reuse targets and measure city steps.
+- Motivation: Mantener colisiones y reducir trabajo repetido / Preserve collisions and avoid redundant work
+- Components: SDK world, performance, rendering, gpu, city, tests, ignite-travel and B endurance data
+- Decisions: Presupuesto blando solo en distancia, turno para el trabajo más antiguo y consultas opcionales / Soft limits on distant cells, oldest-job slot and opt-in queries
+- Tests: Vitest stability, performance, gpu. Chrome 1920 × 1080 ABBA. Offline browser and two-room soak
+- Results: 20 pruebas, 48 transiciones por ruta y 494 partidas con reconexión / 20 tests, 48 transitions per route and 494 reconnected games
+- Limitations: Pico histórico sin atribuir y diez ticks perdidos en la campaña de una hora / Unattributed historical spike and ten dropped ticks in the one-hour soak
+- Breaking: none
+- SemVer: patch
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/pocket-chaos-multiplayer-stability/PLAN.md
+- Origin: none

@@ -1,4 +1,4 @@
-import { test, expect } from 'vitest';
+import { test, expect, vi } from 'vitest';
 import { Runtime, Sectors, Particles, Terrain, Water } from '../../src/ignite/sdk';
 import { PhysicsWorld, Vehicle, Character, surfaces } from '../../src/ignite/sdk/physics';
 
@@ -45,6 +45,41 @@ test('sector priority, bounded prefetch, cancellation, retry and eviction', () =
   expect(keys.size).toBe(0);
 });
 
+test('a visual deadline cannot postpone collision sectors or retain stale cells after teleport', () => {
+  let time = 0;
+  const clock = vi.spyOn(performance, 'now').mockImplementation(() => time);
+  let live = 0;
+  try {
+    for (let cycle = 0; cycle < 100; cycle++) {
+      const sectors = new Sectors(
+        32,
+        2,
+        () => {
+          live++;
+          time++;
+          return {
+            dispose() {
+              live--;
+            },
+          };
+        },
+        8,
+        2,
+      );
+      sectors.update(0, 0);
+      expect(live).toBe(9);
+      sectors.update(0, 0);
+      expect(live).toBe(11);
+      sectors.update(3200, 0);
+      expect(live).toBe(9);
+      sectors.dispose();
+      expect(live).toBe(0);
+    }
+  } finally {
+    clock.mockRestore();
+  }
+});
+
 test('one broken release does not keep other sectors alive', () => {
   let freed = 0;
   const s = new Sectors(1, 1, () => ({
@@ -84,7 +119,7 @@ test('invalid input cannot poison live fields and particles', () => {
 });
 
 test('controller teardown is safe before and after the world', async () => {
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 100; i++) {
     const w = await PhysicsWorld.create(),
       c = new Character(w, [0, 1, 0]),
       v = new Vehicle(w, [0, 1, 5]);

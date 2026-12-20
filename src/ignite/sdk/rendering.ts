@@ -101,10 +101,10 @@ const shaders = {
   ssr: `
  vec3 p=positionAt(uv);
  vec3 n=normalize(cross(dFdx(p),dFdy(p))+vec3(.000001));
- vec3 dir=reflect(normalize(p),n);
- float fresnel=pow(1.-clamp(dot(n,-normalize(p)),0.,1.),3.);
  // Horizontal receivers only. Misses retain the underlying PBR environment.
  if((mat3(invView)*n).y>.86&&p.z> -55.){
+  vec3 incident=normalize(p);
+  vec3 dir=reflect(incident,n);
   for(int i=1;i<=24;i++){
    vec3 q=p+dir*(.09*float(i)+.016*float(i*i));
    vec4 clip=projection*vec4(q,1.);
@@ -114,6 +114,7 @@ const shaders = {
    if(min(edge.x,edge.y)<=0.)break;
    float gap=positionAt(tap).z-q.z;
    if(gap>0.&&gap<.24){
+    float fresnel=pow(1.-clamp(dot(n,-incident),0.,1.),3.);
     c=mix(c,src(tap),(.12+.48*fresnel)*smoothstep(0.,.12,min(edge.x,edge.y)));break;
    }
   }
@@ -188,7 +189,7 @@ export class AdvancedRenderer {
     settings: RenderSettings,
     readonly profiler?: Profiler,
   ) {
-    this.settings = settings;
+    this.settings = { ...settings, effects: [...settings.effects] };
     this.quad.frustumCulled = false;
     this.quad.material.dispose();
     this.camera.position.z = 1;
@@ -210,11 +211,20 @@ export class AdvancedRenderer {
   }
   configure(settings: RenderSettings) {
     if (this.closed) throw Error('Renderer disposed');
-    this.settings = settings;
-    this.reset();
+    const old = this.settings;
+    const rebuild =
+      old.hdr !== settings.hdr ||
+      old.maxBytes !== settings.maxBytes ||
+      old.debugAO !== settings.debugAO ||
+      effects.some((id) => old.effects.includes(id) !== settings.effects.includes(id));
+    this.settings = { ...settings, effects: [...settings.effects] };
+    if (rebuild || this.fallback) this.reset();
   }
   private reset() {
     this.graph?.dispose();
+    for (const m of this.materials.values()) {
+      m.uniforms.tDiffuse!.value = m.uniforms.depthMap!.value = m.uniforms.aux!.value = null;
+    }
     this.graph = undefined;
     this.fallback = undefined;
     this.width = 0;
@@ -280,6 +290,7 @@ export class AdvancedRenderer {
         reads: [source, 'scene', aux ?? source],
         target: name === 'output' ? undefined : target,
         draw: (inputs) => {
+          const s = this.settings;
           const u = m.uniforms;
           u.tDiffuse!.value = inputs[0]!.texture;
           u.depthMap!.value = inputs[1]!.depthTexture;

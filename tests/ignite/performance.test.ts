@@ -94,6 +94,32 @@ describe('Optional performance services', () => {
     expect(terminate).toHaveBeenCalledTimes(2);
     expect(pool.pending).toBe(0);
   });
+  it('reserves an admission for older jobs in a stream of high priorities', async () => {
+    const order: number[] = [];
+    const p = new Profiler();
+    const pool = new WorkerPool<number, number>(
+      () =>
+        ({
+          terminate() {},
+          postMessage(
+            this: { onmessage: (event: unknown) => void },
+            { id, input }: { id: number; input: number },
+          ) {
+            order.push(input);
+            queueMicrotask(() => this.onmessage({ data: { id, output: input } }));
+          },
+        }) as unknown as Worker,
+      1,
+      32,
+      p,
+    );
+    await Promise.all(Array.from({ length: 16 }, (_, i) => pool.run(i, { priority: i })));
+    expect(order.slice(0, 3)).toEqual([0, 15, 14]);
+    expect(order[8]).toBe(1);
+    expect(p.latest('worker.submit')).toBeGreaterThanOrEqual(0);
+    expect(p.latest('unseen')).toBeUndefined();
+    pool.dispose();
+  });
   it('releases timed-out and queued jobs', async () => {
     const pool = new WorkerPool(
       () => ({ postMessage() {}, terminate() {} }) as unknown as Worker,

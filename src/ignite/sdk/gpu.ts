@@ -86,15 +86,22 @@ export class OcclusionBudget {
       if (now - e.confirmed > this.lifetime) e.misses = 0;
       if (e.misses === 2) hidden.add(id);
     }
+    const limit = Math.min(this.budget, 128 - pending);
+    if (limit <= 0) return hidden;
+    // Reuse stable visibility for half the validity window. Confirm the
+    // first miss immediately and always fail open after a revision change.
+    const reuse = this.lifetime <= 2 ? 0 : Math.floor(this.lifetime / 2);
     const queue = candidates
-      .filter((c) => !this.entries.get(c.id)?.query)
+      .filter((c) => {
+        const e = this.entries.get(c.id);
+        return !e || (!e.query && (e.misses === 1 || now - e.confirmed >= reuse));
+      })
       .sort(
         (a, b) =>
           (this.entries.get(a.id)?.submitted ?? 0) - (this.entries.get(b.id)?.submitted ?? 0) ||
           b.priority - a.priority,
       );
-    const limit = Math.min(this.budget, 128 - pending);
-    if (!queue.length || limit <= 0) return hidden;
+    if (!queue.length) return hidden;
     const color = gl.getParameter(gl.COLOR_WRITEMASK) as boolean[],
       depth = gl.getParameter(gl.DEPTH_WRITEMASK),
       cull = gl.isEnabled(gl.CULL_FACE);
@@ -102,7 +109,8 @@ export class OcclusionBudget {
       gl.colorMask(false, false, false, false);
       gl.depthMask(false);
       gl.disable(gl.CULL_FACE);
-      for (const c of queue.slice(0, limit)) {
+      for (let i = 0; i < Math.min(limit, queue.length); i++) {
+        const c = queue[i]!;
         const q = gl.createQuery();
         if (!q) {
           hidden.delete(c.id);

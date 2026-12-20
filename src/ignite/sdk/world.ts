@@ -12,12 +12,16 @@ export class Sectors<T extends Sector> {
   get pending() {
     return this.queue.length;
   }
-  private drain() {
+  private drain(deadline: number) {
     let remaining = this.preloadBudget;
     while (this.queue.length) {
       const item = this.queue[this.queue.length - 1]!;
       // Collision sectors are mandatory before the next physics step.
-      if (!item.near && remaining-- <= 0) break;
+      if (
+        !item.near &&
+        (remaining-- <= 0 || (deadline !== Infinity && performance.now() >= deadline))
+      )
+        break;
       const { id, x, z, near } = item;
       const value = this.create(x, z);
       try {
@@ -35,6 +39,8 @@ export class Sectors<T extends Sector> {
     readonly radius: number,
     private create: (x: number, z: number) => T,
     private readonly preloadBudget = Infinity,
+    /** Soft limit per update, including eviction. Cannot defer collision sectors. */
+    private readonly preloadMs = Infinity,
   ) {
     if (
       !Number.isFinite(width) ||
@@ -42,6 +48,7 @@ export class Sectors<T extends Sector> {
       !Number.isInteger(radius) ||
       radius < 0 ||
       radius > 32 ||
+      !(preloadMs > 0) ||
       (preloadBudget !== Infinity && (!Number.isSafeInteger(preloadBudget) || preloadBudget < 1))
     )
       throw RangeError('Sector dimensions');
@@ -57,7 +64,9 @@ export class Sectors<T extends Sector> {
       throw RangeError('Invalid sector');
     const key = cx + ',' + cz;
     if (!Number.isFinite(vx) || !Number.isFinite(vz)) throw RangeError('Invalid velocity');
-    if (this.last === key) return this.drain();
+    if (this.last === key && !this.queue.length) return;
+    const deadline = this.preloadMs === Infinity ? Infinity : performance.now() + this.preloadMs;
+    if (this.last === key) return this.drain(deadline);
     this.last = '';
     this.queue.length = 0;
     const r = this.radius;
@@ -87,7 +96,7 @@ export class Sectors<T extends Sector> {
       }
     queue.sort((a, b) => Number(a.near) - Number(b.near) || b.score - a.score);
     this.last = key;
-    this.drain();
+    this.drain(deadline);
   }
   dispose() {
     this.queue.length = 0;

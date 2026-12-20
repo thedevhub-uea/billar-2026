@@ -65,6 +65,16 @@ it('limits submissions, restores masks on exceptions and invalidates duplicates'
   expect(gl.depthMask).toHaveBeenLastCalledWith(0);
   expect(gl.colorMask).toHaveBeenLastCalledWith(true, true, true, true);
 });
+it('reuses unchanged bounds but retests after a revision', () => {
+  const { ctx } = context();
+  const c = new OcclusionBudget(ctx, 1, 16);
+  const items = [{ id: 1, priority: 1, drawBounds: vi.fn() }];
+  for (let n = 0; n < 9; n++) expect(c.test(0, items).size).toBe(n < 2 ? 0 : 1);
+  expect(items[0]!.drawBounds).toHaveBeenCalledTimes(2);
+  expect(c.test(1, items).size).toBe(0);
+  expect(items[0]!.drawBounds).toHaveBeenCalledTimes(3);
+  c.dispose();
+});
 it('checks every mip and falls back without a compression extension', () => {
   const { gl, ctx } = context();
   const levels = [4, 2, 1].map((n) => ({

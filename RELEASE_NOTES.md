@@ -76,6 +76,8 @@
 
 ### Performance / Rendimiento
 
+- [2026-12-20-ignite-frame-budgets](docs/changes/2026-12-20-ignite-frame-budgets.md) — Acota la precarga urbana, reutiliza objetivos y mide los pasos de la ciudad. / Bound city preloading, reuse targets and measure city steps.
+
 - [2026-12-19-ignite-performance](docs/changes/2026-12-19-ignite-performance.md) — IGNITE mide los costes por fase, crea instancias directamente y prepara sectores visuales en Workers. / IGNITE profiles runtime phases, builds instances directly and prepares visual cells in workers.
 
 - [2026-12-17-ignite-demo-costs](docs/changes/2026-12-17-ignite-demo-costs.md) — Se separan los intervalos de presentación, el envío CPU y las consultas GPU en las demos. / Separate presentation intervals, CPU submission and GPU queries for built demos.

@@ -117,6 +117,7 @@ export function run(lab: Lab) {
         };
       },
       2,
+      0.8,
     ),
   );
   city.update(0, 0);
@@ -171,7 +172,13 @@ export function run(lab: Lab) {
       c.respawn([0, 1.4, 6]);
       position.set(0, 1, 6);
     }
-    city.update(position.x, position.z, v.body.linvel().x, v.body.linvel().z);
+    const velocity = v.body.linvel();
+    const start = profile?.enabled && performance.now();
+    city.update(position.x, position.z, velocity.x, velocity.z);
+    if (typeof start === 'number') {
+      profile!.record('stream.update', performance.now() - start);
+      profile!.record('stream.pending', city.pending);
+    }
     const active = driving || position.distanceTo(v.body.translation()) < 36;
     if (v.body.isEnabled() !== active) v.body.setEnabled(active);
     const block = Math.round(position.z / 32) * 32,
@@ -181,10 +188,8 @@ export function run(lab: Lab) {
     walker.root.rotation.y = Math.cos(angle) > 0 ? Math.PI : 0;
     walker.animator.update(dt);
     const target = { x: street - 2, y: 0.58, z: block + Math.sin(angle) * 25 };
-    if (
-      Math.abs(traffic.translation().z - target.z) > 10 ||
-      Math.abs(traffic.translation().x - target.x) > 10
-    )
+    const current = traffic.translation();
+    if (Math.abs(current.z - target.z) > 10 || Math.abs(current.x - target.x) > 10)
       traffic.setTranslation(target, true);
     traffic.setNextKinematicTranslation(target);
     if (position.distanceTo(goal.position) < 3.3 && !arrived) {

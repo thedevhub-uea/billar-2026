@@ -67,6 +67,11 @@ export class Profiler {
     const size = Math.min(this.capacity, s.count);
     return Array.from({ length: size }, (_, i) => s.values[(s.count - size + i) % this.capacity]!);
   }
+  /** Latest value on the runtime clock without copying or sorting the ring. */
+  latest(name: string) {
+    const s = this.series.get(name);
+    return s?.values[(s.count - 1) % this.capacity];
+  }
   report() {
     return Array.from(this.series, ([name, s]) => {
       const a = this.samples(name).sort((a, b) => a - b);
@@ -175,6 +180,7 @@ interface Job<I, O> {
 }
 /** Workers receive {id,input} and reply {id,output} or {id,error}. One job per worker. */
 export class WorkerPool<I, O> {
+  private priorityRuns = 0;
   private idle: Worker[] = [];
   private queue: Job<I, O>[] = [];
   private active = new Set<Job<I, O>>();
@@ -228,8 +234,10 @@ export class WorkerPool<I, O> {
           clearTimeout(timer);
           signal?.removeEventListener('abort', cancel);
           this.active.delete(job);
-          const index = this.queue.indexOf(job);
-          if (index >= 0) this.queue.splice(index, 1);
+          if (!job.worker) {
+            const index = this.queue.indexOf(job);
+            if (index >= 0) this.queue.splice(index, 1);
+          }
           const w = job.worker;
           if (w) {
             w.onmessage = w.onerror = w.onmessageerror = null;
@@ -244,13 +252,27 @@ export class WorkerPool<I, O> {
       };
       signal?.addEventListener('abort', cancel, { once: true });
       this.queue.push(job);
-      this.queue.sort((a, b) => b.priority - a.priority);
+      // Stable insertion avoids re-sorting the whole queue on each arrival.
+      let index = this.queue.length - 1;
+      while (index > 0 && this.queue[index - 1]!.priority < priority) {
+        this.queue[index] = this.queue[index - 1]!;
+        index--;
+      }
+      this.queue[index] = job;
       this.drain();
     });
   }
   private drain() {
     while (!this.closed && this.queue.length && this.active.size < this.concurrency) {
-      const job = this.queue.shift()!;
+      // Give the oldest queued request one slot per eight contested admissions.
+      let pick = 0;
+      if (this.queue.length === 1) this.priorityRuns = 0;
+      else if (++this.priorityRuns >= 8) {
+        this.priorityRuns = 0;
+        for (let i = 1; i < this.queue.length; i++)
+          if (this.queue[i]!.id < this.queue[pick]!.id) pick = i;
+      }
+      const job = this.queue.splice(pick, 1)[0]!;
       this.active.add(job);
       try {
         const w = (job.worker = this.idle.pop() ?? this.create());
@@ -261,7 +283,9 @@ export class WorkerPool<I, O> {
             job.finish(Error('Invalid worker response'));
           else job.finish(undefined, data.output);
         };
+        const start = this.profiler?.enabled ? performance.now() : undefined;
         w.postMessage({ id: job.id, input: job.input }, job.transfer);
+        if (start !== undefined) this.profiler!.record('worker.submit', performance.now() - start);
       } catch (e) {
         job.finish(e instanceof Error ? e : Error('Worker unavailable'));
       }

@@ -72,34 +72,34 @@ La puerta 70 exige pruebas locales y controles de autoridad antes de iniciar A. 
 | QA-066 | E2E | VERIFIED |
 | QA-067 | Red adversa | PARTIAL |
 | QA-068 | Partidas completas | VERIFIED |
-| QA-069 | Resistencia | IN_PROGRESS |
-| QA-070 | Puerta B | IN_PROGRESS |
-| IGN-ST-071 | Baseline A | NOT_STARTED |
-| IGN-ST-072 | Profiler | NOT_STARTED |
-| IGN-PF-073 | Picos urbanos | NOT_STARTED |
-| IGN-PF-074 | Reproducción | NOT_STARTED |
-| IGN-PF-075 | Streaming | NOT_STARTED |
-| IGN-PF-076 | Física | NOT_STARTED |
-| IGN-PF-077 | Workers | NOT_STARTED |
-| IGN-PF-078 | Memoria | NOT_STARTED |
-| IGN-PF-079 | Render graph | NOT_STARTED |
-| IGN-PF-080 | SSR | NOT_STARTED |
-| IGN-PF-081 | AA | NOT_STARTED |
-| IGN-PF-082 | Sombras | NOT_STARTED |
-| IGN-PF-083 | Volumetría | NOT_STARTED |
-| IGN-PF-084 | Oclusión | NOT_STARTED |
-| IGN-PF-085 | Instancing | NOT_STARTED |
-| IGN-PF-086 | Adaptativa | NOT_STARTED |
-| IGN-PF-087 | SDK | NOT_STARTED |
-| IGN-PF-088 | Assets | NOT_STARTED |
-| IGN-PF-089 | VFX | NOT_STARTED |
-| IGN-MP-090 | Procesos | NOT_STARTED |
-| IGN-MP-091 | Replicación | NOT_STARTED |
-| IGN-MP-092 | Escala | NOT_STARTED |
-| IGN-MP-093 | Ráfagas | NOT_STARTED |
-| IGN-MP-094 | Tick | NOT_STARTED |
-| IGN-MP-095 | Alojamiento simultáneo | NOT_STARTED |
-| IGN-MP-096 | Recuperación | NOT_STARTED |
+| QA-069 | Resistencia | VERIFIED |
+| QA-070 | Puerta B | VERIFIED |
+| IGN-ST-071 | Baseline A | VERIFIED |
+| IGN-ST-072 | Profiler | PARTIAL |
+| IGN-PF-073 | Picos urbanos | PARTIAL |
+| IGN-PF-074 | Reproducción | VERIFIED |
+| IGN-PF-075 | Streaming | VERIFIED |
+| IGN-PF-076 | Física | PARTIAL |
+| IGN-PF-077 | Workers | VERIFIED |
+| IGN-PF-078 | Memoria | PARTIAL |
+| IGN-PF-079 | Render graph | IMPLEMENTED |
+| IGN-PF-080 | SSR | PARTIAL |
+| IGN-PF-081 | AA | PARTIAL |
+| IGN-PF-082 | Sombras | PARTIAL |
+| IGN-PF-083 | Volumetría | PARTIAL |
+| IGN-PF-084 | Oclusión | PARTIAL |
+| IGN-PF-085 | Instancing | VERIFIED |
+| IGN-PF-086 | Adaptativa | IN_PROGRESS |
+| IGN-PF-087 | SDK | IN_PROGRESS |
+| IGN-PF-088 | Assets | IN_PROGRESS |
+| IGN-PF-089 | VFX | PARTIAL |
+| IGN-MP-090 | Procesos | IN_PROGRESS |
+| IGN-MP-091 | Replicación | IN_PROGRESS |
+| IGN-MP-092 | Escala | IN_PROGRESS |
+| IGN-MP-093 | Ráfagas | IN_PROGRESS |
+| IGN-MP-094 | Tick | IN_PROGRESS |
+| IGN-MP-095 | Alojamiento simultáneo | IN_PROGRESS |
+| IGN-MP-096 | Recuperación | IN_PROGRESS |
 | QA-097 | Regresiones | NOT_STARTED |
 | QA-098 | Comparativa | NOT_STARTED |
 | QA-099 | Resistencia final | NOT_STARTED |

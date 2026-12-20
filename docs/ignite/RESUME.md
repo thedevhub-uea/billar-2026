@@ -1,5 +1,11 @@
 # Continuar IGNITE / Resume IGNITE
 
+## 2026-12-20 · [Nexus · alpha.3](programs/rendering-multiplayer-performance/RESUME.md)
+
+ES · Empieza por los resultados, las comprobaciones del último SHA y los defectos abiertos de Nexus. Los pasos inferiores son históricos.
+
+EN · Start with Nexus results, checks on the latest revision and open issues. Earlier instructions below are historical.
+
 18-12-2026 · [Plan](ROADMAP.md) · [Fases / Phases](PROGRESS.md) · [Registro / Backlog](roadmap/MASTER_BACKLOG.md) · [Informe / Report](integration/FINAL_INTEGRATION_REPORT.md)
 
 ## 1–5 · Objetivo, estado y referencias / Goal, status and references

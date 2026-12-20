@@ -1,0 +1,10 @@
+# Reanudar / Resume
+
+1. ES · Leer AGENTS.md y CONTRIBUTING.md. Inspeccionar estado, historial y PR actual de codex/ignite-rendering-multiplayer-performance. Comparar origin/main con 085f079. Respetar M1 y conservar los resultados históricos. EN · Read repository policy first. Inspect workspace, history and the current branch PR. Compare main with 085f079 and keep the independent M1 work and historical data intact.
+2. ES · Revisar [matriz](PLAN.md), [pruebas](TEST_MATRIX.md) y [riesgos](RISKS.md). Reproducir con Node 24, pnpm 10.0.0 y Playwright. EN · Review the phase ledger, test protocol and risk register. Reproduce with Node 24, pnpm 10.0.0 and Playwright.
+3. ES · Priorizar el pico urbano de 55,5 ms con relojes sincronizados, repetición de 15 minutos sin otra carga, caída de contexto y comparativa del coste de los siete consumidores. EN · Prioritize the 55.5 ms spike with synchronized traces, an otherwise idle 15-minute repeat, context loss and consumer size comparisons.
+4. ES · Para red, separar procesos y ampliar el ensayo de 32 antes de escalar. Validar pérdida real en un entorno autorizado, expiración, caída durante escritura y semántica de identidad. Mantener el host privado. EN · Split processes, extend the 32-peer run before scaling and test real loss in an authorized environment, expiry, interrupted writes and identity semantics. Keep the host private.
+5. ES · Para gráficos, revisar escenas en movimiento y costes de SSR y FXAA. Evaluar oclusión y compresión contra el mismo trabajo antes de añadir dependencias. Repetir los scripts portables en M2 y M5 Pro solo con nueva autorización. EN · Review moving scenes and SSR and FXAA costs. Benchmark occlusion and compression at equal workload before adding packages. Only run portable scripts on M2 and M5 Pro after separate authorization.
+
+ES · No cerrar los hitos estratégicos con esta demostración. La punta y la CI se consultan en la PR. Sin publicación ni fusión automática.
+EN · Demo coverage leaves strategic gates open. The PR tracks head and CI. No automatic release or merge.

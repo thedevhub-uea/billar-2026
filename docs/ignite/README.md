@@ -1,5 +1,11 @@
 # IGNITE · The Dev Hub
 
+## 2026-12-20 · [Nexus · alpha.3](programs/rendering-multiplayer-performance/README.md)
+
+ES · Ejecuta `pnpm nexus` para explorar Aster y las seis salas locales.
+
+EN · Run `pnpm nexus` for Aster and six loopback modes.
+
 [Continuar / Resume](RESUME.md) · [Plan canónico / Canonical roadmap](ROADMAP.md) · [Integración / Integration](integration/FINAL_INTEGRATION_REPORT.md) · [Mediciones / Measurements](integration/PROTOCOL.md)
 
 Interactive Graphics and Next-generation Integrated Technology Engine

@@ -1,4 +1,10 @@
-# API · 0.1.0-alpha.2
+# API · 0.1.0-alpha.3
+
+## 2026-12-20 · [Nexus · alpha.3](programs/rendering-multiplayer-performance/ARCHITECTURE.md)
+
+ES · Se añaden `@ignite/sdk/rendering`, `performance`, `network` y `authority` como subrutas opcionales. Se conservan las entradas anteriores.
+
+EN · New optional SDK entries cover rendering, performance, network and authority. Existing entry points remain available.
 
 ## Presentación / Presentation
 

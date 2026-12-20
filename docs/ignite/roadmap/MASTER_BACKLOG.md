@@ -1,5 +1,11 @@
 # Registro técnico / Engineering backlog
 
+## 2026-12-20 · [Nexus · alpha.3](../programs/rendering-multiplayer-performance/PLAN.md)
+
+ES · Cruzar AR-007–021, MP-022–037, EP-038–055 y SEC-034/069 con los criterios originales. Prioridad P1 para picos urbanos, sobrecoste del SDK, identidad y pruebas WAN. El plan de 36 fases mantiene sus salidas.
+
+EN · Cross-reference the rendering, network, performance and security workstreams with the original exit tests. P1 covers urban spikes, package growth, identity and WAN tests. All 36 original phase gates remain in force.
+
 [Plan / Roadmap](../ROADMAP.md) · [Historial / History](../PROGRESS.md) · [Protocolo / Protocol](../integration/PROTOCOL.md)
 
 ES · Cada ID es un frente de trabajo estable, asociado al número de fase original. PARTIAL significa que hay una base utilizable y queda trabajo para la salida descrita. P0 antes de integrar, P1 antes de afirmar soporte o cerrar el hito, P2 investigación y extensión. Un hito es un criterio de salida, sin fecha. Las dependencias numeradas se refieren a capacidades base de las fases indicadas. Usar además los prerrequisitos del hito en el plan. Registrar cada cambio de estado con SHA y prueba adversa. Los criterios son objetivos de validación futura.

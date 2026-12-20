@@ -1,5 +1,11 @@
 # Presupuestos / Budgets
 
+## 2026-12-20 · [Nexus · alpha.3](programs/rendering-multiplayer-performance/BENCHMARKS.md)
+
+ES · Usa las comparaciones de los mismos ocho escenarios y la serie inversa. Se separan costes de CPU, consultas GPU y tiempo de cuadro.
+
+EN · Compare the same eight scenes in both orders. CPU, GPU queries and frame intervals are reported separately.
+
 ES · Objetivos propuestos, sujetos a mediciones. A 60 Hz cada cuadro dispone de 16,67 ms. Reservar 4 ms de CPU para el paso físico típico, 2 para animación e IA, 2 para streaming, 1 para partículas y 0,5 para audio. En GPU asignar 3 ms a sombras, 1 a reflejos y 2 a postprocesado. Son presupuestos iniciales independientes. CPU y GPU pueden solaparse.
 EN · Proposed targets, not pass results. At 60 Hz budget 16.67 ms per frame. Aim at 4 ms typical physics CPU, 2 animation and AI, 2 streaming, 1 particles and 0.5 audio. Initial GPU allowances are 3 ms shadows, 1 reflections and 2 post. Measure before enforcing.
 

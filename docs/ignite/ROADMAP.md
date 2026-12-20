@@ -1,5 +1,11 @@
 # IGNITE · Hoja de ruta / Roadmap
 
+## 2026-12-20 · [Nexus · alpha.3](programs/rendering-multiplayer-performance/PLAN.md)
+
+ES · Advanced Rendering (0.2) y Extreme Performance siguen parciales. El grafo WebGL, los perfiles y el instancing ya tienen mediciones. World Engine (0.3) prepara sectores visuales. Se adelanta la autoridad de Gameplay & Multiplayer (0.6) para probar los contratos antes de estabilizar el SDK (0.9). Faltan identidad, WAN, navegación y sistemas de gameplay. WebGPU & Compute (0.7) conserva su sonda. Ninguna demo cierra un hito ni cambia el objetivo 1.0.
+
+EN · Advanced Rendering (0.2) and Extreme Performance remain partial with measured WebGL passes, profiles and instancing. World Engine (0.3) prepares visual cells. The authority slice of Gameplay & Multiplayer (0.6) moved forward to test contracts ahead of SDK stabilization (0.9). Identity, WAN, navigation and gameplay remain open. WebGPU & Compute (0.7) retains its probe. Demo coverage leaves milestone gates and the 1.0 goal intact.
+
 Interactive Graphics and Next-generation Integrated Technology Engine · The Dev Hub · 18-12-2026
 
 [IG-33](roadmap/MASTER_BACKLOG.md#ig-33) · [Trayecto de 60 minutos / 60-minute drive](integration/rtx-20261217/city-hour.json) · [Recuperación / Recovery](integration/rtx-20261217/confirm/recovery.json). El ensayo de Windows mantiene abierta la revisión de picos largos y memoria en otros equipos. / Investigate the slow windows and check memory on other devices before closing this milestone.
@@ -24,7 +30,7 @@ Interactive Graphics and Next-generation Integrated Technology Engine · The Dev
 | Implementado / Implemented | Runtime, Lifetime, Events, grafo Object3D con componentes, input, audio procedural, animación, A* en cuadrícula, Stage, partículas, terreno, agua, sectores y adaptador físico. / Runtime, scene graph, controls, procedural audio, animation, grid pathfinding, rendering, particles, terrain, water, sectors and physics composition. [API](API_REFERENCE.md) · [ADR](adr/001-boundaries.md) |
 | Verificado en casos locales / Locally verified | Ocho demos, seis proyectos físicos y un control visual. Pruebas numéricas, continuidad de cámara, restauración, compilaciones privadas y medidas RTX. / Eight demos, six physical consumers, a graphics-only control, numerical and restoration checks and RTX evidence. [Datos / Data](integration/rtx-20261217/) |
 | Experimental / Experimental | WebGPU dibuja una escena de prueba y calcula un núcleo de partículas. Replica valida paquetes pequeños. Streaming síncrono con cola. / WebGPU draw and compute probes, packet helpers and bounded synchronous sector loading. [Límites / Limits](LIMITATIONS.md) |
-| Fuera de garantías / Outside guarantees | Sin servidor autoritativo, paridad completa WebGPU, editor, determinismo entre arquitecturas, hidráulica abierta, ingestión no confiable ni compatibilidad Apple certificada. / No authoritative backend, full WebGPU parity, editor, cross-architecture determinism, open hydraulics, untrusted ingestion or certified Apple support. |
+| Fuera de garantías / Outside guarantees | Sin servidor público de producción, paridad completa WebGPU, editor, determinismo entre arquitecturas, hidráulica abierta, ingestión no confiable ni compatibilidad Apple certificada. / No public production backend, full WebGPU parity, editor, cross-architecture determinism, open hydraulics, untrusted ingestion or certified Apple support. |
 
 ## Hitos orientativos / Proposed milestones
 

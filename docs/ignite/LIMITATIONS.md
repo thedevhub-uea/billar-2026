@@ -1,5 +1,11 @@
 # Límites / Limits
 
+## 2026-12-20 · [Nexus · alpha.3](programs/rendering-multiplayer-performance/LIMITATIONS.md)
+
+ES · Solo servidor local experimental. Persisten picos urbanos, variación GPU y crecimiento de consumidores. Las restricciones de red previas describen Replica.
+
+EN · Experimental loopback only. Urban spikes, GPU variance and consumer growth remain. Earlier network limitations apply to Replica.
+
 ## 18-12-2026 · Candidato unificado / Unified candidate
 
 - **Integración** · IG-36 requiere revisión de otro grupo y CODEOWNERS. La aprobación debe cubrir el último SHA. No se identificó una regresión bloqueante en la reconstrucción. / Independent approval is an integration gate. Identity edits preserved every Git tree.

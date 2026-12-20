@@ -1,5 +1,11 @@
 # IGNITE · Progreso / Progress
 
+## 2026-12-20 · [Nexus · alpha.3](programs/rendering-multiplayer-performance/PROGRESS.md)
+
+ES · Estado parcial en las tres líneas. Mediciones locales diferenciadas de la integración histórica.
+
+EN · All three workstreams remain partial. Local measurements are separate from historical integration.
+
 ### 18-12-2026 · Consolidación / Consolidation
 
 ES · Una sola rama, codex/ignite-consolidation. [Mapa](integration/commit-map.csv) de 55 commits, 35 sin cambios y 20 con identidad corregida. El árbol de c5d5a0c es el de 8805503. Se mantiene la tabla de 36 fases en su estado parcial. IG-36 requiere revisión humana. Las diez revisiones locales del M1 quedan fuera.

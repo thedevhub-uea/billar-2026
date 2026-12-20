@@ -78,10 +78,16 @@ try {
           )
         )
           throw Error('Unexpected graphics or physics dependency');
-        const { host } = await import(
-          name === 'server' ? pathToFileURL(join(cwd, 'host.mjs')).href : './ignite-host.mjs'
-        );
-        const running = await host({ serve: true, directory: join(cwd, 'dist') });
+        const directory = join(cwd, 'dist');
+        // Only network clients run on the authoritative host. The standalone
+        // physics consumer needs WASM and uses the existing static test server.
+        const running = network
+          ? await (
+              await import(
+                name === 'server' ? pathToFileURL(join(cwd, 'host.mjs')).href : './ignite-host.mjs'
+              )
+            ).host({ serve: true, directory })
+          : await standalone(directory);
         const page = await browser.newPage({ viewport: { width: 480, height: 270 } });
         try {
           const errors = [];
@@ -89,7 +95,11 @@ try {
           page.on('console', (e) => {
             if (e.type() === 'error') errors.push(e.text());
           });
-          await page.goto('http://' + running.address);
+          const origin = 'http://' + running.address;
+          await page.route('**/*', (route) =>
+            new URL(route.request().url()).origin === origin ? route.continue() : route.abort(),
+          );
+          await page.goto(origin);
           if (network || name === 'prediction')
             await page.waitForFunction(() => document.querySelector('canvas').width === 960);
           else await page.waitForFunction(() => document.querySelector('canvas').width >= 400);
@@ -108,7 +118,7 @@ try {
             name,
             installMs: installed - t,
             buildMs: built - installed,
-            connections: running.authority.connections,
+            connections: running.authority?.connections ?? 0,
             errors,
           });
           console.info(name, Math.round(built - installed), 'ms');
@@ -167,4 +177,13 @@ try {
   writeFileSync(join(source, 'isolated.json'), JSON.stringify(result, null, 2) + '\n');
 } finally {
   await browser.close();
+}
+async function standalone(directory) {
+  const server = createServer(sirv(directory));
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  return {
+    address: '127.0.0.1:' + server.address().port,
+    close: () => new Promise((resolve) => server.close(resolve)),
+  };
 }

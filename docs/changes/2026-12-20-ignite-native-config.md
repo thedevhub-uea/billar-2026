@@ -1,0 +1,22 @@
+- ID: 2026-12-20-ignite-native-config
+- Date: 2026-12-20
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, measurement, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Fixed / Corregido
+- ES: Resuelve el módulo de configuración local con su extensión explícita.
+- EN: Resolve the local configuration module with its explicit extension.
+- Motivation: Evitar la advertencia del cargador nativo / Avoid the native loader warning
+- Components: Vite game, labs and Playwright configs
+- Decisions: Mismo perfil y rutas de importación explícitas / Same policy with explicit import paths
+- Tests: Vitest turn-sessions
+- Results: 4 casos y sin aviso del cargador / 4 cases and no loader warning
+- Limitations: Comprobación de configuración en Windows / Configuration checked on Windows
+- Breaking: none
+- SemVer: patch
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/pocket-chaos-multiplayer-stability/PLAN.md
+- Origin: none

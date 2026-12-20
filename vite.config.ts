@@ -3,7 +3,7 @@ import process from 'node:process';
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
-import { localFiles } from './vite.local';
+import { localFiles } from './vite.local.ts';
 
 export default defineConfig({
   build: {

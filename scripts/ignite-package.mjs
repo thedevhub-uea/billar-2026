@@ -29,7 +29,11 @@ const manifest = {
     '@types/three': devDependencies['@types/three'],
     '@dimforge/rapier3d-compat': dependencies['@dimforge/rapier3d-compat'],
   },
-  peerDependenciesMeta: { '@dimforge/rapier3d-compat': { optional: true } },
+  peerDependenciesMeta: {
+    three: { optional: true },
+    '@types/three': { optional: true },
+    '@dimforge/rapier3d-compat': { optional: true },
+  },
 };
 writeFileSync('.ignite/sdk/package.json', JSON.stringify(manifest, null, 2) + '\n');
 for (const name of ['three', '@dimforge/rapier3d-compat'])

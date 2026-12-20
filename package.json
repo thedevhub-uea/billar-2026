@@ -15,6 +15,7 @@
     "labs": "vite --config vite.labs.ts",
     "build:labs": "vite build --config vite.labs.ts",
     "test:consumers": "node scripts/ignite-isolated.mjs",
+    "starters": "pnpm build:sdk && node scripts/ignite-starters.mjs",
     "templates": "pnpm build:sdk && node scripts/ignite-templates.mjs",
     "build:sdk": "tsc -p tsconfig.sdk.json && node scripts/ignite-package.mjs",
     "bench:ignite": "node scripts/ignite-bench.mjs",

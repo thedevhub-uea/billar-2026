@@ -53,6 +53,7 @@ async function sample(page, view, quality, label, count = 90) {
       gl = r.getContext();
     const next = () => new Promise((resolve) => requestAnimationFrame(resolve));
     for (let i = 0; i < 45; i++) await next();
+    profile.clear();
     const rows = [];
     let prev = await next();
     for (let i = 0; i < count; i++) {
@@ -103,7 +104,7 @@ async function sample(page, view, quality, label, count = 90) {
   assert.equal(record.adapter, 0);
   assert.equal(record.errors, 0);
 }
-async function recover(page) {
+async function recover(page, view) {
   const start = Date.now();
   const ok = await page.evaluate(async () => {
     const { s } = window.nexus;
@@ -125,8 +126,9 @@ async function recover(page) {
       new Promise((resolve) => setTimeout(() => resolve(false), 5000)),
     ]);
   });
-  results.recovery = ok ? Date.now() - start : null;
-  if (ok) await sample(page, 'restore', 'high', 'restored', 20);
+  results.recovery ??= {};
+  results.recovery[view] = ok ? Date.now() - start : null;
+  if (ok) await sample(page, view, 'high', 'restored', 20);
 }
 async function multiplayer(view) {
   const a = await open(view, 'low', 960, 540),
@@ -188,7 +190,7 @@ try {
         await page.locator('#inspect').click();
         await snap(page, 'profiler');
         await page.locator('#inspect').click();
-        await recover(page);
+        await recover(page, view);
         await page.locator('#options').click();
         for (const id of [
           'ssr',
@@ -207,6 +209,18 @@ try {
       await page.locator('#compare').click();
       await sample(page, view, 'high', 'direct', all ? 90 : 20);
       await snap(page, view + '-direct');
+      if (view === 'gallery') {
+        await page.locator('#compare').click();
+        await recover(page, view);
+      }
+      if (view === 'station') {
+        await page.evaluate(() =>
+          window.nexus.pipeline.configure({ effects: ['ao'], maxBytes: 1 }),
+        );
+        await sample(page, view, 'high', 'over-budget', 12);
+        assert.ok(results.records.at(-1).fallback);
+        assert.equal(results.records.at(-1).bytes, 0);
+      }
       await page.close();
     }
     const mobile = await open('station', 'medium', 390, 844);

@@ -1,7 +1,13 @@
 import { Particles, random } from '@ignite/sdk';
 import { Three as T, material, type Stage, type BoxSpec } from '@ignite/sdk/graphics';
 import { VisualStream, WorkerPool, highDetail, type Profiler } from '@ignite/sdk/performance';
-import { Reflector, presets, type Preset } from '@ignite/sdk/rendering';
+import {
+  IrradianceField,
+  LocalReflection,
+  Reflector,
+  presets,
+  type Preset,
+} from '@ignite/sdk/rendering';
 import { buildings } from './blocks';
 
 type XYZ = [number, number, number];
@@ -14,22 +20,26 @@ export function station(
 ) {
   const scene = s.scene,
     preset = presets[quality];
+  const night = view === 'night' || view === 'volume';
   const background = new T.Color(0x243b6b);
   scene.background = background;
   scene.fog = new T.FogExp2(0x505b87, 0.021);
   const sky = new T.Mesh(
     new T.SphereGeometry(160, 48, 32),
     new T.ShaderMaterial({
+      uniforms: { night: { value: night ? 1 : 0 } },
       side: T.BackSide,
       depthWrite: false,
       vertexShader: `varying vec3 dir;
  void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
       fragmentShader: `varying vec3 dir;
+ uniform float night;
  void main(){
  vec3 d=normalize(dir);
  float sun=distance(d,normalize(vec3(-.25,.13,-1.)));
  vec3 c=mix(vec3(.65,.29,.26),vec3(.039,.062,.2),smoothstep(-.04,.43,d.y));
  c+=vec3(1.,.51,.19)*(.26*exp(-sun*4.)+2.*(1.-smoothstep(.049,.051,sun)));
+ c=mix(c,vec3(.012,.024,.094)+vec3(.035,.075,.15)*(1.-smoothstep(.0,.48,d.y)),night);
  gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
@@ -42,7 +52,25 @@ export function station(
   s.sky.intensity = 1.35;
   s.sun.position.set(-14, 17, -22);
   s.sun.color.setHex(0xffcca2);
-  s.sun.intensity = 2.3;
+  s.sun.intensity = night ? 0.42 : 2.3;
+  if (night) {
+    s.sky.intensity = 0.48;
+    s.sun.color.setHex(0x7797f5);
+    scene.fog.color.setHex(0x25335a);
+  }
+  const bounce = (x: number, z: number, rgb: XYZ) => {
+    const sh = new T.SphericalHarmonics3();
+    sh.coefficients[0]!.set(...rgb);
+    sh.coefficients[1]!.set(...rgb).multiplyScalar(-0.4);
+    return { position: new T.Vector3(x, 1.6, z), range: 14, sh };
+  };
+  const indirect = new IrradianceField([
+    bounce(4, 4, [0.62, 0.28, 0.11]),
+    bounce(4, -9, [0.55, 0.29, 0.17]),
+    bounce(-6, 3, [0.08, 0.22, 0.46]),
+  ]);
+  indirect.light.visible = quality !== 'potato';
+  scene.add(indirect.light);
   const refresh = () => {
     s.sun.shadow.needsUpdate = true;
   };
@@ -190,6 +218,9 @@ export function station(
   lamp.position.set(1, 4.5, 6);
   lamp.target.position.set(3.1, 0.2, 3);
   scene.add(lamp, lamp.target);
+  const captureAt = new T.Vector3(3.8, 2, 2);
+  const receivers: T.MeshPhysicalMaterial[] = [];
+  const excluded: T.Object3D[] = [mirror];
   const gallery = view === 'gallery';
   if (gallery) {
     const finishes = [
@@ -226,11 +257,17 @@ export function station(
               : {},
         ),
       );
+      excluded.push(sphere);
+      receivers.push(sphere.material);
       sphere.castShadow = true;
       sphere.position.set(x, y, z);
       scene.add(sphere);
     });
   }
+  const probe =
+    gallery && preset.lights >= 4
+      ? new LocalReflection(s, receivers, quality === 'extreme' ? 256 : 128, profile)
+      : undefined;
   const pool = s.own(
     new WorkerPool<number, BoxSpec[]>(
       () => new Worker(new URL('./blocks.worker.ts', import.meta.url), { type: 'module' }),
@@ -273,6 +310,7 @@ export function station(
   s.points(fx, 0xffc882, 0.046);
   const update = (z: number, dt: number, detailLevel: number, particles: number, lit: number) => {
     sky.position.copy(s.camera.position);
+    indirect.sample(s.camera.position);
     const index = Math.round(z / 10);
     if (cell !== index) {
       cell = index;
@@ -281,6 +319,7 @@ export function station(
       stream.update(keys);
     }
     stream.commit(2, 2);
+    if (!stream.pending) probe?.capture(captureAt, excluded);
     const pixels =
       (18 * s.canvas.height) / Math.max(1, s.camera.position.distanceTo(deck.position));
     detail.visible = highDetail(pixels * detailLevel, detail.visible, 90);
@@ -290,5 +329,5 @@ export function station(
     for (let i = 0; i < Math.min(14, target - fx.count); i++)
       fx.emit(rng() * 13 - 5, rng() * 5 + 0.4, rng() * 27 - 14, 0.1, 0.24, 0, 1 + rng() * 4);
   };
-  return { update, mirror, fx, stream, lights };
+  return { update, mirror, fx, stream, lights, indirect, probe };
 }

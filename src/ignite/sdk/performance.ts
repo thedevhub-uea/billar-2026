@@ -20,6 +20,9 @@ export class Profiler {
     if (!Number.isInteger(capacity) || capacity < 1 || capacity > 60000)
       throw RangeError('Samples');
   }
+  clear() {
+    this.series.clear();
+  }
   record(name: string, value: number) {
     if (!this.enabled || !Number.isFinite(value)) return;
     let s = this.series.get(name);

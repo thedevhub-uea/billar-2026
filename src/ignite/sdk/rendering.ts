@@ -345,3 +345,107 @@ export class AdvancedRenderer {
     this.materials.clear();
   }
 }
+/** Blend authored or baked SH samples at one observer, in linear radiance units. */
+export class IrradianceField {
+  readonly light = new T.LightProbe();
+  private last = new T.Vector3(Infinity, Infinity, Infinity);
+  constructor(
+    readonly probes: readonly { position: T.Vector3; sh: T.SphericalHarmonics3; range: number }[],
+  ) {
+    if (
+      !probes.length ||
+      probes.length > 128 ||
+      probes.some((p) => !(p.range > 0 && Number.isFinite(p.range)))
+    )
+      throw RangeError('Probe coverage');
+  }
+  sample(observer: T.Vector3, force = false) {
+    if (!force && this.last.distanceToSquared(observer) < 0.0025) return false;
+    this.last.copy(observer);
+    this.light.sh.zero();
+    let total = 0;
+    for (const probe of this.probes) {
+      const fade = Math.max(
+        0,
+        1 - probe.position.distanceToSquared(observer) / (probe.range * probe.range),
+      );
+      const weight = fade * fade;
+      this.light.sh.addScaledSH(probe.sh, weight);
+      total += weight;
+    }
+    this.light.sh.scale(1 / Math.max(1, total));
+    return true;
+  }
+}
+
+/** Update only on request, never read pixels back. Exclude all receiving surfaces. */
+export class LocalReflection {
+  private cube: T.WebGLCubeRenderTarget;
+  private camera: T.CubeCamera;
+  private dirty = true;
+  private scope = new AbortController();
+  private closed = false;
+  constructor(
+    private stage: Stage,
+    readonly receivers: readonly T.MeshPhysicalMaterial[],
+    size = 128,
+    private profile?: Profiler,
+  ) {
+    if (![64, 128, 256, 512].includes(size)) throw RangeError('Reflection probe resolution');
+    this.cube = new T.WebGLCubeRenderTarget(size, {
+      type: stage.renderer.extensions.has('EXT_color_buffer_float')
+        ? T.HalfFloatType
+        : T.UnsignedByteType,
+      generateMipmaps: true,
+      minFilter: T.LinearMipmapLinearFilter,
+    });
+    this.camera = new T.CubeCamera(0.1, 140, this.cube);
+    stage.canvas.addEventListener(
+      'webglcontextlost',
+      () => {
+        this.clear();
+        this.cube.dispose();
+        this.dirty = true;
+      },
+      { signal: this.scope.signal },
+    );
+    stage.defer(() => this.dispose());
+  }
+  invalidate() {
+    this.dirty = true;
+  }
+  private clear() {
+    for (const m of this.receivers)
+      if (m.envMap === this.cube.texture) {
+        m.envMap = null;
+        m.needsUpdate = true;
+      }
+  }
+  capture(position: T.Vector3, exclude: readonly T.Object3D[]) {
+    if (this.closed || !this.dirty || this.stage.renderer.getContext().isContextLost())
+      return false;
+    const start = performance.now();
+    const visibility = exclude.map((obj) => obj.visible);
+    for (const object of exclude) object.visible = false;
+    try {
+      this.camera.position.copy(position);
+      this.camera.update(this.stage.renderer, this.stage.scene);
+      for (const m of this.receivers) {
+        m.envMap = this.cube.texture;
+        m.needsUpdate = true;
+      }
+      this.dirty = false;
+      this.profile?.record('pass.probe', performance.now() - start);
+      return true;
+    } finally {
+      exclude.forEach((obj, i) => (obj.visible = visibility[i]!));
+    }
+  }
+  dispose() {
+    if (this.closed) return;
+    this.closed = true;
+    this.scope.abort();
+    this.clear();
+    this.cube.dispose();
+  }
+}

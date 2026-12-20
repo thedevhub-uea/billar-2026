@@ -102,6 +102,12 @@ toggle(
   'auto',
 );
 toggle(
+  tr('Luz indirecta', 'Indirect light'),
+  city.indirect.light.visible,
+  (on) => (city.indirect.light.visible = on),
+  'indirect',
+);
+toggle(
   'HDR',
   hdr,
   (on) => {

@@ -68,6 +68,31 @@
 #pocket #linkState:empty {
   display: none;
 }
+#pocket #menu:has(#roomNotice) {
+  min-width: 0;
+}
+#pocket #roomForm,
+#pocket #roomFields {
+  display: grid;
+  gap: 0.7em;
+}
+#pocket #roomForm button[aria-pressed='true'] {
+  background: #123737;
+  border-color: var(--felt);
+  color: var(--felt);
+}
+#pocket #hostAddress summary {
+  color: var(--felt);
+  cursor: pointer;
+}
+#pocket #hostAddress[open] label {
+  display: block;
+  margin: 0.7em 0;
+}
+#pocket #roomNotice {
+  color: var(--gold);
+  margin: 0;
+}
 #pocket #menu code {
   overflow-wrap: anywhere;
   color: var(--felt);
@@ -416,6 +441,15 @@
   padding: 8px max(10px, 2vw);
   font-size: clamp(0.9em, 1.18vw, 1.45em);
 }
+@media (max-width: 850px) {
+  #pocket #linkState:not(:empty) {
+    position: absolute;
+    top: 100%;
+    right: 4px;
+    max-width: 98vw;
+    white-space: normal;
+  }
+}
 #pocket .top {
   top: 0;
   background: linear-gradient(#041216 60%, #051217bc 83%, transparent);
@@ -651,8 +685,20 @@
   background: #010a10b8;
 }
 #pocket #dialog[data-outcome] {
+  gap: 0.48em;
+  padding: clamp(14px, 2vw, 24px);
+  overflow-wrap: anywhere;
   text-align: center;
   border-color: var(--gold);
+}
+#pocket #dialog[data-outcome] .resultActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#pocket #dialog[data-outcome] .resultActions button {
+  flex: 1;
+  padding-inline: 0.6em;
 }
 #pocket #dialog[data-outcome='cpu'] {
   border-color: var(--cpu);

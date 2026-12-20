@@ -234,7 +234,7 @@ export function mountMatch(
       final,
       `<strong>${mode(g)}${g.run || session.names ? '' : ' · CPU ' + levelNames()[levels.indexOf(g.cpuLevel)]}</strong><p>${g.winner ? t('Ganador', 'Winner') + ' · ' + who(g.winner) + '<br>' : ''}${reason}<br>${result(g)}</p>
  ${stats(g, session.names)}<small>${Math.round(session.elapsed / 1000)} s</small>
- ${board(g, session.names)}${breakdown(g, session.names)}${button('again', g.run ? t('Nueva run', 'New run') : t('Revancha', 'Rematch'), true)}${session.remote ? '<p role="status" id="rematchState"></p>' : g.run ? '' : button('newMatch', t('Nueva partida', 'New match'))}${button('exit', t('Volver al menú', 'Back to menu'))}`,
+ ${board(g, session.names)}${breakdown(g, session.names)}${session.remote ? '<p role="status" id="rematchState"></p>' : ''}<div class="resultActions">${button('again', g.run ? t('Nueva run', 'New run') : t('Revancha', 'Rematch'), true)}${session.remote || g.run ? '' : button('newMatch', t('Nueva partida', 'New match'))}${button('exit', t('Volver al menú', 'Back to menu'))}</div>`,
     );
     dialog.dataset.outcome = g.winner ?? (g.run ? 'cpu' : 'draw');
   }

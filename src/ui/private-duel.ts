@@ -136,8 +136,9 @@ export function privateDuel(
   }
   function form() {
     show(`<h2>${heading}</h2><p id="roomNotice" role="status">${t('Comprobando servidor…', 'Checking server…')}</p>
+  <details id="hostAddress" open><summary>${t('Cambiar servidor', 'Change host')}</summary>
   <label>${t('Dirección del anfitrión', 'Host address')}<input id="endpoint" type="url" autocomplete="off"></label>
-  ${button('connectHost', t('Abrir servidor', 'Open host'))}
+  ${button('connectHost', t('Abrir servidor', 'Open host'))}</details>
   <section id="roomForm" hidden>
    <label>${t('Nombre', 'Name')}<input id="nickname" maxlength="18"></label>
    <div class="versus">${button('createRoom', t('Crear partida', 'Create game'))}${button('joinRoom', t('Unirse', 'Join'))}</div>
@@ -166,6 +167,7 @@ export function privateDuel(
             ? t('Prueba local · Solo este equipo', 'Loopback test · This computer only')
             : t('Anfitrión conectado', 'Host online'),
         );
+        byId<HTMLDetailsElement>('hostAddress').open = false;
         byId('roomForm').hidden = false;
         if (credentialState)
           byId('roomForm').insertAdjacentHTML(
@@ -180,7 +182,10 @@ export function privateDuel(
   function click(e: MouseEvent) {
     const id = (e.target as Element).closest('button')?.id;
     if (id === 'cancelRoom') {
-      remote.leave();
+      if (!socket && credentialState) {
+        menu.removeEventListener('click', click);
+        closed = true;
+      } else remote.leave();
       home();
     }
     if (id === 'connectHost') {
@@ -203,6 +208,10 @@ export function privateDuel(
           ),
         );
       }
+    }
+    if (id === 'createRoom' || id === 'joinRoom') {
+      for (const field of ['createRoom', 'joinRoom'])
+        byId(field).setAttribute('aria-pressed', String(field === id));
     }
     if (id === 'createRoom')
       byId('roomFields').innerHTML =

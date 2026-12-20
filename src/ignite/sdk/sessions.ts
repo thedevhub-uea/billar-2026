@@ -179,6 +179,10 @@ export class SessionAuthority<C, S, A> {
       this.links.delete(seat.link);
       seat.link.close();
     }
+    if (!invite && r.seats.length === 1 && !r.game) {
+      invite = this.options.token();
+      r.invitation = this.options.digest(invite);
+    }
     const ticket = this.options.token();
     seat.link = link;
     seat.digest = this.options.digest(ticket);

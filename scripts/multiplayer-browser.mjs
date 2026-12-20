@@ -12,9 +12,22 @@ const urls = 'http://127.0.0.1:' + port;
 const browsers = [];
 const errors = [];
 const report = [];
+let previews = 0;
+async function restore(page) {
+  await page.reload();
+  await click(page, 'confirm');
+  await click(page, mode);
+  await click(page, 'reconnect');
+}
 const root = 'output/playwright/duel-' + channel + '-' + mode + '/';
-const snap = (page, name) =>
-  page.screenshot({ path: root + name + '.jpg', quality: 86, mask: [page.locator('#invitation')] });
+const snap = async (page, name) => {
+  if (['menu', 'results', 'room'].includes(name)) await page.waitForTimeout(500);
+  await page.screenshot({
+    path: root + name + '.jpg',
+    quality: 86,
+    mask: [page.locator('#invitation')],
+  });
+};
 const click = (p, id) => p.locator('#' + id).click({ timeout: 15000 });
 async function open(name, quality) {
   const browser = await (
@@ -29,6 +42,7 @@ async function open(name, quality) {
   page.on('websocket', (ws) =>
     ws.on('framereceived', ({ payload }) => {
       const m = JSON.parse(String(payload));
+      if (m.type === 'preview') previews++;
       if (m.type === 'error') errors.push(m.code);
       if (m.type === 'error') console.error('Protocol error', m.code);
     }),
@@ -60,7 +74,10 @@ try {
   await a.locator('[name=variant][value=' + variant + ']').check();
   await snap(a, 'setup');
   await click(a, 'hostGame');
+  const first = await a.locator('#invitation').textContent();
+  await restore(a);
   const invitation = await a.locator('#invitation').textContent();
+  expect(first !== invitation).toBe(true);
   await snap(a, 'room');
   await click(b, 'joinRoom');
   await b.locator('#joinCode').fill(invitation);
@@ -80,20 +97,24 @@ try {
     expect(await other.locator('#place,#shoot').count()).toBe(0);
     if (await shooter.locator('#place').count()) await click(shooter, 'place');
     await shooter.locator('#power').fill(i ? '18' : '85');
+    if (!i) await expect.poll(() => previews).toBeGreaterThan(0);
     const start = performance.now();
     await click(shooter, 'shoot');
     console.info('shot', i + 1);
     await Promise.all([shooter, other].map((p) => p.locator('#skip').waitFor({ timeout: 15000 })));
     report.push(Math.round(performance.now() - start));
     if (!i) {
+      await other.locator('#camera').selectOption('0');
+      await other.waitForTimeout(550);
       await snap(other, 'shot');
       await other.locator('#skip').waitFor({ state: 'hidden', timeout: 30000 });
+    } else if (i === 4) {
+      await restore(other);
+      await other.locator('#place,#shoot').first().waitFor();
+      await expect(other.locator('#skip')).toHaveCount(0);
     } else await Promise.all([shooter, other].map((p) => click(p, 'skip')));
     if (i === 2) {
-      await other.reload();
-      await click(other, 'confirm');
-      await click(other, mode);
-      await click(other, 'reconnect');
+      await restore(other);
       await other.locator('#place,#shoot').first().waitFor();
       await snap(other, 'restored');
     }
@@ -104,6 +125,11 @@ try {
   );
   expect(await a.locator('#heading').textContent()).toEqual(
     await b.locator('#heading').textContent(),
+  );
+  await restore(b);
+  await expect(b.locator('#again')).toBeVisible();
+  expect(await a.locator('#dialog table').textContent()).toEqual(
+    await b.locator('#dialog table').textContent(),
   );
   await snap(a, 'results');
   await click(a, 'again');

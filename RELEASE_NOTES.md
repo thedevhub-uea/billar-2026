@@ -4,6 +4,8 @@
 
 ### Added / Añadido
 
+- [2026-12-20-pocket-private-qa](docs/changes/2026-12-20-pocket-private-qa.md) — Los controles de Pocket Chaos comprueban WSS, reconexión y partidas completas en dos navegadores. / Pocket Chaos checks cover WSS, reconnection and complete games across two browsers.
+
 - [2026-12-20-pocket-private-duels](docs/changes/2026-12-20-pocket-private-duels.md) — El menú abre duelos LAN y online en la mesa 3D con invitación y revancha. / The menu opens LAN and online duels on the 3D table with invitations and rematches.
 
 - [2026-12-20-ignite-private-sessions](docs/changes/2026-12-20-ignite-private-sessions.md) — IGNITE incorpora salas privadas por turnos con TLS, recuperación y almacenamiento opcional. / IGNITE adds private turn-based rooms with TLS, recovery and optional storage.

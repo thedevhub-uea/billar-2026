@@ -14,7 +14,13 @@ for (const variant of ['eight', 'nine'])
     variant + ' hot-seat offline, reload the second player, finish and rematch',
     async ({ page, context }) => {
       let sockets = 0;
-      page.on('websocket', () => sockets++);
+      page.on('websocket', (ws) => {
+        // Vite reconnects its own HMR socket on the development-only reload.
+        const url = new URL(ws.url());
+        if (url.host === '127.0.0.1:4174' && url.pathname === '/' && url.searchParams.has('token'))
+          return;
+        sockets++;
+      });
       await click(page, 'confirm');
       await click(page, 'local');
       await page.locator('#p1').fill('<img>');

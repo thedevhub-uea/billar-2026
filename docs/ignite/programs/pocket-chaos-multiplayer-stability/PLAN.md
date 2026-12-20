@@ -10,30 +10,30 @@ La puerta 70 exige pruebas locales y controles de autoridad antes de iniciar A. 
 | PC-MP-004 | Rama y PR | VERIFIED |
 | PC-MP-005 | Permisos | VERIFIED |
 | PC-MP-006 | Equipo | VERIFIED |
-| PC-MP-007 | Registro | IN_PROGRESS |
+| PC-MP-007 | Registro | VERIFIED |
 | PC-MP-008 | Auditoría del juego | VERIFIED |
-| PC-MP-009 | Sesión | IMPLEMENTED |
-| PC-MP-010 | Autoridad | IMPLEMENTED |
+| PC-MP-009 | Sesión | VERIFIED |
+| PC-MP-010 | Autoridad | VERIFIED |
 | PC-MP-011 | Límites de módulos | VERIFIED |
-| PC-UI-012 | Menú | IMPLEMENTED |
+| PC-UI-012 | Menú | VERIFIED |
 | PC-UI-013 | Configuración | IMPLEMENTED |
 | PC-UI-014 | Navegación | IMPLEMENTED |
-| PC-UI-015 | HUD | IMPLEMENTED |
+| PC-UI-015 | HUD | VERIFIED |
 | PC-MP-016 | CPU | VERIFIED |
 | PC-MP-017 | Partidas CPU | VERIFIED |
 | PC-MP-018 | Hot-seat | VERIFIED |
 | PC-MP-019 | Identidad local | VERIFIED |
-| PC-MP-020 | Transición | IMPLEMENTED |
-| PC-MP-021 | Reglas | IMPLEMENTED |
+| PC-MP-020 | Transición | VERIFIED |
+| PC-MP-021 | Reglas | VERIFIED |
 | PC-MP-022 | Guardado | VERIFIED |
-| PC-MP-023 | Resultados | IMPLEMENTED |
+| PC-MP-023 | Resultados | VERIFIED |
 | PC-MP-024 | Pruebas locales | VERIFIED |
 | IGN-MP-025 | Auditoría de red | VERIFIED |
 | IGN-MP-026 | Servidor headless | VERIFIED |
 | IGN-MP-027 | Solver | VERIFIED |
 | IGN-MP-028 | Comandos | VERIFIED |
 | IGN-MP-029 | Replicación | VERIFIED |
-| IGN-MP-030 | Sincronización | IMPLEMENTED |
+| IGN-MP-030 | Sincronización | VERIFIED |
 | IGN-MP-031 | Salas | VERIFIED |
 | IGN-MP-032 | Identidad | VERIFIED |
 | IGN-MP-033 | Reconexión | VERIFIED |
@@ -60,20 +60,20 @@ La puerta 70 exige pruebas locales y controles de autoridad antes de iniciar A. 
 | SEC-054 | Recursos | VERIFIED |
 | SEC-055 | Sesiones | VERIFIED |
 | SEC-056 | Aislamiento | IMPLEMENTED |
-| SEC-057 | Auditoría | PARTIAL |
-| PC-GF-058 | Mesa 3D | IMPLEMENTED |
+| SEC-057 | Auditoría | VERIFIED |
+| PC-GF-058 | Mesa 3D | VERIFIED |
 | PC-GF-059 | Cámaras | IMPLEMENTED |
 | PC-GF-060 | Audio | IMPLEMENTED |
 | PC-GF-061 | VFX | IMPLEMENTED |
-| PC-GF-062 | Espectador | IMPLEMENTED |
-| PC-GF-063 | Paridad | PARTIAL |
+| PC-GF-062 | Espectador | VERIFIED |
+| PC-GF-063 | Paridad | IMPLEMENTED |
 | QA-064 | Unitarias | VERIFIED |
-| QA-065 | Integración | PARTIAL |
-| QA-066 | E2E | PARTIAL |
+| QA-065 | Integración | VERIFIED |
+| QA-066 | E2E | VERIFIED |
 | QA-067 | Red adversa | PARTIAL |
-| QA-068 | Partidas completas | PARTIAL |
-| QA-069 | Resistencia | PARTIAL |
-| QA-070 | Puerta B | NOT_STARTED |
+| QA-068 | Partidas completas | VERIFIED |
+| QA-069 | Resistencia | IN_PROGRESS |
+| QA-070 | Puerta B | IN_PROGRESS |
 | IGN-ST-071 | Baseline A | NOT_STARTED |
 | IGN-ST-072 | Profiler | NOT_STARTED |
 | IGN-PF-073 | Picos urbanos | NOT_STARTED |
@@ -103,14 +103,14 @@ La puerta 70 exige pruebas locales y controles de autoridad antes de iniciar A. 
 | QA-097 | Regresiones | NOT_STARTED |
 | QA-098 | Comparativa | NOT_STARTED |
 | QA-099 | Resistencia final | NOT_STARTED |
-| QA-100 | Revisión visual | NOT_STARTED |
-| QA-101 | Compatibilidad | NOT_STARTED |
+| QA-100 | Revisión visual | IN_PROGRESS |
+| QA-101 | Compatibilidad | VERIFIED |
 | QA-102 | Auditoría final | NOT_STARTED |
-| QA-103 | Manual de juego | NOT_STARTED |
-| QA-104 | Manual del host | NOT_STARTED |
-| QA-105 | Guía SDK | NOT_STARTED |
+| QA-103 | Manual de juego | IMPLEMENTED |
+| QA-104 | Manual del host | IMPLEMENTED |
+| QA-105 | Guía SDK | VERIFIED |
 | QA-106 | Roadmap | NOT_STARTED |
-| QA-107 | Versionado | NOT_STARTED |
-| QA-108 | CI | NOT_STARTED |
+| QA-107 | Versionado | IMPLEMENTED |
+| QA-108 | CI | IN_PROGRESS |
 | QA-109 | PR | NOT_STARTED |
 | QA-110 | Informe | NOT_STARTED |

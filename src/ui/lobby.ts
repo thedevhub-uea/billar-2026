@@ -34,7 +34,9 @@ export async function lobby(profile: Profile, saved: boolean) {
   const back = () => button('back', t('Volver', 'Back'));
   const show = (html: string) => {
     menu.innerHTML = html;
-    menu.closest('.lobby')?.classList.toggle('setup', !!menu.querySelector('#play,#options'));
+    menu
+      .closest('.lobby')
+      ?.classList.toggle('setup', !!menu.querySelector('#play,#options,#roomNotice'));
     menu.scrollTop = 0;
     menu.querySelector<HTMLElement>('button:enabled,input:checked')?.focus({ preventScroll: true });
   };
@@ -184,6 +186,7 @@ export async function lobby(profile: Profile, saved: boolean) {
       session.configure(savedLocal.players, undefined, savedLocal.elapsed);
       engine.restore(savedLocal.game);
     } else {
+      if (!local) kindOfGame = 'duel';
       session.configure(names?.data);
       if (duel) {
         for (const [key, val] of Object.entries(duel))

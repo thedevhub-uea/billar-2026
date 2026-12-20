@@ -15,7 +15,7 @@
     "multiplayer:online": "pnpm build:multiplayer && node scripts/multiplayer.mjs online",
     "multiplayer:status": "node scripts/multiplayer.mjs status",
     "multiplayer:doctor": "node scripts/multiplayer.mjs doctor",
-    "multiplayer:test": "pnpm build:multiplayer && node --test scripts/multiplayer.test.mjs",
+    "multiplayer:test": "pnpm build:multiplayer && node scripts/ignite-turn-example.mjs && node --test scripts/multiplayer.test.mjs",
     "dev": "vite",
     "build:nexus": "pnpm build:sdk && node scripts/ignite-table-build.mjs && pnpm build:labs",
     "nexus": "pnpm build:nexus && node scripts/ignite-nexus.mjs",

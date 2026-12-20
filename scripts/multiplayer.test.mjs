@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { WebSocket } from 'ws';
 import { once } from 'node:events';
 import { randomBytes } from 'node:crypto';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -88,10 +88,23 @@ test('loopback TLS with a temporary trusted certificate and enforced Origin', as
       '-subj',
       '/CN=ignite.test',
       '-addext',
-      'subjectAltName=DNS:ignite.test',
+      'subjectAltName=DNS:ignite.test,IP:10.253.254.1',
     ],
     { stdio: 'ignore' },
   );
+  // Synthetic interface only. Never listen on a LAN interface during CI.
+  const address = '10.253.254.1';
+  const env = {
+    IGNITE_ACCESS_KEY: access,
+    IGNITE_BIND_HOST: address,
+    IGNITE_PUBLIC_URL: 'https://' + address + ':4286',
+    IGNITE_TLS_CERT: cert,
+    IGNITE_TLS_KEY: key,
+  };
+  const lan = config('lan', env, { fixture: [{ address, internal: false }] });
+  assert.ok(lan.allow(address));
+  assert.ok(!lan.allow('192.0.2.1'));
+  assert.throws(() => config('lan', env, {}));
   const secure = config('online', {
     IGNITE_ACCESS_KEY: access,
     IGNITE_ALLOW_ONLINE: 'private-test',
@@ -111,10 +124,50 @@ test('loopback TLS with a temporary trusted certificate and enforced Origin', as
     await assert.rejects(peer(secure, { ...opts, origin: 'https://different.test' }));
     const p = await peer(secure, opts);
     p.send(create);
-    assert.equal((await p.read('welcome')).seat, 0);
+    const { seat, room, invitation } = await p.read('welcome');
+    assert.equal(seat, 0);
+    const q = await peer(secure, opts);
+    q.send({ type: 'join', room, invitation, name: 'B' });
+    await q.read('welcome');
+    const ready = { type: 'ready', seq: 1, revision: 0 };
+    p.send(ready);
+    q.send(ready);
+    let { game, revision } = await p.read('state', (s) => s.start);
+    await q.read('state', (s) => s.start);
+    const seq = [1, 1];
+    for (let i = 0; i < 12; i++) {
+      const index = i % 2;
+      const move = async (data) => {
+        [p, q][index].send({ type: 'action', revision, seq: ++seq[index], data });
+        const updates = await Promise.all(
+          [p, q].map((c) => c.read('state', (s) => s.revision === revision + 1)),
+        );
+        assert.deepEqual(updates[0].game, updates[1].game);
+        revision++;
+        game = updates[0].game;
+      };
+      if (game.ballInHand) {
+        const z = Array.from({ length: 17 }, (_, j) => j * 0.06 - 0.48).find((z) =>
+          game.physics.balls.every(
+            (b) => !b.id || b.potted || Math.hypot(b.pos.x + 0.7, b.pos.z - z) > 0.058,
+          ),
+        );
+        assert.ok(z !== undefined);
+        await move({ place: { x: -0.7, z } });
+      }
+      await move({ shot: { angle: 0, power: 0.03, spin: { x: 0, y: 0 } } });
+      for (const [j, c] of [p, q].entries()) c.send({ type: 'settled', seq: ++seq[j], revision });
+      await p.read('state', (s) => s.revision === revision && !s.busy);
+      if (i < 11) await delay(510);
+    }
+    assert.equal(game.phase, 'game_over');
+    assert.equal(game.shotCount, 12);
     p.socket.close();
+    q.socket.close();
   } finally {
     await server.close();
+    unlinkSync(key);
+    unlinkSync(cert);
   }
 });
 test('protect host assets, authorization, payload and bounded traffic', async () => {

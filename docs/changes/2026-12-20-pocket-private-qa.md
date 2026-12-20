@@ -1,0 +1,22 @@
+- ID: 2026-12-20-pocket-private-qa
+- Date: 2026-12-20
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, measurement, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Added / Añadido
+- ES: Los controles de Pocket Chaos comprueban WSS, reconexión y partidas completas en dos navegadores.
+- EN: Pocket Chaos checks cover WSS, reconnection and complete games across two browsers.
+- Motivation: Prevenir regresiones de integración / Prevent integration regressions
+- Components: SDK example, player UI, host tests, network checks, offline campaign and guides
+- Decisions: Verificar el paquete generado y separar HMR del socket de juego / Verify the built package and distinguish HMR from game traffic
+- Tests: vitest run, node --test scripts/multiplayer.test.mjs, node scripts/ignite-turn-example.mjs, node scripts/multiplayer-browser.mjs chromium lan nine
+- Results: 277 unitarias y cuatro de servidor superadas. Chromium recuperó sala, tiro y resultado / 277 unit and four server tests passed. Chromium recovered room, shot and result
+- Limitations: Certificado local efímero. Pruebas físicas pendientes / Ephemeral local certificate. Physical tests pending
+- Breaking: none
+- SemVer: none
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/pocket-chaos-multiplayer-stability/PLAN.md
+- Origin: none

@@ -43,8 +43,14 @@ for (const file of files) {
       )
         problems.push(file + ' -> ' + name);
       if (
-        /sdk\/(authority|protocol|network|history|checkpoints)\.ts$/.test(file) &&
-        !/^\.\/(protocol|performance|history|checkpoints)\.js$/.test(name)
+        /sdk\/(authority|protocol|network|history|checkpoints|sessions)\.ts$/.test(file) &&
+        !/^\.\/(protocol|performance|history|checkpoints)\.js$/.test(name) &&
+        !(
+          file.endsWith('/sessions.ts') &&
+          name === './authority.js' &&
+          ts.isImportDeclaration(node) &&
+          node.importClause?.isTypeOnly
+        )
       )
         problems.push(file + ' -> ' + name);
       const base = local ? path.join(path.dirname(file), name).replace(/\.[jt]s$/, '') : name;
@@ -91,6 +97,8 @@ function walk(f) {
   stack.pop();
 }
 for (const f of files) if (f.startsWith('src/ignite/')) walk(f);
+for (const dependency of graph.get('src/ignite/sdk/sessions.ts') ?? [])
+  problems.push('Unexpected session runtime dependency ' + dependency);
 console.info(
   'IGNITE modules',
   files.filter((f) => f.startsWith('src/ignite/')).length,

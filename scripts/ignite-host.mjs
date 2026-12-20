@@ -25,7 +25,7 @@ export async function host({ port = 0, room, hz = 30, replicate = hz, serve = fa
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader(
       'Content-Security-Policy',
-      `default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' ws://${address}; worker-src 'self'; object-src 'none'; frame-ancestors 'none'`,
+      `default-src 'self'; style-src 'self'; connect-src 'self' ws://${address}; worker-src 'self'; object-src 'none'; frame-ancestors 'none'`,
     );
     if (req.headers.host !== address || !assets) {
       res.writeHead(404).end();

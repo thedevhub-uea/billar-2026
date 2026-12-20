@@ -165,6 +165,41 @@ try {
   results.version = browser.version();
   if (suite === 'network') {
     for (const v of ['arena', 'table', 'drive', 'city', 'obby', 'network']) await multiplayer(v);
+  } else if (suite === 'effects') {
+    const page = await open('station');
+    for (const id of [
+      'ao',
+      'bloom',
+      'fxaa',
+      'ssr',
+      'haze',
+      'focus',
+      'sharpen',
+      'grain',
+      'vignette',
+      'fringe',
+      'outline',
+      'ldr',
+      'indirect',
+      'shadow',
+      'mirror',
+    ]) {
+      await page.evaluate((id) => {
+        const { pipeline, s, city } = window.nexus;
+        s.sun.castShadow = s.renderer.shadowMap.enabled = id !== 'shadow';
+        s.sun.shadow.needsUpdate = true;
+        city.indirect.light.visible = id !== 'indirect';
+        city.mirror.visible = id === 'mirror';
+        const standard = ['ldr', 'indirect', 'shadow', 'mirror'].includes(id);
+        pipeline.configure({
+          effects: standard ? ['ao', 'bloom', 'fxaa'] : [id],
+          hdr: id !== 'ldr',
+        });
+      }, id);
+      await sample(page, 'station', 'high', id, 60);
+      await snap(page, 'effect-' + id);
+    }
+    await page.close();
   } else if (suite === 'matrix') {
     for (const [w, q] of [
       [1280, 'potato'],

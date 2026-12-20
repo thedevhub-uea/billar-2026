@@ -165,6 +165,19 @@ try {
   results.version = browser.version();
   if (suite === 'network') {
     for (const v of ['arena', 'table', 'drive', 'city', 'obby', 'network']) await multiplayer(v);
+  } else if (suite === 'lights') {
+    const page = await open('stress', 'high', 1920);
+    await page.locator('#options').click();
+    for (const n of [1, 2, 4, 8, 16, 32, 16, 8, 4, 2, 1]) {
+      await page.locator('#panel input[type=range]').first().fill(String(n));
+      await sample(page, 'stress', 'high', 'lights-' + n, 60);
+      assert.equal(
+        await page.evaluate(() => window.nexus.city.lights.filter((l) => l.visible).length),
+        n,
+      );
+      if (n === 32) await snap(page, 'lights');
+    }
+    await page.close();
   } else if (suite === 'effects') {
     const page = await open('station');
     for (const id of [

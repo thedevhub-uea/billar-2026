@@ -325,7 +325,8 @@ get('online').onclick = () => {
 };
 s.defer(() => net?.dispose());
 if (table || mobile || params.has('online')) void connect();
-let yaw = 0;
+let yaw = 0,
+  heading = 0;
 canvas.onpointerdown = (e) => canvas.setPointerCapture(e.pointerId);
 canvas.onpointermove = (e) => {
   if (canvas.hasPointerCapture(e.pointerId)) yaw -= e.movementX * 0.006;
@@ -379,7 +380,7 @@ s.on('late', (dt) => {
       player.rotation.y = view === 'drive' ? -state.angle : state.angle;
       if (id === p.id) {
         origin.set(state.x, 0, state.z);
-        if (view === 'drive') yaw = -state.angle;
+        if (view === 'drive') heading = -state.angle;
       }
     }
   }
@@ -416,7 +417,7 @@ s.on('late', (dt) => {
     offset.y += 1.25 * Math.sin(t * 0.4);
   }
   if (camera.aspect < 1) offset.multiplyScalar(1.25);
-  offset.applyAxisAngle(axis, yaw + (automate ? Math.sin(t * 0.25) * 0.37 : 0));
+  offset.applyAxisAngle(axis, heading + yaw + (automate ? Math.sin(t * 0.25) * 0.37 : 0));
   camera.position.copy(target).add(offset);
   camera.lookAt(target);
   const q = control.levels;

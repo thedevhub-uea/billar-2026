@@ -143,6 +143,7 @@ export function station(
   block([8.52, 2.43, 0], [0.08, 4.5, 28], glass);
   block([4, 2.46, -14], [9, 4.5, 0.14], slate);
   for (let z = -11; z <= 10; z += 7) {
+    if (view === 'gallery' && Math.abs(z) < 5) continue;
     block([6.7, 0.67, z], [1, 0.18, 4], material('wood'));
     block([7.15, 1.16, z], [0.16, 1, 4], material('wood'));
     for (const dz of [-1.65, 1.65]) block([6.7, 0.43, z + dz], [0.66, 0.47, 0.12], slate);

@@ -7,7 +7,14 @@ import sirv from 'sirv';
 import { Authority } from '../.ignite/sdk/authority.js';
 import { Profiler } from '../.ignite/sdk/performance.js';
 
-export async function host({ port = 0, room, hz = 30, replicate = hz, serve = false } = {}) {
+export async function host({
+  port = 0,
+  room,
+  hz = 30,
+  replicate = hz,
+  serve = false,
+  directory = '.ignite/labs',
+} = {}) {
   const profile = new Profiler(4096, { 'server.tick': 1000 / hz });
   const authority = new Authority({ room, hz, replicate, profile });
   const stats = {
@@ -19,7 +26,7 @@ export async function host({ port = 0, room, hz = 30, replicate = hz, serve = fa
     maxQueue: 0,
     droppedTicks: 0,
   };
-  const assets = serve ? sirv('.ignite/labs') : undefined;
+  const assets = serve ? sirv(directory) : undefined;
   const server = createServer({ requestTimeout: 5000, headersTimeout: 5000 }, (req, res) => {
     res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
     res.setHeader('X-Content-Type-Options', 'nosniff');

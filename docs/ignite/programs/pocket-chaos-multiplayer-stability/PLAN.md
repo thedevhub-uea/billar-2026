@@ -82,16 +82,16 @@ La puerta 70 exige pruebas locales y controles de autoridad antes de iniciar A. 
 | IGN-PF-076 | Física | PARTIAL |
 | IGN-PF-077 | Workers | VERIFIED |
 | IGN-PF-078 | Memoria | PARTIAL |
-| IGN-PF-079 | Render graph | IMPLEMENTED |
+| IGN-PF-079 | Render graph | VERIFIED |
 | IGN-PF-080 | SSR | PARTIAL |
 | IGN-PF-081 | AA | PARTIAL |
 | IGN-PF-082 | Sombras | PARTIAL |
 | IGN-PF-083 | Volumetría | PARTIAL |
 | IGN-PF-084 | Oclusión | PARTIAL |
 | IGN-PF-085 | Instancing | VERIFIED |
-| IGN-PF-086 | Adaptativa | IN_PROGRESS |
-| IGN-PF-087 | SDK | IN_PROGRESS |
-| IGN-PF-088 | Assets | IN_PROGRESS |
+| IGN-PF-086 | Adaptativa | VERIFIED |
+| IGN-PF-087 | SDK | PARTIAL |
+| IGN-PF-088 | Assets | PARTIAL |
 | IGN-PF-089 | VFX | PARTIAL |
 | IGN-MP-090 | Procesos | VERIFIED |
 | IGN-MP-091 | Replicación | VERIFIED |
@@ -101,7 +101,7 @@ La puerta 70 exige pruebas locales y controles de autoridad antes de iniciar A. 
 | IGN-MP-095 | Alojamiento simultáneo | PARTIAL |
 | IGN-MP-096 | Recuperación | PARTIAL |
 | QA-097 | Regresiones | IN_PROGRESS |
-| QA-098 | Comparativa | IN_PROGRESS |
+| QA-098 | Comparativa | PARTIAL |
 | QA-099 | Resistencia final | IN_PROGRESS |
 | QA-100 | Revisión visual | IN_PROGRESS |
 | QA-101 | Compatibilidad | VERIFIED |

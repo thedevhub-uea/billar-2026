@@ -53,6 +53,16 @@ export interface RenderSettings {
 }
 const vertexShader = `varying vec2 vUv;
 void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;
+// The graph's color and depth surfaces have only level zero. Avoid implicit
+// derivatives inside the variable-length WebGL2 FXAA and reflection searches.
+// Keep a single final sample on both branches. ANGLE's D3D11 translator
+// otherwise reports an uninitialized function return with explicit LOD.
+const fxaa = FXAAShader.fragmentShader
+  .replace('texture( tex2D, uv )', 'textureLod( tex2D, uv, 0.0 )')
+  .replace(
+    /if \( ShouldSkipPixel\( luminance \) \) \{\s*return Sample\( tex2D, uv \);\s*\}([\s\S]*?)return Sample\( tex2D, uv \);/,
+    'if (!ShouldSkipPixel(luminance)) { $1 } return Sample( tex2D, uv );',
+  );
 const prelude = `
 varying vec2 vUv;
 uniform sampler2D tDiffuse,aux,depthMap;
@@ -60,10 +70,10 @@ uniform mat4 invProjection,projection,invView;
 uniform vec2 pixel;
 uniform float gain,radius,focus;
 vec3 positionAt(vec2 uv) {
- vec4 h=invProjection*vec4(uv*2.-1.,texture2D(depthMap,uv).r*2.-1.,1.);
+ vec4 h=invProjection*vec4(uv*2.-1.,textureLod(depthMap,uv,0.).r*2.-1.,1.);
  return h.xyz/h.w;
 }
-vec3 src(vec2 uv){return texture2D(tDiffuse,uv).rgb;}
+vec3 src(vec2 uv){return textureLod(tDiffuse,uv,0.).rgb;}
 float luma(vec3 x){return dot(x,vec3(.2126,.7152,.0722));}
 void main(){
  vec2 uv=vUv;
@@ -234,7 +244,7 @@ export class AdvancedRenderer {
     if (!material) {
       const fragmentShader =
         name === 'fxaa'
-          ? FXAAShader.fragmentShader
+          ? fxaa
           : prelude +
             shaders[name] +
             '\n gl_FragColor=vec4(c,1.);\n' +

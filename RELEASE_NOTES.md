@@ -76,6 +76,8 @@
 
 ### Performance / Rendimiento
 
+- [2026-12-20-ignite-frame-validation](docs/changes/2026-12-20-ignite-frame-validation.md) — Estabiliza los shaders, los efectos y la carga del profiler urbano. / Stabilize shaders, effects and city profiler loading.
+
 - [2026-12-20-ignite-turn-deltas](docs/changes/2026-12-20-ignite-turn-deltas.md) — Reduce la replicación de partidas y separa las mediciones del anfitrión. / Reduce match replication and isolate host measurements.
 
 - [2026-12-20-ignite-frame-budgets](docs/changes/2026-12-20-ignite-frame-budgets.md) — Acota la precarga urbana, reutiliza objetivos y mide los pasos de la ciudad. / Bound city preloading, reuse targets and measure city steps.

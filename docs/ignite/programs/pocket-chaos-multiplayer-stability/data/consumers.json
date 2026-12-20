@@ -1,0 +1,156 @@
+{
+  "schema": 1,
+  "offline": true,
+  "commit": "8790b8c49d7803a28f017a1daed873d4dd49bfe4",
+  "version": "160.0.8195.19",
+  "headless": true,
+  "node": "v24.14.0",
+  "arch": "x64",
+  "platform": "win32",
+  "projects": [
+    {
+      "name": "physics",
+      "installMs": 4940.4096,
+      "buildMs": 5021.179400000001,
+      "resources": [
+        {
+          "file": "/assets/index-Bgt6qgeg.js",
+          "bytes": 374922
+        },
+        {
+          "file": "/assets/rapier-BrhLybgR.js",
+          "bytes": 4533713
+        },
+        {
+          "file": "/assets/index-pSXQRupn.css",
+          "bytes": 1886
+        },
+        {
+          "file": "/assets/game-B4Ubfe6b.js",
+          "bytes": 5251
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "obby",
+      "installMs": 5046.5087,
+      "buildMs": 4392.1967,
+      "resources": [
+        {
+          "file": "/assets/index-Cg70laJp.js",
+          "bytes": 375575
+        },
+        {
+          "file": "/assets/physics-BgW2bKWW.js",
+          "bytes": 4554087
+        },
+        {
+          "file": "/assets/index-pSXQRupn.css",
+          "bytes": 1886
+        },
+        {
+          "file": "/assets/game-Cpt961NC.js",
+          "bytes": 897
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "adventure",
+      "installMs": 2901.3318999999974,
+      "buildMs": 4617.3677000000025,
+      "resources": [
+        {
+          "file": "/assets/index-CmUNlPl-.js",
+          "bytes": 378454
+        },
+        {
+          "file": "/assets/physics-Ba8Stcta.js",
+          "bytes": 4561786
+        },
+        {
+          "file": "/assets/index-pSXQRupn.css",
+          "bytes": 1886
+        },
+        {
+          "file": "/assets/game-BtgwLFdb.js",
+          "bytes": 897
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "drive",
+      "installMs": 5909.912899999996,
+      "buildMs": 7047.164799999999,
+      "resources": [
+        {
+          "file": "/assets/index-BF8qaOtF.js",
+          "bytes": 375558
+        },
+        {
+          "file": "/assets/physics-3-2fs278.js",
+          "bytes": 4538435
+        },
+        {
+          "file": "/assets/index-pSXQRupn.css",
+          "bytes": 1886
+        },
+        {
+          "file": "/assets/game-CbtC0Dkc.js",
+          "bytes": 892
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "city",
+      "installMs": 6484.055199999995,
+      "buildMs": 8376.97510000001,
+      "resources": [
+        {
+          "file": "/assets/index-CnRWVgBO.js",
+          "bytes": 381588
+        },
+        {
+          "file": "/assets/index-pSXQRupn.css",
+          "bytes": 1886
+        },
+        {
+          "file": "/assets/physics-Cv5z-9eM.js",
+          "bytes": 4559918
+        },
+        {
+          "file": "/assets/game-BvEfZqAB.js",
+          "bytes": 897
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "first",
+      "installMs": 2880.857799999998,
+      "buildMs": 3393.228900000002,
+      "resources": [
+        {
+          "file": "/assets/index-BH3212YT.js",
+          "bytes": 4893358
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "visual",
+      "installMs": 1904.9968999999983,
+      "buildMs": 2001.3615000000136,
+      "resources": [
+        {
+          "file": "/assets/index-CAxbP6Ps.js",
+          "bytes": 554247
+        }
+      ],
+      "errors": []
+    }
+  ]
+}

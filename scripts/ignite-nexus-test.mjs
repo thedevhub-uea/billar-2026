@@ -26,7 +26,11 @@ async function open(view, quality = 'high', width = 1280, height = (width * 9) /
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
   page.on('pageerror', (e) => error(e.message));
   page.on('console', (e) => {
-    if (e.type() === 'warning') console.warn(e.text().slice(0, 200));
+    if (e.type() === 'warning') {
+      console.warn(e.text().slice(0, 200));
+      if (e.text().includes('X3595'))
+        results.gradientWarnings = (results.gradientWarnings ?? 0) + 1;
+    }
     if (e.type() === 'error') error(e.text());
   });
   const url =
@@ -165,6 +169,36 @@ try {
   results.version = browser.version();
   if (suite === 'network') {
     for (const v of ['arena', 'table', 'drive', 'city', 'obby', 'network']) await multiplayer(v);
+  } else if (suite === 'lifecycle') {
+    const page = await open('station');
+    results.cycles = await page.evaluate(async () => {
+      const { pipeline, s } = window.nexus;
+      const next = () => new Promise((resolve) => requestAnimationFrame(resolve));
+      const rows = [];
+      for (let i = 0; i < 100; i++) {
+        pipeline.configure({ effects: ['fxaa', 'bloom'], bloom: 0.1 });
+        await next();
+        const bytes = pipeline.bytes;
+        if (!bytes || pipeline.fallback) throw Error('Graph unavailable');
+        pipeline.configure({ effects: ['bloom', 'fxaa'], bloom: 0.4 });
+        if (pipeline.bytes !== bytes) throw Error('Uniform update reset targets');
+        await next();
+        pipeline.configure({ effects: [] });
+        await next();
+        if (pipeline.bytes || s.renderer.getContext().isContextLost())
+          throw Error('Graph not released');
+        rows.push({
+          ...s.renderer.info.memory,
+          programs: s.renderer.info.programs.length,
+          heap: performance.memory?.usedJSHeapSize,
+        });
+      }
+      return rows;
+    });
+    for (const key of ['geometries', 'textures', 'programs'])
+      assert.ok(results.cycles.at(-1)[key] <= results.cycles[9][key] + 1, key);
+    await sample(page, 'station', 'high', 'after-100', 60);
+    await page.close();
   } else if (suite === 'lights') {
     const page = await open('stress', 'high', 1920);
     await page.locator('#options').click();

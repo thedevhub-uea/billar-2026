@@ -1,9 +1,10 @@
-import { Profiler } from '@ignite/sdk/performance';
 import { random, Sectors } from '@ignite/sdk';
 import { Three as T, type BoxSpec } from '@ignite/sdk/graphics';
 import type { XYZ, Body } from '@ignite/sdk/physics';
 import { car, player, person, drive, trees } from './actors';
 import { tr, params, type Lab } from './lab';
+
+const Profiler = params.has('trace') ? (await import('./city-profile')).Profiler : undefined;
 
 export function run(lab: Lab) {
   const s = lab.stage,
@@ -11,9 +12,7 @@ export function run(lab: Lab) {
   const { root, c } = player(lab, [0, 1.4, 6]);
   const v = car(lab, [1.8, 1, 1]);
   const radius = Math.min(4, Math.max(1, Math.trunc(Number(params.get('radius')) || 2)));
-  const profile = params.has('trace')
-    ? new Profiler(1024, { generation: 2, activate: 1 })
-    : undefined;
+  const profile = Profiler ? new Profiler(1024, { generation: 2, activate: 1 }) : undefined;
   if (profile) {
     profile.attach(s);
     s.scene.userData.profile = profile;

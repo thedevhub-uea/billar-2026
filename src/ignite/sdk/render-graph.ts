@@ -83,6 +83,10 @@ class Timers {
     this.last = undefined;
     this.counter++;
     const gl = this.gl;
+    if (!this.profile.enabled) {
+      if (this.pending.length) this.dispose();
+      return;
+    }
     if (!this.ext || gl.isContextLost()) return;
     if (gl.getParameter(this.ext.GPU_DISJOINT_EXT)) {
       this.dispose();

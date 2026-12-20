@@ -187,24 +187,30 @@ export class Particles {
       !(Number.isFinite(floor) || floor === -Infinity)
     )
       throw RangeError('Particle step');
+    if (!this.count) return;
     const p = this.position,
       v = this.velocity,
+      impulse = gravity * dt,
       d = Math.exp(-drag * dt);
     for (let i = this.count - 1; i >= 0; i--) {
       const k = i * 3;
       this.life[i] = this.life[i]! - dt;
       if (this.life[i]! <= 0) {
         const j = --this.count;
+        if (j === i) continue;
         this.life[i] = this.life[j]!;
         p.copyWithin(k, j * 3, j * 3 + 3);
         v.copyWithin(k, j * 3, j * 3 + 3);
         continue;
       }
-      v[k + 1] = v[k + 1]! + gravity * dt;
-      for (let j = k; j < k + 3; j++) {
-        v[j] = v[j]! * d;
-        p[j] = p[j]! + dt * v[j]!;
-      }
+      // Preserve the Float32 rounding between impulse, drag and integration.
+      v[k + 1] = v[k + 1]! + impulse;
+      v[k] = v[k]! * d;
+      v[k + 1] = v[k + 1]! * d;
+      v[k + 2] = v[k + 2]! * d;
+      p[k] = p[k]! + dt * v[k]!;
+      p[k + 1] = p[k + 1]! + dt * v[k + 1]!;
+      p[k + 2] = p[k + 2]! + dt * v[k + 2]!;
       if (p[k + 1]! < floor) {
         p[k + 1] = floor;
         v[k + 1] = Math.abs(v[k + 1]!) * 0.45;

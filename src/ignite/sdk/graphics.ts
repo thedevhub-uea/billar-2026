@@ -76,7 +76,7 @@ export class Resolution {
       throw RangeError('Resolution');
   }
   sample(gpuMs: number | undefined, cpuMs: number) {
-    if (!gpuMs || gpuMs < 0 || !Number.isFinite(gpuMs + cpuMs)) return this.scale;
+    if (!gpuMs || gpuMs < 0 || cpuMs < 0 || !Number.isFinite(gpuMs + cpuMs)) return this.scale;
     this.average = this.average ? 0.9 * this.average + 0.1 * gpuMs : gpuMs;
     if (this.cooldown > 0) {
       this.cooldown--;
@@ -90,8 +90,11 @@ export class Resolution {
           ? 1
           : 0;
     if (direction) {
-      this.scale = T.MathUtils.clamp(this.scale + direction * 0.05, this.min, this.max);
-      this.cooldown = 45;
+      const next = T.MathUtils.clamp(this.scale + direction * 0.05, this.min, this.max);
+      if (next !== this.scale) {
+        this.scale = next;
+        this.cooldown = 45;
+      }
     }
     return this.scale;
   }

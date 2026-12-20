@@ -4,9 +4,9 @@ EN · Freeze 085f079 before SDK work. Profile and compare equal workloads. Integ
 
 ## Matriz de fases / Phase ledger
 
-ES · La dependencia es el prerrequisito principal. La columna de salida indica el criterio que se verificó o el trabajo que falta. Las letras de prueba remiten al comando, artefacto y SHA de [TEST_MATRIX](TEST_MATRIX.md). En NOT_STARTED la referencia identifica la revisión inspeccionada y la carencia. Las fases 74–76 se congelan antes de subir. El estado posterior consta en la PR y en sus comprobaciones.
+ES · La dependencia es el prerrequisito principal. La columna de salida indica el criterio que se verificó o el trabajo que falta. Las letras de prueba remiten al comando, artefacto y SHA de [TEST_MATRIX](TEST_MATRIX.md). La PR 36 y Actions identifican el estado de la punta tras cada actualización.
 
-EN · Each row names its primary prerequisite, implementation and verified or remaining exit condition. Test letters resolve to commands, evidence and revisions in the linked matrix. NOT_STARTED references identify the inspected gap. Rows 74–76 capture pre-push status. The PR and checks track subsequent changes.
+EN · Each row names its primary prerequisite, implementation and verified or remaining exit condition. Test letters resolve to commands, evidence and revisions in the linked matrix. PR 36 and Actions identify the current head after each update.
 
 | ID | Objetivo / Goal | Estado / State | Dep. | Implementación / Implementation | Prueba / Test | Salida o límite / Exit or limit |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -53,10 +53,10 @@ EN · Each row names its primary prerequisite, implementation and verified or re
 | EP-041 | SharedArrayBuffer y comunicación eficiente / Efficient messaging | PARTIAL | EP-040 | Transferibles / transfer lists | T | SAB sin implementar / SAB absent |
 | EP-042 | Gestión avanzada de memoria / Memory | PARTIAL | EP-038 | Liberación acotada / bounded disposal | U | Falta VRAM real / measure VRAM |
 | EP-043 | Frustum culling y estructuras espaciales / Spatial culling | PARTIAL | EP-038 | Frustum existente, sectores / existing frustum and cells | U | Falta jerarquía / add hierarchy |
-| EP-044 | Occlusion culling / Occlusion culling | NOT_STARTED | EP-043 | Sin consultas nuevas / no new queries | U | Validar coste y falsos negativos / test cost and misses |
+| EP-044 | Occlusion culling / Occlusion culling | EXPERIMENTAL | EP-043 | Consultas diferidas / deferred queries | Q | CPU superior, probar escena real / CPU cost rose, test full scenes |
 | EP-045 | Batching e instancing / Batching | PARTIAL | EP-038 | Matrices directas / direct matrices | C | Medir cargas mixtas / test mixed meshes |
 | EP-046 | LOD, HLOD e impostores / LOD | PARTIAL | EP-043 | Umbral con histéresis / hysteresis threshold | T | Faltan HLOD e impostores / add HLOD and impostors |
-| EP-047 | Texturas y compresión / Texture compression | NOT_STARTED | INT-006 | Texturas actuales / existing textures | G | Falta KTX2 / evaluate KTX2 |
+| EP-047 | Texturas y compresión / Texture compression | PARTIAL | INT-006 | Atlas BC1 y RGBA8 / BC1 and RGBA8 atlas | Q | Falta KTX2 y transcodificación / KTX2 and transcoding missing |
 | EP-048 | Pipeline de assets / Assets | PARTIAL | EP-047 | GLB existente / existing GLB path | G | Faltan compresores / evaluate Meshopt and Draco |
 | EP-049 | Streaming asíncrono / Streaming | PARTIAL | EP-040 | Preparación asíncrona / async preparation | U | Ampliar a colisiones / extend to collision |
 | EP-050 | Optimización del tamaño del SDK / SDK footprint | PARTIAL | INT-006 | Peers opcionales / optional peers | I | Reducir aumento gzip / address gzip growth |
@@ -84,5 +84,5 @@ EN · Each row names its primary prerequisite, implementation and verified or re
 | INT-072 | Versionado / Versioning | VERIFIED | INT-006 | SDK privado alpha.3 / private SDK | I | Sin publicación / no release |
 | QA-073 | Auditoría adversarial / Adversarial review | PARTIAL | SEC-069 | Límites y recuperación / bounds and recovery | S | Revisión de riesgos / risk review |
 | QA-074 | GitHub Actions / CI | PARTIAL | QA-066 | Comandos locales / local checks | G | Verificar SHA en Actions / verify head in Actions |
-| INT-075 | Pull request / Draft PR | PARTIAL | QA-074 | Rama aislada / isolated branch | G | Ver estado y revisores / see PR and reviewers |
+| INT-075 | Pull request / Draft PR | VERIFIED | QA-074 | PR #36 en borrador / draft | G | Revisores solicitados / reviewers requested |
 | INT-076 | Informe final / Report | PARTIAL | INT-075 | Resultados y límites / results and limits | G | Incorporar revisión / incorporate review |

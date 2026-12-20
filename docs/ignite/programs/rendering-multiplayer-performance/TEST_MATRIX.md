@@ -20,6 +20,7 @@ EN · Keys used by the plan. Each revision identifies the measured run. Later ha
 | W | d125f3c | [Dos clientes / Two clients](evidence/chrome-network.json), seis escenarios con reanudación / six scenarios with resume |
 | T | c25ae30 | Vitest performance, rendering, streaming and course. 100 ciclos de liberación / release cycles |
 | I | cb23459, c25ae30 | [7 anteriores](evidence/isolated.json) + [9 nuevos](evidence/starters-isolated.json) con instalación aislada offline / independent offline builds |
+| Q | 9147fc8 | [WebGL2](BENCHMARKS.md) · Chrome, Firefox, WebKit y tres pruebas unitarias / three unit tests |
 | G | cb23459, d125f3c, c25ae30 | 263 Vitest, 16 Django, 15 + 15 Pocket Chaos, 20 Chromium D3D11, 60 Chromium/Firefox/WebKit. CI y gobernanza de la punta en la PR / head checks in PR |
 
 ## Reproducción / Reproduction
@@ -40,6 +41,9 @@ pnpm starters
 pnpm test:starters
 pnpm build:nexus
 node scripts/ignite-host-test.mjs
+node scripts/ignite-gpu-test.mjs chrome
+node scripts/ignite-gpu-test.mjs firefox
+node scripts/ignite-gpu-test.mjs webkit
 node scripts/ignite-costs.mjs .ignite/costs.json
 node scripts/ignite-frames.mjs chrome demos .ignite/retest
 node scripts/club-bench.mjs retest

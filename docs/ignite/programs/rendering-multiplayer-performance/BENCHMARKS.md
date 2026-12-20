@@ -92,3 +92,22 @@ EN · No page errors or discarded simulation time. Trace peaks reached 3 ms gene
 ES · Suma de chunks gzip de [siete paquetes A](evidence/sizes-base.json) y [E](evidence/sizes-final.json), en bytes. Visual 135863→136180, city 1798272→1799240. Los siete crecieron entre 264 y 968 bytes. En los [nuevos ejemplos](evidence/starters.json) multiplayer usa 2917 y prediction 1515. Los totales incluyen imports dinámicos, con costes reales de red dependientes del uso.
 
 EN · Gzipped chunk totals grew by 264–968 bytes in all seven comparisons. Visual and city totals appear above. New multiplayer and prediction starters use 2917 and 1515 gzip bytes. Totals include lazy chunks. Transfer sizes depend on runtime use.
+
+## Q · Visibilidad y texturas / Visibility and textures · 9147fc8
+
+[Chrome](evidence/gpu-chrome.json) · [Firefox](evidence/gpu-firefox.json) · [WebKit](evidence/gpu-webkit.json) · [Fallo inicial / First failure](evidence/gpu-initial.json)
+
+ES · Prueba sintética WebGL2 640×360. Dieciséis grupos con 16 rectángulos por grupo, cuatro consultas conservadoras por cuadro, 30 cuadros de preparación y 60 muestras por variante. El primer intento con cambios locales sobre 80b3694 comprobaba solo false y no ocultó nada. El navegador devolvía 0. Se conservó la muestra fallida. Tras corregirlo los tres motores omitieron los grupos esperados sin ocultar ninguno visible. Revisión nueva al cambiar de cámara.
+
+EN · Synthetic 640×360 WebGL2 scene with 16 groups of 16 rectangles, four conservative queries per frame, 30 warmup and 60 measured frames per variant. Initial uncommitted changes on 80b3694 checked only false and missed numeric zero. The failed run is retained. All three engines then skipped the expected groups without false negatives in this workload. A camera change increments the revision.
+
+| Chrome | Geometry draws P95 off → on | CPU submission P95 off → on (ms) |
+| --- | --- | --- |
+| Open | 256 → 256 | 0.3 → 0.6 |
+| Interior | 256 → 64 | 0.2 → 1.1 |
+| District | 256 → 128 | 0.1 → 0.4 |
+| Teleport | 256 → 256 | 0.1 → 0.6 |
+
+ES · Las llamadas de geometría excluyen la pared y hasta cuatro envolventes. La CPU incluye consulta y envío de candidatos. El sobrecoste desaconseja activar esta ruta por defecto. Un atlas rojo de 512², diez niveles mip incluidos, usó 1398100 bytes de RGBA8 o 174776 de BC1. Tras calentar, Chrome tardó 1,2 y 0,6 ms en enviar RGBA frente a 0,9 y 0,4 con BC1. Un píxel de control por carga verificó el color fuera del bucle de visibilidad. Los datos se generaron en memoria. No miden descarga, tiempo de GPU, memoria total ni fidelidad de texturas reales. Sin archivos KTX2 o codificador Basis local y con la CSP de Nexus que bloquea WASM, se deja la transcodificación para un ensayo separado.
+
+EN · Geometry counts exclude the wall and up to four bound draws. CPU covers visibility and candidate submission. Leave this path off by default given the measured overhead. The generated red 512² atlas with ten mips used 1,398,100 bytes RGBA8 or 174,776 BC1. Warm Chrome submission took 1.2 and 0.6 ms for RGBA versus 0.9 and 0.4 ms BC1. A sampled pixel verified color outside the query loop. This measures neither transfer over the network, GPU duration, total memory nor fidelity on real textures. No local KTX2 fixtures or Basis encoder were found. Nexus CSP blocks WASM. Transcoding remains open.

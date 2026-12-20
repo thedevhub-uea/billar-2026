@@ -4,6 +4,8 @@
 
 ### Added / Añadido
 
+- [2026-12-20-ignite-gpu-probes](docs/changes/2026-12-20-ignite-gpu-probes.md) — El SDK permite consultar oclusión de forma asíncrona y cargar atlas BC1 con alternativa RGBA8. / The SDK adds asynchronous visibility queries and BC1 atlas uploads with an RGBA8 fallback.
+
 - [2026-12-19-ignite-render-graph](docs/changes/2026-12-19-ignite-render-graph.md) — IGNITE incorpora un grafo WebGL opcional con HDR, sondas, reflejos, AO y perfiles de calidad. / IGNITE adds an optional WebGL graph with HDR, probes, reflections, AO and quality presets.
 - [2026-12-19-ignite-authority](docs/changes/2026-12-19-ignite-authority.md) — Un servidor local de IGNITE valida comandos, replica salas y permite predecir y reconciliar movimiento. / A local IGNITE server validates commands, replicates rooms and supports motion prediction and reconciliation.
 - [2026-12-19-ignite-online-duel](docs/changes/2026-12-19-ignite-online-duel.md) — El laboratorio de Pocket Chaos permite jugar un duelo local en red con puntuación y física en el servidor. / The Pocket Chaos lab supports a local network duel with server-side scoring and physics.

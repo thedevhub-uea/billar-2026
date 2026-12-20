@@ -2,9 +2,9 @@
 
 **PARTIAL** · [76 fases / 76 phases](PLAN.md) · [Mediciones / Measurements](BENCHMARKS.md) · [Pruebas / Tests](TEST_MATRIX.md) · [Instrucciones / Run locally](README.md)
 
-ES · En el corte previo al push hay 9 fases verificadas, 56 parciales, 9 experimentales y 2 sin iniciar. La intervención integra un grafo WebGL opcional, un servidor autoritativo local y herramientas de rendimiento en el SDK existente. El objetivo completo sigue abierto. Las puertas de seguridad, rendimiento sostenido, revisión humana y compatibilidad se evalúan por separado.
+ES · El registro de la [PR 36](https://github.com/thedevhub-uea/billar-2026/pull/36) recoge 10 fases verificadas, 56 parciales y 10 experimentales. La intervención integra un grafo WebGL opcional, un servidor autoritativo local y herramientas de rendimiento en el SDK existente. El objetivo completo sigue abierto. Las puertas de seguridad, rendimiento sostenido, revisión humana y compatibilidad se evalúan por separado.
 
-EN · The pre-push ledger records 9 verified, 56 partial, 9 experimental and 2 unstarted phases. An optional WebGL graph, local authoritative server and performance tools integrate into the existing SDK. The full programme remains open. Security, sustained performance, human review and compatibility have separate gates.
+EN · The phase ledger for PR 36 records 10 verified, 56 partial and 10 experimental phases. An optional WebGL graph, local authoritative server and performance tools integrate into the existing SDK. The full programme remains open. Security, sustained performance, human review and compatibility have separate gates.
 
 ## Resultados / Results
 
@@ -27,12 +27,12 @@ EN · A bench intersecting the wood sample was removed. Captures retain emissive
 
 | ID | Estado y evidencia / Status and evidence |
 | --- | --- |
-| 1–4, 19–20 | VERIFIED local · límites del SDK, 263 pruebas, solver conservado, consumidores sin Rapier y host sin renderer / boundaries, preserved solver, optional peers and headless host |
+| 1–4, 19–20 | VERIFIED local · límites del SDK, 266 pruebas, solver conservado, consumidores sin Rapier y host sin renderer / boundaries, preserved solver, optional peers and headless host |
 | 5–7 | PARTIAL · [tiempos](evidence/passes.csv) y fallback de memoria probados. Falta cobertura de dispositivos y degradación por efecto / timing and budget fallback tested, device and per-effect degradation coverage open |
 | 8–17 | VERIFIED local · autoridad, validación, colas, salas y reanudación. [Límites de seguridad](SECURITY.md) / authority, validation, queues, rooms and resume within local scope |
 | 18 | EXPERIMENTAL · dos navegadores y prueba de 12 tiros en proceso / two browsers and in-process 12-shot test |
 | 21–23, 25–27, 29–33 | VERIFIED local · profiler, pool, liberación, matrices, LOD, sectores, presupuestos, investigación de picos y regresión / profiler, pool, disposal, matrices, LOD, streaming, budgets, stall analysis and regression tests |
-| 24, 28 | PARTIAL · culling por sectores y controlador adaptativo. Faltan oclusión y más pruebas de estabilidad / sector culling and adaptive controller, occlusion and stability still open |
+| 24, 28 | PARTIAL · culling por sectores y controlador adaptativo. Oclusión opcional con coste CPU alto / sector culling and adaptive controller, optional occlusion adds CPU cost |
 | 34–36 | PARTIAL · jitter sintético, pruebas negativas y resistencia acotada. Faltan WAN y juego largo / synthetic jitter, negative tests and bounded endurance, missing WAN and long gameplay |
 | 37–42 | VERIFIED local · 7 + 9 consumidores, Nexus, [API](ARCHITECTURE.md) y datos crudos de ambas direcciones / consumers, showcase, API and raw measurements in both orders |
 | 43–46 | Revisión local / local review · [dependencias y licencias](DEPENDENCIES.md), [política](../../../../CONTRIBUTING.md), registros de IA y autoría / dependency, license, Git and AI records |

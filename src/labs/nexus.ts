@@ -291,7 +291,7 @@ const connect = async () => {
         if (['expired', 'ended'].includes(code)) sessionStorage.removeItem(key);
       },
     }));
-    s.own(session);
+
     table?.bind(session);
     session.connect();
   } finally {
@@ -302,11 +302,13 @@ get('online').onclick = () => {
   if (!net) void connect();
   else {
     net.dispose(true);
+    table?.disconnect();
     sessionStorage.removeItem('ignite-session-' + room);
     net = undefined;
     failed = '';
   }
 };
+s.defer(() => net?.dispose());
 if (table || mobile || params.has('online')) void connect();
 let yaw = 0;
 canvas.onpointerdown = (e) => canvas.setPointerCapture(e.pointerId);
@@ -410,6 +412,7 @@ s.on('late', (dt) => {
 });
 const report = get('report');
 s.on('maintenance', () => {
+  table?.tick();
   cpu = performance.now() - begin;
   profile.record('cpu.total', cpu);
   frame++;

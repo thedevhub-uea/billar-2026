@@ -9,6 +9,7 @@ type Table = {
   winner: number | null;
   balls: { id: number; x: number; z: number; potted: boolean }[];
   accepted?: boolean;
+  trail?: number[][];
 };
 export function duel(tr: (es: string, en: string) => string) {
   const panel = document.querySelector<HTMLElement>('#table')!;
@@ -70,6 +71,7 @@ export function duel(tr: (es: string, en: string) => string) {
     }
   };
   const cue = () => (state?.placing ? cuePos : state?.balls.find((b) => b.id === 0));
+  let animation: number | undefined;
   function draw() {
     ctx.fillStyle = '#452e34';
     ctx.fillRect(0, 0, 1080, 570);
@@ -85,7 +87,7 @@ export function duel(tr: (es: string, en: string) => string) {
     if (!state) return;
     const c = cue(),
       a = (Number(angle.value) * Math.PI) / 180;
-    if (c && !state.over) {
+    if (c && !state.over && !animation) {
       ctx.setLineDash([6, 8]);
       ctx.strokeStyle = '#e7e7be';
       ctx.lineWidth = 2;
@@ -94,8 +96,16 @@ export function duel(tr: (es: string, en: string) => string) {
       ctx.lineTo(540 + c.x * 400 + Math.cos(a) * 295, 285 + c.z * 400 + Math.sin(a) * 295);
       ctx.stroke();
     }
-    for (const b of state.balls) {
-      if (b.id === 0 && state.placing) continue;
+    const row =
+      animation === undefined
+        ? undefined
+        : state.trail?.[Math.floor((performance.now() - animation) * 0.03)];
+    const balls: Table['balls'] = row ? [] : state.balls;
+    if (row)
+      for (let k = 0; k + 2 < row.length; k += 3)
+        balls.push({ id: row[k]!, x: row[k + 1]! / 1000, z: row[k + 2]! / 1000, potted: false });
+    for (const b of balls) {
+      if (!row && b.id === 0 && state.placing) continue;
       if (b.potted) continue;
       const x = 540 + b.x * 400,
         y = 285 + b.z * 400;
@@ -124,7 +134,7 @@ export function duel(tr: (es: string, en: string) => string) {
         ctx.fillText(String(b.id), x, y + 4);
       }
     }
-    if (state.placing) circle(540 + cuePos.x * 400, 285 + cuePos.z * 400, 11.43, 'white');
+    if (!row && state.placing) circle(540 + cuePos.x * 400, 285 + cuePos.z * 400, 11.43, 'white');
   }
   draw();
   let waiting = false;
@@ -135,15 +145,33 @@ export function duel(tr: (es: string, en: string) => string) {
     event(data: unknown) {
       const t = data as Table;
       if (t?.type !== 'table' || !Array.isArray(t.balls)) return;
+      animation =
+        t.accepted && t.trail?.length && !matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? performance.now()
+          : undefined;
       state = t;
       waiting = false;
       cuePos = { x: -0.8, z: 0 };
       draw();
     },
+    tick() {
+      if (animation === undefined) return;
+      if (performance.now() - animation >= ((state?.trail?.length ?? 0) * 1000) / 30)
+        animation = undefined;
+      draw();
+    },
+    disconnect() {
+      session = undefined;
+      animation = undefined;
+      state = undefined;
+      button.disabled = true;
+      draw();
+    },
     status() {
       if (!session || !state) return tr('Esperando mesa', 'Waiting for table');
       const ready = session.prediction?.entities.size === 2;
-      button.disabled = waiting || !ready || state.over || session.seat !== state.turn;
+      button.disabled =
+        animation !== undefined || waiting || !ready || state.over || session.seat !== state.turn;
       const label = state.over
         ? state.winner === null
           ? tr('Empate', 'Draw')

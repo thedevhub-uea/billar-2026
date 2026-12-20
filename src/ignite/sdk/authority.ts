@@ -1,3 +1,4 @@
+export { Checkpoint, type CheckpointStore } from './checkpoints.js';
 import { InterestGrid, TickHistory } from './history.js';
 export { InterestGrid, TickHistory };
 import {

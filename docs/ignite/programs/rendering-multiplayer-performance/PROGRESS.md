@@ -14,3 +14,5 @@ AR-007–020 · PARTIAL · Optional WebGL graph, HDR targets and spatial effects
 EP-049 · PARTIAL · VisualStream tested for cancellation, bounded installation and 100 release cycles. INT-059 · EXPERIMENTAL · Chrome initially reported 1282 during restore and stale deletes on close. Release GPU bindings on loss. Smoke now returns 0 through recovery and teardown. Drive forward axis corrected after timeout.
 
 MP-029–031 · PARTIAL · Tick history, ready gating and grid search pass 15 authority tests. AR-056 · Complete pass sets supply GPU feedback to the adaptive controller. pnpm check passed 260 tests. INT-060 · Nine public starters built after correcting the prediction check to expect the tree-shaken protocol entry.
+
+MP-033, MP-035 · EXPERIMENTAL · Saved second-seat recovery passed with schema rejection. Optional table-aster checkpoint omits session credentials. Replay is a bounded visual resimulation on the server worker. Existing local physics and saves remain unchanged.

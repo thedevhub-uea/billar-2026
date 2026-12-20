@@ -43,8 +43,8 @@ for (const file of files) {
       )
         problems.push(file + ' -> ' + name);
       if (
-        /sdk\/(authority|protocol|network|history)\.ts$/.test(file) &&
-        !/^\.\/(protocol|performance|history)\.js$/.test(name)
+        /sdk\/(authority|protocol|network|history|checkpoints)\.ts$/.test(file) &&
+        !/^\.\/(protocol|performance|history|checkpoints)\.js$/.test(name)
       )
         problems.push(file + ' -> ' + name);
       const base = local ? path.join(path.dirname(file), name).replace(/\.[jt]s$/, '') : name;

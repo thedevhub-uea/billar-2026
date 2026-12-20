@@ -4,8 +4,32 @@ import type { CpuDecision } from '../../ai/types';
 import { createGameRules } from '../../rules';
 import { scoreShot } from '../../scoring';
 import { progression } from '../../run';
-import { gamePhysics } from './game-physics';
+import { engineSnapshotSchema } from '../../storage/save-schema';
+import { ENGINE_VERSION, PHYSICS_TICK_RATE } from '@shared';
+import type { Playback } from '../../engine/game-engine';
+import { gameWorld, loadTable, gamePhysics } from './game-physics';
 
+// Sample a bounded replay in the dedicated table worker. No gameplay or solver
+// state is mutated. The official end state always replaces the cosmetic trail.
+function replay(playback: Readonly<Playback>) {
+  const world = gameWorld();
+  loadTable(world, playback.before, playback.shot);
+  const frames: number[][] = [];
+  const stride = PHYSICS_TICK_RATE / 30;
+  for (let tick = 0; tick <= Math.min(playback.endTick, 3 * PHYSICS_TICK_RATE); tick++) {
+    if (tick % stride === 0) {
+      const row: number[] = [];
+      for (const ball of playback.before.balls) {
+        const b = world.balls[ball.id]!;
+        if (!ball.potted && b.active && b.bag < 0 && b.p.y >= 0)
+          row.push(ball.id, Math.round(b.p.x * 1000), Math.round(b.p.z * 1000));
+      }
+      frames.push(row);
+    }
+    world.advance(1 / PHYSICS_TICK_RATE);
+  }
+  return frames;
+}
 const command = z.strictObject({
   revision: z.number().int().min(0).max(11),
   angle: z.number().min(-Math.PI).max(Math.PI),
@@ -16,7 +40,22 @@ const command = z.strictObject({
     .optional(),
 });
 /** The second seat fulfills the existing decision port. The local CPU is unchanged. */
-export function onlineDuel(seed: string) {
+export function validateDuel(data: unknown) {
+  const game = engineSnapshotSchema.parse(data);
+  if (
+    game.mode !== 'duel' ||
+    game.variant !== 'nine' ||
+    game.style !== 'chaos' ||
+    game.physics.engineVersion !== ENGINE_VERSION ||
+    game.physics.balls.length !== 10 ||
+    game.phase === 'round_intro' ||
+    game.shotCount > 12
+  )
+    throw Error('Incompatible table');
+  return game;
+}
+export function onlineDuel(seed: string, saved?: unknown) {
+  let trail: number[][] = [];
   let choose: ((decision: CpuDecision) => void) | undefined;
   const engine = new GameEngine({
     ports: {
@@ -32,8 +71,11 @@ export function onlineDuel(seed: string) {
       },
     },
   });
-  engine.startDuel('normal', seed, 'nine', 'chaos');
-  engine.beginRound();
+  if (saved !== undefined) engine.restore(validateDuel(saved));
+  else {
+    engine.startDuel('normal', seed, 'nine', 'chaos');
+    engine.beginRound();
+  }
   const state = () => {
     const snapshot = engine.snapshot()!;
     const { sides, physics, last, winner } = snapshot;
@@ -51,7 +93,10 @@ export function onlineDuel(seed: string) {
   };
   return {
     state,
+    trail: () => trail,
+    snapshot: () => engine.snapshot(),
     async play(seat: number, data: unknown) {
+      trail = [];
       const m = command.safeParse(data),
         before = state();
       if (
@@ -87,6 +132,7 @@ export function onlineDuel(seed: string) {
         await Promise.resolve();
       }
       if (!engine.currentPlayback) throw Error('Simulation did not settle');
+      trail = replay(engine.currentPlayback);
       engine.skipPlayback();
       if (state().revision !== before.revision + 1) throw Error('Unexpected rules state');
       return true;

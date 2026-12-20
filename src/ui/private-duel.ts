@@ -355,6 +355,7 @@ export function privateDuel(
           return;
         }
         if (m.type === 'closed') {
+          if (m.reason === 'maintenance') return fail(errors.maintenance!(), true);
           if (active && m.game && m.forfeit) {
             stop();
             remote.conceded = true;

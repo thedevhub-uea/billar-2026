@@ -65,6 +65,8 @@ export async function serve(policy, directory = '.ignite/private-rooms/' + polic
       start: deal,
       delta: duelDelta,
       resolve: pool.run,
+      canAct: (g, i, d) =>
+        i === (g.turn === 'player' ? 0 : 1) && g.phase === ('place' in d ? 'placing' : 'aiming'),
       canPreview: (g, i, d) =>
         g.phase === 'aiming' && i === (g.turn === 'player' ? 0 : 1) && 'shot' in d,
       over: (g) => g.phase === 'game_over',

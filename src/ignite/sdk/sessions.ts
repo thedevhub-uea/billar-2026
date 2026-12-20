@@ -11,6 +11,8 @@ export type SessionMessage<C, A> =
 
 export interface TurnAdapter<C, S, A> {
   start(config: C, id: string): S;
+  /** Cheap eligibility check before consuming shared capacity. Resolve still validates the action. */
+  canAct?(state: S, seat: number, data: A): boolean;
   resolve(state: S, seat: number, data: A): Promise<{ game: S; play?: unknown; duration?: number }>;
   canPreview?(state: S, seat: number, data: A): boolean;
   /** Resolve must preserve the previous state. Return undefined for a full snapshot. */
@@ -98,7 +100,7 @@ export class SessionAuthority<C, S, A> {
       this.rooms.has(record.room) ||
       this.rooms.size >= this.options.maxRooms ||
       record.seats.length !== 2 ||
-      !record.game
+      record.game === undefined
     )
       throw Error('Room record');
     const now = this.now();
@@ -117,7 +119,7 @@ export class SessionAuthority<C, S, A> {
     });
   }
   private save(r: Room<C, S>, remove = false) {
-    if (!this.options.commit || !r.game || this.failed) return;
+    if (!this.options.commit || r.game === undefined || this.failed) return;
     try {
       this.options.commit(
         r.room,
@@ -171,7 +173,7 @@ export class SessionAuthority<C, S, A> {
   }
   private end(r: Room<C, S>, reason: string, loser?: Seat) {
     this.rooms.delete(r.room);
-    if (loser && r.game && !this.options.game.over(r.game))
+    if (loser && r.game !== undefined && !this.options.game.over(r.game))
       r.game = this.options.game.forfeit(r.game, 1 - r.seats.indexOf(loser));
     for (const seat of r.seats)
       if (seat.link) {
@@ -189,7 +191,7 @@ export class SessionAuthority<C, S, A> {
       this.links.delete(seat.link);
       seat.link.close();
     }
-    if (!invite && r.seats.length === 1 && !r.game) {
+    if (!invite && r.seats.length === 1 && r.game === undefined) {
       invite = this.options.token();
       r.invitation = this.options.digest(invite);
     }
@@ -277,13 +279,17 @@ export class SessionAuthority<C, S, A> {
       return this.bind(link, r, s);
     }
     const { room: r, seat } = client;
-    if (r.expires <= now) return this.error(link, 'expired');
+    if (this.expire(r, now)) return false;
     if (m.type === 'ping') {
       this.send(link, 'pong', { time: m.time });
       return true;
     }
     if (m.type === 'leave') {
-      this.end(r, 'left', r.game && !this.options.game.over(r.game) ? seat : undefined);
+      this.end(
+        r,
+        'left',
+        r.game !== undefined && !this.options.game.over(r.game) ? seat : undefined,
+      );
       return true;
     }
     if (!('seq' in m) || m.seq !== seat.seq + 1) return this.error(link, 'sequence');
@@ -298,8 +304,8 @@ export class SessionAuthority<C, S, A> {
       return this.error(link, 'waiting');
     if (m.type === 'ready' || m.type === 'again') {
       if (
-        (m.type === 'ready' && r.game) ||
-        (m.type === 'again' && (!r.game || !this.options.game.over(r.game)))
+        (m.type === 'ready' && r.game !== undefined) ||
+        (m.type === 'again' && (r.game === undefined || !this.options.game.over(r.game)))
       )
         return this.error(link, 'phase');
       seat.ready = true;
@@ -319,21 +325,29 @@ export class SessionAuthority<C, S, A> {
     }
     if (m.type === 'preview') {
       const index = r.seats.indexOf(seat);
-      if (!r.game || r.deadline || !this.options.game.canPreview?.(r.game, index, m.data))
+      if (
+        r.game === undefined ||
+        r.deadline ||
+        !this.options.game.canPreview?.(r.game, index, m.data)
+      )
         return this.error(link, 'phase');
       this.send(r.seats[1 - index]?.link, 'preview', { revision: r.revision, data: m.data });
       return true;
     }
-    if (m.type !== 'action' || !r.game || r.deadline || this.options.game.over(r.game))
+    if (m.type !== 'action' || r.game === undefined || r.deadline || this.options.game.over(r.game))
       return this.error(link, 'phase');
+    const index = r.seats.indexOf(seat);
+    if (this.options.game.canAct?.(r.game, index, m.data) === false)
+      return this.error(link, 'command');
     if (!spend(seat, now) || !spend(r, now)) return this.error(link, 'rate');
     r.busy = true;
     const revision = r.revision,
       before = r.game;
-    void this.options.game
-      .resolve(r.game, r.seats.indexOf(seat), m.data)
-      .then((result) => {
-        if (this.rooms.get(r.room) !== r || revision !== r.revision) return;
+    const resolve = async () => {
+      try {
+        const result = await this.options.game.resolve(before, index, m.data);
+        if (this.rooms.get(r.room) !== r || revision !== r.revision || this.expire(r, this.now()))
+          return;
         const delta = r.seats.some((s) => s.delta)
           ? this.options.game.delta?.(before, result.game)
           : undefined;
@@ -346,14 +360,15 @@ export class SessionAuthority<C, S, A> {
         }
         this.save(r);
         this.broadcast(r, { game: r.game, play: result.play }, undefined, delta);
-      })
-      .catch(() => {
+      } catch {
         if (this.rooms.get(r.room) !== r) return;
         r.busy = false;
         if (this.failed) return;
         if (seat.link) this.error(seat.link, 'command');
         this.broadcast(r);
-      });
+      }
+    };
+    void resolve();
     return true;
   }
   private unlock(r: Room<C, S>) {
@@ -373,15 +388,21 @@ export class SessionAuthority<C, S, A> {
     this.save(c.room);
     this.broadcast(c.room);
   }
-  step() {
-    for (const r of this.rooms.values()) {
-      const expired = r.seats.find((s) => s.until <= this.now());
-      if (this.failed || r.expires <= this.now() || expired) {
-        const forfeit =
-          expired && r.game && !this.options.game.over(r.game) && r.seats.some((s) => s.link);
-        this.end(r, this.failed ? 'maintenance' : 'expired', forfeit ? expired : undefined);
-      } else this.unlock(r);
+  private expire(r: Room<C, S>, now: number) {
+    // The room lifetime applies to both seats. Only a disconnected seat can forfeit.
+    if (this.failed || r.expires <= now) {
+      this.end(r, this.failed ? 'maintenance' : 'expired');
+      return true;
     }
+    const absent = r.seats.find((s) => !s.link && s.until <= now);
+    if (!absent) return false;
+    const forfeit =
+      r.game !== undefined && !this.options.game.over(r.game) && r.seats.some((s) => s.link);
+    this.end(r, 'expired', forfeit ? absent : undefined);
+    return true;
+  }
+  step() {
+    for (const r of this.rooms.values()) if (!this.expire(r, this.now())) this.unlock(r);
   }
   dispose() {
     this.rooms.clear();

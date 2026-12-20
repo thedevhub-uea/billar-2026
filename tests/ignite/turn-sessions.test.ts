@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest';
 import { SessionAuthority, type SessionMessage } from '../../src/ignite/sdk/sessions';
-function arena() {
+function arena(initial = 1) {
   let time = 0,
     id = 0;
   const host = new SessionAuthority<null, number, number>({
@@ -13,11 +13,12 @@ function arena() {
     grace: 1000,
     maxRooms: 2,
     game: {
-      start: () => 1,
+      start: () => initial,
+      canAct: (_, seat) => seat === 0,
       over: (n) => n > 1,
-      resolve: async (n, seat, x) => {
-        if (seat !== 0) throw Error();
-        return { game: n + x };
+      resolve: (n, seat, x) => {
+        if (seat !== 0 || x < 0) throw Error();
+        return Promise.resolve({ game: n + x });
       },
       forfeit: (_, winner) => winner + 10,
     },
@@ -49,6 +50,9 @@ function arena() {
     b,
     peer,
     room,
+    elapse: (ms: number) => {
+      time += ms;
+    },
     advance: (ms: number) => {
       time += ms;
       host.step();
@@ -72,6 +76,51 @@ it('reserves the seat, rotates twice and expires only after grace', () => {
   expect(a.inbox.at(-1)).toMatchObject({ type: 'closed', forfeit: true, game: 10 });
   expect(peer().send({ type: 'resume', room, ticket })).toBe(false);
   expect(host.status.rooms).toBe(0);
+});
+it('ends both connected seats at the room deadline without assigning a loss', () => {
+  const { a, b, host, advance } = arena();
+  advance(30000);
+  for (const p of [a, b])
+    expect(p.inbox.at(-1)).toMatchObject({
+      type: 'closed',
+      reason: 'expired',
+      forfeit: false,
+      game: 1,
+    });
+  expect(host.status.rooms).toBe(0);
+});
+it('gives the room deadline priority when the grace period reaches it', () => {
+  const { a, b, elapse } = arena();
+  elapse(29900);
+  b.link.close();
+  elapse(100);
+  a.send({ type: 'leave' });
+  expect(a.inbox.at(-1)).toMatchObject({ reason: 'expired', forfeit: false, game: 1 });
+});
+it('discards a late worker result even before the next tick', async () => {
+  const { a, elapse } = arena();
+  a.send({ type: 'action', seq: 2, revision: 1, data: 1 });
+  elapse(30000);
+  await Promise.resolve();
+  expect(a.inbox.at(-1)).toMatchObject({ reason: 'expired', forfeit: false, game: 1 });
+});
+it('supports zero as a game state and reserves shared resources for the active turn', async () => {
+  const { a, b } = arena(0);
+  for (let seq = 2; seq <= 6; seq++) {
+    expect(b.send({ type: 'action', seq, revision: 1, data: 5 })).toBe(false);
+    expect(b.inbox.at(-1)?.code).toBe('command');
+  }
+  expect(a.send({ type: 'action', seq: 2, revision: 1, data: 1 })).toBe(true);
+  await Promise.resolve();
+  expect(a.inbox.at(-1)).toMatchObject({ revision: 2, game: 1 });
+});
+it('allows retry after an adapter throws before scheduling its worker', async () => {
+  const { a } = arena();
+  a.send({ type: 'action', seq: 2, revision: 1, data: -1 });
+  expect(a.inbox.at(-1)).toMatchObject({ revision: 1, busy: false });
+  expect(a.send({ type: 'action', seq: 3, revision: 1, data: 1 })).toBe(true);
+  await Promise.resolve();
+  expect(a.inbox.at(-1)).toMatchObject({ revision: 2, game: 2 });
 });
 it('rotates on result and requires both rematch votes', async () => {
   const { a, b, room, peer } = arena();

@@ -58,6 +58,8 @@
 
 ### Fixed / Corregido
 
+- [2026-12-20-ignite-session-expiry](docs/changes/2026-12-20-ignite-session-expiry.md) — Separa la caducidad de sala de la derrota por abandono y protege el turno activo. / Separate room expiry from forfeits and protect the active turn.
+
 - [2026-12-20-ignite-native-config](docs/changes/2026-12-20-ignite-native-config.md) — Resuelve el módulo de configuración local con su extensión explícita. / Resolve the local configuration module with its explicit extension.
 
 - [2026-12-17-ignite-stage-lifetime](docs/changes/2026-12-17-ignite-stage-lifetime.md) — Se estabiliza el tamaño intrínseco del lienzo y se liberan los controles de laboratorio. / Stabilize intrinsic canvas sizing and detach lab controls.

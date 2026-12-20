@@ -1,0 +1,22 @@
+- ID: 2026-12-20-ignite-session-expiry
+- Date: 2026-12-20
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, measurement, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Fixed / Corregido
+- ES: Separa la caducidad de sala de la derrota por abandono y protege el turno activo.
+- EN: Separate room expiry from forfeits and protect the active turn.
+- Motivation: Evitar una derrota arbitraria al agotar el tiempo común / Prevent an arbitrary loss at the shared deadline
+- Components: SessionAuthority, Pocket Chaos host, client, tests and network manual
+- Decisions: Comprobar el plazo también al resolver, filtrar el turno antes de reservar un worker y admitir el valor cero / Check expiry on resolution, filter turns before allocating a worker and support zero as state
+- Tests: Vitest turn-sessions and duel-session, tsc --noEmit
+- Results: Quince casos y tipos correctos / Fifteen passing cases and clean types
+- Limitations: Reloj simulado, sin tráfico WAN / Controlled clock without WAN traffic
+- Breaking: none
+- SemVer: patch
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/pocket-chaos-multiplayer-stability/PLAN.md
+- Origin: none

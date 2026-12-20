@@ -1,0 +1,22 @@
+- ID: 2026-12-19-ignite-render-graph
+- Date: 2026-12-19
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, captures, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega, sin aprobación implícita / Accountable for scope and delivery, no implied approval
+- Type: Added / Añadido
+- ES: IGNITE incorpora un grafo WebGL opcional con HDR, sondas, reflejos, AO y perfiles de calidad.
+- EN: IGNITE adds an optional WebGL graph with HDR, probes, reflections, AO and quality presets.
+- Motivation: Medir el coste de cada pasada / Measure individual render passes
+- Components: graphics, render-graph, rendering, station and visual tests
+- Decisions: Reutilizar destinos y volver al dibujo directo si se supera el presupuesto / Reuse targets and fall back to direct rendering above budget
+- Tests: pnpm check and ignite-nexus-test.mjs visual, effects, lights, matrix
+- Results: Ocho pares de vistas, siete combinaciones y dos recuperaciones / Eight view pairs, seven combinations and two recoveries passed
+- Limitations: SSR experimental, sin TAA ni certificación artística / Experimental SSR, no TAA or artistic sign-off
+- Breaking: none
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/rendering-multiplayer-performance/FINAL_REPORT.md
+- Origin: none

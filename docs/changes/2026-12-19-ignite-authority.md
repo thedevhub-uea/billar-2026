@@ -1,0 +1,22 @@
+- ID: 2026-12-19-ignite-authority
+- Date: 2026-12-19
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, captures, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega, sin aprobación implícita / Accountable for scope and delivery, no implied approval
+- Type: Added / Añadido
+- ES: Un servidor local de IGNITE valida comandos, replica salas y permite predecir y reconciliar movimiento.
+- EN: A local IGNITE server validates commands, replicates rooms and supports motion prediction and reconciliation.
+- Motivation: Validar autoridad sin incorporar red al juego local / Validate authority independently of local play
+- Components: authority, protocol, history, network, ignite-host, ignite-load, ws 8.23.4 MIT and lockfile
+- Decisions: Replicación v1 por WebSocket y límites por sesión / WebSocket v1 replication with session limits
+- Tests: pnpm audit, pnpm audit --prod, ignite-host-test.mjs, ignite-load.mjs and Vitest authority
+- Results: Una hora, 32 clientes y 108000 ticks sin cierres / One hour, 32 clients and 108000 ticks without closes
+- Limitations: Sin identidad pública y fallo al conectar 256 a la vez / No public identity and 256 simultaneous opens failed
+- Breaking: none
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/rendering-multiplayer-performance/FINAL_REPORT.md
+- Origin: none

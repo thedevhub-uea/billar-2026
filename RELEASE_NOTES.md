@@ -4,6 +4,11 @@
 
 ### Added / Añadido
 
+- [2026-12-19-ignite-render-graph](docs/changes/2026-12-19-ignite-render-graph.md) — IGNITE incorpora un grafo WebGL opcional con HDR, sondas, reflejos, AO y perfiles de calidad. / IGNITE adds an optional WebGL graph with HDR, probes, reflections, AO and quality presets.
+- [2026-12-19-ignite-authority](docs/changes/2026-12-19-ignite-authority.md) — Un servidor local de IGNITE valida comandos, replica salas y permite predecir y reconciliar movimiento. / A local IGNITE server validates commands, replicates rooms and supports motion prediction and reconciliation.
+- [2026-12-19-ignite-online-duel](docs/changes/2026-12-19-ignite-online-duel.md) — El laboratorio de Pocket Chaos permite jugar un duelo local en red con puntuación y física en el servidor. / The Pocket Chaos lab supports a local network duel with server-side scoring and physics.
+- [2026-12-20-ignite-nexus](docs/changes/2026-12-20-ignite-nexus.md) — Nexus reúne las tres rutas en Aster y añade nueve ejemplos independientes y una guía de medición bilingüe. / Nexus integrates all three paths in Aster with nine independent examples and a bilingual measurement guide.
+
 - [2026-12-19-club-presentation](docs/changes/2026-12-19-club-presentation.md) — El HUD bilingüe muestra objetivos, turnos y puntos y coordina las cámaras, las cestas y la música. / The bilingual HUD shows targets, turns and points and coordinates cameras, baskets and music.
 - [2026-12-19-ignite-presentation](docs/changes/2026-12-19-ignite-presentation.md) — IGNITE incorpora secuencias cancelables, presupuestos de efectos y mezcla programable. / IGNITE adds cancellable sequences, effects budgets and scheduled audio mixing.
 
@@ -60,6 +65,8 @@
 - [2026-12-17-ignite-build-glob](docs/changes/2026-12-17-ignite-build-glob.md) — Se actualiza glob en la compilación PWA. / Update glob in the PWA build.
 
 ### Performance / Rendimiento
+
+- [2026-12-19-ignite-performance](docs/changes/2026-12-19-ignite-performance.md) — IGNITE mide los costes por fase, crea instancias directamente y prepara sectores visuales en Workers. / IGNITE profiles runtime phases, builds instances directly and prepares visual cells in workers.
 
 - [2026-12-17-ignite-demo-costs](docs/changes/2026-12-17-ignite-demo-costs.md) — Se separan los intervalos de presentación, el envío CPU y las consultas GPU en las demos. / Separate presentation intervals, CPU submission and GPU queries for built demos.
 

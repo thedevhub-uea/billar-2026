@@ -1,0 +1,22 @@
+- ID: 2026-12-20-ignite-nexus
+- Date: 2026-12-20
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, captures, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega, sin aprobación implícita / Accountable for scope and delivery, no implied approval
+- Type: Added / Añadido
+- ES: Nexus reúne las tres rutas en Aster y añade nueve ejemplos independientes y una guía de medición bilingüe.
+- EN: Nexus integrates all three paths in Aster with nine independent examples and a bilingual measurement guide.
+- Motivation: Comprobar el SDK privado desde consumidores externos / Exercise the private SDK through separate consumers
+- Components: Nexus, courses, examples, SDK alpha.3, Vite labs, isolation tests, roadmap, reports and evidence
+- Decisions: Separar el HTML del laboratorio y conservar el juego existente / Separate lab HTML and preserve the existing game
+- Tests: pnpm test:labs, pnpm test:consumers, pnpm test:starters, pnpm coverage and Django tests
+- Results: 60 pruebas de laboratorio, 7 y 9 consumidores, 263 Vitest y 16 Django / 60 lab tests, 7 and 9 consumers, 263 Vitest and 16 Django passed
+- Limitations: Solo Windows y pruebas cortas de Nexus / Windows only and short Nexus trials
+- Breaking: none
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/rendering-multiplayer-performance/FINAL_REPORT.md
+- Origin: none

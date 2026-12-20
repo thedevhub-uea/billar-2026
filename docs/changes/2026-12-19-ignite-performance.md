@@ -1,0 +1,22 @@
+- ID: 2026-12-19-ignite-performance
+- Date: 2026-12-19
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, captures, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega, sin aprobación implícita / Accountable for scope and delivery, no implied approval
+- Type: Performance / Rendimiento
+- ES: IGNITE mide los costes por fase, crea instancias directamente y prepara sectores visuales en Workers.
+- EN: IGNITE profiles runtime phases, builds instances directly and prepares visual cells in workers.
+- Motivation: Investigar los picos urbanos / Investigate urban stalls
+- Components: Runtime, Entities, Stage, Profiler, QualityManager, WorkerPool, VisualStream, city and CPU harness
+- Decisions: Limitar trabajo visual y conservar la física síncrona / Bound visual work and preserve synchronous physics
+- Tests: pnpm check, node scripts/ignite-costs.mjs, ignite-travel.mjs and paired ignite-frames.mjs runs
+- Results: 1000 cajas en Node, mediana 3,555 a 0,328 ms / Median Node setup for 1000 boxes fell from 3.555 to 0.328 ms
+- Limitations: Pico urbano de 55,5 ms y mayor tamaño gzip / Urban peak of 55.5 ms and increased gzip size
+- Breaking: none
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/rendering-multiplayer-performance/FINAL_REPORT.md
+- Origin: none

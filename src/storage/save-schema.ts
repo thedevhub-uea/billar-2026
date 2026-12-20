@@ -103,75 +103,87 @@ const side = z.object({
   streak,
   breakdown: breakdown.nullable(),
 });
-export const engineSnapshotSchema = z
-  .object({
-    variant: z.enum(['eight', 'nine']),
-    style: z.enum(['classic', 'chaos']),
-    isBreak: z.boolean(),
-    sides: z.object({ player: side, cpu: side }),
-    last: z
-      .object({
-        shooter,
-        foul: foul.nullable(),
-        pots: z.array(count),
-      })
-      .nullable(),
-    mode: z.enum(['run', 'duel']),
-    cpuLevel: z.enum(['easy', 'normal', 'hard']),
-    seed: z.string(),
-    phase: z
-      .enum(PHASES)
-      .refine((p) => RESUMABLE_PHASES.includes(p), { message: 'phase is not resumable' }),
-    turn: shooter,
-    ballInHand: z.boolean(),
-    physics: physicsState,
-    rulesState: eightBallRulesState,
-    run: runState.nullable(),
-    winner: shooter.nullable(),
-    shotCount: count,
-  })
-  .refine((g) => {
-    const ids = new Set(g.physics.balls.map((b) => b.id));
-    const groups = g.rulesState.groups;
-    if (
-      !ids.has(0) ||
-      ids.size !== g.physics.balls.length ||
-      [...ids].some((id) => id > (g.variant === 'nine' ? 9 : 15))
-    )
-      return false;
-    if (
-      (g.mode === 'run') !== !!g.run ||
-      (g.run && (g.turn !== 'player' || g.run.round > 20 || g.style !== 'classic'))
-    )
-      return false;
-    if ((g.phase === 'placing' && !g.ballInHand) || (g.phase === 'aiming' && g.ballInHand))
-      return false;
-    if (g.phase !== 'game_over' && (g.turn === 'cpu') !== (g.phase === 'cpu_turn')) return false;
-    const active = ['aiming', 'placing', 'cpu_turn', 'round_intro'].includes(g.phase);
-    if (active && (!g.physics.balls.some((b) => b.id && !b.potted) || g.run?.shotsLeft === 0))
-      return false;
-    if (active && !g.ballInHand && g.physics.balls.find((b) => b.id === 0)?.potted) return false;
-    if (
-      g.style === 'chaos' &&
-      active &&
-      g.sides.player.shots - g.sides.cpu.shots !== (g.turn === 'cpu' ? 1 : 0)
-    )
-      return false;
-    if (g.mode === 'duel' && ['round_end', 'reward', 'shop'].includes(g.phase)) return false;
-    if (
-      (groups.cpu === null) !== (groups.player === null) ||
-      (groups.cpu && (groups.player === groups.cpu || g.variant !== 'eight'))
-    )
-      return false;
-    if (
-      g.mode === 'duel' &&
-      g.style === 'classic' &&
-      g.phase !== 'game_over' &&
-      !g.physics.balls.some((b) => b.id === (g.variant === 'eight' ? 8 : 9) && !b.potted)
-    )
-      return false;
-    return true;
-  }, 'Incompatible game, rack or phase');
+const snapshotFor = (human: boolean) =>
+  z
+    .object({
+      variant: z.enum(['eight', 'nine']),
+      style: z.enum(['classic', 'chaos']),
+      isBreak: z.boolean(),
+      sides: z.object({ player: side, cpu: side }),
+      last: z
+        .object({
+          shooter,
+          foul: foul.nullable(),
+          pots: z.array(count),
+        })
+        .nullable(),
+      mode: z.enum(['run', 'duel']),
+      cpuLevel: z.enum(['easy', 'normal', 'hard']),
+      seed: z.string(),
+      phase: z
+        .enum(PHASES)
+        .refine((p) => RESUMABLE_PHASES.includes(p), { message: 'phase is not resumable' }),
+      turn: shooter,
+      ballInHand: z.boolean(),
+      physics: physicsState,
+      rulesState: eightBallRulesState,
+      run: runState.nullable(),
+      winner: shooter.nullable(),
+      shotCount: count,
+    })
+    .refine((g) => {
+      const ids = new Set(g.physics.balls.map((b) => b.id));
+      const groups = g.rulesState.groups;
+      if (
+        !ids.has(0) ||
+        ids.size !== g.physics.balls.length ||
+        [...ids].some((id) => id > (g.variant === 'nine' ? 9 : 15))
+      )
+        return false;
+      if (
+        (g.mode === 'run') !== !!g.run ||
+        (g.run && (g.turn !== 'player' || g.run.round > 20 || g.style !== 'classic'))
+      )
+        return false;
+      if ((g.phase === 'placing' && !g.ballInHand) || (g.phase === 'aiming' && g.ballInHand))
+        return false;
+      if (human) {
+        if (
+          g.mode !== 'duel' ||
+          !['aiming', 'placing', 'game_over'].includes(g.phase) ||
+          g.shotCount !== g.sides.player.shots + g.sides.cpu.shots
+        )
+          return false;
+      } else if (g.phase !== 'game_over' && (g.turn === 'cpu') !== (g.phase === 'cpu_turn'))
+        return false;
+      const active = ['aiming', 'placing', 'cpu_turn', 'round_intro'].includes(g.phase);
+      if (active && (!g.physics.balls.some((b) => b.id && !b.potted) || g.run?.shotsLeft === 0))
+        return false;
+      if (active && !g.ballInHand && g.physics.balls.find((b) => b.id === 0)?.potted) return false;
+      if (
+        g.style === 'chaos' &&
+        active &&
+        g.sides.player.shots - g.sides.cpu.shots !== (g.turn === 'cpu' ? 1 : 0)
+      )
+        return false;
+      if (g.mode === 'duel' && ['round_end', 'reward', 'shop'].includes(g.phase)) return false;
+      if (
+        (groups.cpu === null) !== (groups.player === null) ||
+        (groups.cpu && (groups.player === groups.cpu || g.variant !== 'eight'))
+      )
+        return false;
+      if (
+        g.mode === 'duel' &&
+        g.style === 'classic' &&
+        g.phase !== 'game_over' &&
+        !g.physics.balls.some((b) => b.id === (g.variant === 'eight' ? 8 : 9) && !b.potted)
+      )
+        return false;
+      return true;
+    }, 'Incompatible game, rack or phase');
+
+export const engineSnapshotSchema = snapshotFor(false);
+export const humanSnapshotSchema = snapshotFor(true);
 
 /** Long-term progress that survives between runs. */
 export const profileSchema = z.object({

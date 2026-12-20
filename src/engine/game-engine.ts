@@ -83,6 +83,19 @@ export class GameEngine {
   private readonly createSeed: () => string;
   private readonly fsm: StateMachine<GamePhase>;
 
+  /** Seat keys stay compatible with existing rules and saves. */
+  private opponent: 'human' | 'cpu' = 'cpu';
+  private resolution: EngineSnapshot | null = null;
+
+  get twoPlayers() {
+    return this.opponent === 'human';
+  }
+
+  setOpponent(controller: 'human' | 'cpu') {
+    this.assertPhase('menu');
+    this.opponent = controller;
+  }
+
   private game: GameState | null = null;
   private playback: (Playback & { cursor: number }) | null = null;
   private lastStable: EngineSnapshot | null = null;
@@ -240,7 +253,25 @@ export class GameEngine {
   /** Player shot (from `charging`). The CPU shot goes through the same code. */
   shoot(shot: ShotInput): void {
     this.assertPhase('charging');
-    this.simulateShot(shot, 'player');
+    this.simulateShot(shot, this.requireGame().turn);
+  }
+
+  /** Play the accepted input and semantic events without scoring on the replica. */
+  present(shot: ShotInput, events: PhysicsEvent[], official: EngineSnapshot) {
+    this.assertPhase('aiming');
+    const game = this.requireGame();
+    if (
+      !this.twoPlayers ||
+      official.shotCount !== game.shotCount + 1 ||
+      official.last?.shooter !== game.turn ||
+      official.seed !== game.seed ||
+      !['placing', 'aiming', 'game_over'].includes(official.phase)
+    )
+      throw Error('Incompatible resolution');
+    this.resolution = clone(official);
+    this.startCharging();
+    this.fsm.transition('simulating');
+    this.beginPlayback({ events, finalState: official.physics }, game.physics, shot, game.turn);
   }
 
   private simulateShot(shot: ShotInput, shooter: Shooter): void {
@@ -255,7 +286,7 @@ export class GameEngine {
     const cancel = (error: unknown) => {
       if (session !== this.session) return;
       console.error('[GameEngine] physics.simulate failed, shot cancelled', error);
-      if (shooter === 'cpu') this.cpuDecisionError = 'Simulation failed';
+      if (shooter === 'cpu' && !this.twoPlayers) this.cpuDecisionError = 'Simulation failed';
       this.fsm.force(resumePhase === 'charging' ? 'aiming' : resumePhase);
     };
     if (physics.simulateAsync) {
@@ -373,7 +404,20 @@ export class GameEngine {
   private finishPlayback(): void {
     if (this.timeScale < 1) this.setTimeScale(1);
     this.fsm.transition('evaluating');
-    this.evaluate();
+    const resolution = this.resolution;
+    if (!resolution) return this.evaluate();
+    this.resolution = null;
+    this.playback = null;
+    const { phase, ...state } = resolution;
+    const side = state.last!.shooter;
+    const previous = this.requireGame().sides[side].streak;
+    this.game = state;
+    if (state.last!.foul) this.bus.emit('foul', { type: state.last!.foul });
+    if (state.isBreak || state.physics.balls.every((b) => !b.id || b.potted))
+      this.bus.emit('table_cleared', {});
+    const { breakdown, streak } = state.sides[side];
+    if (breakdown) this.emitScore(breakdown, !!state.last!.foul, previous, streak);
+    this.fsm.transition(phase);
   }
 
   // ---------------------------------------------------------------- evaluation
@@ -447,17 +491,25 @@ export class GameEngine {
     side.streak = score.streak;
     if (side.bestStreak !== undefined) side.bestStreak = Math.max(side.bestStreak, score.streak.k);
     side.score += score.breakdown.total;
-    this.bus.emit('score_computed', score.breakdown);
-    const potted = score.breakdown.perBall.length;
-    if (!rule.foul && (score.breakdown.simultaneous >= 2 || potted >= 2)) {
+    this.emitScore(score.breakdown, !!rule.foul, old, score.streak);
+    return score;
+  }
+
+  private emitScore(
+    points: DetailedScoreBreakdown,
+    foul: boolean,
+    old: Match['sides']['player']['streak'],
+    streak: typeof old,
+  ) {
+    this.bus.emit('score_computed', points);
+    const potted = points.perBall.length;
+    if (!foul && (points.simultaneous >= 2 || potted >= 2)) {
       this.bus.emit('combo_detected', { n: potted });
     }
-    if (score.breakdown.chaosClear) this.bus.emit('chaos_clear', {});
-    if (score.streak.k !== old.k || score.streak.last !== old.last) {
-      this.bus.emit('streak_changed', score.streak);
+    if (points.chaosClear) this.bus.emit('chaos_clear', {});
+    if (streak.k !== old.k || streak.last !== old.last) {
+      this.bus.emit('streak_changed', streak);
     }
-
-    return score;
   }
   private reloadRack(game: GameState) {
     game.physics = this.ports.physics.createRack(
@@ -507,7 +559,7 @@ export class GameEngine {
     const next: Shooter = rule.keepsTurn ? shooter : shooter === 'player' ? 'cpu' : 'player';
     game.turn = next;
     game.ballInHand = rule.ballInHand;
-    if (next === 'cpu') {
+    if (next === 'cpu' && !this.twoPlayers) {
       this.fsm.transition('cpu_turn');
       void this.playCpuTurn();
     } else {
@@ -643,6 +695,7 @@ export class GameEngine {
     this.ports.cpu.cancel?.();
     this.ports.physics.cancelSimulation?.();
     this.fsm.force('menu');
+    this.resolution = null;
     this.game = null;
     this.lastStable = null;
     this.playback = null;
@@ -668,6 +721,8 @@ export class GameEngine {
     if (!isResumablePhase(snapshot.phase)) {
       throw new Error(`Cannot restore into phase "${snapshot.phase}"`);
     }
+    if (this.twoPlayers && snapshot.phase === 'cpu_turn') throw Error('Unexpected bot turn');
+    this.resolution = null;
     const { phase, ...state } = clone(snapshot);
     this.session++;
     this.ports.cpu.cancel?.();

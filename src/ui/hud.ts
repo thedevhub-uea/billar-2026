@@ -1,3 +1,4 @@
+import type { Players } from '../engine/session';
 import type { EngineSnapshot } from '../engine/game-engine';
 import { CHAOS_SHOTS } from '../engine/match';
 import { t, levelNames, levels } from './preferences';
@@ -50,7 +51,7 @@ export function objective(g: EngineSnapshot) {
   });
   return targets.length === 1 ? targets[0] : undefined;
 }
-export function hud(g: EngineSnapshot, turn: string, mode: string, last: string) {
+export function hud(g: EngineSnapshot, turn: string, mode: string, last: string, names?: Players) {
   const target = objective(g);
   const open = g.variant === 'eight' && !g.rulesState.groups.player;
   const classic = !g.run && g.style === 'classic';
@@ -65,8 +66,10 @@ export function hud(g: EngineSnapshot, turn: string, mode: string, last: string)
   const panel = (s: 'player' | 'cpu') => {
     const a = g.sides[s],
       human = s === 'player';
-    const name = human ? t('Tú', 'You') : 'CPU · ' + levelNames()[levels.indexOf(g.cpuLevel)];
-    return `<section class="side ${s} ${g.turn === s ? 'active' : ''}"><b>${name}</b>
+    const name =
+      names?.[s].name ??
+      (human ? t('Tú', 'You') : 'CPU · ' + levelNames()[levels.indexOf(g.cpuLevel)]);
+    return `<section class="side ${s} ${names?.[s].color ?? ''} ${g.turn === s ? 'active' : ''}"><b>${name}</b>${names && a.fouls ? '<small>' + a.fouls + ' ' + t('faltas', 'fouls') + '</small>' : ''}
  ${
    classic
      ? !open && g.variant === 'eight'
@@ -91,12 +94,12 @@ export function hud(g: EngineSnapshot, turn: string, mode: string, last: string)
  ${last ? `<small class="report">${last}</small>` : ''}</section>
  ${r ? `<section class="side run"><b>${t('Acto', 'Act')} ${plan(r.round).act} · ${r.shotsLeft} ${t('tiros', 'shots')}</b><progress aria-label="${t('Objetivo', 'Target')}" value="${r.score}" max="${r.target}"></progress><small>${r.target} pts · ${r.coins} ${t('monedas', 'coins')}</small></section>` : panel('cpu')}`;
 }
-export function stats(g: EngineSnapshot) {
+export function stats(g: EngineSnapshot, names?: Players) {
   const a = g.sides.player,
     b = g.sides.cpu;
   const line = (name: string, x: number | undefined, y: number | undefined) =>
     `<tr><th>${name}</th><td>${x ?? '—'}</td>${g.run ? '' : '<td>' + (y ?? '—') + '</td>'}</tr>`;
-  return `<table><thead><tr><th>${t('Partida', 'Match')}</th><th>${t('Tú', 'You')}</th>${g.run ? '' : '<th>CPU</th>'}</tr></thead><tbody>
+  return `<table><thead><tr><th>${t('Partida', 'Match')}</th><th>${names?.player.name ?? t('Tú', 'You')}</th>${g.run ? '' : '<th>' + (names?.cpu.name ?? 'CPU') + '</th>'}</tr></thead><tbody>
  ${line(t('Embocadas', 'Potted'), a.pots, b.pots)}${line(t('Tiros', 'Shots'), a.shots, b.shots)}${line(t('Faltas', 'Fouls'), a.fouls, b.fouls)}
  ${line(t('Mejor combo', 'Best combo'), a.bestCombo, b.bestCombo)}
  ${g.run || g.style === 'chaos' ? line(t('Mejor racha', 'Best streak'), a.bestStreak, b.bestStreak) : ''}</tbody></table>`;

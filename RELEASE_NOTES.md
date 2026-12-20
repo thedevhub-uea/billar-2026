@@ -4,6 +4,8 @@
 
 ### Added / Añadido
 
+- [2026-12-20-pocket-sessions](docs/changes/2026-12-20-pocket-sessions.md) — Pocket Chaos añade duelos locales con dos personas, guardado independiente y resultados compartidos. / Pocket Chaos adds two-person local duels, separate saves and shared results.
+
 - [2026-12-20-ignite-gpu-probes](docs/changes/2026-12-20-ignite-gpu-probes.md) — El SDK permite consultar oclusión de forma asíncrona y cargar atlas BC1 con alternativa RGBA8. / The SDK adds asynchronous visibility queries and BC1 atlas uploads with an RGBA8 fallback.
 
 - [2026-12-19-ignite-render-graph](docs/changes/2026-12-19-ignite-render-graph.md) — IGNITE incorpora un grafo WebGL opcional con HDR, sondas, reflejos, AO y perfiles de calidad. / IGNITE adds an optional WebGL graph with HDR, probes, reflections, AO and quality presets.

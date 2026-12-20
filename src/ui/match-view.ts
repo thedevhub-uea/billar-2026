@@ -1,3 +1,4 @@
+import type { MatchSession } from '../engine/session';
 import type { App } from '../app';
 import type { EngineSnapshot } from '../engine/game-engine';
 import type { Vec2 } from '@shared';
@@ -15,15 +16,22 @@ function mode(g: EngineSnapshot) {
   if (g.run) return `Run · ${t('Ronda', 'Round')} ${g.run.round}/20 · ${rack}`;
   return `${g.style === 'chaos' ? 'Chaos' : t('Clásico', 'Classic')} · ${rack}`;
 }
-const player = () => t('Tú', 'You');
-const who = (s: string) => (s === 'cpu' ? 'CPU' : player());
-function result(g: EngineSnapshot) {
-  const last = g.last;
-  if (!last) return '';
-  return `${who(last.shooter)} · ${last.foul ? t('Falta', 'Foul') + ' · ' + foulText(last.foul) : last.pots.length ? t('Embocadas', 'Potted') + ' ' + last.pots.join(', ') : t('Sin embocar', 'No pots')}`;
-}
-export function mountMatch(app: App, profile: Profile, home: () => void) {
+export function mountMatch(
+  app: App,
+  profile: Profile,
+  home: (setup?: boolean) => void,
+  session: MatchSession,
+) {
   const { engine, autosave } = app;
+  let previousLock = false;
+  const who = (s: 'cpu' | 'player') =>
+    session.names?.[s].name ?? (s === 'cpu' ? 'CPU' : t('Tú', 'You'));
+  function result(g: EngineSnapshot) {
+    const last = g.last;
+    if (!last) return '';
+    return `${who(last.shooter)} · ${last.foul ? t('Falta', 'Foul') + ' · ' + foulText(last.foul) : last.pots.length ? t('Embocadas', 'Potted') + ' ' + last.pots.join(', ') : t('Sin embocar', 'No pots')}`;
+  }
+
   const area = document.createElement('section');
   area.className = 'match';
   byId('pocket').append(area);
@@ -37,7 +45,7 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
   ];
   area.innerHTML = `<canvas id="surface" tabindex="0" aria-label="${t('Mesa de billar', 'Pool table')}"></canvas>
  <svg id="zone" aria-hidden="true"><polygon fill="#f3c98233" stroke="#f3c982" stroke-dasharray="6 4"/></svg>
- <header class="bar top"><div id="status" role="status"></div>
+ <header class="bar top"><div id="status" role="status"></div><small role="status" id="linkState"></small>
 </header>
  <div id="events"></div>
  <footer class="bar bottom"><select id="camera" aria-label="${t('Cámara', 'Camera')}">${cameras.map((c, i) => `<option value="${i}">${c}</option>`).join('')}</select>
@@ -65,6 +73,7 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
     engine,
     (id) => (view ?? flat)?.anchor(id) ?? null,
     (id, clear, n) => view?.burst(id, clear, n),
+    session,
   );
   const spin = { x: 0, y: 0 };
   let livePause = false;
@@ -121,8 +130,9 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
     canvas.focus();
   };
   function place(pos: Vec2) {
+    if (!session.canAct) return;
     try {
-      engine.placeCueBall({ x: pos.x, z: pos.z });
+      session.play({ place: { x: pos.x, z: pos.z } });
       issue('');
       refresh();
     } catch {
@@ -135,13 +145,20 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
     }
   }
   function shoot() {
-    if (engine.phase !== 'aiming' || dialog.open || !Number.isFinite(angle)) return;
-    engine.startCharging();
-    engine.shoot({ angle: (angle * Math.PI) / 180, power: power / 100, spin: { ...spin } });
+    if (!session.canAct || engine.phase !== 'aiming' || dialog.open || !Number.isFinite(angle))
+      return;
+    const radians = (angle * Math.PI) / 180;
+    session.play({
+      shot: {
+        angle: Math.atan2(Math.sin(radians), Math.cos(radians)),
+        power: power / 100,
+        spin: { ...spin },
+      },
+    });
     refresh();
   }
   area.addEventListener('pointerdown', (e) => {
-    if (e.target !== canvas || !e.isPrimary || e.button !== 0) return;
+    if (!session.canAct || e.target !== canvas || !e.isPrimary || e.button !== 0) return;
     const rect = canvas.getBoundingClientRect();
     const spot = (view ?? flat)!.point(
       (e.clientX - rect.left) / rect.width,
@@ -164,15 +181,15 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
   function pause() {
     if (!canPause() || dialog.open) return;
     paused = engine.snapshot();
-    livePause = engine.phase === 'playback';
+    livePause = !!session.remote || engine.phase === 'playback';
     show.cancel();
     view?.cancel();
     club.apply(true);
     if (!livePause) engine.suspend();
     modal(
       t('Pausa', 'Pause'),
-      `${paused ? breakdown(paused) : ''}<p>${instructions()}</p>${button('return', t('Seguir', 'Resume'), true)}${button('sound', muted ? t('Activar sonido', 'Enable sound') : t('Silenciar', 'Mute'))}
- ${button('customize', t('Ajustes', 'Settings'))}${button('restart', t('Reiniciar', 'Restart'))}${button('save', t('Guardar y salir', 'Save and exit'))}${button('quit', t('Abandonar', 'Abandon'))}`,
+      `${paused ? breakdown(paused, session.names) : ''}<p>${instructions()}</p>${button('return', t('Seguir', 'Resume'), true)}${button('sound', muted ? t('Activar sonido', 'Enable sound') : t('Silenciar', 'Mute'))}
+ ${button('customize', t('Ajustes', 'Settings'))}${session.remote ? '' : button('restart', t('Reiniciar', 'Restart')) + button('save', t('Guardar y salir', 'Save and exit'))}${button('quit', t('Abandonar', 'Abandon'))}`,
     );
   }
   function resume() {
@@ -193,30 +210,36 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
   function finish(g: EngineSnapshot) {
     const a = g.sides.player,
       b = g.sides.cpu;
-    const final = g.run
-      ? t('Fin de la run', 'Run over')
-      : g.winner === 'player'
-        ? t('¡Victoria!', 'Victory!')
-        : g.winner === 'cpu'
-          ? t('Derrota', 'Defeat')
-          : t('Empate', 'Draw');
-    const reason = g.run
-      ? t('Sin tiros', 'Out of shots')
-      : g.style === 'chaos'
-        ? a.score + ' – ' + b.score
-        : g.last?.shooter !== g.winner
-          ? t('Bola decisiva ilegal', 'Illegal game ball')
-          : t('Bola decisiva legal', 'Legal game ball');
+    const final =
+      session.names && g.winner
+        ? t('Victoria · ', 'Victory · ') + who(g.winner)
+        : g.run
+          ? t('Fin de la run', 'Run over')
+          : g.winner === 'player'
+            ? t('¡Victoria!', 'Victory!')
+            : g.winner === 'cpu'
+              ? t('Derrota', 'Defeat')
+              : t('Empate', 'Draw');
+    const reason = session.remote?.conceded
+      ? t('Abandono', 'Forfeit')
+      : g.run
+        ? t('Sin tiros', 'Out of shots')
+        : g.style === 'chaos'
+          ? a.score + ' – ' + b.score
+          : g.last?.shooter !== g.winner
+            ? t('Bola decisiva ilegal', 'Illegal game ball')
+            : t('Bola decisiva legal', 'Legal game ball');
     modal(
       final,
-      `<strong>${mode(g)}${g.run ? '' : ' · CPU ' + levelNames()[levels.indexOf(g.cpuLevel)]}</strong><p>${g.winner ? t('Ganador', 'Winner') + ' · ' + who(g.winner) + '<br>' : ''}${reason}<br>${result(g)}</p>
- ${stats(g)}
- ${board(g)}${breakdown(g)}${button('again', g.run ? t('Nueva run', 'New run') : t('Revancha', 'Rematch'), true)}${button('exit', t('Volver al menú', 'Back to menu'))}`,
+      `<strong>${mode(g)}${g.run || session.names ? '' : ' · CPU ' + levelNames()[levels.indexOf(g.cpuLevel)]}</strong><p>${g.winner ? t('Ganador', 'Winner') + ' · ' + who(g.winner) + '<br>' : ''}${reason}<br>${result(g)}</p>
+ ${stats(g, session.names)}<small>${Math.round(session.elapsed / 1000)} s</small>
+ ${board(g, session.names)}${breakdown(g, session.names)}${button('again', g.run ? t('Nueva run', 'New run') : t('Revancha', 'Rematch'), true)}${session.remote ? '<p role="status" id="rematchState"></p>' : g.run ? '' : button('newMatch', t('Nueva partida', 'New match'))}${button('exit', t('Volver al menú', 'Back to menu'))}`,
     );
     dialog.dataset.outcome = g.winner ?? (g.run ? 'cpu' : 'draw');
   }
   function refresh() {
     if (paused || !active) return;
+    previousLock = session.locked;
     const evaluated = lastPhase === 'playback' && engine.phase !== 'playback';
     const phase = (lastPhase = engine.phase);
     if (phase === 'placing' && view && camera.value !== '5') {
@@ -240,8 +263,19 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
               : who(g.turn);
     const status = byId('status');
     const current = engine.turn ?? g.turn;
-    const info = phase === 'playback' ? who(current) + ' · ' + t('En juego', 'In play') : turn;
-    status.innerHTML = hud({ ...g, turn: current }, info, mode(g), result(g));
+    const info =
+      session.names && (phase === 'placing' || phase === 'aiming')
+        ? who(current) +
+          ' · ' +
+          (phase === 'placing'
+            ? turn
+            : session.controller(current) === 'remote'
+              ? t('Apuntando', 'Aiming')
+              : t('Al tiro', 'To shoot'))
+        : phase === 'playback'
+          ? who(current) + ' · ' + t('En juego', 'In play')
+          : turn;
+    status.innerHTML = hud({ ...g, turn: current }, info, mode(g), result(g), session.names);
     for (const el of status.querySelectorAll<HTMLElement>('[data-total]')) {
       const key = el.dataset.total!;
       const next = Number(el.textContent);
@@ -249,12 +283,14 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
       totals[key] = next;
     }
     byId('details').innerHTML =
-      breakdown(g) && canPause() ? button('score', t('Puntos', 'Points')) : '';
+      breakdown(g, session.names) && canPause() ? button('score', t('Puntos', 'Points')) : '';
     byId<HTMLButtonElement>('pause').disabled = !canPause();
     byId('zone').toggleAttribute('hidden', phase !== 'placing');
     const focused = actions.contains(document.activeElement);
     actions.innerHTML = '';
-    if (phase === 'placing') {
+    if ((phase === 'placing' || phase === 'aiming') && !session.canAct) {
+      actions.textContent = session.locked ? who(current) : (session.remote?.status ?? '');
+    } else if (phase === 'placing') {
       actions.innerHTML = `<strong>${g.isBreak ? t('Coloca la blanca en la zona de saque', 'Place inside the break zone') : t('Coloca la blanca en el paño', 'Place the cue ball on the cloth')}</strong>${button('place', t('Posición automática', 'Auto place'), true)}`;
     } else if (phase === 'aiming') {
       actions.innerHTML = `<button id="spin" aria-label="${t('Efecto de la blanca. Flechas para ajustar y espacio para centrar', 'Cue spin. Adjust with arrows and centre with space')}" title="${t('Efecto', 'Spin')}"><i></i></button><label>${t('Ángulo', 'Angle')} ° <input id="angle" type="number" step="0.1" value="${angle.toFixed(3)}"></label>
@@ -338,7 +374,11 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
     if (!dialog.open) {
       const cpu = engine.turn === 'cpu';
       show.announce(
-        cpu ? t('Turno de la CPU', 'CPU turn') : t('Tu turno', 'Your turn'),
+        session.names
+          ? t('Turno de ', 'Turn · ') + who(engine.turn!)
+          : cpu
+            ? t('Turno de la CPU', 'CPU turn')
+            : t('Tu turno', 'Your turn'),
         engine.isBreak ? t('Saque', 'Break') : mode(engine.snapshot()!),
         cpu ? 'cpu' : 'turn',
       );
@@ -348,9 +388,10 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
     cancelAnimationFrame(frameId);
     frameId = requestAnimationFrame(loop);
   }
-  async function exit(clear: boolean) {
+  async function exit(clear: boolean, setup = false) {
     await autosave.flush();
-    if (clear) {
+    if (session.names) await session.close(clear);
+    else if (clear) {
       if (paused) {
         if (livePause) engine.suspend();
         await app.saves.clearGame();
@@ -366,7 +407,7 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
     dialog.close();
     cancelAnimationFrame(frameId);
     await autosave.flush();
-    home();
+    home(setup);
   }
   area.onclick = async (e) => {
     const id = (e.target as HTMLElement).id;
@@ -441,10 +482,18 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
       confirm(t('¿Abandonar y borrar la partida?', 'Abandon and clear this game?'))
     )
       await exit(true);
+    if (id === 'newMatch') await exit(true, true);
     if (id === 'exit') await exit(true);
     if (id === 'again' || id === 'restart') {
+      if (session.remote) {
+        session.remote.rematch();
+        byId('rematchState').textContent = t('Esperando al rival…', 'Waiting for opponent…');
+        byId<HTMLButtonElement>('again').disabled = true;
+        return;
+      }
       const g = paused ?? engine.snapshot()!;
       engine.suspend();
+      session.configure(session.names);
       if (g.run) engine.startRun();
       else engine.startDuel(g.cpuLevel, undefined, g.variant, g.style);
       open();
@@ -466,7 +515,7 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
       camera.value = camera.value === '5' ? '0' : '5';
       view.camera(Number(camera.value));
     }
-    if (engine.phase !== 'aiming') return;
+    if (!session.canAct || engine.phase !== 'aiming') return;
     if (e.code === 'Space') {
       e.preventDefault();
       if (!e.repeat) shoot();
@@ -499,7 +548,12 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
         if (cut && cut.hidden !== hidden) cut.hidden = hidden;
       }
 
-      if (lastPhase !== engine.phase || lastError !== engine.lastCpuDecisionError) refresh();
+      if (
+        previousLock !== session.locked ||
+        lastPhase !== engine.phase ||
+        lastError !== engine.lastCpuDecisionError
+      )
+        refresh();
       if (view) {
         try {
           view(dt, (angle * Math.PI) / 180, power / 100, clip, pressure, spin);
@@ -524,6 +578,8 @@ export function mountMatch(app: App, profile: Profile, home: () => void) {
   }
   return {
     open,
+    refresh,
+    exit,
     quality: (next: Profile) => {
       profile = next;
       view?.quality(next);

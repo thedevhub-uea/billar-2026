@@ -8,6 +8,64 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('canvas')).toHaveCount(0);
   await expect(page.locator('[name=quality]:checked')).toHaveValue('Low');
 });
+
+for (const variant of ['eight', 'nine'])
+  test(
+    variant + ' hot-seat offline, reload the second player, finish and rematch',
+    async ({ page, context }) => {
+      let sockets = 0;
+      page.on('websocket', () => sockets++);
+      await click(page, 'confirm');
+      await click(page, 'local');
+      await page.locator('#p1').fill('<img>');
+      await click(page, 'play');
+      await expect(page.locator('#rules')).toContainText('nombres');
+      await page.locator('#p1').fill('Lucía');
+      await page.locator('#p2').fill('Alex');
+      await page.locator('[name=variant][value=' + variant + ']').check();
+      await page.locator('[name=style][value=chaos]').check();
+      await click(page, 'play');
+      await expect(page.locator('#surface')).toHaveAttribute('data-ready', 'true', {
+        timeout: 30000,
+      });
+      const state = () =>
+        page.evaluate(() => JSON.parse(localStorage.getItem('pocket.hotseat.v1')!).game);
+      for (let i = 0; i < 12; i++) {
+        await page.locator('#place,#shoot').first().waitFor();
+        await expect(page.locator('.side.active b')).toHaveText(i % 2 ? 'Alex' : 'Lucía');
+        if (i === 1) {
+          const game = await state();
+          await click(page, 'pause');
+          await click(page, 'save');
+          await page.reload();
+          await click(page, 'confirm');
+          await click(page, 'local');
+          await click(page, 'resumeLocal');
+          await expect(page.locator('#surface')).toHaveAttribute('data-ready', 'true', {
+            timeout: 30000,
+          });
+          expect(await state()).toEqual(game);
+          await context.setOffline(true);
+        }
+        if (await page.locator('#place').count()) await click(page, 'place');
+        await page.locator('#power').fill(i ? '15' : '85');
+        await click(page, 'shoot');
+        await click(page, 'skip');
+        await page.keyboard.press('Space');
+        expect((await state()).shotCount).toBe(i + 1);
+      }
+      await expect(page.locator('#dialog')).toBeVisible();
+      for (const seat of ['player', 'cpu']) expect((await state()).sides[seat].shots).toBe(6);
+      expect(await page.evaluate(() => performance.getEntriesByName('pocket:cpu').length)).toBe(0);
+      await click(page, 'again');
+      await expect(page.locator('#place')).toBeVisible();
+      expect((await state()).shotCount).toBe(0);
+      await click(page, 'pause');
+      await click(page, 'save');
+      await expect(page.locator('#resume')).toBeDisabled();
+      expect(sockets).toBe(0);
+    },
+  );
 test.afterEach(() => expect(errors).toEqual([]));
 const click = (page: Page, id: string) => page.locator('#' + id).click({ timeout: 15000 });
 async function duel(page: Page, variant: string, level: string, style = 'classic') {

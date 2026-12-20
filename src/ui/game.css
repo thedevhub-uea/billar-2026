@@ -17,6 +17,61 @@
   min-height: 100dvh;
   color-scheme: dark;
 }
+
+#pocket .versus {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+#pocket .versus button {
+  text-align: left;
+  font-size: 1.12em;
+}
+#pocket .versus button:first-child {
+  border-left: 4px solid var(--felt);
+}
+#pocket .versus button:last-child {
+  border-left: 4px solid var(--cpu);
+}
+#pocket #menu input:not([type='radio']):not([type='range']):not([type='checkbox']) {
+  display: block;
+  padding: 0.64em;
+  width: 100%;
+  min-height: 44px;
+  background: #08191d;
+  border: 1px solid var(--line);
+  border-radius: 4px 12px;
+}
+#pocket .side.mint b {
+  color: var(--felt);
+}
+#pocket .side.coral b {
+  color: var(--cpu);
+}
+#pocket .side.sky b {
+  color: #8ce7ff;
+}
+#pocket .side.gold b {
+  color: var(--gold);
+}
+#pocket .side b {
+  overflow-wrap: anywhere;
+}
+#pocket #linkState:not(:empty) {
+  display: block;
+  text-align: center;
+  color: var(--gold);
+  background: #071318df;
+  padding: 0.25em 0.6em;
+}
+#pocket #linkState:empty {
+  display: none;
+}
+#pocket #menu code {
+  overflow-wrap: anywhere;
+  color: var(--felt);
+  user-select: all;
+}
 #pocket :is(button, input, select) {
   font: inherit;
   color: inherit;

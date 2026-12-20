@@ -57,7 +57,7 @@ export async function createApp(
       (outcome.action === 'conflict' && outcome.winner === 'remote')
     ) {
       // Never replace the game in the middle of a shot.
-      if (!engine.phase.match(/simulating|playback|evaluating/)) {
+      if (!engine.twoPlayers && !engine.phase.match(/simulating|playback|evaluating/)) {
         if (!deferRestore || engine.phase !== 'menu') restoreGame(engine, outcome.data);
       }
     }

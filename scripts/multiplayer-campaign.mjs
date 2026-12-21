@@ -2,7 +2,9 @@ import { fork } from 'node:child_process';
 import { Buffer } from 'node:buffer';
 import { once } from 'node:events';
 import process from 'node:process';
-import { writeFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
+import { resolve } from 'node:path';
+import { writeFileSync, mkdtempSync } from 'node:fs';
 import { WebSocket } from 'ws';
 import { setTimeout as wait } from 'node:timers/promises';
 import assert from 'node:assert/strict';
@@ -15,14 +17,37 @@ if (!Number.isInteger(duration) || duration < 0 || duration > 3600 || ![1, 2].in
   throw Error('Bounds');
 const port = duration ? 4292 : 4293;
 const origin = 'http://127.0.0.1:' + port;
-const server = fork('scripts/multiplayer.mjs', ['local'], {
-  env: {
-    IGNITE_PORT: String(port),
-    IGNITE_LOG_LEVEL: 'error',
-    SystemRoot: process.env.SystemRoot,
-    PATH: process.env.PATH,
-  },
-});
+const club = process.argv[5] === 'club';
+const test = club
+  ? {
+      IGNITE_STORAGE_KEY: randomBytes(32).toString('hex'),
+      IGNITE_ORIGIN: 'https://game.test',
+      IGNITE_ENV: 'test',
+      IGNITE_DATA: mkdtempSync(resolve('.ignite/load-')),
+    }
+  : {};
+const launch = () =>
+  fork(
+    club ? (process.argv[6] ?? '.ignite/release/service/main.mjs') : 'scripts/multiplayer.mjs',
+    [club ? 'start' : 'local'],
+    {
+      env: {
+        ...test,
+        IGNITE_PORT: String(port),
+        IGNITE_LOG_LEVEL: 'error',
+        SystemRoot: process.env.SystemRoot,
+        PATH: process.env.PATH,
+      },
+    },
+  );
+let server = launch();
+const ready = () =>
+  Promise.race([
+    once(server, 'message'),
+    once(server, 'exit').then(() => {
+      throw Error('Host failed');
+    }),
+  ]);
 const now = () => Math.round(performance.now());
 const rows = [],
   windows = [];
@@ -37,7 +62,10 @@ async function sample() {
     matches: rows.length,
   });
   writeFileSync(
-    '.ignite/duel-' + duration + (mode === 'full' ? '' : '-' + mode) + '.json',
+    (club ? '.ignite/club-' : '.ignite/duel-') +
+      duration +
+      (mode === 'full' ? '' : '-' + mode) +
+      '.json',
     JSON.stringify({ duration, rooms, mode, rows, windows }),
   );
   console.info(
@@ -51,7 +79,12 @@ async function sample() {
   if (host.rss > 1024 * 1024 * 1024) throw Error('Memory stop');
 }
 async function connect(delay) {
-  const socket = new WebSocket(origin.replace('http', 'ws') + '/sync', { origin });
+  const socket = club
+    ? new WebSocket(origin.replace('http', 'ws') + '/online/sync', {
+        origin: test.IGNITE_ORIGIN,
+        headers: { Host: 'game.test', 'X-Forwarded-Proto': 'https' },
+      })
+    : new WebSocket(origin.replace('http', 'ws') + '/sync', { origin });
   const queue = [];
   let sequence = 0;
   socket.on('message', (raw) =>
@@ -84,16 +117,34 @@ async function match(index, rtt, adverse) {
   const a = await connect(delay);
   const variant = index % 2 ? 'nine' : 'eight';
   const delta = mode === 'delta' || undefined;
-  await a.send('create', {
-    access: '',
-    config: { variant, style: 'chaos' },
-    name: 'A',
-    delta: mode !== 'full' || undefined,
-  });
-  const { room, invitation } = await a.read('welcome');
-  let b = await connect(delay);
-  await b.send('join', { room, invitation, name: 'B', delta });
-  let { ticket } = await b.read('welcome');
+  const login = async (peer, identity, delta) => {
+    await peer.send('login', { protocol: 2, identity, delta: !!delta });
+    return (await peer.read('authenticated')).session;
+  };
+  let b, room, ticket, session;
+  if (club) {
+    const config = { variant, style: 'chaos', category: 'quick' };
+    await login(a, { kind: 'guest', name: 'A' }, mode !== 'full');
+    await a.send('open', { config });
+    await a.read('searching');
+    b = await connect(delay);
+    session = await login(b, { kind: 'guest', name: 'B' }, delta);
+    await b.send('open', { config });
+    room = (await a.read('welcome')).room;
+  } else {
+    await a.send('create', {
+      access: '',
+      config: { variant, style: 'chaos' },
+      name: 'A',
+      delta: mode !== 'full' || undefined,
+    });
+    const created = await a.read('welcome');
+    room = created.room;
+    const invitation = created.invitation;
+    b = await connect(delay);
+    await b.send('join', { room, invitation, name: 'B', delta });
+  }
+  ticket = (await b.read('welcome')).ticket;
   await a.read('state', (s) => !s.waiting);
   await a.send('ready', { revision: 0 });
   await b.send('ready', { revision: 0 });
@@ -160,7 +211,10 @@ async function match(index, rtt, adverse) {
     if (i === 3) {
       b.socket.terminate();
       b = await connect(delay);
-      await b.send('resume', { room, ticket, delta });
+      if (club) {
+        session = await login(b, { kind: 'resume', session }, delta);
+        await b.send('recover', { room, ticket });
+      } else await b.send('resume', { room, ticket, delta });
       ticket = (await b.read('welcome')).ticket;
       assert.deepEqual((await b.read('state', (m) => m.recovery)).game, game);
       row.reconnects++;
@@ -178,7 +232,7 @@ async function match(index, rtt, adverse) {
   rows.push(row);
 }
 try {
-  await once(server, 'message');
+  await ready();
   start = now();
   await sample();
   if (!duration) {
@@ -192,6 +246,12 @@ try {
       await Promise.all(Array.from({ length: rooms }, (_, k) => match(n + k, 0, false)));
       if (now() - start >= next) {
         await sample();
+        if (club && next % 900000 === 0 && now() - start < duration * 1000) {
+          server.send('stop');
+          await once(server, 'exit');
+          server = launch();
+          await ready();
+        }
         next += 60000;
       }
     }

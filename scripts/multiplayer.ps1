@@ -1,4 +1,4 @@
-param([ValidateSet("local","lan","online","doctor","status")][string]$Mode = "local")
+param([ValidateSet("local","doctor","status")][string]$Mode = "local")
 $ErrorActionPreference = "Stop"
 Push-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
 try {

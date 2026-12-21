@@ -1,0 +1,22 @@
+- ID: 2026-12-21-club-publication
+- Date: 2026-12-21
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, measurement, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Added / Añadido
+- ES: Separar los artefactos y verificar dos navegadores bajo HTTPS
+- EN: Split release artifacts and verify two browsers over HTTPS
+- Motivation: Preparar la entrega sin exponer el equipo / Prepare delivery without exposing the workstation
+- Components: build:release, scripts/online, Playwright, pnpm
+- Decisions: Ruta relativa y TLS con confianza aislada / Relative base and disposable trust stores
+- Tests: pnpm test:online, pnpm test:publication, node scripts/online/admission.mjs
+- Results: Tres partidas, copia restaurada, dos modos sin servidor y ocho oleadas / Three matches, restored backup, two offline modes and eight waves
+- Limitations: Identidad de prueba y proxy local / Test identity and loopback gateway
+- Breaking: none
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/pocket-chaos-production-readiness/PLAN.md
+- Origin: none

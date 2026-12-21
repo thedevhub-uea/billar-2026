@@ -415,8 +415,8 @@ export function onlineDuel(
           names[row.variant],
           names[row.category],
           Math.round(row.duration / 1000) + ' s',
-          row.pots + t(' embocadas', ' potted'),
-          row.fouls + t(' faltas', ' fouls'),
+          row.pots + t(row.pots === 1 ? ' embocada' : ' embocadas', ' potted'),
+          row.fouls + (row.fouls === 1 ? t(' falta', ' foul') : t(' faltas', ' fouls')),
           row.forfeit ? t('Abandono', 'Forfeit') : '',
           row.category === 'ranked' ? row.change + ' Elo' : '',
         ]
@@ -701,8 +701,11 @@ export function onlineDuel(
           show(`<h2>${heading} · ${m.config.style === 'chaos' ? 'Chaos' : t('Clásico', 'Classic')} · ${m.config.variant === 'eight' ? 8 : 9}</h2>
       <p id="roomNotice" role="status"></p>
       ${seats.length === 1 && invite ? '<code id="invitation"></code>' + button('copyInvite', t('Copiar código', 'Copy code')) + button('copyLink', t('Copiar enlace', 'Copy link')) : ''}
-      <strong>${seats.map((s) => s.name + (s.ready ? ' ✓' : '')).join(' / ')}</strong>
+      <strong id="seatLabels"></strong>
       ${button('ready', t('Listo', 'Ready'), true)}${back}`);
+          byId('seatLabels').textContent = seats
+            .map((s) => s.name + (s.ready ? ' ✓' : ''))
+            .join(' / ');
           if (byId('invitation')) byId('invitation').textContent = invite;
           byId<HTMLButtonElement>('ready').disabled =
             m.waiting || !!seats[remote.seat === 'player' ? 0 : 1]?.ready;
@@ -744,6 +747,7 @@ export function onlineDuel(
       }
     };
   }
+  byId('notice').textContent = '';
   menu.addEventListener('click', click);
   form();
 }

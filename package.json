@@ -9,10 +9,14 @@
     "node": ">=20"
   },
   "scripts": {
+    "build:release": "pnpm build:sdk && node scripts/ignite-table-build.mjs && node scripts/online/build.mjs",
+    "release:verify": "node scripts/online/verify.mjs",
+    "test:online": "pnpm build:release && node --test scripts/online/service.test.mjs",
+    "test:publication": "node scripts/online/acceptance.mjs",
     "build:multiplayer": "pnpm build:sdk && node scripts/ignite-table-build.mjs && node scripts/multiplayer-build.mjs",
-    "multiplayer:local": "pnpm build:multiplayer && node scripts/multiplayer.mjs local",
-    "multiplayer:lan": "pnpm build:multiplayer && node scripts/multiplayer.mjs lan",
-    "multiplayer:online": "pnpm build:multiplayer && node scripts/multiplayer.mjs online",
+    "multiplayer:local": "pnpm build:multiplayer && node scripts/online/start.mjs local",
+    "lab:multiplayer:lan": "pnpm build:multiplayer && node scripts/multiplayer.mjs lan",
+    "lab:multiplayer:online": "pnpm build:multiplayer && node scripts/multiplayer.mjs online",
     "multiplayer:status": "node scripts/multiplayer.mjs status",
     "multiplayer:doctor": "node scripts/multiplayer.mjs doctor",
     "multiplayer:test": "pnpm build:multiplayer && node scripts/ignite-turn-example.mjs && node --test scripts/multiplayer.test.mjs",

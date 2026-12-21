@@ -4,6 +4,8 @@
 
 ### Added / Añadido
 
+- [2026-12-21-club-publication](docs/changes/2026-12-21-club-publication.md) — Separar los artefactos y verificar dos navegadores bajo HTTPS / Split release artifacts and verify two browsers over HTTPS
+
 - [2026-12-21-club-accounts](docs/changes/2026-12-21-club-accounts.md) — Añadir identidades temporales, salas y resultados transaccionales / Add temporary identities, rooms and transactional results
 
 - [2026-12-21-club-authority](docs/changes/2026-12-21-club-authority.md) — Vincular las plazas de IGNITE a una identidad opcional y separar el transporte / Bind IGNITE seats to optional principals and decouple transport

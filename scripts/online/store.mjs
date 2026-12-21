@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import { sessions, digest } from './identity.mjs';
+import { Fault } from './fault.mjs';
 
 export const pageSize = 5;
 export const schema = 3;
@@ -15,9 +16,9 @@ export function openStore(policy, validate, now = Date.now, migrate = true) {
   const dir = policy.data;
   if (migrate) mkdirSync(dir, { recursive: true, mode: 0o700 });
   const path = join(dir, 'matches.sqlite');
-  if (!migrate && !existsSync(path)) throw Error('Run migrate first');
+  if (!migrate && !existsSync(path)) throw new Fault('No database here yet. Run migrate first');
   if (lstatSync(dir).isSymbolicLink() || (existsSync(path) && !lstatSync(path).isFile()))
-    throw Error('Data directory');
+    throw new Fault('The data directory or its database is a link');
   const db = new DatabaseSync(path, { timeout: 1000 });
   const proof = createHmac('sha256', policy.storageKey).update('installation-v2').digest();
   let failed = false;
@@ -38,7 +39,7 @@ export function openStore(policy, validate, now = Date.now, migrate = true) {
       sql('PRAGMA quick_check').get().quick_check !== 'ok' ||
       sql('PRAGMA foreign_key_check').get()
     )
-      throw Error('Storage integrity');
+      throw new Fault('The database is damaged. Restore a copy');
   };
   try {
     db.exec(
@@ -46,7 +47,8 @@ export function openStore(policy, validate, now = Date.now, migrate = true) {
     );
     transaction(() => {
       const v = sql('PRAGMA user_version').get().user_version;
-      if (v < 0 || v > schema || (v < schema && !migrate)) throw Error('Schema');
+      if (v < 0 || v > schema || (v < schema && !migrate))
+        throw new Fault('The database belongs to another release. Migrate it or restore its copy');
       if (v === 0) db.exec(readFileSync(new URL('./001.sql', import.meta.url), 'utf8'));
       if (v < 2) {
         for (const { room, body, tag } of sql('SELECT * FROM rooms').iterate()) {
@@ -54,14 +56,15 @@ export function openStore(policy, validate, now = Date.now, migrate = true) {
             .update(room)
             .update(body)
             .digest();
-          if (!timingSafeEqual(expected, Buffer.from(tag, 'hex'))) throw Error('Checkpoint');
+          if (!timingSafeEqual(expected, Buffer.from(tag, 'hex')))
+            throw new Fault('A stored match failed its signature check');
         }
         db.exec(readFileSync(new URL('./002.sql', import.meta.url), 'utf8'));
         sql('INSERT INTO installation VALUES(1,?)').run(proof);
       }
       if (v < 3) db.exec(readFileSync(new URL('./003.sql', import.meta.url), 'utf8'));
       if (!timingSafeEqual(sql('SELECT proof FROM installation WHERE id=1').get().proof, proof))
-        throw Error('Storage key');
+        throw new Fault('IGNITE_STORAGE_KEY is not the key that created this database');
     });
     integrity();
   } catch (e) {
@@ -166,7 +169,7 @@ export function openStore(policy, validate, now = Date.now, migrate = true) {
           policy.rooms + 1,
         )) {
           if (body.length > 262144 || !timingSafeEqual(mac(room, body), Buffer.from(tag, 'hex')))
-            throw Error('Checkpoint');
+            throw new Fault('A stored match failed its signature check');
           const row = validate(JSON.parse(body));
           if (row.room !== room || row.seats.some((s) => !player.get(s.subject)))
             throw Error('Room');
@@ -228,7 +231,7 @@ export function openStore(policy, validate, now = Date.now, migrate = true) {
     },
     async backup(destination) {
       integrity();
-      if (existsSync(destination)) throw Error('Backup exists');
+      if (existsSync(destination)) throw new Fault('The backup destination already exists');
       await backup(db, destination);
     },
     close: () => db.close(),

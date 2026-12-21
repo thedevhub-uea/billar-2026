@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, copyFileSync } 
 import { DatabaseSync, backup } from 'node:sqlite';
 import { join, resolve, dirname } from 'node:path';
 import { openStore } from './store.mjs';
+import { Fault } from './fault.mjs';
 
 const name = /^matches-[0-9TZ-]+\.sqlite$/;
 export const folder = (policy) => join(policy.data, 'backups');
@@ -16,7 +17,8 @@ export async function rotate(store, dir, now = Date.now(), keep = 7) {
   await store.backup(partial);
   const copy = new DatabaseSync(partial);
   try {
-    if (copy.prepare('PRAGMA quick_check').get().quick_check !== 'ok') throw Error('Backup check');
+    if (copy.prepare('PRAGMA quick_check').get().quick_check !== 'ok')
+      throw new Fault('The new copy failed its integrity check');
   } finally {
     copy.close();
   }
@@ -55,7 +57,7 @@ export function age(dir, now = Date.now()) {
 /** Replace the stopped database with a verified copy. The replaced file is kept beside it. */
 export function restore(policy, source, validate, now = Date.now()) {
   const file = resolve(source);
-  if (!existsSync(file)) throw Error('Backup not found');
+  if (!existsSync(file)) throw new Fault('Backup file not found');
   const live = join(policy.data, 'matches.sqlite');
   if (existsSync(live)) {
     let locked = false;
@@ -69,7 +71,7 @@ export function restore(policy, source, validate, now = Date.now()) {
     } catch (e) {
       locked = e.errcode === 5 || /locked/.test(e.message);
     }
-    if (locked) throw Error('Stop the service first');
+    if (locked) throw new Fault('Stop the service first');
   }
   // Key, schema, integrity and every checkpoint are checked on a copy before touching live data.
   const trial = join(dirname(live), 'restore-' + stamp(now));

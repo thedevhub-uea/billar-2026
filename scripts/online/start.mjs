@@ -9,6 +9,7 @@ import { runtime, validate, schema, protocol } from './runtime.mjs';
 import { rotate, age, restore, folder } from './backup.mjs';
 import { openSite } from './site.mjs';
 import { clientAddress } from './address.mjs';
+import { Fault } from './fault.mjs';
 
 const hour = 3600000;
 // Sandboxed WebKit pages cannot fetch, so the status is also available once per socket.
@@ -43,7 +44,10 @@ async function run() {
   } catch (e) {
     if (!site) throw e;
     // CPU and local games do not depend on the online settings. Publish them and say what is missing.
-    reason = 'Check IGNITE_ORIGIN, IGNITE_STORAGE_KEY and the optional limits.';
+    reason =
+      e instanceof Fault
+        ? e.message
+        : 'Check IGNITE_ORIGIN, IGNITE_STORAGE_KEY and the optional limits';
   }
   if (admin) return administer(cmd, policy);
   if (policy?.local) {
@@ -205,9 +209,11 @@ async function run() {
   }
 }
 run().catch((e) => {
+  const reason = e.code === 'EADDRINUSE' ? 'Port in use' : e instanceof Fault ? e.message : '';
   console.error(
-    'Online service unavailable. Check runtime, settings, storage, worker and port.',
-    e.code === 'EADDRINUSE' ? 'Port in use.' : '',
+    'Online service unavailable. ' +
+      (reason || 'Check runtime, settings, storage, worker and port') +
+      '.',
   );
   process.exitCode = 1;
 });

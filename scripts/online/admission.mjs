@@ -20,11 +20,11 @@ const child = fork(join(root, 'service/main.mjs'), ['start'], {
 });
 const address = 'ws://127.0.0.1:4296/online/sync';
 const waves = [];
-function open(origin = env.IGNITE_ORIGIN, proto = 'https', host = 'game.test') {
+function open(origin = env.IGNITE_ORIGIN, proto = 'https', host = 'game.test', from = 1) {
   return new Promise((resolve) => {
     const client = new WebSocket(address, {
       origin,
-      headers: { Host: host, 'X-Forwarded-Proto': proto },
+      headers: { Host: host, 'X-Forwarded-Proto': proto, 'X-Forwarded-For': '203.0.113.' + from },
       handshakeTimeout: 2000,
     });
     client.once('open', () => resolve(client));
@@ -51,12 +51,18 @@ try {
   const closed = once(denied, 'close');
   denied.send(JSON.stringify({ type: 'profile', v: 1 }));
   assert.equal((await closed)[0], 1008);
+  await wait(1100);
+  // One address cannot take every place.
+  const crowd = (await Promise.all(Array.from({ length: 12 }, () => open()))).filter(Boolean);
+  assert.equal(crowd.length, 8);
+  await Promise.all(crowd.map((ws) => (ws.close(), once(ws, 'close'))));
+  const player = (i) => open(undefined, undefined, undefined, (i % 250) + 1);
   for (const requested of [2, 4, 8, 16, 32, 64, 128, 256]) {
     await wait(1100);
     const start = performance.now();
-    const clients = (await Promise.all(Array.from({ length: requested }, () => open()))).filter(
-      Boolean,
-    );
+    const clients = (
+      await Promise.all(Array.from({ length: requested }, (_, i) => player(i)))
+    ).filter(Boolean);
     const elapsed = Math.round(performance.now() - start);
     assert.equal(clients.length, Math.min(12, requested));
     // No transcript or credential is written to the report.

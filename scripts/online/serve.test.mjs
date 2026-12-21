@@ -221,6 +221,7 @@ test('refuses to start from a modified release', async (t) => {
   const app = launch(t, { base });
   assert.equal(await app.start(), false);
   assert.notEqual(app.child.exitCode, 0);
+  assert.match(app.log, /does not match its manifest: web\/index\.html/);
 });
 test('copies its data, survives a kill and restores a verified copy', async (t) => {
   const app = launch(t);
@@ -239,10 +240,12 @@ test('copies its data, survives a kill and restores a verified copy', async (t) 
   }
   const [copy] = readdirSync(copies);
   // A running service owns its storage, so administration has to wait.
-  assert.notEqual(app.cli('restore', join(copies, copy)).status, 0);
+  const early = app.cli('restore', join(copies, copy));
+  assert.notEqual(early.status, 0);
+  assert.match(early.stderr.toString(), /Stop the service first/);
   await app.kill();
   assert.equal(app.cli('verify').status, 0);
-  assert.notEqual(app.cli('restore', join(copies, 'missing.sqlite')).status, 0);
+  assert.match(app.cli('restore', join(copies, 'missing.sqlite')).stderr.toString(), /not found/);
   const broken = join(app.dir, 'broken.sqlite');
   writeFileSync(broken, 'not a database');
   assert.notEqual(app.cli('restore', broken).status, 0);

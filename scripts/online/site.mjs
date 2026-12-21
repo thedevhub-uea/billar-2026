@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { extname } from 'node:path';
+import { Fault } from './fault.mjs';
 
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -21,7 +22,7 @@ export function openSite(root) {
   for (const [name, hash] of Object.entries(release.files)) {
     const data = readFileSync(new URL(name, root));
     if (createHash('sha256').update(data).digest('hex') !== hash)
-      throw Error('Release file does not match its manifest: ' + name);
+      throw new Fault('Release file does not match its manifest: ' + name);
     if (!name.startsWith('web/')) continue;
     const type = types[extname(name)];
     if (!type) throw Error('Unknown web type: ' + name);

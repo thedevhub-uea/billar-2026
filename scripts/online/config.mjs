@@ -2,6 +2,7 @@ import { createPublicKey } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve, isAbsolute, join } from 'node:path';
 import { z } from 'zod';
+import { Fault } from './fault.mjs';
 
 const number = (fallback, max, min = 1) =>
   z
@@ -13,7 +14,7 @@ const number = (fallback, max, min = 1) =>
 /** Listener chosen by a hosting platform. It is valid even when the online settings are not. */
 export function listener(env) {
   const data = env.DATA_DIR;
-  if (!data || !isAbsolute(data)) throw Error('DATA_DIR');
+  if (!data || !isAbsolute(data)) throw new Fault('DATA_DIR must be an absolute path');
   return { port: number(3000, 65535, 1024).parse(env.PORT), data };
 }
 export function settings(env, local = false, platform = undefined) {
@@ -30,8 +31,9 @@ export function settings(env, local = false, platform = undefined) {
     mode === 'production' &&
     (url.hostname.endsWith('.invalid') || url.hostname === 'localhost' || url.hostname === loopback)
   )
-    throw Error('Production origin');
-  if (url.origin !== origin || (!local && url.protocol !== 'https:')) throw Error('Origin');
+    throw new Fault('IGNITE_ORIGIN is an example or local address');
+  if (url.origin !== origin || (!local && url.protocol !== 'https:'))
+    throw new Fault('IGNITE_ORIGIN must be an exact https origin without a path');
   const rooms = number(2, 2).parse(env.IGNITE_MAX_ROOMS);
   const connections = number(12, 12, 2).parse(env.IGNITE_MAX_CONNECTIONS);
   const grace = number(90, 600, 5).parse(env.IGNITE_RECONNECT_TIMEOUT) * 1000;
@@ -42,13 +44,14 @@ export function settings(env, local = false, platform = undefined) {
   };
   const sessionMs = 14400000;
   const perAddress = number(8, 12, 2).parse(env.IGNITE_MAX_PER_ADDRESS);
-  if (rooms * 2 > connections || grace >= ttl) throw Error('Limits');
+  if (rooms * 2 > connections || grace >= ttl)
+    throw new Fault('The connection, room and time limits contradict each other');
   const data = local
     ? resolve('.ignite/online-local')
     : platform
       ? join(platform.data, 'online')
       : env.IGNITE_DATA;
-  if (!data || !isAbsolute(data)) throw Error('Storage');
+  if (!data || !isAbsolute(data)) throw new Fault('IGNITE_DATA must be an absolute path');
   const storageKey = local
     ? 'development-only-key'
     : z
@@ -66,7 +69,7 @@ export function settings(env, local = false, platform = undefined) {
     (key && (key.asymmetricKeyType !== 'ed25519' || !issuer || !audience)) ||
     (!key && (issuer || audience))
   )
-    throw Error('Identity policy');
+    throw new Fault('Account settings are incomplete');
   return {
     mode,
     local,

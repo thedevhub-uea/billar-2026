@@ -27,7 +27,7 @@ function run(t) {
     hub.dispose();
     db.close();
   });
-  function link(identity, header) {
+  function link(identity, header, address) {
     const replies = [];
     const raw = {
       buffered: 0,
@@ -36,7 +36,7 @@ function run(t) {
         this.closed = true;
       },
     };
-    const c = hub.connect(raw, header);
+    const c = hub.connect(raw, header, address);
     const send = (type, m = {}) => hub.receive(raw, JSON.stringify({ v: 1, type, ...m }));
     const got = (k) => replies.findLast((r) => r.type === k);
     if (identity) assert.ok(send('login', { protocol: 2, identity }));
@@ -90,7 +90,7 @@ test('refuses stray data, internal references and non-empty secret templates bef
     ['web/rooms.json', '{}'],
     ['web/assets/entry.js', 'node:sqlite'],
     ['web/assets/entry.js', 'ws://localhost'],
-    ['service.env.example', 'IGNITE_STORAGE_KEY=unexpected'],
+    ['service.env.txt', 'IGNITE_STORAGE_KEY=unexpected'],
   ]) {
     const root = join(fixture().dir, 'sample');
     mkdirSync(join(root, 'web', 'assets'), { recursive: true });
@@ -133,6 +133,7 @@ test('signed gateway assertions are scoped, single use and bound to the resumed 
   assert.throws(() => db.login(resume(user.session)));
   const next = db.login(resume(user.session), assertion('X'));
   assert.equal(next.id === user.id, true);
+  db.confirm(user.id);
   assert.throws(() => db.login(resume(user.session), assertion('X')));
   db.revoke(user.id);
   assert.throws(() => db.login(resume(next.session), assertion('X')));
@@ -144,6 +145,7 @@ test('guest rotation, logout, expiry and exclusive control', (t) => {
   const b = f.link(resume(old));
   assert.ok(a.raw.closed);
   assert.equal(a.send('profile'), false);
+  assert.ok(b.send('profile'));
   assert.throws(() => f.db.login(resume(old)));
   assert.ok(b.send('logout'));
   assert.throws(() => f.db.login(resume(b.got('authenticated').session)));
@@ -274,6 +276,7 @@ test('recover a persisted game with two fresh links, reject an obsolete seat tic
     assert.ok(a.send('recover', { room, ticket }));
     assert.equal(a.got('state').revision, 1);
     assert.ok(a.got('state').recovery);
+    a.send('ping', { time: 1 });
     f.hub.disconnect(a.raw);
     const b = f.link(resume(a.got('authenticated').session));
     assert.equal(b.send('recover', { room, ticket }), false);
@@ -367,4 +370,92 @@ test('migration upgrades the pre-release database, preserving results and the sc
   } finally {
     upgraded.close();
   }
+});
+
+test('a lost rotation reply does not cost the session or the seat, even across a restart', (t) => {
+  const f = run(t),
+    [a, b] = f.pair();
+  const { room, ticket } = a.got('welcome');
+  let session = a.got('authenticated').session;
+  for (const drop of [(p) => f.hub.disconnect(p.raw), () => f.restart()]) {
+    drop(a);
+    // The new session never arrives, so the browser presents the previous one again.
+    drop(f.link(resume(session)));
+    // Now it arrives, but the new seat ticket is lost.
+    const lost = f.link(resume(session));
+    session = lost.got('authenticated').session;
+    assert.ok(lost.send('recover', { room, ticket }));
+    drop(lost);
+  }
+  const back = f.link(resume(session));
+  assert.ok(back.send('recover', { room, ticket }));
+  // The first message after the reply proves receipt and retires the old pair.
+  back.send('ping', { time: 1 });
+  f.hub.disconnect(back.raw);
+  assert.throws(() => f.db.login(resume(session)));
+  const last = f.link(resume(back.got('authenticated').session));
+  assert.equal(last.send('recover', { room, ticket }), false);
+  assert.ok(last.send('recover', { room, ticket: back.got('welcome').ticket }));
+  assert.ok(b.replies.length);
+});
+test('a stalled turn forfeits, and reconnecting does not restart its clock', (t) => {
+  const f = run(t),
+    [a, b] = f.pair();
+  assert.ok(a.got('state').left <= f.policy.idle.turn);
+  f.advance(f.policy.idle.turn - 1000);
+  const { room, ticket } = a.got('welcome');
+  f.hub.disconnect(a.raw);
+  f.advance(5000);
+  const back = f.link(resume(a.got('authenticated').session));
+  assert.ok(back.send('recover', { room, ticket }));
+  assert.ok(back.got('state').left <= 1000);
+  assert.equal(f.hub.status.rooms, 1);
+  f.advance(1001);
+  assert.equal(f.hub.status.rooms, 0);
+  assert.equal(b.got('closed').reason, 'idle');
+  assert.ok(b.got('closed').forfeit);
+  assert.equal(f.db.profile(back.c.user.id).abandons, 1);
+  assert.equal(f.db.profile(b.c.user.id).wins, 1);
+});
+test('abandoned lobbies and dashboards free their shared capacity', (t) => {
+  const f = run(t),
+    [host, idle] = [1, 2].map(() => f.link(guest));
+  host.send('open', { config: config('public') });
+  for (let i = 0; i < 3; i++) {
+    f.advance(f.policy.idle.lobby / 3);
+    idle.send('ping', { time: 1 });
+  }
+  f.advance(1);
+  assert.equal(host.got('closed').reason, 'idle');
+  assert.equal(f.hub.status.rooms, 0);
+  assert.equal(idle.got('error').code, 'idle');
+  assert.ok(idle.raw.closed);
+  // An idle dashboard keeps its identity. Only the connection is released.
+  assert.ok(f.link(resume(idle.got('authenticated').session)).got('authenticated'));
+});
+test('guests without results are purged, except while a reserved seat still needs them', (t) => {
+  const f = run(t),
+    [a, b] = f.pair(),
+    ids = [a, b].map((p) => p.c.user.id),
+    visitor = f.link(guest);
+  f.hub.disconnect(a.raw);
+  const back = f.link(resume(a.got('authenticated').session));
+  back.send('logout');
+  visitor.send('logout');
+  f.advance(60001);
+  assert.equal(f.db.profile(visitor.c.user.id).rating, undefined);
+  assert.equal(f.db.profile(ids[0]).rating, 1200);
+  f.advance(f.policy.grace);
+  assert.ok(!f.hub.status.maintenance);
+  assert.equal(f.db.profile(ids[1]).wins, 1);
+});
+test('one address cannot spend every guest registration', (t) => {
+  const f = run(t);
+  const attempt = (address) => {
+    const c = f.link(undefined, undefined, address);
+    return c.send('login', { protocol: 2, identity: guest });
+  };
+  for (let i = 0; i < 20; i++) assert.ok(attempt('192.0.2.1'));
+  assert.equal(attempt('192.0.2.1'), false);
+  assert.ok(attempt('192.0.2.2'));
 });

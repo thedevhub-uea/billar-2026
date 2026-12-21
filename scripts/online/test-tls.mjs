@@ -3,39 +3,27 @@ import { readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 export function testTls(dir) {
   const ssl = (...args) => execFileSync('openssl', args, { cwd: dir, stdio: 'ignore' });
-  try {
-    ssl(
-      'req',
-      '-x509',
-      '-newkey',
-      'rsa:2048',
-      '-nodes',
-      '-days',
-      '1',
-      '-keyout',
-      'ca.key',
-      '-out',
-      'ca.pem',
-      '-subj',
-      '/CN=Pocket ephemeral QA',
-      '-addext',
+  // An own configuration keeps every installed OpenSSL version from adding its default extensions.
+  writeFileSync(
+    join(dir, 'ca.cnf'),
+    [
+      '[req]',
+      'distinguished_name=dn',
+      'x509_extensions=ca',
+      'prompt=no',
+      '[dn]',
+      'CN=Pocket ephemeral QA',
+      '[ca]',
       'basicConstraints=critical,CA:TRUE',
-      '-addext',
       'keyUsage=critical,keyCertSign,cRLSign',
-    );
-    ssl(
-      'req',
-      '-new',
-      '-newkey',
-      'rsa:2048',
-      '-nodes',
-      '-keyout',
-      'leaf.key',
-      '-out',
-      'request.pem',
-      '-subj',
-      '/CN=localhost',
-    );
+      'subjectKeyIdentifier=hash',
+      '',
+    ].join('\n'),
+  );
+  const create = ['req', '-config', 'ca.cnf', '-newkey', 'rsa:2048', '-nodes'];
+  try {
+    ssl(...create, '-x509', '-days', '1', '-keyout', 'ca.key', '-out', 'ca.pem');
+    ssl(...create, '-subj', '/CN=localhost', '-new', '-keyout', 'leaf.key', '-out', 'request.pem');
     writeFileSync(
       join(dir, 'ext.cnf'),
       'subjectAltName=IP:127.0.0.1,DNS:localhost\nextendedKeyUsage=serverAuth\nbasicConstraints=critical,CA:FALSE\n',

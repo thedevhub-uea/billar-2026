@@ -1,6 +1,6 @@
 import { createPublicKey } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { resolve, isAbsolute } from 'node:path';
+import { resolve, isAbsolute, join } from 'node:path';
 import { z } from 'zod';
 
 const number = (fallback, max, min = 1) =>
@@ -10,15 +10,25 @@ const number = (fallback, max, min = 1) =>
     .default(String(fallback))
     .transform(Number)
     .pipe(z.number().int().min(min).max(max));
-export function settings(env, local = false) {
-  const mode = local ? 'development' : z.enum(['production', 'test']).parse(env.IGNITE_ENV);
-  const port = number(4286, 65535, 1024).parse(env.IGNITE_PORT);
-  const bind = '127.0.0.1';
+/** Listener chosen by a hosting platform. It is valid even when the online settings are not. */
+export function listener(env) {
+  const data = env.DATA_DIR;
+  if (!data || !isAbsolute(data)) throw Error('DATA_DIR');
+  return { port: number(3000, 65535, 1024).parse(env.PORT), data };
+}
+export function settings(env, local = false, platform = undefined) {
+  const mode = local
+    ? 'development'
+    : z.enum(['production', 'test']).parse(env.IGNITE_ENV ?? (platform ? 'production' : undefined));
+  const port = platform?.port ?? number(4286, 65535, 1024).parse(env.IGNITE_PORT);
+  // A container publishes its port on the host loopback only, so it has to listen on every interface.
+  const loopback = '127.0.0.1';
+  const bind = platform ? '0.0.0.0' : loopback;
   const origin = local ? 'http://' + bind + ':' + port : env.IGNITE_ORIGIN;
   const url = new URL(origin);
   if (
     mode === 'production' &&
-    (url.hostname.endsWith('.invalid') || url.hostname === 'localhost' || url.hostname === bind)
+    (url.hostname.endsWith('.invalid') || url.hostname === 'localhost' || url.hostname === loopback)
   )
     throw Error('Production origin');
   if (url.origin !== origin || (!local && url.protocol !== 'https:')) throw Error('Origin');
@@ -26,9 +36,18 @@ export function settings(env, local = false) {
   const connections = number(12, 12, 2).parse(env.IGNITE_MAX_CONNECTIONS);
   const grace = number(90, 600, 5).parse(env.IGNITE_RECONNECT_TIMEOUT) * 1000;
   const ttl = number(7200, 10800, 60).parse(env.IGNITE_SESSION_TTL) * 1000;
+  const idle = {
+    turn: number(180, 900, 30).parse(env.IGNITE_TURN_TIMEOUT) * 1000,
+    lobby: number(600, 3600, 60).parse(env.IGNITE_LOBBY_TIMEOUT) * 1000,
+  };
   const sessionMs = 14400000;
+  const perAddress = number(8, 12, 2).parse(env.IGNITE_MAX_PER_ADDRESS);
   if (rooms * 2 > connections || grace >= ttl) throw Error('Limits');
-  const data = local ? resolve('.ignite/online-local') : env.IGNITE_DATA;
+  const data = local
+    ? resolve('.ignite/online-local')
+    : platform
+      ? join(platform.data, 'online')
+      : env.IGNITE_DATA;
   if (!data || !isAbsolute(data)) throw Error('Storage');
   const storageKey = local
     ? 'development-only-key'
@@ -56,9 +75,11 @@ export function settings(env, local = false) {
     origin,
     rooms,
     connections,
+    perAddress,
     ttl,
     sessionMs,
     grace,
+    idle,
     guests,
     key,
     issuer,
@@ -66,7 +87,12 @@ export function settings(env, local = false) {
     storageKey,
     data,
     address: url.host,
-    allow: (peer) => peer === bind,
+    embedded: !!platform,
+    // The sandboxed pages of the platform have an opaque origin. No cookie authorizes a socket,
+    // so a foreign page gains nothing that a plain client could not already send.
+    origins: platform ? [origin, 'null'] : [origin],
+    hosts: platform ? [url.host, url.hostname] : [url.host],
+    allow: (peer) => !!platform || peer === loopback,
     csp:
       "default-src 'self'; style-src 'self'; connect-src 'self' " +
       origin.replace(/^http/, 'ws') +

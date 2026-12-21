@@ -10,9 +10,10 @@
   },
   "scripts": {
     "build:release": "pnpm build:sdk && node scripts/ignite-table-build.mjs && node scripts/online/build.mjs",
-    "release:check": "pnpm test:online && pnpm release:verify && pnpm test:publication",
+    "release:check": "pnpm test:online && pnpm release:verify && pnpm test:publication && pnpm test:platform",
     "release:verify": "node scripts/online/verify.mjs",
-    "test:online": "pnpm build:release && node --test scripts/online/service.test.mjs",
+    "test:online": "pnpm build:release && node --test scripts/online/service.test.mjs scripts/online/serve.test.mjs",
+    "test:platform": "node scripts/online/platform.mjs",
     "test:publication": "node scripts/online/acceptance.mjs",
     "build:multiplayer": "pnpm build:sdk && node scripts/ignite-table-build.mjs && node scripts/multiplayer-build.mjs",
     "multiplayer:local": "pnpm build:multiplayer && node scripts/online/start.mjs local",

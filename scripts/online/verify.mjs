@@ -25,15 +25,15 @@ export function inventory(base = root) {
   for (const file of entries(base)) {
     if (file === 'release.json') continue;
     const client = file.startsWith('web/');
-    if (!client && file !== 'service.env.example')
+    if (!client && !['service.env.txt', 'package.json'].includes(file))
       assert.ok(
-        /^service\/(?:(?:main|worker)\.mjs|00[12]\.sql|chunks\/[\w-]+\.mjs|licenses\/(?:three|zod)\.txt|node_modules\/ws\/(?:LICENSE|README\.md|package\.json|wrapper\.mjs|(?:index|browser)\.js|lib\/[\w-]+\.js))$/.test(
+        /^service\/(?:(?:main|worker)\.mjs|00[1-3]\.sql|chunks\/[\w-]+\.mjs|licenses\/(?:three|zod)\.txt|node_modules\/ws\/(?:LICENSE|README\.md|package\.json|wrapper\.mjs|(?:index|browser)\.js|lib\/[\w-]+\.js))$/.test(
           file,
         ),
         'Unexpected file outside web release',
       );
     const data = readFileSync(join(base, file));
-    if (file === 'service.env.example')
+    if (file === 'service.env.txt')
       assert.ok(
         !/^[ \t]*IGNITE_STORAGE_KEY[ \t]*=[ \t]*\S+/m.test(data.toString()),
         'Non-empty secret in example',
@@ -60,7 +60,7 @@ export function audit() {
   const release = JSON.parse(readFileSync(join(root, 'release.json'), 'utf8'));
   assert.match(release.sha, /^[a-f0-9]{40}$/);
   assert.equal(release.protocol, 2);
-  assert.equal(release.schema, 2);
+  assert.equal(release.schema, 3);
   assert.equal(release.sdk, '0.1.0-alpha.4');
   assert.deepEqual(files, release.files);
   for (const f of [
@@ -71,7 +71,9 @@ export function audit() {
     'service/worker.mjs',
     'service/001.sql',
     'service/002.sql',
-    'service.env.example',
+    'service/003.sql',
+    'service.env.txt',
+    'package.json',
   ])
     assert.ok(release.files[f], f);
   for (const name of Object.keys(release.files).filter(

@@ -6,6 +6,7 @@ import { Buffer } from 'node:buffer';
 import { sessions, digest } from './identity.mjs';
 
 export const pageSize = 5;
+export const schema = 3;
 export function elo(a, b, score) {
   return Math.round(24 * (score - 1 / (1 + 10 ** ((b - a) / 400))));
 }
@@ -45,7 +46,7 @@ export function openStore(policy, validate, now = Date.now, migrate = true) {
     );
     transaction(() => {
       const v = sql('PRAGMA user_version').get().user_version;
-      if (v < 0 || v > 2 || (v < 2 && !migrate)) throw Error('Schema');
+      if (v < 0 || v > schema || (v < schema && !migrate)) throw Error('Schema');
       if (v === 0) db.exec(readFileSync(new URL('./001.sql', import.meta.url), 'utf8'));
       if (v < 2) {
         for (const { room, body, tag } of sql('SELECT * FROM rooms').iterate()) {
@@ -58,6 +59,7 @@ export function openStore(policy, validate, now = Date.now, migrate = true) {
         db.exec(readFileSync(new URL('./002.sql', import.meta.url), 'utf8'));
         sql('INSERT INTO installation VALUES(1,?)').run(proof);
       }
+      if (v < 3) db.exec(readFileSync(new URL('./003.sql', import.meta.url), 'utf8'));
       if (!timingSafeEqual(sql('SELECT proof FROM installation WHERE id=1').get().proof, proof))
         throw Error('Storage key');
     });
@@ -137,6 +139,7 @@ export function openStore(policy, validate, now = Date.now, migrate = true) {
     },
     login: (message, assertion) => check(() => transaction(() => auth.login(message, assertion))),
     revoke: (id) => check(() => auth.revoke(id)),
+    confirm: (id) => check(() => auth.confirm(id)),
     commit(room, row, terminal) {
       try {
         transaction(() => {
@@ -213,9 +216,13 @@ export function openStore(policy, validate, now = Date.now, migrate = true) {
         transaction(() => {
           auth.purge();
           sql('DELETE FROM matches WHERE ended<?').run(now() - 90 * 86400000);
-          sql(
-            'DELETE FROM players WHERE updated<? AND NOT EXISTS(SELECT 1 FROM results WHERE player=players.id OR rival=players.id) AND NOT EXISTS(SELECT 1 FROM sessions WHERE player=players.id)',
-          ).run(now() - 90 * 86400000);
+          // Guests without results only live as long as their session. A checkpoint keeps its players.
+          sql(`DELETE FROM players WHERE (account=0 OR updated<?)
+            AND NOT EXISTS(SELECT 1 FROM results WHERE player=players.id OR rival=players.id)
+            AND NOT EXISTS(SELECT 1 FROM sessions WHERE player=players.id)
+            AND NOT EXISTS(SELECT 1 FROM rooms WHERE instr(body,players.id))`).run(
+            now() - 90 * 86400000,
+          );
         }),
       );
     },

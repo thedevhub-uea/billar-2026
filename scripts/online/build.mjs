@@ -8,14 +8,18 @@ import {
   readFileSync,
   existsSync,
   mkdirSync,
+  rmSync,
   writeFileSync,
 } from 'node:fs';
 import { dirname, join } from 'node:path';
 import process from 'node:process';
 import { audit, inventory, root } from './verify.mjs';
+import { schema } from './store.mjs';
 
 const web = join(root, 'web'),
   service = join(root, 'service');
+// Generated output only. A leftover from an older layout must not reach a new release.
+rmSync(root, { recursive: true, force: true });
 process.env.IGNITE_GAME_ONLY = '1';
 process.env.PUBLIC_BASE_PATH = './';
 await build({ build: { outDir: web, emptyOutDir: true } });
@@ -44,7 +48,7 @@ cpSync(ws, join(service, 'node_modules/ws'), {
   filter: (f) =>
     !f.includes('node_modules/ws/node_modules') && !f.includes('node_modules\\ws\\node_modules'),
 });
-for (const script of ['001.sql', '002.sql'])
+for (const script of ['001.sql', '002.sql', '003.sql'])
   copyFileSync(join('scripts/online', script), join(service, script));
 const licenses = join(service, 'licenses');
 mkdirSync(licenses);
@@ -67,17 +71,35 @@ for (const name of ['zod', 'three', 'workbox-window', 'vite-plugin-pwa', 'vite']
   notices.push(name + '\n' + readFileSync(join(dir, file), 'utf8'));
 }
 writeFileSync(join(web, 'THIRD-PARTY-NOTICES.txt'), notices.join('\n\n'));
-copyFileSync('scripts/online/service.env.example', join(root, 'service.env.example'));
+// The hosting platform only accepts known extensions, so the template is published as text.
+copyFileSync('scripts/online/service.env.example', join(root, 'service.env.txt'));
 const sha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
+// Everything is prebuilt. The platform still runs npm install, which has nothing to resolve.
+writeFileSync(
+  join(root, 'package.json'),
+  JSON.stringify(
+    {
+      name: 'pocket-chaos-release',
+      version,
+      private: true,
+      type: 'module',
+      engines: { node: '>=22.13' },
+      scripts: { start: 'node service/main.mjs serve' },
+    },
+    null,
+    2,
+  ) + '\n',
+);
 const sdk = JSON.parse(readFileSync('.ignite/sdk/package.json', 'utf8')).version;
 writeFileSync(
   join(root, 'release.json'),
   JSON.stringify(
     {
       sha,
-      app: JSON.parse(readFileSync('package.json', 'utf8')).version,
+      app: version,
       sdk,
-      schema: 2,
+      schema,
       protocol: 2,
       runtime: process.version,
       files: inventory(),

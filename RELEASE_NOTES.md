@@ -4,6 +4,8 @@
 
 ### Added / Añadido
 
+- [2026-12-21-platform-service](docs/changes/2026-12-21-platform-service.md) — Publicar juego y servicio online en un único contenedor de The Dev Hub, con copias y recuperación / Publish the game and online service in one The Dev Hub container, with backups and recovery
+
 - [2026-12-21-club-publication](docs/changes/2026-12-21-club-publication.md) — Separar los artefactos y verificar dos navegadores bajo HTTPS / Split release artifacts and verify two browsers over HTTPS
 
 - [2026-12-21-club-accounts](docs/changes/2026-12-21-club-accounts.md) — Añadir identidades temporales, salas y resultados transaccionales / Add temporary identities, rooms and transactional results

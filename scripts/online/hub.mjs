@@ -16,6 +16,7 @@ export const stored = record.extend({
         name: nickname,
         subject: credential,
         digest: credential,
+        previous: credential.optional(),
         until: z.number().int().positive(),
       }),
     )
@@ -89,6 +90,7 @@ export class Hub {
       maxRooms: policy.rooms,
       ttl: policy.ttl,
       grace: policy.grace,
+      idle: policy.idle,
       game: adapter(pool, protocol),
       commit: (room, row, terminal) => {
         store.commit(room, row, terminal);
@@ -139,8 +141,9 @@ export class Hub {
     this.send(c, 'error', { code });
     return false;
   }
-  connect(raw, assertion) {
-    const client = { raw, assertion };
+  /** address identifies the network client for shared budgets. It is never stored or logged. */
+  connect(raw, assertion, address) {
+    const client = { raw, assertion, address, seen: this.clock() };
     this.clients.set(raw, client);
     return client;
   }
@@ -148,9 +151,13 @@ export class Hub {
     if (this.draining && m.identity.kind !== 'resume') return this.error(c, 'draining');
     if (m.identity.kind !== 'resume') {
       const now = this.clock();
-      this.registrations = this.registrations.filter((t) => t > now - 60000);
-      if (this.registrations.length >= 60) return this.error(c, 'rate');
-      this.registrations.push(now);
+      this.registrations = this.registrations.filter((r) => r.time > now - 60000);
+      if (
+        this.registrations.length >= 60 ||
+        (c.address && this.registrations.filter((r) => r.address === c.address).length >= 20)
+      )
+        return this.error(c, 'rate');
+      this.registrations.push({ time: now, address: c.address });
     }
     const user = this.store.login(m.identity, c.assertion);
     c.assertion = undefined;
@@ -162,6 +169,7 @@ export class Hub {
     const { id, account, label, expires, session } = user;
     c.delta = m.delta === false ? undefined : true;
     c.user = { id, account, label, expires };
+    c.rotated = m.identity.kind === 'resume';
     this.active.set(id, c);
     this.counters.logins++;
     c.link = {
@@ -184,7 +192,10 @@ export class Hub {
           c.room = x.room;
           if (info.config.category !== 'private') delete x.invitation;
         }
-        if (x.type === 'closed') c.room = undefined;
+        if (x.type === 'closed') {
+          c.room = undefined;
+          c.seen = this.clock();
+        }
         this.send(c, x.type, x);
       },
     };
@@ -268,10 +279,17 @@ export class Hub {
       const { id, account } = c.user;
       if (c.user.expires <= this.clock() || this.active.get(id) !== c)
         return this.error(c, 'expired');
+      if (c.rotated) {
+        this.store.confirm(id);
+        c.rotated = false;
+      }
       if (m.type === 'ping') {
+        // The authority retires a rotated seat ticket on the first message it sees.
+        if (c.room) return this.dispatch(c, m);
         this.send(c, 'pong', { time: m.time });
         return true;
       }
+      c.seen = this.clock();
       if (m.type === 'logout') {
         if (c.room) this.dispatch(c, { type: 'leave' });
         this.store.revoke(id);
@@ -385,12 +403,13 @@ export class Hub {
     const now = this.clock();
     try {
       this.authority.step();
-      for (const c of this.active.values())
-        if (c.user.expires <= now) {
-          this.error(c, 'expired');
-          this.disconnect(c.raw);
-          c.raw.close();
-        }
+      for (const [id, c] of this.active) {
+        const unused = !c.room && !this.queue.has(id) && now - c.seen > this.policy.idle.lobby;
+        if (c.user.expires > now && !unused) continue;
+        this.error(c, unused ? 'idle' : 'expired');
+        this.disconnect(c.raw);
+        c.raw.close();
+      }
       for (const [id, q] of this.queue)
         if (now - q.time > 120000 || this.draining) {
           this.queue.delete(id);

@@ -44,33 +44,37 @@ export function accountIdentity(header, policy, now) {
 }
 
 export function sessions(db, policy, clock = Date.now) {
-  const put = db.prepare('INSERT INTO sessions VALUES(?,?,?)');
+  const put = db.prepare('INSERT INTO sessions(digest,player,expires,previous) VALUES(?,?,?,?)');
   const find = db.prepare(
-    'SELECT p.id,p.label,p.account,s.expires FROM sessions s JOIN players p ON p.id=s.player WHERE digest=? AND expires>?',
+    'SELECT p.id,p.label,p.account,s.expires FROM sessions s JOIN players p ON p.id=s.player WHERE (digest=?1 OR previous=?1) AND expires>?2',
+  );
+  const settle = db.prepare(
+    'UPDATE sessions SET previous=NULL WHERE player=? AND previous IS NOT NULL',
   );
   const revoke = db.prepare('DELETE FROM sessions WHERE player=?');
   const spend = db.prepare('INSERT OR IGNORE INTO assertions VALUES(?,?)');
   const update = db.prepare(
     'INSERT INTO players(id,label,account,updated) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET updated=excluded.updated',
   );
-  const issue = (p, expires) => {
+  const issue = (p, expires, proof = null) => {
     const session = token();
     revoke.run(p.id);
-    put.run(digest(session), p.id, expires);
+    put.run(digest(session), p.id, expires, proof);
     return { id: p.id, account: !!p.account, label: p.label, expires, session };
   };
   return {
     login(m, assertion) {
       const now = clock();
       if (m.kind === 'resume') {
-        const current = find.get(digest(m.session), now);
+        const proof = digest(m.session);
+        const current = find.get(proof, now);
         if (!current || (current.account ? !policy.key : !policy.guests)) throw Error('Expired');
         if (current.account) {
           const account = accountIdentity(assertion, policy, now);
           if (account.id !== current.id || !spend.run(account.nonce, account.until).changes)
             throw Error('Identity');
         }
-        return issue(current, current.expires);
+        return issue(current, current.expires, proof);
       }
       const p =
         m.kind === 'account'
@@ -85,6 +89,8 @@ export function sessions(db, policy, clock = Date.now) {
       return issue(p, now + policy.sessionMs);
     },
     revoke: (id) => revoke.run(id),
+    // The browser used the new session, so the previous one is no longer needed.
+    confirm: (id) => settle.run(id),
     purge() {
       db.prepare('DELETE FROM assertions WHERE expires<=?').run(clock());
       db.prepare('DELETE FROM sessions WHERE expires<=?').run(clock());

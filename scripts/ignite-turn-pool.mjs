@@ -1,5 +1,5 @@
 import { Worker } from 'node:worker_threads';
-export function turnPool(url, capacity = 2) {
+export function turnPool(url, capacity = 2, limit = 10000) {
   let failures = 0;
   const workers = new Set(),
     idle = [],
@@ -41,7 +41,7 @@ export function turnPool(url, capacity = 2) {
       return new Promise((resolve, reject) => {
         const worker = idle.pop() ?? (workers.size < capacity ? spawn() : undefined);
         if (!worker) return reject(Error('Busy'));
-        pending.set(worker, { resolve, reject, timer: setTimeout(() => discard(worker), 10000) });
+        pending.set(worker, { resolve, reject, timer: setTimeout(() => discard(worker), limit) });
         worker.postMessage({ game, seat, data });
       });
     },

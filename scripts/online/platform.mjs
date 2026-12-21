@@ -121,6 +121,10 @@ async function offline(page) {
   await click(page, 'decline');
   await expect(page.locator('#dialog')).toBeVisible();
   await click(page, 'quit');
+  // The question fades in. Wait for it, so the capture shows what a player reads.
+  await page
+    .locator('.ask')
+    .evaluate((d) => Promise.all(d.getAnimations().map((motion) => motion.finished)));
   await page.screenshot({
     path: evidence + 'ask-' + page.label + '.jpg',
     quality: 80,

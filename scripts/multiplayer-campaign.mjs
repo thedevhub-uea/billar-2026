@@ -8,16 +8,16 @@ import { writeFileSync, mkdtempSync } from 'node:fs';
 import { WebSocket } from 'ws';
 import { setTimeout as wait } from 'node:timers/promises';
 import assert from 'node:assert/strict';
-import { applyDuelDelta } from '../.ignite/table/duel.js';
+import { applyDuelDelta, duelDelta } from '../.ignite/table/duel.js';
 const mode = process.argv[4] ?? 'full';
 if (!['full', 'delta', 'mixed'].includes(mode)) throw Error('Mode');
 const duration = Number(process.argv[2] ?? 0);
 const rooms = Number(process.argv[3] ?? 2);
 if (!Number.isInteger(duration) || duration < 0 || duration > 3600 || ![1, 2].includes(rooms))
   throw Error('Bounds');
-const port = duration ? 4292 : 4293;
-const origin = 'http://127.0.0.1:' + port;
 const club = process.argv[5] === 'club';
+const port = duration ? (club ? 4294 : 4292) : 4293;
+const origin = 'http://127.0.0.1:' + port;
 const test = club
   ? {
       IGNITE_STORAGE_KEY: randomBytes(32).toString('hex'),
@@ -68,7 +68,7 @@ async function sample() {
     matches: rows.length,
   });
   writeFileSync(
-    (club ? '.ignite/club-' : '.ignite/duel-') +
+    (club ? '.ignite/service-v2-' : '.ignite/duel-') +
       duration +
       (mode === 'full' ? '' : '-' + mode) +
       '.json',
@@ -163,6 +163,7 @@ async function match(index, rtt, adverse) {
     shots: [],
     reconnects: 0,
     deltaBytes: 0,
+    previousBytes: 0,
     equivalentFullBytes: 0,
   };
   for (let i = 0; i < 12; i++) {
@@ -183,6 +184,9 @@ async function match(index, rtt, adverse) {
           assert.equal(frame.game, undefined);
           row.deltaBytes += Buffer.byteLength(JSON.stringify(frame));
           frame.game = applyDuelDelta(game, frame.delta);
+          row.previousBytes += Buffer.byteLength(
+            JSON.stringify({ ...frame, game: undefined, delta: duelDelta(game, frame.game) }),
+          );
           row.equivalentFullBytes += Buffer.byteLength(
             JSON.stringify({ ...frame, base: undefined, delta: undefined }),
           );

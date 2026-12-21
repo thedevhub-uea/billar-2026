@@ -9,7 +9,7 @@ import { humanSnapshotSchema } from '../../storage/save-schema';
 import { nickname } from '../../match-session';
 
 export { nickname };
-export { duelDelta, applyDuelDelta } from './duel-delta';
+export { duelDelta, fieldDelta, applyDuelDelta } from './duel-delta';
 export const configuration = z.strictObject({
   variant: z.enum(['eight', 'nine']),
   style: z.enum(['classic', 'chaos']),
@@ -55,7 +55,8 @@ export function deal(config: unknown, seed: string) {
   const game = tableEngine();
   game.startDuel('normal', seed, variant, style);
   game.beginRound();
-  return game.snapshot()!;
+  // Match the canonical wire order used after worker validation.
+  return snapshot.parse(game.snapshot());
 }
 // Rules and scores consume all contacts. Only the presentation stream is bounded.
 // Repeated sub-steps can otherwise exceed the frame budget on a crowded break.

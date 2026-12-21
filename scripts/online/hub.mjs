@@ -89,7 +89,7 @@ export class Hub {
       maxRooms: policy.rooms,
       ttl: policy.ttl,
       grace: policy.grace,
-      game: adapter(pool),
+      game: adapter(pool, protocol),
       commit: (room, row, terminal) => {
         store.commit(room, row, terminal);
         this.counters.commits++;

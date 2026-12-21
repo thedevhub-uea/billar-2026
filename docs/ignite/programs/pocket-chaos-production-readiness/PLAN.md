@@ -81,12 +81,12 @@ Alcance de VERIFIED limitado a las condiciones de la [matriz](TEST_MATRIX.md). U
 | PR-075 | Grafo | NOT_TESTED |
 | PR-076 | Calidad | NOT_TESTED |
 | PR-077 | Memoria | NOT_TESTED |
-| PR-078 | Red | NOT_TESTED |
+| PR-078 | Red | VERIFIED |
 | PR-079 | Capacidad | VERIFIED |
 | PR-080 | Tiempo | NOT_TESTED |
 | PR-081 | Admisión | VERIFIED |
-| PR-082 | SDK | NOT_TESTED |
-| PR-083 | Consumidores | NOT_TESTED |
+| PR-082 | SDK | VERIFIED |
+| PR-083 | Consumidores | VERIFIED |
 | PR-084 | Resistencia | NOT_TESTED |
 | PR-085 | Presupuesto | NOT_TESTED |
 | PR-086 | Unitarias | NOT_TESTED |
@@ -96,7 +96,7 @@ Alcance de VERIFIED limitado a las condiciones de la [matriz](TEST_MATRIX.md). U
 | PR-090 | Red adversa | VERIFIED |
 | PR-091 | Dos equipos | NOT_TESTED |
 | PR-092 | Revisión visual | NOT_TESTED |
-| PR-093 | Checkout | NOT_TESTED |
+| PR-093 | Checkout | VERIFIED |
 | PR-094 | Inspección | VERIFIED |
 | PR-095 | CI | NOT_TESTED |
 | PR-096 | Regresión | NOT_TESTED |
@@ -104,7 +104,7 @@ Alcance de VERIFIED limitado a las condiciones de la [matriz](TEST_MATRIX.md). U
 | PR-098 | Configuración | NOT_TESTED |
 | PR-099 | Actualizaciones | NOT_TESTED |
 | PR-100 | Diagnóstico | NOT_TESTED |
-| PR-101 | Aceptación | NOT_TESTED |
+| PR-101 | Aceptación | VERIFIED |
 | PR-102 | Documentos | NOT_TESTED |
 | PR-103 | Roadmap | NOT_TESTED |
 | PR-104 | Gobernanza | NOT_TESTED |

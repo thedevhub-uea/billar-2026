@@ -6,6 +6,7 @@ import {
   configuration,
   deal,
   duelDelta,
+  fieldDelta,
 } from '../.ignite/table/duel.js';
 
 export { configuration, nickname, snapshot, action };
@@ -40,10 +41,10 @@ export const record = z.strictObject({
   seats: z.array(z.strictObject({ name: nickname, digest: secret, until: uint })).length(2),
 });
 
-export function adapter(pool) {
+export function adapter(pool, protocol = 1) {
   return {
     start: ({ variant, style }, seed) => deal({ variant, style }, seed),
-    delta: duelDelta,
+    delta: protocol === 2 ? fieldDelta : duelDelta,
     resolve: pool.run,
     canAct: (g, i, d) =>
       i === (g.turn === 'player' ? 0 : 1) && g.phase === ('place' in d ? 'placing' : 'aiming'),

@@ -98,6 +98,8 @@
 
 ### Performance / Rendimiento
 
+- [2026-12-21-club-replication](docs/changes/2026-12-21-club-replication.md) — Omitir campos de juego idénticos entre revisiones del protocolo online / Omit unchanged game fields between online protocol revisions
+
 - [2026-12-20-ignite-frame-validation](docs/changes/2026-12-20-ignite-frame-validation.md) — Estabiliza los shaders, los efectos y la carga del profiler urbano. / Stabilize shaders, effects and city profiler loading.
 
 - [2026-12-20-ignite-turn-deltas](docs/changes/2026-12-20-ignite-turn-deltas.md) — Reduce la replicación de partidas y separa las mediciones del anfitrión. / Reduce match replication and isolate host measurements.

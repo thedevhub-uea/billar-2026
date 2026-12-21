@@ -19,14 +19,34 @@ export function duelDelta(before: EngineSnapshot, after: EngineSnapshot) {
   return { ...game, physics: { tick: physics.tick, balls } };
 }
 
-export function applyDuelDelta(
-  before: EngineSnapshot,
-  delta: NonNullable<ReturnType<typeof duelDelta>>,
-) {
+type FullDelta = NonNullable<ReturnType<typeof duelDelta>>;
+type FieldDelta = Pick<FullDelta, 'seed' | 'physics'> &
+  Partial<Omit<FullDelta, 'seed' | 'physics'>> & { fields: true };
+
+// Protocol 2 only. The previous official revision is always the reference.
+// Keep explicit null transitions and replace changed structures atomically.
+export function fieldDelta(before: EngineSnapshot, after: EngineSnapshot): FieldDelta | undefined {
+  const full = duelDelta(before, after);
+  if (!full) return;
+  const { seed, physics, ...domain } = full;
+  const changes: FieldDelta = { seed, physics, fields: true };
+  for (const key of Object.keys(domain) as (keyof typeof domain)[]) {
+    const value = domain[key];
+    if (
+      value === before[key] ||
+      (typeof value === 'object' && JSON.stringify(value) === JSON.stringify(before[key]))
+    )
+      continue;
+    Object.assign(changes, { [key]: value });
+  }
+  return changes;
+}
+export function applyDuelDelta(before: EngineSnapshot, delta: FullDelta | FieldDelta) {
   const { balls, tick } = delta.physics;
   if (before.seed !== delta.seed || balls.length !== before.physics.balls.length)
     throw Error('Snapshot mismatch');
   return humanSnapshotSchema.parse({
+    ...('fields' in delta && delta.fields === true ? before : {}),
     ...delta,
     physics: {
       ...before.physics,

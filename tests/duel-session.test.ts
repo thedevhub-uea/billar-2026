@@ -4,7 +4,7 @@ import { deal, resolveAction, tableEngine, action } from '../src/adapters/ignite
 import { players, MatchSession } from '../src/match-session';
 import { MemoryStore } from '../src/storage/key-value-store';
 import { engineSnapshotSchema } from '../src/storage/save-schema';
-import { duelDelta, applyDuelDelta } from '../src/adapters/ignite/duel-delta';
+import { duelDelta, fieldDelta, applyDuelDelta } from '../src/adapters/ignite/duel-delta';
 const shot = { angle: 0, power: 0.85, spin: { x: 0, y: 0 } };
 const place = { x: -0.635, z: 0 };
 const roster = players.parse({
@@ -44,6 +44,11 @@ describe('human seats', () => {
     const delta = duelDelta(first, after)!;
     expect(JSON.stringify(delta).length).toBeLessThan(JSON.stringify(after).length / 2);
     expect(applyDuelDelta(first, JSON.parse(JSON.stringify(delta)))).toEqual(after);
+    const fields = fieldDelta(first, after)!;
+    expect(JSON.stringify(fields).length).toBeLessThan(JSON.stringify(delta).length);
+    expect(fields.sides).toBeUndefined();
+    expect(applyDuelDelta(first, JSON.parse(JSON.stringify(fields)))).toEqual(after);
+    expect(() => applyDuelDelta({ ...first, seed: 'other' }, fields)).toThrow();
     expect(() => applyDuelDelta({ ...first, seed: 'other' }, delta)).toThrow();
     after.physics.table.width += 0.1;
     expect(duelDelta(first, after)).toBeUndefined();
@@ -81,6 +86,9 @@ describe('human seats', () => {
         shot: { ...shot, power: i ? 1 : 0.85, angle: i ? 1.32 : 0 },
       });
       expect(applyDuelDelta(game, duelDelta(game, result.game)!)).toEqual(result.game);
+      expect(
+        applyDuelDelta(game, JSON.parse(JSON.stringify(fieldDelta(game, result.game)))),
+      ).toEqual(result.game);
       replica.restore(game);
       replica.present(result.play!.shot, result.play!.events, result.game);
       if (i === 0) expect(result.duration).toBeGreaterThan(3000);

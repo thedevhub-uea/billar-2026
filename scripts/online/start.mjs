@@ -36,7 +36,7 @@ async function run() {
   if (!admin && !local && !['start', 'serve'].includes(cmd)) throw Error('Command');
   // serve publishes the site and the online service from one process, inside a platform container.
   const platform = process.env.DATA_DIR && cmd !== 'start' && !local ? listener(process.env) : null;
-  if (cmd === 'serve' && !platform) throw Error('DATA_DIR');
+  if (cmd === 'serve' && !platform) throw new Fault('DATA_DIR must be an absolute path');
   const site = cmd === 'serve' ? openSite(new URL('../', import.meta.url)) : undefined;
   let policy, reason;
   try {
@@ -157,13 +157,18 @@ async function run() {
     const report = setInterval(() => print(metrics()), site ? 600000 : 10000);
     // An update restarts the process, so the first copy is due sooner than the daily ones.
     let copying = false,
-      due = hour;
-    const copy = async () => {
-      if (copying || !healthy()) return;
+      due = hour,
+      next = 0;
+    const copy = async (asked = false) => {
+      if (copying || !healthy() || (!asked && Date.now() < next)) return;
       copying = true;
+      // A full disk must not also fill the log.
+      next = Date.now() + 600000;
       try {
-        await rotate(online.store, folder(policy));
-        print({ event: 'backup' });
+        if (asked || age(folder(policy)) >= due) {
+          await rotate(online.store, folder(policy));
+          print({ event: 'backup' });
+        }
       } catch (e) {
         print({ event: 'backup-failed', code: e.code ?? e.message });
       }
@@ -173,9 +178,7 @@ async function run() {
     void online?.tend();
     const tend = setInterval(() => {
       void online?.tend();
-      if (!site || !healthy()) return;
-      if (age(folder(policy)) >= due) void copy();
-      else due = 24 * hour;
+      if (site) void copy();
     }, 1000);
     let stopping = false;
     const stop = async () => {
@@ -194,7 +197,7 @@ async function run() {
     if (process.platform !== 'win32')
       process.on('SIGUSR2', () => {
         online?.drain();
-        if (site) void copy();
+        if (site) void copy(true);
       });
     process.on('message', (m) => {
       if (m === 'sample') process.send?.(metrics());

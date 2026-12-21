@@ -14,6 +14,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  rmSync,
   writeFileSync,
 } from 'node:fs';
 import { request } from 'node:http';
@@ -325,4 +326,25 @@ test('a silent page stays connected while its browser answers, and spaced mistak
   } finally {
     await server.close();
   }
+});
+test('keeps playing and stays quiet while copies cannot be written', async (t) => {
+  const app = launch(t);
+  mkdirSync(join(app.dir, 'online'), { recursive: true });
+  writeFileSync(join(app.dir, 'online/backups'), 'not a folder');
+  assert.ok(await app.ready());
+  await delay(4000);
+  assert.equal(app.child.exitCode, null);
+  assert.equal(app.log.match(/backup-failed/g)?.length, 1);
+  assert.equal((await app.get('/online/readyz', {})).code, 200);
+});
+test('names a missing release file and a missing data directory', async (t) => {
+  const base = join(mkdtempSync(resolve('.ignite/qa-')), 'release');
+  cpSync(root, base, { recursive: true });
+  rmSync(join(base, 'web/index.html'));
+  const app = launch(t, { base });
+  assert.equal(await app.start(), false);
+  assert.match(app.log, /Release file is missing: web\/index\.html/);
+  const homeless = launch(t, { DATA_DIR: '' });
+  assert.equal(await homeless.start(), false);
+  assert.match(homeless.log, /DATA_DIR/);
 });

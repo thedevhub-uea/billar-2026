@@ -15,12 +15,19 @@ const types = {
   '.webp': 'image/webp',
 };
 
+function read(root, name) {
+  try {
+    return readFileSync(new URL(name, root));
+  } catch {
+    throw new Fault('Release file is missing: ' + name);
+  }
+}
 /** Verify the release once and keep its small web tree in memory. The manifest is the only path list. */
 export function openSite(root) {
-  const release = JSON.parse(readFileSync(new URL('release.json', root), 'utf8'));
+  const release = JSON.parse(read(root, 'release.json').toString());
   const site = new Map();
   for (const [name, hash] of Object.entries(release.files)) {
-    const data = readFileSync(new URL(name, root));
+    const data = read(root, name);
     if (createHash('sha256').update(data).digest('hex') !== hash)
       throw new Fault('Release file does not match its manifest: ' + name);
     if (!name.startsWith('web/')) continue;

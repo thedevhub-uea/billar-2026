@@ -1,4 +1,4 @@
-import { fork } from 'node:child_process';
+import { fork, execFileSync } from 'node:child_process';
 import { Buffer } from 'node:buffer';
 import { once } from 'node:events';
 import process from 'node:process';
@@ -39,6 +39,12 @@ const launch = () =>
         PATH: process.env.PATH,
       },
     },
+  );
+if (club)
+  execFileSync(
+    process.execPath,
+    [process.argv[6] ?? '.ignite/release/service/main.mjs', 'migrate'],
+    { env: { ...test, SystemRoot: process.env.SystemRoot, PATH: process.env.PATH } },
   );
 let server = launch();
 const ready = () =>

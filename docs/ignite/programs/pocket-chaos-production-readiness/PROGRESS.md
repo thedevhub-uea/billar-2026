@@ -7,3 +7,5 @@ II–VII. Menú de tres modalidades, acceso por el mismo origen, autoridad con i
 VII–VIII. pnpm test:online pasó 15 casos. pnpm test:publication en Firefox completó privada, pública y rápida competitiva, comprobó datos tras recuperar copia y abrió ambos modos sin conexión. Se corrigieron cinco avisos CSP con el modo jitless del validador. Ocho oleadas de admisión respetan 12 conexiones. Repetir en checkout limpio. Las cuentas proceden de una pasarela de ensayo.
 
 IX. La primera campaña de resistencia perdió una resolución de 66 092 bytes tras 76 partidas muestreadas. La reproducción del mismo saque con agrupación de contactos ocupó 16 183 bytes con idéntico estado y duración. Regresión adicional de 1061 eventos. Cinco navegadores completaron el flujo privado en loopback.
+
+VIII–X. El esquema 2 vincula la instalación a su clave. Se exige migración previa. 17 pruebas del servicio, 36 de juego y 63 de laboratorio. En el ensayo HTTPS se interrumpió el servicio durante la sala pública y volvieron ambas plazas. Se verificaron la clasificación recuperada, la navegación con teclado y la ausencia de incidencias CSP con scripts y estilos propios.

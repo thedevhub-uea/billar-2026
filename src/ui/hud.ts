@@ -7,17 +7,6 @@ import { settings, reduced } from './settings';
 import { plan } from '../run';
 import { createGameRules } from '../rules';
 
-const colors = [
-  '#ffffef',
-  '#ffbb17',
-  '#2262dc',
-  '#e73435',
-  '#8d45c3',
-  '#f87313',
-  '#009863',
-  '#98273d',
-  '#141622',
-];
 export function ball(n: number, g?: EngineSnapshot, goal = false) {
   const gone = g?.physics.balls.find((b) => b.id === n)?.potted;
   const label = [
@@ -25,7 +14,7 @@ export function ball(n: number, g?: EngineSnapshot, goal = false) {
     n > 8 ? t('rayada', 'stripe') : n && n < 8 ? t('lisa', 'solid') : '',
     gone ? t('retirada', 'removed') : goal ? t('objetivo', 'target') : '',
   ].join(' ');
-  return `<span role="img" aria-label="${label}" class="orb ${n > 8 ? 'stripe' : ''} ${gone ? 'gone' : goal ? 'goal' : ''}" style="--pigment:${colors[n > 8 ? n - 8 : n]}"><i>${n || ''}</i></span>`;
+  return `<span role="img" aria-label="${label}" class="orb ${n > 8 ? 'stripe' : ''} ${gone ? 'gone' : goal ? 'goal' : ''}" data-pigment="${n > 8 ? n - 8 : n}"><i>${n || ''}</i></span>`;
 }
 const ids = (start: number, n: number) => Array.from({ length: n }, (_, i) => start + i);
 export function rack(nine: boolean) {

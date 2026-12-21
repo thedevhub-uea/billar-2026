@@ -1,0 +1,22 @@
+- ID: 2026-12-21-club-recovery
+- Date: 2026-12-21
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, measurement, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Security / Seguridad
+- ES: Exigir migración y validar la clave de la instalación antes de aceptar partidas
+- EN: Require migration and verify the installation key before accepting games
+- Motivation: Evitar una base vacía o identidades disociadas / Prevent empty databases and detached identities
+- Components: SQLite schema 2, service, acceptance, frontend, CSP
+- Decisions: Un escritor y límites de admisión verificados / Single writer and tested admission limits
+- Tests: pnpm test:online, pnpm test:publication, node scripts/online/admission.mjs
+- Results: 17 casos, regreso de ambos jugadores tras interrupción y 8 oleadas / 17 cases, both players restored after interruption and 8 waves
+- Limitations: Entorno local y emisor de prueba / Local environment and test issuer
+- Breaking: none
+- SemVer: patch
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/pocket-chaos-production-readiness/PLAN.md
+- Origin: none

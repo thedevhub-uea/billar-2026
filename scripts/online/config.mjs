@@ -16,9 +16,14 @@ export function settings(env, local = false) {
   const bind = '127.0.0.1';
   const origin = local ? 'http://' + bind + ':' + port : env.IGNITE_ORIGIN;
   const url = new URL(origin);
+  if (
+    mode === 'production' &&
+    (url.hostname.endsWith('.invalid') || url.hostname === 'localhost' || url.hostname === bind)
+  )
+    throw Error('Production origin');
   if (url.origin !== origin || (!local && url.protocol !== 'https:')) throw Error('Origin');
-  const rooms = number(2, 8).parse(env.IGNITE_MAX_ROOMS);
-  const connections = number(12, 32, 2).parse(env.IGNITE_MAX_CONNECTIONS);
+  const rooms = number(2, 2).parse(env.IGNITE_MAX_ROOMS);
+  const connections = number(12, 12, 2).parse(env.IGNITE_MAX_CONNECTIONS);
   const grace = number(90, 600, 5).parse(env.IGNITE_RECONNECT_TIMEOUT) * 1000;
   const ttl = number(7200, 10800, 60).parse(env.IGNITE_SESSION_TTL) * 1000;
   const sessionMs = 14400000;
@@ -63,7 +68,7 @@ export function settings(env, local = false) {
     address: url.host,
     allow: (peer) => peer === bind,
     csp:
-      "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' " +
+      "default-src 'self'; style-src 'self'; connect-src 'self' " +
       origin.replace(/^http/, 'ws') +
       "; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   };

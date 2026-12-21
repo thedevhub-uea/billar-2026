@@ -1,3 +1,4 @@
+import './validation-policy';
 import { MatchSession, players } from '../match-session';
 import { controls, bindControls, applySettings } from './settings';
 import { club } from '../audio/club';

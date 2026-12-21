@@ -88,6 +88,8 @@
 - [2026-12-16-ignite-dead-code](docs/changes/2026-12-16-ignite-dead-code.md) — Se elimina código sin uso en IGNITE y en el motor del juego. / Unused code is removed from IGNITE and the game engine.
 ### Security / Seguridad
 
+- [2026-12-21-club-recovery](docs/changes/2026-12-21-club-recovery.md) — Exigir migración y validar la clave de la instalación antes de aceptar partidas / Require migration and verify the installation key before accepting games
+
 - [2026-12-20-ignite-private-output](docs/changes/2026-12-20-ignite-private-output.md) — Aísla los resultados privados del servidor de desarrollo y corrige el singular en el HUD. / Keep private outputs off development servers and fix singular HUD labels.
 
 - [2026-12-17-ignite-model-limits](docs/changes/2026-12-17-ignite-model-limits.md) — Valida los contenedores GLB locales antes de decodificar. / Validate local GLB containers before decoding.

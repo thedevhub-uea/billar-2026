@@ -31,7 +31,7 @@ const sessions = new Map(),
   errors = [],
   games = [];
 const evidence = 'output/playwright/publication/';
-const report = { protocol: 2, schema: 1, games, errors, upgrades: 0, starts: 0 };
+const report = { protocol: 2, schema: 2, games, errors, upgrades: 0, starts: 0 };
 let service;
 const proxy = createServer(tls, (req, res) => {
   if (req.headers.host !== authority || req.method !== 'GET' || !req.url.startsWith(path))
@@ -41,7 +41,7 @@ const proxy = createServer(tls, (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader(
     'Content-Security-Policy',
-    "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' wss://" +
+    "default-src 'self'; style-src 'self'; connect-src 'self' wss://" +
       authority +
       "; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   );
@@ -227,6 +227,26 @@ async function game(a, b, kind) {
         [a, b].map((p) => p.locator('#skip').waitFor({ state: 'hidden', timeout: 30000 })),
       );
     } else await Promise.all([a, b].map((p) => click(p, 'skip')));
+    if (i === 2 && kind === 'public') {
+      // Terminate only our own isolated test child after the third committed turn.
+      await other.locator('#place,#shoot').first().waitFor();
+      const upgrades = report.upgrades;
+      const exit = once(service, 'exit');
+      assert.ok(service.kill('SIGKILL'));
+      await exit;
+      await check('readyz', 503);
+      await start();
+      await expect
+        .poll(() => report.upgrades, { timeout: 15000 })
+        .toBeGreaterThanOrEqual(upgrades + 2);
+      await other.locator('#place,#shoot').first().waitFor();
+      service.send('sample');
+      const [sample] = await once(service, 'message');
+      assert.equal(sample.reconnects, 2);
+      assert.equal(sample.status.players, 2);
+      report.restoredPlayers = sample.reconnects;
+      await snap(other, 'restart');
+    }
     if (i === 2 && kind === 'private') {
       await other.reload();
       await click(other, 'confirm');
@@ -273,6 +293,7 @@ async function ledger(p, n, ranked) {
       Number(s.match(/(\d+) Elo/)[1]),
     );
     assert.equal(values[0] + values[1], 2400);
+    if (report.elo) assert.deepEqual(values, report.elo);
     report.elo = values;
     await snap(p, 'ranking');
   }
@@ -287,6 +308,18 @@ try {
     b = await browser('B', 'Medium');
   report.browser = await a.evaluate(() => navigator.userAgent.match(/Firefox\/[\d.]+/)?.[0]);
   await snap(a, 'menu');
+  await a.setViewportSize({ width: 390, height: 844 });
+  await a.locator('#duel').focus();
+  await a.keyboard.press('Tab');
+  await expect(a.locator('#local')).toBeFocused();
+  await a.keyboard.press('Tab');
+  await expect(a.locator('#online')).toBeFocused();
+  await a.keyboard.press('Enter');
+  await a.locator('#guest').waitFor();
+  assert.ok(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await snap(a, 'narrow');
+  await click(a, 'cancelRoom');
+  await a.setViewportSize({ width: 1280, height: 800 });
   for (const [p, name] of [
     [a, 'Eva'],
     [b, 'Noa'],

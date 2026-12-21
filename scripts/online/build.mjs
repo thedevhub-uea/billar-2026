@@ -44,7 +44,8 @@ cpSync(ws, join(service, 'node_modules/ws'), {
   filter: (f) =>
     !f.includes('node_modules/ws/node_modules') && !f.includes('node_modules\\ws\\node_modules'),
 });
-copyFileSync('scripts/online/001.sql', join(service, '001.sql'));
+for (const script of ['001.sql', '002.sql'])
+  copyFileSync(join('scripts/online', script), join(service, script));
 const licenses = join(service, 'licenses');
 mkdirSync(licenses);
 for (const name of ['zod', 'three']) {
@@ -72,7 +73,7 @@ writeFileSync(
       sha,
       app: JSON.parse(readFileSync('package.json', 'utf8')).version,
       sdk,
-      schema: 1,
+      schema: 2,
       protocol: 2,
       runtime: process.version,
       files: inventory(),

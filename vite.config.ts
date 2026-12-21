@@ -30,7 +30,8 @@ export default defineConfig({
   },
   plugins: [
     VitePWA({
-      registerType: 'autoUpdate',
+      // Keep a running match on its current assets until the last tab closes.
+      registerType: process.env.IGNITE_GAME_ONLY === '1' ? 'prompt' : 'autoUpdate',
       includeAssets: ['icons/favicon.svg'],
       manifest: {
         name: 'Pocket Chaos',

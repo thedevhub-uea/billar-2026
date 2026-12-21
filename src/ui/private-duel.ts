@@ -181,7 +181,7 @@ export function onlineDuel(
         if (!response.ok) throw Error();
         const info = await response.json();
         if (closed) return;
-        if (info.version !== 2 || info.schema !== 1 || info.sdk !== '0.1.0-alpha.4')
+        if (info.version !== 2 || info.schema !== 2 || info.sdk !== '0.1.0-alpha.4')
           return set(
             t(
               'Actualiza el juego. Versión incompatible.',

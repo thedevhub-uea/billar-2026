@@ -10,13 +10,15 @@ export function elo(a, b, score) {
   return Math.round(24 * (score - 1 / (1 + 10 ** ((b - a) / 400))));
 }
 
-export function openStore(policy, validate, now = Date.now) {
+export function openStore(policy, validate, now = Date.now, migrate = true) {
   const dir = policy.data;
-  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  if (migrate) mkdirSync(dir, { recursive: true, mode: 0o700 });
   const path = join(dir, 'matches.sqlite');
+  if (!migrate && !existsSync(path)) throw Error('Run migrate first');
   if (lstatSync(dir).isSymbolicLink() || (existsSync(path) && !lstatSync(path).isFile()))
     throw Error('Data directory');
   const db = new DatabaseSync(path, { timeout: 1000 });
+  const proof = createHmac('sha256', policy.storageKey).update('installation-v2').digest();
   let failed = false;
   const sql = (q) => db.prepare(q);
   const transaction = (fn) => {
@@ -43,8 +45,21 @@ export function openStore(policy, validate, now = Date.now) {
     );
     transaction(() => {
       const v = sql('PRAGMA user_version').get().user_version;
+      if (v < 0 || v > 2 || (v < 2 && !migrate)) throw Error('Schema');
       if (v === 0) db.exec(readFileSync(new URL('./001.sql', import.meta.url), 'utf8'));
-      else if (v !== 1) throw Error('Schema');
+      if (v < 2) {
+        for (const { room, body, tag } of sql('SELECT * FROM rooms').iterate()) {
+          const expected = createHmac('sha256', policy.storageKey)
+            .update(room)
+            .update(body)
+            .digest();
+          if (!timingSafeEqual(expected, Buffer.from(tag, 'hex'))) throw Error('Checkpoint');
+        }
+        db.exec(readFileSync(new URL('./002.sql', import.meta.url), 'utf8'));
+        sql('INSERT INTO installation VALUES(1,?)').run(proof);
+      }
+      if (!timingSafeEqual(sql('SELECT proof FROM installation WHERE id=1').get().proof, proof))
+        throw Error('Storage key');
     });
     integrity();
   } catch (e) {

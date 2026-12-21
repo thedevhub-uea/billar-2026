@@ -20,12 +20,17 @@ async function run() {
       writeFileSync(key, randomBytes(32).toString('hex'), { flag: 'wx', mode: 0o600 });
     policy.storageKey = readFileSync(key, 'utf8');
   }
-  const store = openStore(policy, (row) => stored.parse(row));
+  const store = openStore(
+    policy,
+    (row) => stored.parse(row),
+    Date.now,
+    policy.local || cmd === 'migrate',
+  );
   if (['migrate', 'verify', 'backup'].includes(cmd)) {
     try {
       const rooms = store.restore().length;
       if (cmd === 'backup') await store.backup(resolve(process.argv[3]));
-      console.info(JSON.stringify({ ok: true, schema: 1, rooms }));
+      console.info(JSON.stringify({ ok: true, schema: 2, rooms }));
     } finally {
       store.close();
     }
@@ -59,7 +64,7 @@ async function run() {
     const healthy = () => !hub.status.maintenance && probe && pool.status.workers === 2;
     const status = () => ({
       version: protocol,
-      schema: 1,
+      schema: 2,
       sdk: '0.1.0-alpha.4',
       delta: true,
       account: !!policy.key,

@@ -1,4 +1,3 @@
-import './ui/validation-policy';
 import { theme } from './ui/settings';
 import { club } from './audio/club';
 import { registerSW } from 'virtual:pwa-register';

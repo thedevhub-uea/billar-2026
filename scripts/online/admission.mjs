@@ -1,6 +1,6 @@
 // Controlled, loopback-only admission checks. Uses the real default service limits.
 import { WebSocket } from 'ws';
-import { fork } from 'node:child_process';
+import { fork, execFileSync } from 'node:child_process';
 import { once } from 'node:events';
 import { setTimeout as wait } from 'node:timers/promises';
 import { writeFileSync } from 'node:fs';
@@ -12,6 +12,9 @@ import { fixture } from './fixture.mjs';
 import { root, audit } from './verify.mjs';
 audit();
 const { env } = fixture('https://game.test', 4296);
+execFileSync(process.execPath, [join(root, 'service/main.mjs'), 'migrate'], {
+  env: { ...env, SystemRoot: process.env.SystemRoot, PATH: process.env.PATH },
+});
 const child = fork(join(root, 'service/main.mjs'), ['start'], {
   env: { ...env, SystemRoot: process.env.SystemRoot, PATH: process.env.PATH },
 });

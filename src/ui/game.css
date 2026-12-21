@@ -1,3 +1,18 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #191918;
+  color: white;
+}
+canvas {
+  display: block;
+  width: 100vw;
+  height: 100dvh;
+  touch-action: none;
+}
+
 #pocket {
   --gold: #ffcc61;
   --white: #fff9eb;
@@ -598,6 +613,33 @@
 #pocket .side .balls {
   width: 100%;
   justify-content: inherit;
+}
+#pocket .orb[data-pigment='0'] {
+  --pigment: #ffffef;
+}
+#pocket .orb[data-pigment='1'] {
+  --pigment: #ffbb17;
+}
+#pocket .orb[data-pigment='2'] {
+  --pigment: #2262dc;
+}
+#pocket .orb[data-pigment='3'] {
+  --pigment: #e73435;
+}
+#pocket .orb[data-pigment='4'] {
+  --pigment: #8d45c3;
+}
+#pocket .orb[data-pigment='5'] {
+  --pigment: #f87313;
+}
+#pocket .orb[data-pigment='6'] {
+  --pigment: #009863;
+}
+#pocket .orb[data-pigment='7'] {
+  --pigment: #98273d;
+}
+#pocket .orb[data-pigment='8'] {
+  --pigment: #141622;
 }
 #pocket .orb {
   display: inline-grid;

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fixture } from './fixture.mjs';
 import { settings } from './config.mjs';
 import { Hub, stored } from './hub.mjs';
@@ -313,4 +313,41 @@ test('partial result writes roll back and degrade readiness', (t) => {
   assert.ok(f.hub.status.maintenance);
   assert.equal(f.db.profile(row.seats[0].subject).games, 0);
   assert.notEqual(f.db.restore()[0].game.phase, 'game_over');
+});
+test('a steady service refuses missing storage or a different master key between games', () => {
+  const { env } = fixture();
+  const policy = settings(env);
+  const open = (p) => openStore(p, stored.parse, Date.now, false);
+  assert.throws(() => open(policy));
+  openStore(policy, stored.parse).close();
+  assert.throws(() => open({ ...policy, storageKey: token() }));
+  open(policy).close();
+  assert.throws(() => settings({ ...env, IGNITE_MAX_ROOMS: '3' }));
+  assert.throws(() => settings({ ...env, IGNITE_MAX_CONNECTIONS: '13' }));
+  assert.throws(() =>
+    settings({ ...env, IGNITE_ENV: 'production', IGNITE_ORIGIN: 'https://game.example.invalid' }),
+  );
+});
+test('migration upgrades the pre-release database, preserving results and the schema guard', () => {
+  const { env } = fixture(),
+    policy = settings(env);
+  mkdirSync(policy.data);
+  const db = new DatabaseSync(join(policy.data, 'matches.sqlite'));
+  db.exec(readFileSync(new URL('./001.sql', import.meta.url), 'utf8'));
+  const id = token();
+  db.prepare('INSERT INTO players(id,label,account,rating,updated) VALUES(?,?,?,?,?)').run(
+    id,
+    'QA',
+    1,
+    1240,
+    Date.now(),
+  );
+  db.close();
+  assert.throws(() => openStore(policy, stored.parse, Date.now, false));
+  const upgraded = openStore(policy, stored.parse);
+  try {
+    assert.equal(upgraded.profile(id).rating, 1240);
+  } finally {
+    upgraded.close();
+  }
 });

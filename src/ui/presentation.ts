@@ -80,12 +80,14 @@ export function presentation(
     if (!s.confetti || !s.particles || reduced()) return;
     const count = budget.allowance(s.level * (clear ? 18 : 12));
     if (!count) return;
-    const html = Array.from(
-      { length: count },
-      (_, i) =>
-        `<i style="left:${(i * 37) % 100}%;--delay:${(i * 71) % 480}ms;--hue:${clear ? i * 47 : 39 + (i % 3) * 7}"></i>`,
-    ).join('');
-    fx(parent, 'rain', html, 2700);
+    const rain = fx(parent, 'rain', '', 2700);
+    for (let i = 0; i < count; i++) {
+      const piece = document.createElement('i');
+      piece.style.left = ((i * 37) % 100) + '%';
+      piece.style.setProperty('--delay', ((i * 71) % 480) + 'ms');
+      piece.style.setProperty('--hue', String(clear ? i * 47 : 39 + (i % 3) * 7));
+      rain.append(piece);
+    }
   }
   engine.bus.on('game_loaded', reset);
   engine.bus.on('shot_started', () => {

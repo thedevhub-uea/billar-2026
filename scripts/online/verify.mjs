@@ -35,7 +35,7 @@ export function inventory() {
 export function audit() {
   const release = JSON.parse(readFileSync(join(root, 'release.json'), 'utf8'));
   assert.equal(release.protocol, 2);
-  assert.equal(release.schema, 1);
+  assert.equal(release.schema, 2);
   assert.equal(release.sdk, '0.1.0-alpha.4');
   assert.deepEqual(inventory(), release.files);
   for (const f of [
@@ -44,6 +44,7 @@ export function audit() {
     'service/main.mjs',
     'service/worker.mjs',
     'service/001.sql',
+    'service/002.sql',
     'service.env.example',
   ])
     assert.ok(release.files[f], f);

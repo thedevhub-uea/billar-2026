@@ -17,7 +17,7 @@ Alcance de VERIFIED limitado a las condiciones de la [matriz](TEST_MATRIX.md). U
 | PR-011 | Local | VERIFIED |
 | PR-012 | Online | VERIFIED |
 | PR-013 | Estados | VERIFIED |
-| PR-014 | Accesibilidad | IMPLEMENTED |
+| PR-014 | Accesibilidad | VERIFIED |
 | PR-015 | Identidad | VERIFIED |
 | PR-016 | Cuenta | INTEGRATION_PENDING |
 | PR-017 | Invitados | VERIFIED |
@@ -93,7 +93,7 @@ Alcance de VERIFIED limitado a las condiciones de la [matriz](TEST_MATRIX.md). U
 | PR-087 | Integración | VERIFIED |
 | PR-088 | E2E | VERIFIED |
 | PR-089 | Navegadores | VERIFIED |
-| PR-090 | Red adversa | NOT_TESTED |
+| PR-090 | Red adversa | VERIFIED |
 | PR-091 | Dos equipos | NOT_TESTED |
 | PR-092 | Revisión visual | NOT_TESTED |
 | PR-093 | Checkout | NOT_TESTED |

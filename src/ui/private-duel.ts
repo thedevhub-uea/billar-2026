@@ -7,6 +7,9 @@ import {
 } from '../match-session';
 import { humanSnapshotSchema } from '../storage/save-schema';
 import { applyDuelDelta } from '../adapters/ignite/duel-delta';
+import { isolated } from '../adapters/workers';
+import { tabStore } from '../storage/tab-store';
+import { ask } from './ask';
 import { byId, t, button, value } from './preferences';
 import type { mountMatch } from './match-view';
 
@@ -31,6 +34,7 @@ const errors: Record<string, () => string> = {
       'Servicio no disponible. Puedes jugar contra CPU o en local.',
       'Service unavailable. CPU and local play are available.',
     ),
+  idle: () => t('Cerrado por inactividad.', 'Closed for inactivity.'),
   occupied: () => t('Ya tienes una plaza reservada.', 'You already hold a seat.'),
   draining: () =>
     t('Próximo mantenimiento. No se admiten partidas nuevas.', 'Maintenance soon. No new matches.'),
@@ -43,10 +47,21 @@ const credential = z.strictObject({
 });
 function stored() {
   try {
-    return credential.parse(JSON.parse(sessionStorage.getItem(key) ?? 'null'));
+    return credential.parse(JSON.parse(tabStore.get(key) ?? 'null'));
   } catch {
     return undefined;
   }
+}
+
+// Sandboxed Chromium pages may not use the asynchronous clipboard.
+function copySelection(text: string) {
+  const area = document.createElement('textarea');
+  area.value = text;
+  document.body.append(area);
+  area.select();
+  const done = document.execCommand('copy');
+  area.remove();
+  return done;
 }
 
 export function onlineDuel(
@@ -64,11 +79,14 @@ export function onlineDuel(
     invite = '',
     active = false,
     closed = false,
+    lostAt = 0,
+    turnEnds = 0,
     retrying = 0,
     revision = 0,
     seq = 0,
     rtt = 0,
     lastSeen = 0;
+  let reconnect: (() => void) | undefined;
   let socket: WebSocket | undefined, timer: number | undefined, heartbeat: number | undefined;
   let credentialState = stored();
   let baseline: ReturnType<typeof humanSnapshotSchema.parse> | undefined;
@@ -109,12 +127,8 @@ export function onlineDuel(
   };
   const store = (credentials?: z.infer<typeof credential>) => {
     credentialState = credentials;
-    try {
-      if (credentials) sessionStorage.setItem(key, JSON.stringify(credentials));
-      else sessionStorage.removeItem(key);
-    } catch {
+    if (!tabStore.set(key, credentials && JSON.stringify(credentials)))
       set(t('Recarga sin recuperación.', 'Reload recovery unavailable.'));
-    }
   };
   function stop(keepTicket = false) {
     if (closed) return;
@@ -125,6 +139,8 @@ export function onlineDuel(
     socket?.close();
     socket = undefined;
     menu.removeEventListener('click', click);
+    document.removeEventListener('visibilitychange', wake);
+    window.removeEventListener('online', wake);
     byId('linkState').textContent = '';
   }
   function fail(message: string, keepTicket = false) {
@@ -153,34 +169,54 @@ export function onlineDuel(
     set(message);
   }
   const goBack = button('onlineBack', t('Volver', 'Back'));
-  const sessionId = () => {
-    try {
-      return sessionStorage.getItem(identityKey);
-    } catch {
-      return null;
-    }
-  };
   function keep(id?: string) {
-    try {
-      if (id) sessionStorage.setItem(identityKey, id);
-      else sessionStorage.removeItem(identityKey);
-    } catch {
+    if (!tabStore.set(identityKey, id))
       set(t('Sin recuperación al recargar.', 'Reload recovery unavailable.'));
+  }
+  let identity = tabStore.get(identityKey);
+  const endpoint = new URL('sync', root);
+  endpoint.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  async function serviceStatus() {
+    const signal = AbortSignal.timeout(4500);
+    try {
+      const response = await fetch(new URL('status', root), {
+        cache: 'no-store',
+        redirect: 'error',
+        signal,
+      });
+      if (!response.ok) throw Error();
+      return await response.json();
+    } catch (error) {
+      if (!isolated) throw error;
+      // WebKit refuses every fetch from a sandboxed page, but still allows a socket to its own host.
+      return new Promise((resolve, reject) => {
+        const ws = new WebSocket(endpoint);
+        signal.addEventListener('abort', () => ws.close());
+        ws.onopen = () => ws.send('{"v":1,"type":"status"}');
+        ws.onmessage = (e) => {
+          try {
+            resolve(JSON.parse(e.data));
+          } catch (reason) {
+            reject(reason);
+          }
+          ws.close();
+        };
+        ws.onclose = () => reject(error);
+      });
     }
   }
-  let identity = sessionId();
+  // Background tabs delay timers. Retry at once when the player or the network returns.
+  function wake() {
+    if (document.visibilityState === 'hidden' || !reconnect) return;
+    clearTimeout(timer);
+    reconnect();
+  }
   function form() {
     showPanel(heading, back, t('Comprobando servicio…', 'Checking service…'));
-    void fetch(new URL('status', root), {
-      cache: 'no-store',
-      redirect: 'error',
-      signal: AbortSignal.timeout(4500),
-    })
-      .then(async (response) => {
-        if (!response.ok) throw Error();
-        const info = await response.json();
+    void serviceStatus()
+      .then((info) => {
         if (closed) return;
-        if (info.version !== 2 || info.schema !== 2 || info.sdk !== '0.1.0-alpha.4')
+        if (info.version !== 2 || info.sdk !== '0.1.0-alpha.4')
           return set(
             t(
               'Actualiza el juego. Versión incompatible.',
@@ -461,7 +497,7 @@ export function onlineDuel(
       label + ' · ' + t('Solo online · 90 días', 'Online only · 90 days'),
     );
   }
-  function click(e: MouseEvent) {
+  async function click(e: MouseEvent) {
     const el = (e.target as Element).closest('button'),
       id = el?.id;
     if (el?.dataset.room) send({ type: 'enter', room: el.dataset.room });
@@ -489,12 +525,13 @@ export function onlineDuel(
     if (
       id === 'forgetTicket' &&
       credentialState &&
-      window.confirm(
+      (await ask(
         t(
           'Se perderá el acceso hasta que expire la reserva. ¿Continuar?',
           'Lose access until the reservation expires?',
         ),
-      )
+        t('Olvidar sala', 'Forget room'),
+      ))
     ) {
       store();
       dashboard();
@@ -534,43 +571,50 @@ export function onlineDuel(
     if (id === 'copyInvite' || id === 'copyLink') {
       const fallback = () =>
         set(t('Selecciona el código para copiarlo.', 'Select the code to copy it.'));
-      if (!navigator.clipboard) return fallback();
-      const copy =
+      const text =
         id === 'copyLink' ? new URL('./', location.href).href + '#invite=' + invite : invite;
-      void navigator.clipboard
-        .writeText(copy)
-        .then(() => set(t('Invitación copiada', 'Invitation copied')), fallback);
+      const copied = () => set(t('Invitación copiada', 'Invitation copied'));
+      const write = navigator.clipboard?.writeText(text) ?? Promise.reject(Error());
+      void write.then(copied, () => (copySelection(text) ? copied() : fallback()));
     }
   }
   function connect(login: object, automatic = false) {
     if (closed) return;
     if (!active) show(`<h2>${heading}</h2><p role="status" id="roomNotice"></p>${back}`);
     set(t('Conectando…', 'Connecting…'));
-    const endpoint = new URL('sync', root);
-    endpoint.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
     authenticated = false;
+    reconnect = undefined;
     const ws = (socket = new WebSocket(endpoint));
-    lastSeen = Date.now();
+    let beat = (lastSeen = Date.now());
     heartbeat = window.setInterval(() => {
-      if (Date.now() - lastSeen > 8500) {
+      const now = Date.now(),
+        late = now - beat > 6000;
+      beat = now;
+      // A hidden tab runs this about once a minute. Its silence says nothing about the network.
+      if (!late && now - lastSeen > 8500) {
         ws.close();
         return;
       }
-      if (ws.readyState === 1) send({ type: 'ping', time: Date.now() });
+      if (ws.readyState === 1) send({ type: 'ping', time: now });
+      const left = Math.ceil((turnEnds - now) / 1000);
+      if (turnEnds && left < 45 && remote.enabled && engine.turn === remote.seat)
+        set(t('Tu turno caduca en ', 'Your turn ends in ') + Math.max(0, left) + ' s');
     }, 2500);
     ws.onopen = () => send({ type: 'login', protocol: 2, identity: login });
     ws.onclose = () => {
       if (closed || ws !== socket) return;
       clearInterval(heartbeat);
-      if (!identity || !credentialState || ++retrying > 10) return fail(errors.offline!(), true);
+      lostAt ||= Date.now();
+      // A platform update can take minutes. The server keeps the seat from the moment it returns.
+      if (!identity || !credentialState || Date.now() - lostAt > 300000)
+        return fail(errors.offline!(), true);
+      retrying++;
       remote.enabled = false;
       remote.status = t('Reconectando…', 'Reconnecting…');
       set(remote.status);
       if (active) view.refresh();
-      timer = window.setTimeout(
-        () => connect({ kind: 'resume', session: identity }, true),
-        Math.min(8000, 400 * 2 ** retrying),
-      );
+      reconnect = () => connect({ kind: 'resume', session: identity }, true);
+      timer = window.setTimeout(reconnect, Math.min(8000, 400 * 2 ** retrying));
     };
     ws.onmessage = (e) => {
       if (closed || ws !== socket) return;
@@ -626,6 +670,7 @@ export function onlineDuel(
         }
         if (m.type === 'error') {
           const message = errors[m.code]?.() ?? errors.invalid!();
+          if (m.code === 'idle') return fail(message);
           if (m.code === 'expired' && !credentialState) {
             keep();
             return fail(message);
@@ -651,7 +696,7 @@ export function onlineDuel(
         if (m.type === 'welcome') {
           joined = true;
           seq = 0;
-          retrying = 0;
+          retrying = lostAt = 0;
           remote.seat = m.seat === 0 ? 'player' : 'cpu';
           store(credential.parse({ room: m.room, ticket: m.ticket }));
           if (m.invitation) invite = m.room + '.' + m.invitation;
@@ -670,7 +715,11 @@ export function onlineDuel(
             return;
           }
           return fail(
-            m.reason === 'left' ? t('El rival ha salido.', 'Opponent left.') : errors.expired!(),
+            m.reason === 'left'
+              ? t('El rival ha salido.', 'Opponent left.')
+              : m.reason === 'idle'
+                ? errors.idle!()
+                : errors.expired!(),
           );
         }
         if (
@@ -697,6 +746,7 @@ export function onlineDuel(
         revision = m.revision;
         if (changed) remote.aim = undefined;
         remote.enabled = !m.waiting && !m.busy;
+        turnEnds = remote.enabled && m.left ? Date.now() + m.left : 0;
         remote.status = m.waiting
           ? t('Rival desconectado · Plaza reservada', 'Opponent offline · Seat reserved')
           : m.busy
@@ -754,5 +804,7 @@ export function onlineDuel(
   }
   byId('notice').textContent = '';
   menu.addEventListener('click', click);
+  document.addEventListener('visibilitychange', wake);
+  window.addEventListener('online', wake);
   form();
 }

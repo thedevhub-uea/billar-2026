@@ -181,9 +181,9 @@ try {
   await click(b, 'again');
   await a.locator('#place').waitFor();
   await snap(a, 'rematch');
-  b.once('dialog', (d) => d.accept());
   await click(b, 'pause');
   await click(b, 'quit');
+  await click(b, 'accept');
   await expect(a.locator('#dialog')).toContainText('Abandono');
   await click(a, 'exit');
   await expect(a.locator('#online')).toBeVisible();

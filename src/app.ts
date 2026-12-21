@@ -9,11 +9,14 @@ import { browserPhysics } from './adapters/ignite/browser-physics';
 import { createGameRules } from './rules';
 import { scoreShot } from './scoring';
 import { createCpuPort } from './ai';
+import solverUrl from './adapters/ignite/solver.worker.ts?worker&url';
+import plannerUrl from './ai/worker.ts?worker&url';
 import { attachAutosave, type AutosaveHandle } from './storage/autosave';
 import { createBrowserStore, type KeyValueStore } from './storage/key-value-store';
 import { SaveManager, type LoadResult } from './storage/save-manager';
 import type { SaveData } from './storage/save-schema';
 
+export const workerUrls = [solverUrl, plannerUrl];
 export interface App {
   autosave: AutosaveHandle;
   engine: GameEngine;

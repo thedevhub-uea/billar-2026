@@ -2,6 +2,7 @@ import type { MatchSession } from '../match-session';
 import type { App } from '../app';
 import type { EngineSnapshot } from '../engine/game-engine';
 import type { Vec2 } from '@shared';
+import { ask } from './ask';
 import { mountIgnite } from '../adapters/ignite/game-view';
 import { flatTable } from '../adapters/ignite/flat-table';
 import { hud, stats, animateTotal } from './hud';
@@ -480,7 +481,10 @@ export function mountMatch(
     if (id === 'save') await exit(false);
     if (
       id === 'quit' &&
-      confirm(t('¿Abandonar y borrar la partida?', 'Abandon and clear this game?'))
+      (await ask(
+        t('¿Abandonar y borrar la partida?', 'Abandon and clear this game?'),
+        t('Abandonar', 'Abandon'),
+      ))
     )
       await exit(true);
     if (id === 'newMatch') await exit(true, true);

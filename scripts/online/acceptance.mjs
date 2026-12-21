@@ -31,7 +31,7 @@ const sessions = new Map(),
   errors = [],
   games = [];
 const evidence = 'output/playwright/publication/';
-const report = { protocol: 2, schema: 2, games, errors, upgrades: 0, starts: 0 };
+const report = { protocol: 2, schema: 3, games, errors, upgrades: 0, starts: 0 };
 let service;
 const proxy = createServer(tls, (req, res) => {
   if (req.headers.host !== authority || req.method !== 'GET' || !req.url.startsWith(path))
@@ -273,9 +273,9 @@ async function game(a, b, kind) {
     await click(b, 'again');
     await a.locator('#place').waitFor();
     await snap(a, 'rematch');
-    b.once('dialog', (d) => d.accept());
     await click(b, 'pause');
     await click(b, 'quit');
+    await click(b, 'accept');
     await expect(a.locator('#dialog')).toContainText('Abandono');
     report.rematchForfeit = true;
   }

@@ -305,7 +305,7 @@ canvas {
   margin-bottom: 0;
 }
 #pocket #menu,
-#pocket #dialog {
+#pocket :is(#dialog, .ask) {
   display: grid;
   gap: clamp(8px, 1.5vh, 16px);
 }
@@ -751,7 +751,7 @@ canvas {
   background: #102128;
   padding: 0.4em;
 }
-#pocket #dialog {
+#pocket :is(#dialog, .ask) {
   max-width: min(500px, 92vw);
   max-height: 92dvh;
   overflow: auto;
@@ -765,11 +765,11 @@ canvas {
   border-radius: 5px 28px;
   animation: arrive 0.28s var(--rise);
 }
-#pocket #dialog:not([open]),
+#pocket :is(#dialog, .ask):not([open]),
 #pocket [hidden] {
   display: none !important;
 }
-#pocket #dialog::backdrop {
+#pocket :is(#dialog, .ask)::backdrop {
   background: #010a10b8;
 }
 #pocket #dialog[data-outcome] {

@@ -4,6 +4,7 @@ import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { localFiles } from './vite.local.ts';
+import { workerText } from './vite.workers.ts';
 
 export default defineConfig({
   define: {
@@ -29,6 +30,7 @@ export default defineConfig({
     },
   },
   plugins: [
+    workerText(),
     VitePWA({
       // Keep a running match on its current assets until the last tab closes.
       registerType: process.env.IGNITE_GAME_ONLY === '1' ? 'prompt' : 'autoUpdate',
@@ -57,6 +59,8 @@ export default defineConfig({
       workbox: {
         // Everything needed to play is precached so the game works offline (RNF-11).
         globPatterns: ['**/*.{js,css,html,svg,png,webp,ogg,mp3,woff2,glb,ktx2,wasm}'],
+        // Text copies of the workers only serve sandboxed pages, which have no service worker.
+        globIgnores: ['**/*.text.js'],
         // The account API must never be served from cache.
         navigateFallbackDenylist: [/debug\.html(?:\?|$)/, /\/(?:api|admin|online)\//],
       },

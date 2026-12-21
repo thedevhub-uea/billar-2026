@@ -72,6 +72,8 @@
 
 ### Fixed / Corregido
 
+- [2026-12-21-sandboxed-pages](docs/changes/2026-12-21-sandboxed-pages.md) — Jugar dentro del sandbox de The Dev Hub en Chromium, Firefox y WebKit / Play inside The Dev Hub sandbox in Chromium, Firefox and WebKit
+
 - [2026-12-21-session-continuity](docs/changes/2026-12-21-session-continuity.md) — Conservar la plaza si se pierde una respuesta y limitar turnos, salas y sesiones inactivas / Keep the seat when a reply is lost and limit idle turns, rooms and sessions
 
 - [2026-12-21-club-acceptance](docs/changes/2026-12-21-club-acceptance.md) — Refuerza la inspección de archivos y prueba cuatro recorridos HTTPS completos. / Tighten package inspection and test four complete HTTPS flows.

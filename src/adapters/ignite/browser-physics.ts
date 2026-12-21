@@ -1,5 +1,7 @@
 import type { PhysicsPort } from '../../engine/ports';
 import type { ShotResult } from '@shared';
+import { spawnWorker } from '../workers';
+import solverUrl from './solver.worker.ts?worker&url';
 import { gamePhysics } from './game-physics';
 
 class Cancelled extends Error {}
@@ -35,9 +37,7 @@ export function browserPhysics(
   };
   function start() {
     try {
-      const current = new Worker(new URL('./solver.worker.ts', import.meta.url), {
-        type: 'module',
-      });
+      const current = spawnWorker(solverUrl);
       worker = current;
       current.onmessage = ({
         data,

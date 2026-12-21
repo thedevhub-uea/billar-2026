@@ -1,6 +1,8 @@
 import { gamePhysics } from '../adapters/ignite/game-physics';
 import type { CpuPort, PhysicsPort } from '../engine/ports';
+import { spawnWorker } from '../adapters/workers';
 import { chooseFallback } from './planner';
+import plannerUrl from './worker.ts?worker&url';
 import type { CpuDecision, CpuWorkerResponse } from './types';
 
 interface WorkerLike {
@@ -25,7 +27,7 @@ export interface CpuWorkerOptions {
 }
 
 function createWorker(): WorkerLike {
-  return new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+  return spawnWorker(plannerUrl);
 }
 
 function isDecision(value: unknown): value is CpuDecision {

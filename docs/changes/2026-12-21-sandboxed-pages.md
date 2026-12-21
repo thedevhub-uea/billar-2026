@@ -1,0 +1,22 @@
+- ID: 2026-12-21-sandboxed-pages
+- Date: 2026-12-21
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Claude Code | Anthropic | Claude Opus 5.6 | unknown | audit, implementation, automated tests, measurement and documentation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Fixed / Corregido
+- ES: Jugar dentro del sandbox de The Dev Hub en Chromium, Firefox y WebKit
+- EN: Play inside The Dev Hub sandbox in Chromium, Firefox and WebKit
+- Motivation: El origen opaco bloqueaba workers, confirmaciones, recuperación y estado online / The opaque origin blocked workers, confirmations, recovery and online status
+- Components: src/adapters/workers.ts, src/storage/tab-store.ts, src/ui, vite.workers.ts
+- Decisions: Detectar el origen opaco y mantener intacta la CSP / Detect the opaque origin and leave the CSP untouched
+- Tests: pnpm test:platform, pnpm vitest run, pnpm test:browser
+- Results: CPU en worker, partida, recarga, caída y emparejamiento en tres motores / Worker CPU, match, reload, outage and matchmaking in three engines
+- Limitations: El navegador no conserva progreso ni PWA en ese origen / That origin keeps neither progress nor PWA
+- Breaking: none
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/pocket-chaos-production-readiness/PLATFORM.md
+- Origin: none

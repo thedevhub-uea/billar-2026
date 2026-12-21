@@ -132,9 +132,12 @@ test.describe('deterministic games on the public table', () => {
         await click(page, 'pause');
         await click(page, 'restart');
         await expect(page.locator('#place')).toBeVisible();
-        page.on('dialog', (d) => d.accept());
         await click(page, 'pause');
         await click(page, 'quit');
+        await click(page, 'decline');
+        await expect(page.locator('#dialog')).toBeVisible();
+        await click(page, 'quit');
+        await click(page, 'accept');
         await expect(page.locator('#resume')).toBeDisabled();
       },
     );

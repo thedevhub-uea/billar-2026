@@ -1,11 +1,13 @@
 import './validation-policy';
 import { MatchSession, players } from '../match-session';
 import { controls, bindControls, applySettings } from './settings';
+import { ask } from './ask';
+import { isolated, prepareWorkers } from '../adapters/workers';
 import { club } from '../audio/club';
 import { rack } from './hud';
 import { plan } from '../run';
 import type { mountMatch } from './match-view';
-import { createApp } from '../app';
+import { createApp, workerUrls } from '../app';
 import { MemoryStore } from '../storage/key-value-store';
 import {
   instructions,
@@ -27,6 +29,7 @@ import type { DuelStyle, Variant } from '../rules/types';
 import type { CpuLevel } from '@shared';
 
 export async function lobby(profile: Profile, saved: boolean) {
+  await prepareWorkers(workerUrls);
   const app = await createApp(undefined, true);
   const { engine, saves, loadResult } = app;
   const session = new MatchSession(engine, app.store);
@@ -160,7 +163,10 @@ export async function lobby(profile: Profile, saved: boolean) {
       kind === 'play' &&
       savedLocal &&
       savedLocal.game.phase !== 'game_over' &&
-      !confirm(t('¿Reemplazar el duelo local?', 'Replace the local duel?'))
+      !(await ask(
+        t('¿Reemplazar el duelo local?', 'Replace the local duel?'),
+        t('Reemplazar', 'Replace'),
+      ))
     )
       return;
     if (
@@ -168,7 +174,10 @@ export async function lobby(profile: Profile, saved: boolean) {
       kind !== 'resume' &&
       saves.data?.game &&
       saves.data.game.phase !== 'game_over' &&
-      !confirm(t('¿Sustituir la partida guardada?', 'Replace your saved game?'))
+      !(await ask(
+        t('¿Sustituir la partida guardada?', 'Replace your saved game?'),
+        t('Sustituir', 'Replace'),
+      ))
     )
       return;
     const duel =
@@ -259,5 +268,12 @@ export async function lobby(profile: Profile, saved: boolean) {
     }
   };
   home();
+  // Without a service worker, load the remaining screens now so offline modes survive a lost network.
+  if (isolated)
+    void Promise.all([
+      import('./match-view'),
+      import('./private-duel'),
+      import('../adapters/ignite/sandbox'),
+    ]).catch(() => undefined);
   if (location.search === '?sandbox') byId('sandbox').click();
 }

@@ -1,5 +1,13 @@
 # Continuar IGNITE / Resume IGNITE
 
+## 2026-12-21 · [Pocket Chaos · Entrega web y servicio](programs/pocket-chaos-production-readiness/RESUME.md)
+
+ES · Retomar desde el informe del programa de publicación antes de usar cualquier guía histórica.
+
+EN · Start with the publication program before using any historical guide.
+
+### Histórico / Historical
+
 ## 2026-12-20 · [Pocket Chaos · alpha.4](programs/pocket-chaos-multiplayer-stability/RESUME.md)
 
 ES · Empezar por las campañas de Pocket Chaos y la revisión del SHA del PR 36. Los registros inferiores corresponden a programas anteriores.

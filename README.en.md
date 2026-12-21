@@ -1,6 +1,12 @@
 ## 🎱 Pocket Chaos — Annual Project 2026
 🌍 [Español](README.md) · **English** · 📚 [Docs](docs/) (files ending in `.en.md`) · 🧩 [Tasks](tareas/README.en.md)
 
+## Playing and publishing
+
+[Pocket Chaos guide](docs/ignite/programs/pocket-chaos-production-readiness/README.md) · [Release guide](docs/ignite/programs/pocket-chaos-production-readiness/DEPLOYMENT.md)
+
+CPU and local hot-seat work without the match service. Online offers guests, gateway accounts, public and private rooms and quick play. Players open the website and choose a mode. Run `pnpm multiplayer:local` for local development and `pnpm build:release` for the separate website and service artifacts. Live service integration remains INTEGRATION_PENDING.
+
 ---
 ## 📋 Overview
 

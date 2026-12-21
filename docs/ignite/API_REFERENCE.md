@@ -1,5 +1,13 @@
 # API · 0.1.0-alpha.4
 
+## 2026-12-21 · [Pocket Chaos · Entrega web y servicio](programs/pocket-chaos-production-readiness/ARCHITECTURE.md)
+
+ES · SessionOptions admite identify, closed y estado terminal opcional en commit. El juego aporta reglas y solver. El cliente de producto negocia protocolo 2, almacenamiento del servicio 2 y SDK 0.1.0-alpha.4.
+
+EN · SessionOptions accepts identify, closed and optional terminal state on commit. Games provide rules and solver. The product checks protocol 2, service schema 2 and SDK 0.1.0-alpha.4.
+
+### Histórico / Historical
+
 ## 2026-12-20 · [Pocket Chaos · alpha.4](programs/pocket-chaos-multiplayer-stability/ARCHITECTURE.md)
 
 ES · La entrada opcional `@ignite/sdk/sessions` exporta SessionAuthority, SessionMessage, StoredRoom, SessionOptions y TurnAdapter. Usar `receive`, `disconnect`, `step`, `restore` y `dispose` desde el host. La capa de transporte debe proporcionar Connection, un decodificador cerrado, autorización, tokens y un reloj. El adaptador resuelve las acciones sin modificar la base. El predicado opcional canAct descarta comandos sin consumir recursos de la sala. Mantener la validación completa en resolve. Si ofrece delta, cada conexión puede solicitarlo al identificarse. Sectors acepta un quinto argumento para el límite blando en ms. Profiler.latest consulta la última muestra.

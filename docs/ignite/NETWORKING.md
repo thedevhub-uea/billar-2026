@@ -1,5 +1,13 @@
 # Red / Networking
 
+## 2026-12-21 · [Pocket Chaos · Entrega web y servicio](programs/pocket-chaos-production-readiness/INTEGRATION_CONTRACT.md)
+
+ES · El cliente usa el mismo origen y ruta relativa. El laboratorio mantiene su transporte anterior.
+
+EN · The web client uses a same-origin relative path. The lab retains the earlier transport.
+
+### Histórico / Historical
+
 ## 2026-12-20 · [Nexus · alpha.3](programs/rendering-multiplayer-performance/ARCHITECTURE.md)
 
 ES · `Session` y `Authority` implementan la ruta v1 de Nexus con predicción, reconciliación y reconexión. Replica e InputLink se conservan para los consumidores anteriores.

@@ -1,5 +1,13 @@
 # IGNITE · Hoja de ruta / Roadmap
 
+## 2026-12-21 · [Pocket Chaos · Entrega web y servicio](programs/pocket-chaos-production-readiness/PLAN.md)
+
+ES · Probar emisión de cuentas, WSS, volumen y sondas con operación. Conservar dos salas por instancia. Siguen abiertos los picos urbanos, WebGPU, TAA, HLOD, GI dinámica, KTX2 y equipos Apple.
+
+EN · Validate account assertions, WSS, storage and probes with operations. Keep two rooms per instance. Urban spikes, WebGPU, TAA, HLOD, dynamic GI, KTX2 and Apple hardware remain open.
+
+### Histórico / Historical
+
 ## 2026-12-20 · [Pocket Chaos · alpha.4](programs/pocket-chaos-multiplayer-stability/PLAN.md)
 
 ES · El duelo por turnos de Gameplay & Multiplayer ya usa el solver de Pocket Chaos en cuatro modalidades. Priorizar la validación privada entre dos equipos y la estabilidad del tick. Las 76 fases de Nexus siguen en su registro original. TAA, GI dinámica, HLOD, KTX2, WebGPU y Apple conservan sus salidas anteriores.

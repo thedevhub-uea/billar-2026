@@ -1,5 +1,13 @@
 # IGNITE · Progreso / Progress
 
+## 2026-12-21 · [Pocket Chaos · Entrega web y servicio](programs/pocket-chaos-production-readiness/PROGRESS.md)
+
+ES · Tres modalidades. La prueba HTTPS local incluye reinicio durante una partida y verificación de resultados. La campaña previa se conserva como historia.
+
+EN · Three modes. Local HTTPS tests include a mid-match restart and result checks. Earlier campaigns remain historical.
+
+### Histórico / Historical
+
 ## 2026-12-20 · [Pocket Chaos · alpha.4](programs/pocket-chaos-multiplayer-stability/PROGRESS.md)
 
 ES · B pasó la puerta funcional del PC Windows. Se ejecutó A con recorridos de ciudad, pruebas del grafo y replicación incremental. LAN física y WAN siguen en NOT_TESTED.

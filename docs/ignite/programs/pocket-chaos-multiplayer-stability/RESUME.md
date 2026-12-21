@@ -1,5 +1,7 @@
 # Continuidad · 21 de diciembre de 2026
 
+> **Histórico · SUPERSEDED**. Evidencia del programa de 110 fases. Para jugar o publicar consulta la [guía vigente](../pocket-chaos-production-readiness/README.md). La modalidad LAN y el alojamiento personal dejaron de formar parte del producto.
+
 1. Leer AGENTS.md y CONTRIBUTING.md. En la rama `codex/ignite-rendering-multiplayer-performance`, consultar `git status -sb`, `git worktree list`, `git log -14 --oneline` y `gh pr view 36 --json headRefOid,reviewRequests,reviewDecision,isDraft,statusCheckRollup`. Comparar la punta con [los commits del PR](https://github.com/thedevhub-uea/billar-2026/pull/36/commits). No modificar ramas de compañeros ni los dos worktrees RTX.
 2. Consultar [informe](FINAL_REPORT.md), [plan](PLAN.md) y [avances](PROGRESS.md). Los cortes anteriores a la documentación son 096db43 para la lógica de sala, 7a62d81 para las partidas WSS clásicas y 381cfd7 para recuperación ante errores. Preservar el [registro de las 76 fases anteriores](../rendering-multiplayer-performance/PLAN.md).
 3. Reinstalar con `pnpm install --frozen-lockfile`. Ejecutar los controles de CONTRIBUTING y `pnpm multiplayer:test`. Repetir `node scripts/multiplayer-browser.mjs chromium lan nine` y `node scripts/multiplayer-browser.mjs chrome online eight` sin otro host en los puertos de prueba. Continuar con `pnpm test:browser` y `pnpm test:browser:production`. No preparar los laboratorios mientras se ejecutan pruebas de desarrollo. Usar `pnpm build --outDir .ignite/pc-prod` para preservar dist versionado.

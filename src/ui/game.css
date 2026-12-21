@@ -86,6 +86,13 @@ canvas {
 #pocket #menu:has(#roomNotice) {
   min-width: 0;
 }
+#pocket #menu :is(#nickname, #joinCode) {
+  margin-block-start: max(8px, 0.5em);
+}
+#pocket #guestNote {
+  line-height: 1.45;
+  color: #d2e3e3;
+}
 #pocket #roomForm,
 #pocket #roomFields {
   display: grid;

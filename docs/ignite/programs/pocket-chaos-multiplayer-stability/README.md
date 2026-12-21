@@ -1,5 +1,7 @@
 # Pocket Chaos Multiplayer · IGNITE Stability
 
+> **Histórico · SUPERSEDED**. Evidencia del programa de 110 fases. Para jugar o publicar consulta la [guía vigente](../pocket-chaos-production-readiness/README.md). La modalidad LAN y el alojamiento personal dejaron de formar parte del producto.
+
 [Informe](FINAL_REPORT.md) · [Referencia](BASELINE.md) · [Límites](LIMITATIONS.md) · [Plan de 110 fases](PLAN.md) · [Avances](PROGRESS.md) · [Arquitectura](ARCHITECTURE.md) · [Decisiones](DECISIONS.md) · [Operación](HOSTING.md) · [Red](NETWORK.md) · [Seguridad](SECURITY.md) · [Riesgos](RISKS.md) · [Pruebas](TEST_MATRIX.md) · [Mediciones](BENCHMARKS.md) · [Continuidad](RESUME.md)
 
 ## Jugar

@@ -11,3 +11,7 @@ IX. La primera campaña de resistencia perdió una resolución de 66 092 bytes t
 VIII–X. El esquema 2 vincula la instalación a su clave. Se exige migración previa. 17 pruebas del servicio, 36 de juego y 63 de laboratorio. En el ensayo HTTPS se interrumpió el servicio durante la sala pública y volvieron ambas plazas. Se verificaron la clasificación recuperada, la navegación con teclado y la ausencia de incidencias CSP con scripts y estilos propios.
 
 IX–X. El checkout limpio a2017d0 comprobó 48 archivos con los mismos hashes, dos navegadores, tres partidas y la recuperación tras corte y copia. Pasaron 21 casos D3D11 y 16 consumidores. Los deltas del protocolo 2 omiten estructuras sin cambios respecto de la revisión oficial anterior. Se mantiene la codificación anterior para el laboratorio.
+
+X–XI. Pasaron 8 duelos locales y 23 contra CPU sin WebSocket. WebKit terminó la partida bajo CSP estricta al aislar la inyección de CSS de la captura de Playwright. El build incorpora 49 archivos y avisos de licencia. Gitleaks solo detectó la asignación vacía de una plantilla histórica. Se documentó la huella exacta y se volvió a escanear. Publicación operativa sujeta a integración externa.
+
+X. El checkout b2f3182 reprodujo los hashes de los 49 archivos. Se reprodujo un rechazo del checkpoint v1 provocado por la nueva propiedad opcional de identidad. 0d0c941 conserva la forma anterior y pasaron los ocho casos previos. 36b6c59 añade la verificación de archivos extra y la cuarta partida HTTPS, con cancelación, abandono en revancha y aviso de mantenimiento.

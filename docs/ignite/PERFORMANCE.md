@@ -1,5 +1,13 @@
 # Presupuestos / Budgets
 
+## 2026-12-21 · [Pocket Chaos · Entrega web y servicio](programs/pocket-chaos-production-readiness/BENCHMARKS.md)
+
+ES · Separar tiempo de mantenimiento, trabajo del solver y cadencia de navegador. Los deltas de campos conservan la precisión del estado oficial.
+
+EN · Separate maintenance, solver work and browser cadence. Field deltas preserve official state precision.
+
+### Histórico / Historical
+
 ## 2026-12-20 · [Pocket Chaos · alpha.4](programs/pocket-chaos-multiplayer-stability/BENCHMARKS.md)
 
 ES · Distinguir tiempo de trabajo, intervalo entre ticks y espera hasta la reproducción. El informe separa RSS, muestras por efecto, entregas incrementales, cambios de escena y tamaños iniciales y totales. No extrapolar la microprueba de partículas a los FPS del juego.

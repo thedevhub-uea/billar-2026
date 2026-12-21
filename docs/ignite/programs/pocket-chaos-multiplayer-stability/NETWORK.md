@@ -1,5 +1,7 @@
 # Transporte y autoridad
 
+> **Histórico · SUPERSEDED**. Evidencia del programa de 110 fases. Para jugar o publicar consulta la [guía vigente](../pocket-chaos-production-readiness/README.md). La modalidad LAN y el alojamiento personal dejaron de formar parte del producto.
+
 El host compartido con Nexus acepta HTTP y WS de desarrollo solo en 127.0.0.1. LAN y online exigen HTTPS y WSS del mismo origen. La URL introducida abre el sitio del anfitrión en el navegador. Comprobar el dominio con el anfitrión por otro canal antes de introducir credenciales. No hay proxy del cliente, escaneo de red, acceso a archivos del equipo ni reenvío de claves entre sitios.
 
 ## Contrato de la sala privada v1

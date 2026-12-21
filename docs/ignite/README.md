@@ -1,5 +1,13 @@
 # IGNITE · The Dev Hub
 
+## 2026-12-21 · [Pocket Chaos · Entrega web y servicio](programs/pocket-chaos-production-readiness/README.md)
+
+ES · La entrega separa web y servicio de partidas. El contrato de infraestructura queda por verificar.
+
+EN · Distribution splits web and match service. Live integration remains unverified.
+
+### Histórico / Historical
+
 ## 2026-12-20 · [Nexus · alpha.3](programs/rendering-multiplayer-performance/README.md)
 
 ES · Ejecuta `pnpm nexus` para explorar Aster y las seis salas locales.

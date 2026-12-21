@@ -1,5 +1,7 @@
 # Pocket Chaos Multiplayer e IGNITE Stability · informe del 21 de diciembre de 2026
 
+> **Histórico · SUPERSEDED**. Evidencia del programa de 110 fases. Para jugar o publicar consulta la [guía vigente](../pocket-chaos-production-readiness/README.md). La modalidad LAN y el alojamiento personal dejaron de formar parte del producto.
+
 ## A. Estado general
 
 **La versión de prueba ofrece cuatro modalidades en una mesa común.** El programa B superó su puerta funcional en el PC Windows. Se ejecutó A después de ese corte. En el [plan de 110 fases](PLAN.md) hay **63 VERIFIED, 24 IMPLEMENTED y 23 PARTIAL**. La validación entre equipos por LAN y la validación WAN están en **NOT_TESTED**. El [PR 36](https://github.com/thedevhub-uea/billar-2026/pull/36) sigue en borrador para revisión. No se ha fusionado, desplegado ni publicado un paquete.

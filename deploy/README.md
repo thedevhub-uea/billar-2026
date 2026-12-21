@@ -1,5 +1,7 @@
 # 🚀 Publicación en el servidor del club
 
+> **Guía vigente para jugar online** · [Publicación de Pocket Chaos](../docs/ignite/programs/pocket-chaos-production-readiness/DEPLOYMENT.md). El proceso de partidas, la identidad y el volumen persistente requieren una integración adicional. Los pasos de esta página corresponden a la web estática y la API de Django históricas. No activan el servicio de partidas.
+
 El juego son ficheros estáticos (la carpeta `dist/`) servidos por **nginx**, más la API de Django detrás de **gunicorn**. Todo es software libre y gratuito.
 
 ```text

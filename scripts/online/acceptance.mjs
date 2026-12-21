@@ -333,6 +333,17 @@ try {
   await a.keyboard.press('Enter');
   await a.locator('#guest').waitFor();
   await expect(a.locator('#nickname')).toHaveAccessibleDescription(/90 días/);
+  // Keep the focus ring clear of the label at the narrowest tested width.
+  await expect(a.locator('#nickname')).toBeFocused();
+  assert.ok(
+    await a.locator('#nickname').evaluate((input) => {
+      const label = document.createRange();
+      label.selectNode(input.labels[0].firstChild);
+      const style = getComputedStyle(input);
+      const ring = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+      return input.getBoundingClientRect().top - label.getBoundingClientRect().bottom >= ring;
+    }),
+  );
   assert.ok(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await snap(a, 'narrow');
   await click(a, 'cancelRoom');

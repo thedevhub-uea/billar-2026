@@ -1,5 +1,13 @@
 # Registro técnico / Engineering backlog
 
+## 2026-12-21 · [Pocket Chaos · Entrega web y servicio](../programs/pocket-chaos-production-readiness/RISKS.md)
+
+ES · P0 para identidad, ruta WSS y restauración en destino. P1 para pruebas en dos equipos y moderación. No ampliar cupos sin perfiles del host de destino.
+
+EN · P0 for identity, WSS and restore on target infrastructure. P1 for two-device QA and moderation. Do not raise limits without target profiles.
+
+### Histórico / Historical
+
 ## 2026-12-20 · [Pocket Chaos · alpha.4](../programs/pocket-chaos-multiplayer-stability/PLAN.md)
 
 ES · P1 para IGN-MP-040 y 050 en redes autorizadas, 094 para intervalos y 095 para medir el coste de jugar y alojar. IGN-PF-073 y 087 conservan las tareas de diagnóstico y tamaño. Mantener la revisión humana separada del resultado de CI.

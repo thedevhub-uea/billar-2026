@@ -1,6 +1,12 @@
 ## 🎱 Pocket Chaos — Proyecto Anual 2026
 🌍 **Español** · [English](README.en.md) · 📚 [Documentación](docs/) · 🧩 [Tareas](tareas/README.md)
 
+## Jugar y publicar
+
+[Guía de Pocket Chaos](docs/ignite/programs/pocket-chaos-production-readiness/README.md) · [Publicación del producto](docs/ignite/programs/pocket-chaos-production-readiness/DEPLOYMENT.md)
+
+Contra CPU y Multijugador local funcionan sin el servicio de partidas. Multijugador online ofrece invitados, cuentas mediante pasarela, salas y partida rápida. El jugador abre la página y elige modalidad. Para probar en desarrollo usa `pnpm multiplayer:local`. Para generar la web y el servicio independiente usa `pnpm build:release`. La conexión con el servicio del club queda INTEGRATION_PENDING.
+
 ---
 ## 📋 Descripción General
 

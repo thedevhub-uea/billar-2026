@@ -59,17 +59,17 @@ Alcance de VERIFIED limitado a las condiciones de la [matriz](TEST_MATRIX.md). U
 | PR-053 | CSP | VERIFIED |
 | PR-054 | Headless | VERIFIED |
 | PR-055 | Arranque | VERIFIED |
-| PR-056 | Ciclo de publicación | IMPLEMENTED |
-| PR-057 | Intervención | IMPLEMENTED |
+| PR-056 | Ciclo de publicación | INTEGRATION_PENDING |
+| PR-057 | Intervención | INTEGRATION_PENDING |
 | PR-058 | Compatibilidad | VERIFIED |
 | PR-059 | Mantenimiento | VERIFIED |
-| PR-060 | Rollback | VERIFIED |
+| PR-060 | Rollback | IMPLEMENTED |
 | PR-061 | Ensayo integral | VERIFIED |
-| PR-062 | Amenazas | IMPLEMENTED |
+| PR-062 | Amenazas | VERIFIED |
 | PR-063 | Validación | VERIFIED |
 | PR-064 | Límites | VERIFIED |
-| PR-065 | Secretos | NOT_TESTED |
-| PR-066 | Dependencias | NOT_TESTED |
+| PR-065 | Secretos | VERIFIED |
+| PR-066 | Dependencias | VERIFIED |
 | PR-067 | Métricas | VERIFIED |
 | PR-068 | Disponibilidad | VERIFIED |
 | PR-069 | Copias | VERIFIED |
@@ -89,26 +89,26 @@ Alcance de VERIFIED limitado a las condiciones de la [matriz](TEST_MATRIX.md). U
 | PR-083 | Consumidores | VERIFIED |
 | PR-084 | Resistencia | NOT_TESTED |
 | PR-085 | Presupuesto | NOT_TESTED |
-| PR-086 | Unitarias | NOT_TESTED |
+| PR-086 | Unitarias | VERIFIED |
 | PR-087 | Integración | VERIFIED |
 | PR-088 | E2E | VERIFIED |
 | PR-089 | Navegadores | VERIFIED |
 | PR-090 | Red adversa | VERIFIED |
 | PR-091 | Dos equipos | NOT_TESTED |
-| PR-092 | Revisión visual | NOT_TESTED |
+| PR-092 | Revisión visual | IMPLEMENTED |
 | PR-093 | Checkout | VERIFIED |
 | PR-094 | Inspección | VERIFIED |
 | PR-095 | CI | NOT_TESTED |
 | PR-096 | Regresión | NOT_TESTED |
-| PR-097 | Manual | NOT_TESTED |
-| PR-098 | Configuración | NOT_TESTED |
-| PR-099 | Actualizaciones | NOT_TESTED |
-| PR-100 | Diagnóstico | NOT_TESTED |
+| PR-097 | Manual | VERIFIED |
+| PR-098 | Configuración | VERIFIED |
+| PR-099 | Actualizaciones | INTEGRATION_PENDING |
+| PR-100 | Diagnóstico | VERIFIED |
 | PR-101 | Aceptación | VERIFIED |
-| PR-102 | Documentos | NOT_TESTED |
-| PR-103 | Roadmap | NOT_TESTED |
-| PR-104 | Gobernanza | NOT_TESTED |
-| PR-105 | Commits | NOT_TESTED |
+| PR-102 | Documentos | VERIFIED |
+| PR-103 | Roadmap | VERIFIED |
+| PR-104 | Gobernanza | VERIFIED |
+| PR-105 | Commits | VERIFIED |
 | PR-106 | PR | NOT_TESTED |
 | PR-107 | Auditoría | NOT_TESTED |
 | PR-108 | Informe | NOT_TESTED |

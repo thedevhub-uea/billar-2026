@@ -1,5 +1,7 @@
 # Operar desde Windows
 
+> **Histórico · SUPERSEDED**. Evidencia del programa de 110 fases. Para jugar o publicar consulta la [guía vigente](../pocket-chaos-production-readiness/README.md). La modalidad LAN y el alojamiento personal dejaron de formar parte del producto.
+
 ## Preparar sin exposición
 
 Desde la raíz, con Node 24, pnpm 10.0.0 y una terminal sin elevación, ejecutar `pnpm install --frozen-lockfile`, `pnpm build:multiplayer` y `pnpm multiplayer:doctor`. La prueba `pnpm multiplayer:test` necesita OpenSSL para un certificado efímero de laboratorio. El perfil por defecto de `pnpm multiplayer:local` sirve el juego en [loopback](http://127.0.0.1:4286). También se puede llamar a `.\scripts\multiplayer.ps1 -Mode local`. Ctrl+C detiene el proceso. No se instala ningún servicio.

@@ -1,5 +1,13 @@
 # Límites / Limits
 
+## 2026-12-21 · [Pocket Chaos · Entrega web y servicio](programs/pocket-chaos-production-readiness/LIMITATIONS.md)
+
+ES · Un proceso por volumen. Identidad, admisión y recuperación requieren validación en destino. WebKit automatizado no cubre Safari físico.
+
+EN · One process per volume. Identity, admission and recovery need validation on target hardware. Automated WebKit does not cover physical Safari.
+
+### Histórico / Historical
+
 ## 2026-12-20 · [Pocket Chaos · alpha.4](programs/pocket-chaos-multiplayer-stability/LIMITATIONS.md)
 
 ES · La modalidad online necesita acceso privado autorizado y TLS. Solo se ensayó la red en loopback. A 256 clientes sintéticos el proceso servidor aún excedió el presupuesto. La oclusión permanece experimental.

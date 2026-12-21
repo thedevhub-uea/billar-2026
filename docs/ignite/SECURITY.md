@@ -1,5 +1,13 @@
 # Seguridad / Security
 
+## 2026-12-21 · [Pocket Chaos · Entrega web y servicio](programs/pocket-chaos-production-readiness/SECURITY.md)
+
+ES · El proxy de confianza emite una acreditación de cuenta de un solo uso. Solo la autoridad escribe el resultado. No hay autorización de exposición pública.
+
+EN · A trusted gateway issues a single-use account assertion. Only the authority writes a result. Public access remains unauthorized.
+
+### Histórico / Historical
+
 ## 2026-12-20 · [Pocket Chaos · alpha.4](programs/pocket-chaos-multiplayer-stability/SECURITY.md)
 
 ES · El perfil local sigue limitado a loopback. Las salas privadas requieren autenticación, validación de origen y TLS fuera del perfil local. Checkpoints y activos se aíslan en directorios distintos. Toda entrada externa continúa desactivada.

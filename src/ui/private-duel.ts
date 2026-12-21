@@ -14,8 +14,7 @@ const errors: Record<string, () => string> = {
   invalid: () => t('Formato o versión incompatible.', 'Invalid format or version.'),
   denied: () =>
     t('Acceso denegado. Comprueba la invitación.', 'Access denied. Check the invitation.'),
-  rate: () =>
-    t('Espera un instante antes de volver a tirar.', 'Wait a moment before shooting again.'),
+  rate: () => t('Demasiados intentos. Espera un momento.', 'Too many requests. Wait a moment.'),
   expired: () => t('Sala o sesión caducada.', 'Room or session expired.'),
   full: () => t('Sala completa.', 'Room is full.'),
   capacity: () => t('Servidor lleno. Inténtalo más tarde.', 'Server full. Try again later.'),
@@ -200,7 +199,13 @@ export function onlineDuel(
             (info.guests
               ? '<label>' +
                 t('Nombre de invitado', 'Guest name') +
-                '<input autocomplete="off" maxlength="10" id="nickname"></label>' +
+                '<input autocomplete="off" maxlength="10" id="nickname" aria-describedby="guestNote"></label>' +
+                '<small id="guestNote">' +
+                t(
+                  'El historial de ambos guarda tu alias y el resultado 90 días. Evita usar datos personales.',
+                  'Both match histories show your alias and result for 90 days. Avoid personal details.',
+                ) +
+                '</small>' +
                 button('guest', t('Entrar como invitado', 'Play as guest'), !info.account)
               : '') +
             back,

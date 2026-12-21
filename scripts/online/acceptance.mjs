@@ -181,10 +181,14 @@ async function browser(label, quality) {
 }
 async function setup(p, kind) {
   if (kind === 'public') await click(p, 'publicRooms');
-  await click(p, { private: 'createRoom', public: 'createPublic', ranked: 'quick' }[kind]);
+  await click(
+    p,
+    { private: 'createRoom', public: 'createPublic', ranked: 'quick', quick: 'quick' }[kind],
+  );
   await p.locator('[name=style][value=chaos]').check();
   await p.locator('[name=variant][value=' + (kind === 'private' ? 'eight' : 'nine') + ']').check();
   if (kind === 'ranked') await p.locator('#ranked').check();
+  if (kind === 'quick') await expect(p.locator('#ranked')).toHaveCount(0);
   await click(p, 'hostGame');
 }
 async function game(a, b, kind) {
@@ -264,6 +268,17 @@ async function game(a, b, kind) {
   );
   await snap(a, 'result-' + kind);
   games.push({ kind, clickToBothMs: measured });
+  if (kind === 'quick') {
+    await click(a, 'again');
+    await click(b, 'again');
+    await a.locator('#place').waitFor();
+    await snap(a, 'rematch');
+    b.once('dialog', (d) => d.accept());
+    await click(b, 'pause');
+    await click(b, 'quit');
+    await expect(a.locator('#dialog')).toContainText('Abandono');
+    report.rematchForfeit = true;
+  }
   await click(a, 'exit');
   for (const p of [a, b]) {
     await p.locator('#online').waitFor();
@@ -317,6 +332,7 @@ try {
   await expect(a.locator('#online')).toBeFocused();
   await a.keyboard.press('Enter');
   await a.locator('#guest').waitFor();
+  await expect(a.locator('#nickname')).toHaveAccessibleDescription(/90 días/);
   assert.ok(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await snap(a, 'narrow');
   await click(a, 'cancelRoom');
@@ -331,6 +347,11 @@ try {
   }
   await game(a, b, 'private');
   await ledger(a, 1, false);
+  await setup(a, 'quick');
+  await click(a, 'cancelQueue');
+  await a.locator('#quick').waitFor();
+  await game(a, b, 'quick');
+  for (const p of [a, b]) await ledger(p, 3, false);
   for (const p of [a, b]) {
     await click(p, 'logout');
     await click(p, 'online');
@@ -345,6 +366,10 @@ try {
   await new Promise((resolve) => setTimeout(resolve, 200));
   await check('readyz', 503);
   await check('healthz');
+  await click(a, 'online');
+  await expect(a.locator('#roomNotice')).toContainText('mantenimiento');
+  await click(a, 'cancelRoom');
+  report.maintenance = true;
   await stop();
   const copy = join(dir, 'backup.sqlite');
   cli('backup', copy);

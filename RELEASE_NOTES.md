@@ -70,6 +70,8 @@
 
 ### Fixed / Corregido
 
+- [2026-12-21-club-acceptance](docs/changes/2026-12-21-club-acceptance.md) — Refuerza la inspección de archivos y prueba cuatro recorridos HTTPS completos. / Tighten package inspection and test four complete HTTPS flows.
+
 - [2026-12-21-optional-seat](docs/changes/2026-12-21-optional-seat.md) — Conserva el formato de plazas de los adaptadores sin proveedor de identidad. / Preserve the seat format for adapters without an identity provider.
 
 - [2026-12-21-club-browser-policy](docs/changes/2026-12-21-club-browser-policy.md) — Comprobar CSP durante la partida y aislar las capturas de WebKit / Check CSP during play and isolate WebKit capture behavior

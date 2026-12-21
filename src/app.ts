@@ -36,7 +36,9 @@ export async function createApp(
   const store = createBrowserStore();
   const saves = new SaveManager({ store, engineVersion: ENGINE_VERSION });
   const engine = new GameEngine({ ports });
-  const api = new ApiClient(import.meta.env.GAME_STANDALONE ? './api/v1' : import.meta.env.VITE_API_BASE_URL);
+  const api = new ApiClient(
+    import.meta.env.GAME_STANDALONE ? './api/v1' : import.meta.env.VITE_API_BASE_URL,
+  );
   const sync = new SyncService(api, saves, store);
 
   // 1. Load the local save and continue the game if there was one.
@@ -65,13 +67,14 @@ export async function createApp(
   };
 
   // 3. If the browser already has a session with the server, sync in the background.
-  if (!import.meta.env.GAME_STANDALONE) void api
-    .ensureCsrf()
-    .then(() => api.me())
-    .then((user) => (user ? sync.start(user.username).then(afterSync) : null))
-    .catch(() => {
-      /* Offline or no backend: the game works fully locally (D-10). */
-    });
+  if (!import.meta.env.GAME_STANDALONE)
+    void api
+      .ensureCsrf()
+      .then(() => api.me())
+      .then((user) => (user ? sync.start(user.username).then(afterSync) : null))
+      .catch(() => {
+        /* Offline or no backend: the game works fully locally (D-10). */
+      });
 
   return {
     engine,

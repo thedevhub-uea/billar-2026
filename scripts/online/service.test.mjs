@@ -8,6 +8,7 @@ import { settings } from './config.mjs';
 import { Hub, stored } from './hub.mjs';
 import { openStore } from './store.mjs';
 import { token } from './identity.mjs';
+import { inventory } from './verify.mjs';
 
 const guest = { kind: 'guest', name: 'Ana' };
 const account = { kind: 'account' };
@@ -82,6 +83,22 @@ function run(t) {
   };
 }
 
+test('refuses stray data, internal references and non-empty secret templates before hashing', () => {
+  for (const [file, contents] of [
+    ['.env', ''],
+    ['service/matches.sqlite', ''],
+    ['web/rooms.json', '{}'],
+    ['web/assets/entry.js', 'node:sqlite'],
+    ['web/assets/entry.js', 'ws://localhost'],
+    ['service.env.example', 'IGNITE_STORAGE_KEY=unexpected'],
+  ]) {
+    const root = join(fixture().dir, 'sample');
+    mkdirSync(join(root, 'web', 'assets'), { recursive: true });
+    mkdirSync(join(root, 'service'));
+    writeFileSync(join(root, file), contents);
+    assert.throws(() => inventory(root));
+  }
+});
 test('rejects insecure, incomplete, unbounded and ambiguous settings', () => {
   const { env } = fixture();
   for (const override of [

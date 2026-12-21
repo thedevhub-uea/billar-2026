@@ -6,16 +6,39 @@ import process from 'node:process';
 import assert from 'node:assert/strict';
 
 export const root = resolve('.ignite/release');
-export function inventory() {
+function* entries(base, prefix = '') {
+  for (const name of readdirSync(base).sort()) {
+    const path = join(base, name);
+    const stat = lstatSync(path);
+    assert.ok(!stat.isSymbolicLink() && !name.includes('\\'), 'Unsafe release path');
+    const file = prefix + name;
+    if (stat.isDirectory()) yield* entries(path, file + '/');
+    else {
+      assert.ok(stat.isFile(), 'Unexpected release entry');
+      yield file;
+    }
+  }
+}
+export function inventory(base = root) {
   const files = {};
-  for (const entry of readdirSync(root, { recursive: true }).sort()) {
-    const file = entry.replaceAll('\\', '/');
-    const path = join(root, file),
-      stat = lstatSync(path);
-    if (stat.isDirectory() || file === 'release.json') continue;
-    assert.ok(stat.isFile() && !stat.isSymbolicLink());
-    const data = readFileSync(path);
-    if (file.startsWith('web/')) {
+  assert.ok(lstatSync(base).isDirectory(), 'Invalid release root');
+  for (const file of entries(base)) {
+    if (file === 'release.json') continue;
+    const client = file.startsWith('web/');
+    if (!client && file !== 'service.env.example')
+      assert.ok(
+        /^service\/(?:(?:main|worker)\.mjs|00[12]\.sql|chunks\/[\w-]+\.mjs|licenses\/(?:three|zod)\.txt|node_modules\/ws\/(?:LICENSE|README\.md|package\.json|wrapper\.mjs|(?:index|browser)\.js|lib\/[\w-]+\.js))$/.test(
+          file,
+        ),
+        'Unexpected file outside web release',
+      );
+    const data = readFileSync(join(base, file));
+    if (file === 'service.env.example')
+      assert.ok(
+        !/^[ \t]*IGNITE_STORAGE_KEY[ \t]*=[ \t]*\S+/m.test(data.toString()),
+        'Non-empty secret in example',
+      );
+    if (client) {
       assert.match(
         file,
         /^web\/(?:index\.html|assets\/[\w.-]+\.(?:js|css|woff2|webp|ogg|mp3|wasm|glb|ktx2)|icons\/[\w.-]+\.(?:png|svg)|THREE-LICENSE\.txt|THIRD-PARTY-NOTICES\.txt|break\.webp|manifest\.webmanifest|sw\.js|workbox-[\w-]+\.js)$/,
@@ -33,11 +56,13 @@ export function inventory() {
   return files;
 }
 export function audit() {
+  const files = inventory();
   const release = JSON.parse(readFileSync(join(root, 'release.json'), 'utf8'));
+  assert.match(release.sha, /^[a-f0-9]{40}$/);
   assert.equal(release.protocol, 2);
   assert.equal(release.schema, 2);
   assert.equal(release.sdk, '0.1.0-alpha.4');
-  assert.deepEqual(inventory(), release.files);
+  assert.deepEqual(files, release.files);
   for (const f of [
     'web/index.html',
     'web/THIRD-PARTY-NOTICES.txt',

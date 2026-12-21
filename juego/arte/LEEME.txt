@@ -1,0 +1,22 @@
+ARTE DEL BILLAR · KRITA
+
+1. Abre en Krita el documento .ora de la pieza que quieras modificar.
+2. Guarda en OpenRaster con el mismo nombre, tamaño de lienzo y posición. Puedes añadir capas. Conserva las zonas transparentes y deja visibles las capas que quieras usar.
+3. Ejecuta «Actualizar arte.cmd» desde la carpeta del juego. Este paso necesita Node.js. El actualizador lee la composición guardada en cada .ora, regenera publicado/Jugar.html y abre publicado/Pocket Chaos.exe. Si tienes Jugar.html en una pestaña, recárgala.
+
+Jugar.html funciona sin conexión y lleva dentro los gráficos de la última actualización. Para jugar basta con abrirlo. Si el actualizador detecta que falta una textura o que cambió su tamaño, conserva la versión anterior del juego.
+
+Deja indice.json como está. Indica al actualizador dónde encontrar cada pieza y sus dimensiones. Guarda tus copias de seguridad en otra carpeta.
+
+CARPETAS
+
+01 Mesa · Marco, bandas, tapete, troneras, taco, canto y sombra. Las colisiones se calculan en el código.
+02 Bolas · La 00 es la blanca. Edita las caras de 41 × 41 píxeles con el número centrado. El juego calcula el giro, los reflejos y la cara opuesta. La sombra de contacto se edita aparte.
+03 Guante · La palma queda detrás de la bola y los dedos por delante.
+04 Sala · Fondo, pared de tablones, diana y suelo del trayecto al bar.
+05 Bar · El bar frontal sirve como fondo. Las piezas individuales editadas se superponen en su posición original. Las lámparas y los objetos pequeños tienen prioridad en las zonas compartidas. El movimiento del camarero, la brasa y el humo se calculan en el juego.
+05 Bar/Whisky · Mantén los márgenes de las seis piezas. La puerta gira desde la derecha. Las primeras 17 filas del candado corresponden al arco.
+06 Posavasos · Una textura para cada bebida.
+07 Interfaz · Los números y las etiquetas se añaden al jugar. La tira de fuego tiene seis fotogramas de 32 × 12. «Mesa azul» es el inventario del bar. «Mesa vertical» corresponde a la vista de billar. «Mesa azul del reinicio» y «Bola 10 del reinicio» son las piezas de la transición con R.
+
+Las piezas animadas o adaptables utilizan el dibujo generado por el juego hasta que guardes cambios en el .ora correspondiente. Si editas el tapete del reinicio, tu dibujo de 640 × 360 se ajustará a la ventana. Algunas capas de luces y sombras se han reconstruido a partir del dibujo original.

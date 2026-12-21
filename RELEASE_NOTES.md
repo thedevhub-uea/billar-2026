@@ -4,6 +4,7 @@
 
 ### Added / Añadido
 
+- [2026-12-21-juego-2d](docs/changes/2026-12-21-juego-2d.md) — Se añade en juego/ la versión 2D en pixel art, con carpetas separadas para código, arte, herramientas y ejecutables. / Add the 2D pixel-art version under juego/, with separate folders for code, art, tools and executables.
 - [2026-12-19-club-presentation](docs/changes/2026-12-19-club-presentation.md) — El HUD bilingüe muestra objetivos, turnos y puntos y coordina las cámaras, las cestas y la música. / The bilingual HUD shows targets, turns and points and coordinates cameras, baskets and music.
 - [2026-12-19-ignite-presentation](docs/changes/2026-12-19-ignite-presentation.md) — IGNITE incorpora secuencias cancelables, presupuestos de efectos y mezcla programable. / IGNITE adds cancellable sequences, effects budgets and scheduled audio mixing.
 

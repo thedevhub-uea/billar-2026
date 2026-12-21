@@ -1,0 +1,449 @@
+[
+  {
+    "key": "openGlove",
+    "path": "03 Guante/Mano abierta",
+    "w": 38,
+    "h": 43
+  },
+  {
+    "key": "table",
+    "path": "01 Mesa/Mesa",
+    "w": 616,
+    "h": 385
+  },
+  {
+    "key": "apron",
+    "path": "01 Mesa/Canto",
+    "w": 538,
+    "h": 54,
+    "crc": 2550689199
+  },
+  {
+    "key": "cue",
+    "path": "01 Mesa/Taco",
+    "w": 576,
+    "h": 432
+  },
+  {
+    "key": "ball0",
+    "path": "02 Bolas/00",
+    "w": 41,
+    "h": 41
+  },
+  {
+    "key": "ball1",
+    "path": "02 Bolas/01",
+    "w": 41,
+    "h": 41
+  },
+  {
+    "key": "ball2",
+    "path": "02 Bolas/02",
+    "w": 41,
+    "h": 41
+  },
+  {
+    "key": "ball3",
+    "path": "02 Bolas/03",
+    "w": 41,
+    "h": 41
+  },
+  {
+    "key": "ball4",
+    "path": "02 Bolas/04",
+    "w": 41,
+    "h": 41
+  },
+  {
+    "key": "ball5",
+    "path": "02 Bolas/05",
+    "w": 41,
+    "h": 41
+  },
+  {
+    "key": "ball6",
+    "path": "02 Bolas/06",
+    "w": 41,
+    "h": 41
+  },
+  {
+    "key": "ball7",
+    "path": "02 Bolas/07",
+    "w": 41,
+    "h": 41
+  },
+  {
+    "key": "ball8",
+    "path": "02 Bolas/08",
+    "w": 41,
+    "h": 41
+  },
+  {
+    "key": "ball9",
+    "path": "02 Bolas/09",
+    "w": 41,
+    "h": 41
+  },
+  {
+    "key": "ball10",
+    "path": "02 Bolas/10",
+    "w": 41,
+    "h": 41
+  },
+  {
+    "key": "ball11",
+    "path": "02 Bolas/11",
+    "w": 41,
+    "h": 41
+  },
+  {
+    "key": "ball12",
+    "path": "02 Bolas/12",
+    "w": 41,
+    "h": 41
+  },
+  {
+    "key": "ball13",
+    "path": "02 Bolas/13",
+    "w": 41,
+    "h": 41
+  },
+  {
+    "key": "ball14",
+    "path": "02 Bolas/14",
+    "w": 41,
+    "h": 41
+  },
+  {
+    "key": "ball15",
+    "path": "02 Bolas/15",
+    "w": 41,
+    "h": 41
+  },
+  {
+    "key": "palm",
+    "path": "03 Guante/Palma y puno",
+    "w": 32,
+    "h": 38,
+    "crc": 3726395120
+  },
+  {
+    "key": "tips",
+    "path": "03 Guante/Dedos",
+    "w": 32,
+    "h": 38,
+    "crc": 2460298532
+  },
+  {
+    "key": "floor",
+    "path": "04 Sala/Sala original",
+    "w": 1586,
+    "h": 992
+  },
+  {
+    "key": "dart",
+    "path": "04 Sala/Diana",
+    "w": 156,
+    "h": 156,
+    "crc": 17073014
+  },
+  {
+    "key": "walk",
+    "path": "04 Sala/Suelo del pasillo",
+    "w": 1280,
+    "h": 720,
+    "crc": 703165488
+  },
+  {
+    "key": "wall",
+    "path": "04 Sala/Tablones de pared",
+    "w": 1640,
+    "h": 112,
+    "crc": 2181532605
+  },
+  {
+    "key": "bar",
+    "path": "05 Bar/Bar frontal",
+    "w": 1672,
+    "h": 941
+  },
+  {
+    "key": "aisle",
+    "path": "05 Bar/Suelo tras la barra",
+    "w": 1280,
+    "h": 144,
+    "crc": 1098855545
+  },
+  {
+    "key": "front",
+    "path": "05 Bar/Panel frontal",
+    "w": 1672,
+    "h": 436,
+    "crc": 2213955142
+  },
+  {
+    "key": "seat0",
+    "path": "05 Bar/Asiento 1",
+    "w": 192,
+    "h": 160,
+    "crc": 295335959
+  },
+  {
+    "key": "drink0",
+    "path": "06 Posavasos/LAGER",
+    "w": 128,
+    "h": 128,
+    "crc": 1596825932
+  },
+  {
+    "key": "seat1",
+    "path": "05 Bar/Asiento 2",
+    "w": 192,
+    "h": 160,
+    "crc": 702161710
+  },
+  {
+    "key": "drink1",
+    "path": "06 Posavasos/CÓCTEL",
+    "w": 128,
+    "h": 128,
+    "crc": 3993180749
+  },
+  {
+    "key": "seat2",
+    "path": "05 Bar/Asiento 3",
+    "w": 192,
+    "h": 160,
+    "crc": 3037644326
+  },
+  {
+    "key": "drink2",
+    "path": "06 Posavasos/ZUMO",
+    "w": 128,
+    "h": 128,
+    "crc": 1888884734
+  },
+  {
+    "key": "ash",
+    "path": "05 Bar/Cenicero cenital",
+    "w": 56,
+    "h": 40,
+    "crc": 4203097839
+  },
+  {
+    "key": "coin",
+    "path": "07 Interfaz/Moneda",
+    "w": 14,
+    "h": 14,
+    "crc": 2415263619
+  },
+  {
+    "key": "mini",
+    "path": "07 Interfaz/Mesa azul",
+    "w": 170,
+    "h": 65,
+    "crc": 81102193
+  },
+  {
+    "key": "tiros",
+    "path": "07 Interfaz/Tiros",
+    "w": 66,
+    "h": 48,
+    "crc": 3500256603
+  },
+  {
+    "key": "manos",
+    "path": "07 Interfaz/Agarres",
+    "w": 66,
+    "h": 48,
+    "crc": 90117127
+  },
+  {
+    "key": "pocket",
+    "path": "07 Interfaz/Hueco de bolas",
+    "w": 58,
+    "h": 58,
+    "crc": 2746058701
+  },
+  {
+    "key": "wallet",
+    "path": "07 Interfaz/Monedero",
+    "w": 120,
+    "h": 69,
+    "crc": 1682742702
+  },
+  {
+    "key": "meter",
+    "path": "07 Interfaz/Medidor",
+    "w": 60,
+    "h": 8,
+    "crc": 3403089508
+  },
+  {
+    "key": "fire",
+    "path": "07 Interfaz/Fuego de potencia",
+    "w": 32,
+    "h": 72,
+    "crc": 1452813413
+  },
+  {
+    "key": "probar",
+    "path": "07 Interfaz/Boton probar bar",
+    "w": 94,
+    "h": 25,
+    "crc": 580254890
+  },
+  {
+    "key": "keeper",
+    "path": "05 Bar/Camarero",
+    "w": 346,
+    "h": 401,
+    "crc": 535193157
+  },
+  {
+    "key": "shelves",
+    "path": "05 Bar/Estanteria",
+    "w": 1177,
+    "h": 627,
+    "crc": 1084343103
+  },
+  {
+    "key": "counter",
+    "path": "05 Bar/Encimera",
+    "w": 1414,
+    "h": 61,
+    "crc": 629125704
+  },
+  {
+    "key": "smoke",
+    "path": "05 Bar/Cenicero frontal",
+    "w": 151,
+    "h": 61,
+    "crc": 447034635
+  },
+  {
+    "key": "lamp0",
+    "path": "05 Bar/Lampara 1",
+    "w": 202,
+    "h": 223,
+    "crc": 515094838
+  },
+  {
+    "key": "lamp1",
+    "path": "05 Bar/Lampara 2",
+    "w": 202,
+    "h": 223,
+    "crc": 1130844551
+  },
+  {
+    "key": "lamp2",
+    "path": "05 Bar/Lampara 3",
+    "w": 202,
+    "h": 223,
+    "crc": 3516665205
+  },
+  {
+    "key": "reset",
+    "path": "07 Interfaz/Reinicio",
+    "w": 16,
+    "h": 16,
+    "crc": 2461530994
+  },
+  {
+    "key": "full",
+    "path": "07 Interfaz/Pantalla completa",
+    "w": 16,
+    "h": 16,
+    "crc": 3263863254
+  },
+  {
+    "key": "level",
+    "path": "07 Interfaz/Nivel y ronda",
+    "w": 92,
+    "h": 61,
+    "crc": 1839792993
+  },
+  {
+    "key": "shadowBall",
+    "path": "02 Bolas/Sombra de contacto",
+    "w": 24,
+    "h": 24,
+    "crc": 1377681879
+  },
+  {
+    "key": "shadowTable",
+    "path": "01 Mesa/Sombra de la mesa",
+    "w": 616,
+    "h": 385,
+    "crc": 1573170966
+  },
+  {
+    "key": "button",
+    "path": "07 Interfaz/Boton tienda",
+    "w": 136,
+    "h": 26,
+    "crc": 1228739727
+  },
+  {
+    "key": "miniSide",
+    "path": "07 Interfaz/Mesa vertical",
+    "w": 152,
+    "h": 310,
+    "crc": 929624613
+  },
+  {
+    "key": "whiskyGlass",
+    "path": "05 Bar/Whisky/Botella y fondo",
+    "w": 112,
+    "h": 180,
+    "crc": 674819982
+  },
+  {
+    "key": "whiskyAmber",
+    "path": "05 Bar/Whisky/Whisky",
+    "w": 112,
+    "h": 180,
+    "crc": 3720796914
+  },
+  {
+    "key": "whiskyLabel",
+    "path": "05 Bar/Whisky/Etiqueta y reflejos",
+    "w": 112,
+    "h": 180,
+    "crc": 1434475968
+  },
+  {
+    "key": "whiskyFrame",
+    "path": "05 Bar/Whisky/Jaula",
+    "w": 112,
+    "h": 180,
+    "crc": 4073069448
+  },
+  {
+    "key": "whiskyDoor",
+    "path": "05 Bar/Whisky/Puerta",
+    "w": 81,
+    "h": 100,
+    "crc": 647315388
+  },
+  {
+    "key": "whiskyLock",
+    "path": "05 Bar/Whisky/Candado",
+    "w": 26,
+    "h": 36,
+    "crc": 4126994147
+  },
+  {
+    "key": "logoBall",
+    "path": "07 Interfaz/Bola 10 del reinicio",
+    "w": 64,
+    "h": 64
+  },
+  {
+    "key": "resetFelt",
+    "path": "07 Interfaz/Mesa azul del reinicio",
+    "w": 640,
+    "h": 360,
+    "crc": 3202628138
+  }
+]

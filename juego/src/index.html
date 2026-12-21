@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Billar Rogue</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080e12;overflow:hidden;user-select:none;touch-action:none}
+canvas{display:block;width:100vw;height:100dvh;image-rendering:pixelated;cursor:crosshair}
+button{position:absolute;clip-path:polygon(0 10%,10% 10%,10% 0,90% 0,90% 10%,100% 10%,100% 90%,90% 90%,90% 100%,10% 100%,10% 90%,0 90%);background:#1e1b1a;border:2px solid #69503b;box-shadow:0 3px #090808,inset 0 2px #372b23;color:#f1d7a1;cursor:pointer;padding:0;display:grid;place-items:center}
+button:hover,button:focus-visible{background:#463529;border-color:#ffc273}
+svg{shape-rendering:crispEdges;width:63%;fill:currentColor;shape-rendering:crispEdges}
+</style>
+<canvas aria-label="Mesa de billar. Mantén el clic izquierdo para apuntar. Con touchpad pulsa F para fijar el ángulo, arrastra hacia atrás y suelta el clic para tirar. Pulsa F otra vez para volver a apuntar. Con ratón añade el derecho para fijar, arrastra hacia atrás y suelta el derecho. Con el taco activo, Mayús afina el ángulo. Sin el taco, mantén Mayús y arrastra la blanca con el clic izquierdo para recolocarla. También puedes usar el derecho. El saque es gratis. Después cuesta un agarre. Mete la negra en último lugar. Escape cancela el tiro."></canvas>
+<button title="Nueva partida (mantén R)" id="reset"><svg viewBox="0 0 16 16"><path d="M1 2H3V5H4V4H5V3H11V4H13V6H14V11H13V13H11V14H5V13H3V11H6V12H10V11H12V7H11V6H10V5H6V6H5V7H8V9H1Z"/></svg></button>
+<button title="Pantalla completa (F)" id="full"><svg viewBox="0 0 16 16"><path d="M1 1H7V3H3V7H1ZM9 1H15V7H13V3H9ZM1 9H3V13H7V15H1ZM13 9H15V15H9V13H13Z"/></svg></button>
+<script>location.replace("../publicado/Jugar.html")</script>
+</html>

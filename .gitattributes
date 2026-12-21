@@ -2,3 +2,8 @@
 *.png binary
 *.ogg binary
 *.mp3 binary
+*.ora binary
+*.exe binary
+*.dll binary
+*.ico binary
+juego/**/*.cmd text eol=crlf

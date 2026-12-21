@@ -1,0 +1,26 @@
+CREATE TABLE players (
+ id TEXT PRIMARY KEY, label TEXT NOT NULL, account INTEGER NOT NULL CHECK(account IN (0,1)),
+ rating INTEGER NOT NULL DEFAULT 1200, updated INTEGER NOT NULL
+) STRICT;
+CREATE TABLE sessions (
+ digest TEXT PRIMARY KEY, player TEXT NOT NULL UNIQUE REFERENCES players(id) ON DELETE CASCADE,
+ expires INTEGER NOT NULL
+) STRICT;
+CREATE TABLE assertions (nonce TEXT PRIMARY KEY, expires INTEGER NOT NULL) STRICT;
+CREATE TABLE rooms (room TEXT PRIMARY KEY, body TEXT NOT NULL, tag TEXT NOT NULL) STRICT;
+CREATE TABLE matches (
+ id TEXT PRIMARY KEY, variant TEXT NOT NULL, style TEXT NOT NULL, category TEXT NOT NULL,
+ started INTEGER NOT NULL, ended INTEGER NOT NULL, revision INTEGER NOT NULL, forfeit INTEGER NOT NULL
+) STRICT;
+CREATE TABLE results (
+ match TEXT NOT NULL REFERENCES matches(id) ON DELETE CASCADE,
+ player TEXT NOT NULL REFERENCES players(id), rival TEXT NOT NULL REFERENCES players(id),
+ score INTEGER NOT NULL, against INTEGER NOT NULL, pots INTEGER NOT NULL,
+ fouls INTEGER NOT NULL, combo INTEGER NOT NULL, streak INTEGER NOT NULL,
+ outcome INTEGER NOT NULL CHECK(outcome BETWEEN -1 AND 1), change INTEGER NOT NULL,
+ PRIMARY KEY(match,player), CHECK(player<>rival)
+) STRICT;
+CREATE INDEX player_history ON results(player,match);
+CREATE INDEX recent_matches ON matches(ended DESC);
+CREATE INDEX leaderboard ON players(account,rating DESC);
+PRAGMA user_version=1;

@@ -4,6 +4,8 @@
 
 ### Added / Añadido
 
+- [2026-12-21-club-accounts](docs/changes/2026-12-21-club-accounts.md) — Añadir identidades temporales, salas y resultados transaccionales / Add temporary identities, rooms and transactional results
+
 - [2026-12-21-club-authority](docs/changes/2026-12-21-club-authority.md) — Vincular las plazas de IGNITE a una identidad opcional y separar el transporte / Bind IGNITE seats to optional principals and decouple transport
 
 - [2026-12-21-ignite-session-recovery](docs/changes/2026-12-21-ignite-session-recovery.md) — Prueba la recuperación del worker y el cierre seguro cuando falla el almacenamiento. / Test worker recovery and safe shutdown when storage fails.

@@ -3,7 +3,7 @@ import { fork } from 'node:child_process';
 import { once } from 'node:events';
 import process from 'node:process';
 import { performance } from 'node:perf_hooks';
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, mkdirSync } from 'node:fs';
 const [channel = 'chromium', mode = 'online', variant = 'nine'] = process.argv.slice(2);
 const port = 4289;
 const server = fork('scripts/online/start.mjs', ['local'], {
@@ -26,11 +26,18 @@ async function restore(page) {
   await click(page, 'reconnect');
 }
 const root = 'output/playwright/duel-' + channel + '-' + mode + '/';
+mkdirSync(root, { recursive: true });
+// WebKit's Playwright screenshot command injects a style sheet even with caret: initial.
+// Keep CSP enforcement during every gameplay action and use other engines for stills.
+const capture = channel !== 'webkit';
+if (!capture) console.info('WebKit gameplay with strict CSP, no screenshot injection');
 const snap = async (page, name) => {
+  if (!capture) return;
   if (['menu', 'results', 'room'].includes(name)) await page.waitForTimeout(500);
   await page.screenshot({
     path: root + name + '.jpg',
     quality: 86,
+    caret: 'initial',
     mask: [page.locator('#invitation')],
   });
 };
@@ -55,8 +62,11 @@ async function open(name, quality) {
     }),
   );
   page.on('console', (m) => {
-    if (m.type() === 'error' && m.text().includes('Content Security'))
-      console.error(m.text().slice(0, 100));
+    if (
+      m.type() === 'error' &&
+      /Content.Security.Policy|Refused to apply a stylesheet/i.test(m.text())
+    )
+      errors.push('CSP');
   });
   await page.goto(urls);
   await page.locator('[name=quality][value=' + quality + ']').check();
@@ -153,7 +163,7 @@ try {
   expect(deltas).toBeGreaterThanOrEqual(24);
   writeFileSync(
     root + 'metrics.json',
-    JSON.stringify({ channel, mode, variant, deltas, startHost, endHost, frames, report }),
+    JSON.stringify({ channel, mode, variant, capture, deltas, startHost, endHost, frames, report }),
   );
   expect(await a.locator('#dialog table').textContent()).toEqual(
     await b.locator('#dialog table').textContent(),

@@ -130,6 +130,7 @@ const snap = async (p, id) => {
   await p.screenshot({
     path: evidence + id + '.jpg',
     quality: 86,
+    caret: 'initial',
     mask: [p.locator('#invitation')],
   });
 };

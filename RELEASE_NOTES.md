@@ -70,6 +70,8 @@
 
 ### Fixed / Corregido
 
+- [2026-12-21-club-browser-policy](docs/changes/2026-12-21-club-browser-policy.md) — Comprobar CSP durante la partida y aislar las capturas de WebKit / Check CSP during play and isolate WebKit capture behavior
+
 - [2026-12-21-club-dense-break](docs/changes/2026-12-21-club-dense-break.md) — Acotar los impactos de presentación en saques densos / Bound replicated impacts in dense breaks
 
 - [2026-12-20-ignite-session-expiry](docs/changes/2026-12-20-ignite-session-expiry.md) — Separa la caducidad de sala de la derrota por abandono y protege el turno activo. / Separate room expiry from forfeits and protect the active turn.

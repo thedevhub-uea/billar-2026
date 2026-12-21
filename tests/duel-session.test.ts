@@ -12,6 +12,32 @@ const roster = players.parse({
   cpu: { name: 'Sol', color: 'sky' },
 });
 describe('human seats', () => {
+  it('keeps dense breaks within the transport budget without changing the result or timeline', () => {
+    const rack = deal({ style: 'chaos', variant: 'eight' }, 'packed-break-142');
+    const before = resolveAction(rack, 0, { place }).game;
+    const local = tableEngine();
+    local.restore(before);
+    local.startCharging();
+    local.shoot(shot);
+    const original = local.currentPlayback!.result.events;
+    expect(JSON.stringify(original).length).toBeGreaterThan(65536);
+    local.skipPlayback();
+    const result = resolveAction(before, 0, { shot });
+    expect(result.game).toEqual(local.snapshot());
+    expect(JSON.stringify(result).length).toBeLessThan(60000);
+    const played = result.play!.events;
+    expect(played.length).toBeLessThanOrEqual(480);
+    expect(played.filter((e) => e.type === 'ball_potted' || e.type === 'shot_ended')).toEqual(
+      original.filter((e) => e.type === 'ball_potted' || e.type === 'shot_ended'),
+    );
+    expect(played.every((e, i) => i === 0 || e.tick >= played[i - 1]!.tick)).toBe(true);
+    const replica = tableEngine();
+    replica.restore(before);
+    replica.present(result.play!.shot, played, result.game);
+    expect(replica.currentPlayback!.endTick).toBe(original.at(-1)!.tick);
+    replica.skipPlayback();
+    expect(replica.snapshot()).toEqual(local.snapshot());
+  });
   it('reconstructs authoritative placements exactly, rejects mixed racks and falls back on layout changes', () => {
     const first = deal({ style: 'classic', variant: 'eight' }, 'original');
     const after = resolveAction(first, 0, { place }).game;

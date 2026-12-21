@@ -1,0 +1,22 @@
+- ID: 2026-12-21-club-dense-break
+- Date: 2026-12-21
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, measurement, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Fixed / Corregido
+- ES: Acotar los impactos de presentación en saques densos
+- EN: Bound replicated impacts in dense breaks
+- Motivation: Una resolución superaba 64 KiB / A resolution exceeded 64 KiB
+- Components: duel-authority, duel-session
+- Decisions: Conservar los contactos oficiales y agrupar repeticiones audiovisuales / Preserve official contacts and coalesce repeated presentation impacts
+- Tests: vitest run tests/duel-session.test.ts, tsc --noEmit
+- Results: 7 pruebas y estado final idéntico tras reducir 66092 a 16183 bytes / 7 tests and identical final state after reducing 66092 to 16183 bytes
+- Limitations: Agrupación audiovisual en tiros densos / Audiovisual grouping on dense shots
+- Breaking: none
+- SemVer: patch
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/pocket-chaos-production-readiness/PLAN.md
+- Origin: none

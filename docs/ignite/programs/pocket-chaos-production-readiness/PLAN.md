@@ -82,7 +82,7 @@ Alcance de VERIFIED limitado a las condiciones de la [matriz](TEST_MATRIX.md). U
 | PR-076 | Calidad | NOT_TESTED |
 | PR-077 | Memoria | NOT_TESTED |
 | PR-078 | Red | NOT_TESTED |
-| PR-079 | Capacidad | NOT_TESTED |
+| PR-079 | Capacidad | VERIFIED |
 | PR-080 | Tiempo | NOT_TESTED |
 | PR-081 | Admisión | VERIFIED |
 | PR-082 | SDK | NOT_TESTED |
@@ -92,7 +92,7 @@ Alcance de VERIFIED limitado a las condiciones de la [matriz](TEST_MATRIX.md). U
 | PR-086 | Unitarias | NOT_TESTED |
 | PR-087 | Integración | VERIFIED |
 | PR-088 | E2E | VERIFIED |
-| PR-089 | Navegadores | NOT_TESTED |
+| PR-089 | Navegadores | VERIFIED |
 | PR-090 | Red adversa | NOT_TESTED |
 | PR-091 | Dos equipos | NOT_TESTED |
 | PR-092 | Revisión visual | NOT_TESTED |

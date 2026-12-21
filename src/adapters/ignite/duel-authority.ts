@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ENGINE_VERSION, PHYSICS_TICK_RATE } from '@shared';
+import { ENGINE_VERSION, PHYSICS_TICK_RATE, type PhysicsEvent } from '@shared';
 import { GameEngine } from '../../engine/game-engine';
 import { createGameRules } from '../../rules';
 import { scoreShot } from '../../scoring';
@@ -57,6 +57,36 @@ export function deal(config: unknown, seed: string) {
   game.beginRound();
   return game.snapshot()!;
 }
+// Rules and scores consume all contacts. Only the presentation stream is bounded.
+// Repeated sub-steps can otherwise exceed the frame budget on a crowded break.
+export function presentationEvents(events: PhysicsEvent[]): PhysicsEvent[] {
+  if (events.length <= 480) return events;
+  // A 60-second solver window eventually fits in one bin. Even then there
+  // are at most 120 pairs, 16 rails, 96 rattles, 16 pots and one end event.
+  for (let width = 1; width <= 64 * PHYSICS_TICK_RATE * 2; width *= 2) {
+    const strongest = new Map<string, PhysicsEvent>();
+    for (const event of events) {
+      if (event.type === 'shot_ended' || event.type === 'ball_potted') continue;
+      const key =
+        Math.floor(event.tick / width) +
+        ':' +
+        (event.type === 'ball_collision'
+          ? 'b' + Math.min(event.a, event.b) + '-' + Math.max(event.a, event.b)
+          : event.type === 'pocket_rattle'
+            ? 'p' + event.ball + '-' + event.pocket
+            : 'r' + event.ball);
+      const old = strongest.get(key);
+      if (!old || ('speed' in event && 'speed' in old && event.speed > old.speed))
+        strongest.set(key, event);
+    }
+    const selected = new Set(strongest.values());
+    const playback = events.filter(
+      (e) => e.type === 'shot_ended' || e.type === 'ball_potted' || selected.has(e),
+    );
+    if (playback.length <= 480) return playback;
+  }
+  throw Error('Invalid presentation timeline');
+}
 export function resolveAction(saved: unknown, seat: number, input: unknown) {
   const before = snapshot.parse(saved);
   const command = action.parse(input);
@@ -74,7 +104,7 @@ export function resolveAction(saved: unknown, seat: number, input: unknown) {
   const after = snapshot.parse(game.snapshot());
   return {
     game: after,
-    play: { shot, events: result.events },
+    play: { shot, events: presentationEvents(result.events) },
     duration: Math.ceil((1000 * endTick) / PHYSICS_TICK_RATE),
   };
 }

@@ -1,0 +1,22 @@
+- ID: 2026-12-21-optional-seat
+- Date: 2026-12-21
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, measurement, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Fixed / Corregido
+- ES: Conserva el formato de plazas de los adaptadores sin proveedor de identidad.
+- EN: Preserve the seat format for adapters without an identity provider.
+- Motivation: El validador cerrado anterior rechaza una propiedad sin valor antes de serializar / The legacy strict validator rejects an undefined field before serialization
+- Components: SessionAuthority, turn-sessions
+- Decisions: Emitir el sujeto solo cuando exista y mantener los validadores cerrados / Only emit a subject when present and preserve strict validation
+- Tests: pnpm exec vitest run tests/ignite/turn-sessions.test.ts, pnpm multiplayer:test, pnpm test:online
+- Results: 11 pruebas de sesión, 8 del transporte anterior y 17 de servicio superadas tras reproducir el fallo / 11 session, 8 legacy and 17 service tests passed after reproducing the failure
+- Limitations: Validado localmente con identidades de prueba / Verified locally using test identities
+- Breaking: none
+- SemVer: patch
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/pocket-chaos-production-readiness/PLAN.md
+- Origin: none

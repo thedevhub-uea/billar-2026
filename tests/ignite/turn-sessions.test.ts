@@ -1,6 +1,10 @@
 import { it, expect } from 'vitest';
-import { SessionAuthority, type SessionMessage } from '../../src/ignite/sdk/sessions';
-function arena(initial = 1, commit?: () => void) {
+import {
+  SessionAuthority,
+  type SessionMessage,
+  type SessionOptions,
+} from '../../src/ignite/sdk/sessions';
+function arena(initial = 1, commit?: SessionOptions<null, number, number>['commit']) {
   let time = 0,
     id = 0;
   const host = new SessionAuthority<null, number, number>({
@@ -60,6 +64,16 @@ function arena(initial = 1, commit?: () => void) {
     },
   };
 }
+it('preserves the exact stored seat shape for adapters without an identity provider', () => {
+  const keys: string[][] = [];
+  arena(1, (_, row) => {
+    for (const seat of row!.seats) keys.push(Object.keys(seat).sort());
+  });
+  expect(keys).toEqual([
+    ['digest', 'name', 'until'],
+    ['digest', 'name', 'until'],
+  ]);
+});
 it('reserves the seat, rotates twice and expires only after grace', () => {
   const { host, a, b, advance, room, peer } = arena();
   b.link.close();

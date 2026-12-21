@@ -138,7 +138,8 @@ export class SessionAuthority<C, S, A> {
         expires: r.expires,
         revision: r.revision,
         seats: r.seats.map(({ subject, name, digest, until }) => ({
-          subject,
+          // Strict pre-identity adapters validate the object before JSON encoding.
+          ...(subject === undefined ? {} : { subject }),
           name,
           digest,
           until,

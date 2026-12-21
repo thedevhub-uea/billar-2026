@@ -81,13 +81,52 @@
   border-color: var(--felt);
   color: var(--felt);
 }
-#pocket #hostAddress summary {
-  color: var(--felt);
-  cursor: pointer;
+#pocket #menu .metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  gap: 8px;
 }
-#pocket #hostAddress[open] label {
+#pocket #menu .metrics div,
+#pocket #menu .onlineRow {
+  background: #11292f;
+  padding: 10px 12px;
+  border-left: 3px solid var(--felt);
+  text-align: left;
+  border-radius: 2px 10px;
+  overflow-wrap: anywhere;
+}
+#pocket #menu .metrics dt {
+  font-size: 0.88em;
+}
+#pocket #menu .metrics dd {
+  margin: 0;
+  font: 1.65em var(--display);
+  color: var(--gold);
+}
+#pocket #menu .onlineRow small {
   display: block;
-  margin: 0.7em 0;
+  font-size: 0.88em;
+  color: var(--white);
+}
+#pocket #menu .onlineTitle {
+  color: var(--felt);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+#pocket #menu .onlineRow strong {
+  color: var(--gold);
+}
+#pocket #menu #filter {
+  width: 100%;
+  min-width: 0;
+}
+#pocket #menu .onlineQueue {
+  width: 100%;
+  accent-color: var(--felt);
+}
+#pocket #menu .onlineRow:focus-visible {
+  outline-offset: -3px;
 }
 #pocket #roomNotice {
   color: var(--gold);

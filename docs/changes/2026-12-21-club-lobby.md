@@ -1,0 +1,22 @@
+- ID: 2026-12-21-club-lobby
+- Date: 2026-12-21
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, measurement, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Changed / Modificado
+- ES: Unificar el menú y descubrir online desde la subruta del juego
+- EN: Unify the menu and discover online play under the game path
+- Motivation: Eliminar la configuración del jugador / Remove player network setup
+- Components: Pocket Chaos, lobby, PWA, save boot, Playwright
+- Decisions: CPU, local y online con presentación compartida / CPU, local and online with shared presentation
+- Tests: node scripts/multiplayer-browser.mjs chromium online nine, tsc --noEmit
+- Results: Recuperación y revancha completadas / Recovery and rematch completed
+- Limitations: Ensayos en un solo ordenador / Single machine tests
+- Breaking: none
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/pocket-chaos-production-readiness/PLAN.md
+- Origin: none

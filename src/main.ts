@@ -1,3 +1,4 @@
+import './ui/validation-policy';
 import { theme } from './ui/settings';
 import { club } from './audio/club';
 import { registerSW } from 'virtual:pwa-register';
@@ -15,6 +16,11 @@ import {
 } from './ui/preferences';
 
 const host = byId('pocket');
+if (location.hash.startsWith('#invite=')) {
+  const value = location.hash.slice(8);
+  history.replaceState(null, '', location.pathname + location.search);
+  if (/^[a-f0-9]{12}\.[a-f0-9]{64}$/.test(value)) host.dataset.invite = value;
+}
 theme();
 club.init();
 document.documentElement.lang = preference('lang', ['es', 'en']);

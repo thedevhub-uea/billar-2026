@@ -29,11 +29,14 @@ const errors: Record<string, () => string> = {
   waiting: () => t('Esperando al rival…', 'Waiting for opponent…'),
   offline: () =>
     t(
-      'Servidor no disponible. Comprueba que el anfitrión siga conectado.',
-      'Server unavailable. Check that the host is online.',
+      'Servicio no disponible. Puedes jugar contra CPU o en local.',
+      'Service unavailable. CPU and local play are available.',
     ),
+  occupied: () => t('Ya tienes una plaza reservada.', 'You already hold a seat.'),
+  draining: () =>
+    t('Próximo mantenimiento. No se admiten partidas nuevas.', 'Maintenance soon. No new matches.'),
 };
-const key = 'ignite.resume.v1';
+const key = 'pocket.online.v2:' + new URL('./', location.href).pathname;
 const read = (id: string) => byId<HTMLInputElement>(id).value.trim();
 const credential = z.strictObject({
   room: z.string().regex(/^[a-f0-9]{12}$/),
@@ -47,8 +50,7 @@ function stored() {
   }
 }
 
-export function privateDuel(
-  mode: 'lan' | 'online',
+export function onlineDuel(
   session: MatchSession,
   view: ReturnType<typeof mountMatch>,
   show: (html: string) => void,
@@ -56,8 +58,7 @@ export function privateDuel(
   rules: string,
 ) {
   const { engine } = session;
-  const online = mode === 'online';
-  const heading = online ? 'Online' : 'LAN';
+  const heading = 'Online';
   const back = button('cancelRoom', t('Volver', 'Back'));
   const menu = byId('menu');
   let status = '',
@@ -72,7 +73,7 @@ export function privateDuel(
   let socket: WebSocket | undefined, timer: number | undefined, heartbeat: number | undefined;
   let credentialState = stored();
   let baseline: ReturnType<typeof humanSnapshotSchema.parse> | undefined;
-  let delta = false;
+  let authenticated = false;
   const set = (message: string) => {
     status = message;
     const target = byId(active ? 'linkState' : 'roomNotice');
@@ -138,155 +139,412 @@ export function privateDuel(
       byId('notice').textContent = message;
     }
   }
+  const root = new URL('./online/', location.href);
+  const identityKey = key + '.identity';
+  const register = byId('pocket');
+  let label = '',
+    account = false,
+    filter = 'all',
+    page = 0,
+    section = '',
+    category = '',
+    joined = false;
+  function showPanel(title: string, html: string, message = '') {
+    show('<h2>' + title + '</h2><p id="roomNotice" role="status"></p>' + html);
+    set(message);
+  }
+  const goBack = button('onlineBack', t('Volver', 'Back'));
+  const sessionId = () => {
+    try {
+      return sessionStorage.getItem(identityKey);
+    } catch {
+      return null;
+    }
+  };
+  function keep(id?: string) {
+    try {
+      if (id) sessionStorage.setItem(identityKey, id);
+      else sessionStorage.removeItem(identityKey);
+    } catch {
+      set(t('Sin recuperación al recargar.', 'Reload recovery unavailable.'));
+    }
+  }
+  let identity = sessionId();
   function form() {
-    show(`<h2>${heading}</h2><p id="roomNotice" role="status">${t('Comprobando servidor…', 'Checking server…')}</p>
-  <details id="hostAddress" open><summary>${t('Cambiar servidor', 'Change host')}</summary>
-  <label>${t('Dirección del anfitrión', 'Host address')}<input id="endpoint" type="url" autocomplete="off"></label>
-  ${button('connectHost', t('Abrir servidor', 'Open host'))}</details>
-  <section id="roomForm" hidden>
-   <label>${t('Nombre', 'Name')}<input id="nickname" maxlength="18"></label>
-   <div class="versus">${button('createRoom', t('Crear partida', 'Create game'))}${button('joinRoom', t('Unirse', 'Join'))}</div>
-   <div id="roomFields"></div>
-  </section>
-  ${back}`);
-    byId<HTMLInputElement>('endpoint').value = location.origin;
-    const marker = byId('roomNotice');
-    void fetch('/status', {
+    showPanel(heading, back, t('Comprobando servicio…', 'Checking service…'));
+    void fetch(new URL('status', root), {
       cache: 'no-store',
       redirect: 'error',
-      signal: AbortSignal.timeout(3500),
+      signal: AbortSignal.timeout(4500),
     })
       .then(async (response) => {
         if (!response.ok) throw Error();
-        const data = await response.json();
-        if (!marker.isConnected || closed) return;
-        if (data.version !== 1) return set(errors.invalid!());
-        delta = data.delta === true;
-        if (data.maintenance) return set(errors.maintenance!());
-        if (data.mode !== 'local' && data.mode !== mode)
-          return set(t('Elige el perfil del servidor.', 'Choose the server profile.'));
-        if (data.mode === 'local' && location.hostname !== '127.0.0.1') throw Error();
-        if (data.mode !== 'local' && location.protocol !== 'https:') throw Error();
-        set(
-          data.mode === 'local'
-            ? t('Prueba local · Solo este equipo', 'Loopback test · This computer only')
-            : t('Anfitrión conectado', 'Host online'),
-        );
-        byId<HTMLDetailsElement>('hostAddress').open = false;
-        byId('roomForm').hidden = false;
-        if (credentialState)
-          byId('roomForm').insertAdjacentHTML(
-            'afterbegin',
-            button('reconnect', t('Recuperar sala', 'Resume room'), true) +
-              button('forgetTicket', t('Olvidar sala', 'Forget room')),
+        const info = await response.json();
+        if (closed) return;
+        if (info.version !== 2 || info.schema !== 1 || info.sdk !== '0.1.0-alpha.4')
+          return set(
+            t(
+              'Actualiza el juego. Versión incompatible.',
+              'Refresh the game. Incompatible version.',
+            ),
           );
+        if (info.maintenance || (!info.ready && !credentialState))
+          return set(errors.maintenance!());
+        if (identity) return connect({ kind: 'resume', session: identity });
+        if (credentialState) store();
+        showPanel(
+          heading,
+          (info.account
+            ? button('account', t('Usar cuenta del club', 'Use club account'), true)
+            : '') +
+            (info.guests
+              ? '<label>' +
+                t('Nombre de invitado', 'Guest name') +
+                '<input autocomplete="off" maxlength="10" id="nickname"></label>' +
+                button('guest', t('Entrar como invitado', 'Play as guest'), !info.account)
+              : '') +
+            back,
+          t('Servicio disponible', 'Service available'),
+        );
+        byId('nickname')?.focus();
       })
       .catch(() => {
-        if (marker.isConnected) set(errors.offline!() + ' · pnpm multiplayer:' + mode);
+        if (!closed)
+          showPanel(
+            heading,
+            button('retryService', t('Reintentar', 'Retry')) + back,
+            errors.offline!(),
+          );
       });
   }
+  function dashboard(message = label) {
+    if (credentialState) {
+      showPanel(
+        heading,
+        button('reconnect', t('Recuperar sala', 'Resume room'), true) +
+          button('forgetTicket', t('Olvidar sala', 'Forget room')) +
+          back,
+        message,
+      );
+      return;
+    }
+    const pair = (a: string, b: string) => '<div class="versus">' + a + b + '</div>';
+    showPanel(
+      heading,
+      button('quick', t('Partida rápida', 'Quick match'), true) +
+        button('publicRooms', t('Salas públicas', 'Public rooms')) +
+        pair(
+          button('createRoom', t('Crear privada', 'Private room')),
+          button('joinRoom', t('Usar código', 'Join by code')),
+        ) +
+        pair(
+          button('profile', t('Perfil y estadísticas', 'Profile and stats')),
+          button('history', t('Historial', 'History')),
+        ) +
+        button('ranking', t('Clasificación', 'Rankings')) +
+        pair(back, button('logout', t('Cerrar sesión', 'Sign out'))),
+      message,
+    );
+    if (register.dataset.invite) joinForm();
+  }
+  function joinForm() {
+    showPanel(
+      t('Unirse a sala', 'Join room'),
+      '<label>' +
+        t('Código privado', 'Private code') +
+        '<input id="joinCode" type="password" maxlength="77" autocomplete="off"></label>' +
+        button('enterRoom', t('Entrar en sala', 'Join room'), true) +
+        goBack,
+      label,
+    );
+    const input = byId<HTMLInputElement>('joinCode');
+    input.value = register.dataset.invite ?? '';
+    delete register.dataset.invite;
+    input.focus();
+  }
+  function setup(kind: string) {
+    category = kind;
+    const quick = kind === 'quick';
+    showPanel(
+      quick
+        ? t('Partida rápida', 'Quick match')
+        : kind === 'public'
+          ? t('Crear pública', 'Create public room')
+          : t('Sala privada', 'Private room'),
+      rules +
+        (quick && account
+          ? '<label><input id="ranked" type="checkbox"> ' +
+            t('Competitiva · Elo', 'Ranked · Elo') +
+            '</label>'
+          : '') +
+        button(
+          'hostGame',
+          quick ? t('Buscar partida', 'Find match') : t('Crear sala', 'Create room'),
+          true,
+        ) +
+        goBack,
+      quick && !account ? t('Invitado · Partida casual', 'Guest · Casual match') : label,
+    );
+  }
+  function list(type: string, n = 0, f = 'all') {
+    page = n;
+    filter = f;
+    section = type;
+    send({ type, page, filter: type === 'ranking' ? undefined : filter });
+  }
+  type Row = {
+    room: string;
+    config: { variant: string; style: string };
+    occupancy: number;
+    label: string;
+    rating: number;
+    position: number;
+    games: number;
+    wins: number;
+    losses: number;
+    ended: number;
+    rival: string;
+    score: number;
+    against: number;
+    outcome: number;
+    style: string;
+    variant: string;
+    duration: number;
+    category: string;
+    pots: number;
+    fouls: number;
+    change: number;
+    forfeit: number;
+  };
+  function items(rows: Row[], more: boolean) {
+    const rooms = section === 'rooms',
+      rank = section === 'ranking';
+    const title = rooms
+      ? t('Salas públicas', 'Public rooms')
+      : rank
+        ? t('Clasificación', 'Rankings')
+        : t('Historial', 'History');
+    const choices = rooms
+      ? ['all', 'eight', 'nine', 'classic', 'chaos']
+      : ['all', 'classic', 'chaos', 'ranked', 'public', 'private', 'quick'];
+    const names: Record<string, string> = {
+      all: t('Todas', 'All'),
+      classic: t('Clásico', 'Classic'),
+      chaos: 'Chaos',
+      eight: t('Bola 8', '8-ball'),
+      nine: t('Bola 9', '9-ball'),
+      ranked: t('Competitiva', 'Ranked'),
+      quick: t('Rápida', 'Quick'),
+      private: t('Privada', 'Private'),
+      public: t('Pública', 'Public'),
+    };
+    const controls = rank
+      ? ''
+      : '<label>' +
+        t('Filtrar', 'Filter') +
+        '<select id="filter">' +
+        choices.map((x) => '<option value="' + x + '">' + names[x] + '</option>').join('') +
+        '</select></label>';
+    showPanel(
+      title,
+      (rooms ? button('createPublic', t('Crear sala pública', 'Create public room'), true) : '') +
+        controls +
+        '<div id="roomFields"></div><div class="versus">' +
+        button('prev', t('Anterior', 'Previous')) +
+        button('next', t('Siguiente', 'Next')) +
+        '</div>' +
+        button('refresh', t('Actualizar', 'Refresh')) +
+        goBack,
+      (rank ? 'Elo · ' : label + ' · ') + t('Página ', 'Page ') + (page + 1),
+    );
+    if (!rank) {
+      const select = byId<HTMLSelectElement>('filter');
+      select.value = filter;
+      select.onchange = () => list(section, 0, select.value);
+    }
+    byId<HTMLButtonElement>('prev').disabled = page === 0;
+    byId<HTMLButtonElement>('next').disabled = !more;
+    const target = byId('roomFields');
+    if (!rows.length)
+      target.textContent = rooms
+        ? t('No hay salas abiertas. Crea la primera.', 'No open rooms. Create one.')
+        : t('Sin partidas para mostrar.', 'No matches to display.');
+    for (const row of rows) {
+      const el = document.createElement(rooms ? 'button' : 'div');
+      el.className = 'onlineRow';
+      const desc = document.createElement('small');
+      if (rooms) {
+        el.dataset.room = row.room;
+        el.textContent =
+          names[row.config.style] +
+          ' · ' +
+          names[row.config.variant] +
+          ' · ' +
+          row.occupancy +
+          '/2';
+        desc.textContent =
+          row.occupancy === 2
+            ? t('Completa', 'Full')
+            : t('Unirse', 'Join') + ' · ' + row.room.slice(-5);
+        (el as HTMLButtonElement).disabled = row.occupancy === 2;
+      } else if (rank) {
+        el.textContent = '#' + row.position + '   ' + row.label + ' · ' + row.rating + ' Elo';
+        desc.textContent =
+          row.games +
+          t(' partidas · ', ' games · ') +
+          row.wins +
+          t(' V / ', ' W / ') +
+          row.losses +
+          t(' D', ' L');
+      } else {
+        el.textContent =
+          (row.outcome === 1
+            ? t('Victoria', 'Win')
+            : row.outcome === -1
+              ? t('Derrota', 'Loss')
+              : t('Empate', 'Draw')) +
+          ' · ' +
+          row.rival +
+          ' · ' +
+          row.score +
+          ' – ' +
+          row.against;
+        desc.textContent = [
+          new Date(row.ended).toLocaleString(),
+          names[row.style],
+          names[row.variant],
+          names[row.category],
+          Math.round(row.duration / 1000) + ' s',
+          row.pots + t(' embocadas', ' potted'),
+          row.fouls + t(' faltas', ' fouls'),
+          row.forfeit ? t('Abandono', 'Forfeit') : '',
+          row.category === 'ranked' ? row.change + ' Elo' : '',
+        ]
+          .filter(Boolean)
+          .join(' · ');
+      }
+      el.append(desc);
+      target.append(el);
+    }
+  }
+  function stats(s: Record<string, number>) {
+    const total = s.games ?? 0,
+      wins = s.wins ?? 0;
+    const cells = [
+      [t('Partidas', 'Games'), total],
+      [t('Victorias', 'Wins'), wins],
+      [t('Derrotas', 'Losses'), s.losses],
+      [t('Abandonos', 'Forfeits'), s.abandons],
+      [
+        t('Porcentaje de victorias', 'Win rate'),
+        (total ? (100 * wins) / total : 0).toFixed(1) + '%',
+      ],
+      [t('Embocadas', 'Potted'), s.pots],
+      [t('Faltas', 'Fouls'), s.fouls],
+      [t('Mejor combo', 'Best combo'), s.combo],
+      [t('Mejor racha', 'Best streak'), s.streak],
+      [t('Récord', 'Best score'), s.best],
+      [t('Duración media', 'Mean duration'), s.duration + ' s'],
+    ];
+    if (account) cells.unshift(['Elo', s.rating]);
+    showPanel(
+      t('Mi perfil', 'My profile'),
+      '<dl class="metrics">' +
+        cells.map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>').join('') +
+        '</dl>' +
+        goBack,
+      label + ' · ' + t('Solo online · 90 días', 'Online only · 90 days'),
+    );
+  }
   function click(e: MouseEvent) {
-    const id = (e.target as Element).closest('button')?.id;
+    const el = (e.target as Element).closest('button'),
+      id = el?.id;
+    if (el?.dataset.room) send({ type: 'enter', room: el.dataset.room });
     if (id === 'cancelRoom') {
-      if (!socket && credentialState) {
-        menu.removeEventListener('click', click);
-        closed = true;
-      } else remote.leave();
+      if (joined) remote.leave();
+      else stop(true);
+      home();
+      return;
+    }
+    if (id === 'guest') {
+      const name = nickname.max(10).safeParse(read('nickname'));
+      if (!name.success)
+        return set(t('Usa de 1 a 10 letras o números.', 'Use 1–10 letters or digits.'));
+      connect({ kind: 'guest', name: name.data });
+    }
+    if (id === 'account') connect({ kind: 'account' });
+    if (id === 'retryService') form();
+    if (id === 'logout') {
+      send({ type: 'logout' });
+      keep();
+      stop();
       home();
     }
-    if (id === 'connectHost') {
-      try {
-        const url = new URL(read('endpoint'));
-        if (
-          url.href !== url.origin + '/' ||
-          !(
-            url.protocol === 'https:' ||
-            (!online && location.protocol === 'http:' && url.origin.startsWith('http://127.0.0.1:'))
-          )
-        )
-          throw Error();
-        location.assign(url.origin);
-      } catch {
-        set(
-          t(
-            'Usa una dirección HTTPS sin credenciales ni ruta.',
-            'Enter an HTTPS origin without credentials or path.',
-          ),
-        );
-      }
+    if (id === 'reconnect' && credentialState) send({ type: 'recover', ...credentialState });
+    if (
+      id === 'forgetTicket' &&
+      credentialState &&
+      window.confirm(
+        t(
+          'Se perderá el acceso hasta que expire la reserva. ¿Continuar?',
+          'Lose access until the reservation expires?',
+        ),
+      )
+    ) {
+      store();
+      dashboard();
     }
-    if (id === 'createRoom' || id === 'joinRoom') {
-      for (const field of ['createRoom', 'joinRoom'])
-        byId(field).setAttribute('aria-pressed', String(field === id));
+    if (id === 'onlineBack') dashboard();
+    if (id === 'cancelQueue') send({ type: 'cancel' });
+    if (id === 'createRoom') setup('private');
+    if (id === 'createPublic') setup('public');
+    if (id === 'quick') setup('quick');
+    if (id === 'joinRoom') joinForm();
+    if (id === 'profile') send({ type: 'profile' });
+    if (id === 'publicRooms') list('rooms');
+    if (id === 'history' || id === 'ranking') list(id);
+    if (id === 'prev' || id === 'next' || id === 'refresh')
+      list(section, page + (id === 'prev' ? -1 : id === 'next' ? 1 : 0), filter);
+    if (id === 'hostGame') {
+      byId<HTMLButtonElement>(id).disabled = true;
+      send({
+        type: 'open',
+        config: {
+          variant: value('variant'),
+          style: value('style'),
+          category: byId<HTMLInputElement>('ranked')?.checked ? 'ranked' : category,
+        },
+      });
     }
-    if (id === 'createRoom')
-      byId('roomFields').innerHTML =
-        rules +
-        `<label>${t('Clave del anfitrión · opcional en loopback', 'Host key · optional on loopback')}<input id="access" type="password" maxlength="128" autocomplete="off"></label>` +
-        button('hostGame', t('Crear sala', 'Create room'), true);
-    if (id === 'joinRoom')
-      byId('roomFields').innerHTML =
-        `<label>${t('Código e invitación', 'Room and invitation')}<input id="joinCode" type="password" maxlength="77" autocomplete="off"></label>` +
-        button('enterRoom', t('Entrar en sala', 'Enter room'), true);
-    if (id === 'forgetTicket' && !socket && credentialState) {
-      if (
-        window.confirm(
-          t(
-            'Perderás el acceso a la sala guardada. ¿Continuar?',
-            'You will lose access to the saved room. Continue?',
-          ),
-        )
-      ) {
-        store();
-        form();
-      }
-    }
-    if (id === 'reconnect' && credentialState) connect({ type: 'resume', ...credentialState });
-    if (id === 'hostGame' || id === 'enterRoom') {
-      const name = nickname.safeParse(read('nickname'));
-      if (!name.success)
-        return set(
-          t('Escribe un nombre de 1 a 18 caracteres.', 'Enter a name of 1–18 characters.'),
-        );
-      if (credentialState)
-        return set(
-          t(
-            'Recupera tu sala y sal antes de crear otra.',
-            'Resume and leave your previous room first.',
-          ),
-        );
-      if (id === 'hostGame')
-        connect({
-          type: 'create',
-          access: read('access'),
-          name: name.data,
-          config: { variant: value('variant'), style: value('style') },
-        });
-      else {
-        const code = read('joinCode');
-        if (!/^[a-f0-9]{12}\.[a-f0-9]{64}$/.test(code)) return set(errors.invalid!());
-        const [room, invitation] = code.split('.');
-        connect({ type: 'join', name: name.data, room, invitation });
-      }
+    if (id === 'enterRoom') {
+      const code = read('joinCode');
+      if (!/^[a-f0-9]{12}\.[a-f0-9]{64}$/.test(code)) return set(errors.invalid!());
+      const [room, invitation] = code.split('.');
+      send({ type: 'enter', room, invitation });
     }
     if (id === 'ready') {
       byId<HTMLButtonElement>('ready').disabled = true;
       vote('ready');
     }
-    if (id === 'copyInvite') {
+    if (id === 'copyInvite' || id === 'copyLink') {
       const fallback = () =>
         set(t('Selecciona el código para copiarlo.', 'Select the code to copy it.'));
       if (!navigator.clipboard) return fallback();
+      const copy =
+        id === 'copyLink' ? new URL('./', location.href).href + '#invite=' + invite : invite;
       void navigator.clipboard
-        .writeText(invite)
+        .writeText(copy)
         .then(() => set(t('Invitación copiada', 'Invitation copied')), fallback);
     }
   }
-  function connect(login: object) {
+  function connect(login: object, automatic = false) {
     if (closed) return;
     if (!active) show(`<h2>${heading}</h2><p role="status" id="roomNotice"></p>${back}`);
     set(t('Conectando…', 'Connecting…'));
-    const ws = (socket = new WebSocket(location.origin.replace(/^http/, 'ws') + '/sync'));
+    const endpoint = new URL('sync', root);
+    endpoint.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    authenticated = false;
+    const ws = (socket = new WebSocket(endpoint));
     lastSeen = Date.now();
     heartbeat = window.setInterval(() => {
       if (Date.now() - lastSeen > 8500) {
@@ -295,17 +553,17 @@ export function privateDuel(
       }
       if (ws.readyState === 1) send({ type: 'ping', time: Date.now() });
     }, 2500);
-    ws.onopen = () => send(delta ? { ...login, delta: true } : login);
+    ws.onopen = () => send({ type: 'login', protocol: 2, identity: login });
     ws.onclose = () => {
       if (closed || ws !== socket) return;
       clearInterval(heartbeat);
-      if (!credentialState || ++retrying > 10) return fail(errors.offline!(), true);
+      if (!identity || !credentialState || ++retrying > 10) return fail(errors.offline!(), true);
       remote.enabled = false;
       remote.status = t('Reconectando…', 'Reconnecting…');
       set(remote.status);
       if (active) view.refresh();
       timer = window.setTimeout(
-        () => connect({ type: 'resume', ...credentialState }),
+        () => connect({ kind: 'resume', session: identity }, true),
         Math.min(8000, 400 * 2 ** retrying),
       );
     };
@@ -315,6 +573,35 @@ export function privateDuel(
       try {
         const m = JSON.parse(e.data);
         if (m.v !== 1) throw Error();
+        if (m.type === 'authenticated') {
+          authenticated = true;
+          identity = z
+            .string()
+            .regex(/^[a-f0-9]{64}$/)
+            .parse(m.session);
+          keep(identity!);
+          label = nickname.parse(m.label);
+          account = m.account;
+          if (automatic && credentialState) send({ type: 'recover', ...credentialState });
+          else dashboard();
+          return;
+        }
+        if (m.type === 'searching')
+          return showPanel(
+            t('Partida rápida', 'Quick match'),
+            '<progress class="onlineQueue" aria-label="' +
+              t('Buscando', 'Searching') +
+              '"></progress>' +
+              button('cancelQueue', t('Cancelar', 'Cancel')),
+            t('Buscando oponente…', 'Searching for opponent…'),
+          );
+        if (m.type === 'cancelled') return dashboard(t('Búsqueda cancelada', 'Search cancelled'));
+        if (m.type === 'found') return set(t('Partida encontrada', 'Match found'));
+        if (m.type === 'profile') return stats(m.stats);
+        if (['rooms', 'history', 'ranking'].includes(m.type)) {
+          if (section === m.type && page === m.page) items(m.rows, m.more);
+          return;
+        }
         if (m.type === 'pong') {
           rtt = Math.max(0, Date.now() - m.time);
           set(status);
@@ -334,6 +621,17 @@ export function privateDuel(
         }
         if (m.type === 'error') {
           const message = errors[m.code]?.() ?? errors.invalid!();
+          if (m.code === 'expired' && !credentialState) {
+            keep();
+            return fail(message);
+          }
+          if (!authenticated && m.code === 'denied') {
+            keep();
+            store();
+            return fail(identity ? errors.expired!() : errors.denied!());
+          }
+          if (!active && authenticated && !joined && m.code !== 'expired')
+            return dashboard(message);
           if (
             !active ||
             ['expired', 'denied', 'maintenance', 'invalid', 'sequence'].includes(m.code)
@@ -346,6 +644,7 @@ export function privateDuel(
           return;
         }
         if (m.type === 'welcome') {
+          joined = true;
           seq = 0;
           retrying = 0;
           remote.seat = m.seat === 0 ? 'player' : 'cpu';
@@ -384,7 +683,7 @@ export function privateDuel(
         if (m.delta !== undefined) {
           if (!baseline || m.base !== revision || m.revision !== revision + 1) {
             remote.enabled = false;
-            delta = false;
+            baseline = undefined;
             ws.close();
             return;
           }
@@ -400,15 +699,18 @@ export function privateDuel(
             : t('Sincronizado', 'Synchronized');
         if (!active && !m.game) {
           show(`<h2>${heading} · ${m.config.style === 'chaos' ? 'Chaos' : t('Clásico', 'Classic')} · ${m.config.variant === 'eight' ? 8 : 9}</h2>
-      <p id="roomNotice" role="status"></p><code id="roomAddress"></code>
-      ${seats.length === 1 && invite ? '<code id="invitation"></code>' + button('copyInvite', t('Copiar invitación', 'Copy invitation')) : ''}
+      <p id="roomNotice" role="status"></p>
+      ${seats.length === 1 && invite ? '<code id="invitation"></code>' + button('copyInvite', t('Copiar código', 'Copy code')) + button('copyLink', t('Copiar enlace', 'Copy link')) : ''}
       <strong>${seats.map((s) => s.name + (s.ready ? ' ✓' : '')).join(' / ')}</strong>
       ${button('ready', t('Listo', 'Ready'), true)}${back}`);
-          byId('roomAddress').textContent = location.origin;
           if (byId('invitation')) byId('invitation').textContent = invite;
           byId<HTMLButtonElement>('ready').disabled =
             m.waiting || !!seats[remote.seat === 'player' ? 0 : 1]?.ready;
-          set(m.waiting ? errors.waiting!() : t('Confirma para empezar', 'Confirm to start'));
+          set(
+            m.waiting
+              ? errors.waiting!()
+              : t('Partida encontrada · Confirma para empezar', 'Match found · Confirm to start'),
+          );
           return;
         }
         if (m.game) {

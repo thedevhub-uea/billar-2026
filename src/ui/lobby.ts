@@ -75,9 +75,9 @@ export async function lobby(profile: Profile, saved: boolean) {
     const r = saves.data?.game?.run;
     const start = plan(1);
     show(`<h2>${t('Nueva partida', 'New game')}</h2>
- ${button('duel', t('Duelo contra CPU', 'CPU duel'), true)}
+ ${button('duel', t('Contra CPU', 'CPU duel'), true)}
  ${button('local', t('Multijugador local', 'Local multiplayer') + '<small>' + t('Dos jugadores · Una pantalla', 'Two players · One screen') + '</small>')}
- <div class="versus">${button('lan', 'LAN<small>' + t('Red privada', 'Private network') + '</small>')}${button('online', 'Online<small>' + t('Por invitación', 'By invitation') + '</small>')}</div>
+ ${button('online', t('Multijugador online', 'Online multiplayer') + '<small>' + t('Partida rápida · Salas · Ranking', 'Quick match · Rooms · Ranking') + '</small>')}
  ${button('run', t('Nueva run', 'New run') + '<small>' + t('Acto 1 · Ronda 1', 'Act 1 · Round 1') + ' · ' + start.target + ' pts · ' + start.shots + ' ' + t('tiros', 'shots') + '</small>')}
  ${button('sandbox', t('Mesa libre · IGNITE', 'Free play · IGNITE'))}
  ${button('resume', t('Continuar partida', 'Continue game') + (r ? '<small>' + t('Ronda ', 'Round ') + r.round + ' · ' + r.score + '/' + r.target + ' pts · ' + r.coins + ' ' + t('monedas', 'coins') + '</small>' : ''))}
@@ -206,12 +206,12 @@ export async function lobby(profile: Profile, saved: boolean) {
       kindOfGame = id;
       setup();
     }
-    if (id === 'lan' || id === 'online') {
+    if (id === 'online') {
       show('<h2>' + t('Preparando sala…', 'Preparing room…') + '</h2>');
       try {
-        const { privateDuel } = await import('./private-duel');
+        const { onlineDuel } = await import('./private-duel');
         if (!game) game = (await import('./match-view')).mountMatch(app, profile, home, session);
-        privateDuel(id, session, game, show, home, tableOptions());
+        onlineDuel(session, game, show, home, tableOptions());
       } catch {
         home();
         notice(t('Error al abrir la sala.', 'Could not open room.'));

@@ -4,9 +4,9 @@ import { once } from 'node:events';
 import process from 'node:process';
 import { performance } from 'node:perf_hooks';
 import { writeFileSync } from 'node:fs';
-const [channel = 'chromium', mode = 'lan', variant = 'nine'] = process.argv.slice(2);
+const [channel = 'chromium', mode = 'online', variant = 'nine'] = process.argv.slice(2);
 const port = 4289;
-const server = fork('scripts/multiplayer.mjs', ['local'], {
+const server = fork('scripts/online/start.mjs', ['local'], {
   env: { ...process.env, IGNITE_PORT: String(port) },
 });
 const urls = 'http://127.0.0.1:' + port;
@@ -22,7 +22,7 @@ async function sampleHost() {
 async function restore(page) {
   await page.reload();
   await click(page, 'confirm');
-  await click(page, mode);
+  await click(page, 'online');
   await click(page, 'reconnect');
 }
 const root = 'output/playwright/duel-' + channel + '-' + mode + '/';
@@ -61,10 +61,11 @@ async function open(name, quality) {
   await page.goto(urls);
   await page.locator('[name=quality][value=' + quality + ']').check();
   await click(page, 'confirm');
-  await page.locator('#lan').waitFor();
+  await page.locator('#online').waitFor();
   if (name === 'Eva') await snap(page, 'menu');
   await click(page, mode);
   await page.locator('#nickname').fill(name);
+  await click(page, 'guest');
   return page;
 }
 try {
@@ -175,7 +176,7 @@ try {
   await click(b, 'quit');
   await expect(a.locator('#dialog')).toContainText('Abandono');
   await click(a, 'exit');
-  await expect(a.locator('#lan')).toBeVisible();
+  await expect(a.locator('#online')).toBeVisible();
   expect(errors).toEqual([]);
   console.info(JSON.stringify({ channel, mode, variant, clickToBothPlaybackMs: report }));
 } finally {

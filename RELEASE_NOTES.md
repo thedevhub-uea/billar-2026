@@ -49,6 +49,8 @@
 
 ### Changed / Modificado
 
+- [2026-12-21-club-lobby](docs/changes/2026-12-21-club-lobby.md) — Unificar el menú y descubrir online desde la subruta del juego / Unify the menu and discover online play under the game path
+
 - [2026-12-17-ignite-isolated-projects](docs/changes/2026-12-17-ignite-isolated-projects.md) — Se miden los seis proyectos aislados y una escena de control sin física. / Measure six isolated projects and a rendering control without physics.
 
 - [2026-12-17-ignite-sdk-stability](docs/changes/2026-12-17-ignite-sdk-stability.md) — Se integra la optimización en el SDK y se acotan la precarga y la recuperación tras fallos. / Integrate optimizations into the SDK branch and bound prefetch and fault recovery.

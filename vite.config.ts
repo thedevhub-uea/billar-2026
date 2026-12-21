@@ -6,6 +6,9 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { localFiles } from './vite.local.ts';
 
 export default defineConfig({
+  define: {
+    'import.meta.env.GAME_STANDALONE': JSON.stringify(process.env.IGNITE_GAME_ONLY === '1'),
+  },
   build: {
     rollupOptions: {
       input: process.env.IGNITE_GAME_ONLY === '1' ? ['index.html'] : ['index.html', 'debug.html'],
@@ -52,9 +55,9 @@ export default defineConfig({
       },
       workbox: {
         // Everything needed to play is precached so the game works offline (RNF-11).
-        globPatterns: ['**/*.{js,css,html,svg,png,webp,ogg,mp3,woff2,glb,ktx2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,ogg,mp3,woff2,glb,ktx2,wasm}'],
         // The account API must never be served from cache.
-        navigateFallbackDenylist: [/debug\.html(?:\?|$)/, /\/(?:api|admin)\//],
+        navigateFallbackDenylist: [/debug\.html(?:\?|$)/, /\/(?:api|admin|online)\//],
       },
     }),
   ],

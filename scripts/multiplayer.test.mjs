@@ -11,6 +11,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { serve } from './multiplayer.mjs';
 import { config, privateV4 } from './multiplayer-config.mjs';
 import { applyDuelDelta } from '../.ignite/table/duel.js';
+import { turnPool } from './ignite-turn-pool.mjs';
+import { roomStore } from './ignite-room-store.mjs';
 
 const token = () => randomBytes(32).toString('hex');
 const access = token();
@@ -46,6 +48,33 @@ async function peer(policy = local, opts = {}) {
     },
   };
 }
+test('recover worker capacity after failure, reject excess and release jobs on stop', async () => {
+  const pool = turnPool(new URL('../tests/fixtures/turn-worker.mjs', import.meta.url), 1);
+  try {
+    await assert.rejects(pool.run(1, 0, 'fail'), /Worker failed/);
+    assert.deepEqual(await pool.run(2, 0, 'ok'), { game: 2 });
+    const active = assert.rejects(pool.run(3, 0, 'wait'), /Worker failed/);
+    await assert.rejects(pool.run(4, 0, 'ok'), /Busy/);
+    pool.close();
+    await active;
+  } finally {
+    pool.close();
+  }
+});
+test('refuse a different storage key and discard expired records on restart', () => {
+  const directory = mkdtempSync('.ignite/expired-');
+  const room = token().slice(0, 12);
+  const storage = roomStore(directory, token(), (row) => row);
+  const expires = Date.now() + 60000;
+  const state = { room, expires, seats: [{ until: expires }, { until: expires }] };
+  storage.commit(room, state);
+  assert.throws(() => roomStore(directory, token(), (row) => row).load(1));
+  assert.deepEqual(storage.load(1), [state]);
+  storage.commit(room, { ...state, seats: [{ until: 0 }, { until: expires }] });
+  assert.deepEqual(storage.load(1), []);
+  storage.commit(room, { ...state, expires: 0 });
+  assert.deepEqual(storage.load(1), []);
+});
 test('reject unsafe profiles before opening a listener', () => {
   for (const patch of [
     { IGNITE_BIND_HOST: '0.0.0.0' },

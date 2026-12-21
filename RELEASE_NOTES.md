@@ -4,6 +4,8 @@
 
 ### Added / Añadido
 
+- [2026-12-21-ignite-session-recovery](docs/changes/2026-12-21-ignite-session-recovery.md) — Prueba la recuperación del worker y el cierre seguro cuando falla el almacenamiento. / Test worker recovery and safe shutdown when storage fails.
+
 - [2026-12-21-pocket-classic-wss](docs/changes/2026-12-21-pocket-classic-wss.md) — Comprueba partidas clásicas completas con dos clientes WSS y dos formatos de réplica. / Verify complete classic matches using two WSS clients and both replica formats.
 
 - [2026-12-20-pocket-private-qa](docs/changes/2026-12-20-pocket-private-qa.md) — Los controles de Pocket Chaos comprueban WSS, reconexión y partidas completas en dos navegadores. / Pocket Chaos checks cover WSS, reconnection and complete games across two browsers.

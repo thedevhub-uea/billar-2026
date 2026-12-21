@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest';
 import { SessionAuthority, type SessionMessage } from '../../src/ignite/sdk/sessions';
-function arena(initial = 1) {
+function arena(initial = 1, commit?: () => void) {
   let time = 0,
     id = 0;
   const host = new SessionAuthority<null, number, number>({
@@ -12,6 +12,7 @@ function arena(initial = 1) {
     ttl: 30000,
     grace: 1000,
     maxRooms: 2,
+    commit,
     game: {
       start: () => initial,
       canAct: (_, seat) => seat === 0,
@@ -121,6 +122,23 @@ it('allows retry after an adapter throws before scheduling its worker', async ()
   expect(a.send({ type: 'action', seq: 3, revision: 1, data: 1 })).toBe(true);
   await Promise.resolve();
   expect(a.inbox.at(-1)).toMatchObject({ revision: 2, game: 2 });
+});
+it('enters maintenance before broadcasting an uncommitted revision', async () => {
+  let unavailable = false;
+  const { host, a, b, advance, peer } = arena(1, () => {
+    if (unavailable) throw Error('Storage unavailable');
+  });
+  unavailable = true;
+  a.send({ type: 'action', seq: 2, revision: 1, data: 1 });
+  await Promise.resolve();
+  expect(host.status.maintenance).toBe(true);
+  for (const p of [a, b]) expect(p.inbox.at(-1)?.revision).toBe(1);
+  advance(33);
+  for (const p of [a, b])
+    expect(p.inbox.at(-1)).toMatchObject({ type: 'closed', reason: 'maintenance', forfeit: false });
+  const c = peer();
+  expect(c.send({ type: 'create', name: 'C', access: 'test', config: null })).toBe(false);
+  expect(c.inbox.at(-1)?.code).toBe('maintenance');
 });
 it('rotates on result and requires both rematch votes', async () => {
   const { a, b, room, peer } = arena();

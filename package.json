@@ -10,6 +10,7 @@
   },
   "scripts": {
     "build:release": "pnpm build:sdk && node scripts/ignite-table-build.mjs && node scripts/online/build.mjs",
+    "release:check": "pnpm test:online && pnpm release:verify && pnpm test:publication",
     "release:verify": "node scripts/online/verify.mjs",
     "test:online": "pnpm build:release && node --test scripts/online/service.test.mjs",
     "test:publication": "node scripts/online/acceptance.mjs",

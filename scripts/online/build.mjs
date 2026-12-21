@@ -48,8 +48,10 @@ for (const script of ['001.sql', '002.sql'])
   copyFileSync(join('scripts/online', script), join(service, script));
 const licenses = join(service, 'licenses');
 mkdirSync(licenses);
-for (const name of ['zod', 'three']) {
-  const base = require;
+const notices = [];
+const pwa = createRequire(require.resolve('vite-plugin-pwa'));
+for (const name of ['zod', 'three', 'workbox-window', 'vite-plugin-pwa', 'vite']) {
+  const base = name === 'workbox-window' ? pwa : require;
   let dir = dirname(base.resolve(name));
   while (
     !existsSync(join(dir, 'LICENSE')) &&
@@ -61,8 +63,10 @@ for (const name of ['zod', 'three']) {
     dir = dirname(dir);
   }
   const file = ['LICENSE', 'license', 'LICENSE.md'].find((f) => existsSync(join(dir, f)));
-  copyFileSync(join(dir, file), join(licenses, name.replace('/', '-') + '.txt'));
+  if (['three', 'zod'].includes(name)) copyFileSync(join(dir, file), join(licenses, name + '.txt'));
+  notices.push(name + '\n' + readFileSync(join(dir, file), 'utf8'));
 }
+writeFileSync(join(web, 'THIRD-PARTY-NOTICES.txt'), notices.join('\n\n'));
 copyFileSync('scripts/online/service.env.example', join(root, 'service.env.example'));
 const sha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 const sdk = JSON.parse(readFileSync('.ignite/sdk/package.json', 'utf8')).version;

@@ -1,0 +1,22 @@
+- ID: 2026-12-21-club-artifact-safety
+- Date: 2026-12-21
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, measurement, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Security / Seguridad
+- ES: Distribuir los avisos de licencia y aclarar la plantilla de secretos
+- EN: Ship license notices and clarify the secret template
+- Motivation: Separar configuración y credenciales / Separate settings and credentials
+- Components: service.env.example, build:release, release:check, Gitleaks
+- Decisions: Falso positivo limitado a la huella histórica de una asignación vacía / Single historical fingerprint for a false positive across an empty assignment
+- Tests: pnpm audit, pnpm audit --prod, pnpm licenses list --json, gitleaks git --redact, gitleaks dir --redact .ignite/release
+- Results: 49 archivos y ningún secreto detectado / 49 files and no secrets detected
+- Limitations: Repetir en cada publicación / Repeat before each publication
+- Breaking: none
+- SemVer: patch
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/pocket-chaos-production-readiness/PLAN.md
+- Origin: none

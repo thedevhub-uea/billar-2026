@@ -2,3 +2,5 @@
 c51509a6ad2137540d577996c67e4ff7bee8bfb8:backend/core/tests.py:generic-api-key:11
 # Historical localStorage preference name "billiards.equipment.v1" (table and cue IDs).
 509f70bdf21af13c919c3da0200eb2a913b0dc2d:src/reality/equipment.ts:generic-api-key:48
+# Historical empty storage key parsed across the newline into the guest policy flag.
+62ead571380f7872bbc4fad0afafac49556a5c78:scripts/online/service.env.example:generic-api-key:6

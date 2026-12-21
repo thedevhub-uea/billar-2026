@@ -18,7 +18,7 @@ export function inventory() {
     if (file.startsWith('web/')) {
       assert.match(
         file,
-        /^web\/(?:index\.html|assets\/[\w.-]+\.(?:js|css|woff2|webp|ogg|mp3|wasm|glb|ktx2)|icons\/[\w.-]+\.(?:png|svg)|THREE-LICENSE\.txt|break\.webp|manifest\.webmanifest|sw\.js|workbox-[\w-]+\.js)$/,
+        /^web\/(?:index\.html|assets\/[\w.-]+\.(?:js|css|woff2|webp|ogg|mp3|wasm|glb|ktx2)|icons\/[\w.-]+\.(?:png|svg)|THREE-LICENSE\.txt|THIRD-PARTY-NOTICES\.txt|break\.webp|manifest\.webmanifest|sw\.js|workbox-[\w-]+\.js)$/,
       );
       if (/\.(?:js|css|html|webmanifest)$/.test(file))
         assert.ok(
@@ -40,6 +40,7 @@ export function audit() {
   assert.deepEqual(inventory(), release.files);
   for (const f of [
     'web/index.html',
+    'web/THIRD-PARTY-NOTICES.txt',
     'web/sw.js',
     'service/main.mjs',
     'service/worker.mjs',

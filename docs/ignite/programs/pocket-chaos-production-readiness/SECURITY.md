@@ -1,32 +1,43 @@
-# Seguridad del servicio de partidas
+# Seguridad
 
-La prueba local cubre controles defensivos. Falta validar en la infraestructura de destino los límites de la pasarela, el aislamiento de origen, la emisión de identidad, la custodia de secretos, la restauración y la capacidad. Mantener el acceso público cerrado. Referencia técnica de controles de transporte y mensajes en [OWASP WebSocket Security](https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html).
+Pruebas realizadas solo en entornos locales y aislados. No se ha probado nada contra la infraestructura pública.
 
-| Frontera y activo | Control comprobable | Riesgo residual |
+## Controles
+
+| Frontera | Control | Riesgo que queda |
 | --- | --- | --- |
-| Navegador → pasarela | HTTPS y WSS sin excepción TLS en la prueba, mismo origen, política de recursos con scripts y estilos propios, sin URL de servidor configurable | El resto de código del mismo origen debe ser de confianza. Aislar el origen si hay contenido ajeno |
-| Pasarela → servicio | Escucha en loopback, Host y Origin exactos, ruta y proto validados. Se requiere señal HTTPS del proxy. El emisor firma cada sesión de cuenta y cada recuperación | El proxy debe borrar cabeceras internas entrantes y aplicar límites de conexión y origen antes del Upgrade. Loopback no autentica procesos locales |
-| Sesión → identidad | 32 bytes aleatorios, digest en base, nonce único, rotación, expiración, cierre y una conexión activa. Alias de invitado con prefijo distinto de las cuentas | El ticket de invitado es al portador. El cierre global de una cuenta externa no interrumpe por sí mismo un socket ya autorizado |
-| Identidad → recursos | Recuperación exige identidad, sala y ticket. Historial y perfil derivados de la sesión. Invitación de un solo uso, renovada al recuperar la sala. Solo salas públicas enumerables | Filtración voluntaria del código antes de usarlo, abuso de alias y colusión |
-| Cliente → worker | Zod cerrado, versión, secuencia, revisión, plaza, fase, turno, geometría, potencia 0,03–1, ángulo finito entre −π y π y efecto en disco unitario. Inicio y revancha requieren dos confirmaciones | Las entradas válidas costosas se controlan por cupo, tiempo y backpressure |
-| Worker → persistencia | Dos workers, 128 MiB de old generation por worker, timeout 10 s, sin cola de simulaciones no acotada. Solo el servidor actualiza resultados, Elo y estadísticas | El límite de heap del worker no limita toda la memoria nativa del proceso |
-| Volumen → servicio | Esquema versionado, clave vinculada desde esquema 2, checkpoint con HMAC-SHA-256, quick_check, claves foráneas, transacción única y rechazo de almacenamiento incorrecto | El historial completo requiere integridad del volumen y sus copias. Un administrador de datos malicioso queda fuera de esta garantía |
+| Internet → servicio | Django autoriza cada petición, también la de WebSocket. El puerto interno solo escucha en el servidor. Host, protocolo y origen comprobados | La saturación distribuida depende de Cloudflare |
+| Dirección → plazas | 8 conexiones y 20 altas de invitado por minuto como máximo por dirección. En IPv6 cuenta el prefijo /64 | Quien controle muchas direcciones puede ocupar las 12 plazas |
+| Mensaje → servidor | Esquemas cerrados, 2048 bytes, solo texto, ráfaga de 20 y 8 por segundo | — |
+| Jugador → partida | El cliente envía intenciones. El servidor valida turno, fase, revisión, secuencia, posición, ángulo, potencia y efecto, y calcula el tiro | Colusión entre dos jugadores |
+| Sesión | 32 bytes aleatorios, guardados como resumen SHA-256, rotación en cada recuperación y una sola conexión activa | Quien obtenga la credencial de una pestaña puede suplantarla hasta 4 horas |
+| Plaza inactiva | 180 s por turno, 600 s por sala sin empezar, 90 s de reserva | — |
+| Datos en disco | Firma HMAC por partida, clave ligada a la instalación, `quick_check` y transacción única | Un administrador del servidor puede leer y borrar los datos |
+| Entrega | El proceso comprueba el SHA-256 de cada archivo antes de arrancar | El manifiesto no está firmado. La confianza está en GitHub |
+| Contenedor | Solo lectura, sin privilegios ni capacidades, 256 MB y 128 procesos | — |
 
-## Límites operativos
+**Una pestaña y su nombre.** En Chromium, la credencial de la partida se guarda en `window.name` durante la sesión de la pestaña, porque el `sandbox` impide usar `sessionStorage`. El navegador lo borra al cambiar de sitio. Otra página de `thedevhub.santiagof.dev` abierta **en esa misma pestaña** podría leerlo. Solo da acceso a esa plaza de invitado y caduca con ella.
 
-12 sockets y 2 salas como máximo. Hasta 32 solicitudes de Upgrade por segundo al proceso, 2048 bytes por mensaje entrante, solo texto y compresión WebSocket desactivada. Hasta 20 mensajes de ráfaga y recarga de ocho por segundo. Límite de 60 inicios nuevos por minuto por instancia y 12 intentos de sala por identidad por minuto. Cola de emparejamiento acotada por conexiones y tiempo. Límite de envío de 65536 caracteres y 131072 bytes de cola. Cierre del cliente lento con recuperación mediante el último estado oficial. Orientar el rate limiting de la pasarela a un presupuesto inferior al del servicio. No usar estos límites como garantía frente a saturación distribuida.
+## Revisión de la entrega
 
-## Hallazgos y puertas
+| Comprobación | Resultado |
+| --- | --- |
+| Secretos en el historial del PR y en el artefacto (Gitleaks) | Ninguno |
+| Vulnerabilidades conocidas en dependencias (`pnpm audit`) | Ninguna |
+| Referencias internas, direcciones privadas o claves en la web | Ninguna. El build falla si aparecen |
+| Dependencias de ejecución | `ws` 8.23.4, y Zod 4.6.7 y las matemáticas de Three 0.187.0 integradas. Todas MIT, con sus licencias en el artefacto |
+| Origen ajeno, `Host` falso, transporte sin cifrar | Rechazados, también a través del Nginx y el Django reales |
+| Mensajes malformados, gigantes, repetidos o de otro jugador | Rechazados sin afectar a las partidas, con dos mesas jugando durante una hora |
 
-- **High corregido.** Un saque denso cortaba ambos sockets tras confirmar el tiro. El solver conserva todos los contactos. La agrupación para reproducción superó la prueba de 1061 eventos.
-- **High corregido.** Clave de almacenamiento equivocada sin salas vivas. El esquema 2 rechaza la apertura incluso sin partidas. El proceso de servicio falla si no se ha ejecutado migrate.
-- **High externo.** Hasta validar emisor, aislamiento de origen, límites de proxy y autorización de despliegue no hay aprobación de exposición. Exigir revocación operativa y acceso mínimo al volumen.
-- **Medium.** Elo entre cuentas reales requiere medidas de moderación ante colusión y abandono pactado. Un atacante con varios accesos puede agotar cupos. Revisar tasas, retención y respuesta del operador.
-- **Low corregido.** Firefox registraba cinco infracciones al comprobar evaluación dinámica en el validador. El cliente usa jitless antes del primer esquema. El ensayo HTTPS exige cero incidencias.
-- **Informational.** Gitleaks interpretó una variable vacía y el indicador de invitados de la línea siguiente como secreto. La plantilla ya no contiene esa asignación. Se registra únicamente la huella histórica de 62ead57, archivo y línea 6. Se conserva el control sobre todos los cambios posteriores.
+La excepción de Gitleaks se limita a la huella exacta de un falso positivo histórico. El escáner sigue activo sobre todos los cambios.
 
-## Dependencias y ejecución
+## Hallazgos
 
-No se añadió ninguna dependencia al lockfile en este programa. El servidor incluye ws 8.23.4 y agrupa Zod 4.6.7 y las clases matemáticas de Three 0.187.0, todas MIT. Conserva licencias en service/ y la web incluye los avisos de Three, Zod, Vite, el complemento PWA y Workbox. El informe de pnpm licenses list distingue además las herramientas de build, por ejemplo lightningcss con MPL-2.0 y caniuse-lite con CC-BY-4.0. No se transfieren sus directorios al servidor. Revisar de nuevo procedencia, licencias y parches del runtime antes de publicar. SQLite integrado en el runtime utilizado emite advertencia experimental. El gestor pnpm 10.0.0 emite DEP0169. La auditoría no cubre el sistema operativo ni el proxy.
+Los defectos encontrados y corregidos están en [AUDIT](AUDIT.md#defectos-corregidos). Quedan estos puntos, que no se pueden cerrar desde el código:
 
-Ejecutar `pnpm audit`, `pnpm audit --prod`, `pnpm licenses list --json`, `gitleaks git --redact --log-opts="origin/main..HEAD"` y `gitleaks dir --redact .ignite/release` con herramientas instaladas. No subir informes con rutas, credenciales ni datos de usuario. Para pruebas de validación, interrupciones y almacenamiento, usar la [matriz](TEST_MATRIX.md).
+- **Medio, externo.** Las cuentas y su revocación necesitan un emisor que no existe.
+- **Medio, aceptado.** Con dos salas y doce conexiones, varias personas de redes distintas pueden ocupar el servicio. Es el límite elegido para el hardware. CPU y local no se ven afectados.
+- **Bajo.** Node 22 marca `node:sqlite` como experimental. La versión la fija la imagen de la plataforma y el CI prueba esa misma rama.
+- **Bajo.** El modo competitivo no tiene moderación. Hoy no se puede usar sin cuentas.
+
+Falta una revisión humana de seguridad antes de abrir el servicio.

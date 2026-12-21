@@ -1,15 +1,19 @@
 # Arquitectura de juego y servicio
 
 ```text
-Web del proyecto
-  ├─ CPU y local → MatchSession → GameEngine, solver, reglas, guardados locales
-  └─ Online → onlineDuel → HTTPS y WSS del mismo origen
-                                ↓
-                    Pasarela con identidad opcional
-                                ↓
-          host IGNITE → Hub → SessionAuthority → adaptador de duelo
-                         ↓                            ↓
-                SQLite transaccional             2 workers
+Navegador, dentro del sandbox de la plataforma
+  ├─ CPU y local → MatchSession → GameEngine, solver y reglas en un worker del navegador
+  └─ Online → HTTPS y WSS bajo la misma ruta
+                     ↓
+       Cloudflare → Nginx → Django autoriza cada petición
+                     ↓
+       Contenedor · node service/main.mjs serve
+         ├─ archivos del juego, verificados al arrancar
+         └─ Hub → SessionAuthority → adaptador de duelo
+                    ↓                      ↓
+            SQLite en /data          2 workers con el solver
+                    ↓
+            copias en /data/online/backups
 ```
 
 El cliente reutiliza la mesa, controles, cámaras, sonido, efectos y resultados de Pocket Chaos. Al apuntar comparte una previsualización. El servidor decide si la orden corresponde al jugador, secuencia, revisión y fase. Un worker usa las reglas y el solver de 480 Hz. El intervalo de mantenimiento es de 30 Hz. Las cámaras y la frecuencia de presentación quedan en cada navegador.
@@ -26,4 +30,10 @@ Ambos listos inician una partida con semilla de servidor. Resolución, reproducc
 
 ## Datos
 
-El adaptador SQLite separa sesiones, jugadores, salas, partidas y resultados. Cada revisión confirmada escribe un checkpoint autenticado. La misma transacción incluye resultado y dos actualizaciones de jugador cuando procede. La clave de partida procede de sala y semilla. Una repetición del cierre no vuelve a sumar. No hay escrituras por paso físico. El proceso opera como único escritor en disco local. El respaldo y las migraciones requieren detenerlo.
+El adaptador SQLite usa el esquema 3 y separa sesiones, jugadores, salas, partidas y resultados. Cada revisión confirmada escribe un checkpoint autenticado. La misma transacción incluye resultado y dos actualizaciones de jugador cuando procede. La clave de partida procede de sala y semilla. Una repetición del cierre no vuelve a sumar. No hay escrituras por paso físico. El proceso opera como único escritor en disco local. Las copias se hacen con el servicio en marcha. Restaurar exige pararlo.
+
+## Recuperación
+
+El proceso abre la web de inmediato y prepara Online aparte: base, workers y unos tiros reales para calentar el solver. Si algo falla, retira la parte online, deja la web publicada y lo vuelve a intentar con esperas crecientes. Un worker caído se sustituye sin tocar las salas. Si cae el proceso, lo reinicia Docker y las partidas continúan desde la última revisión guardada.
+
+Un turno sin jugar durante 180 segundos pierde la partida. El reloj no se reinicia al reconectar y se detiene mientras una plaza está reservada.

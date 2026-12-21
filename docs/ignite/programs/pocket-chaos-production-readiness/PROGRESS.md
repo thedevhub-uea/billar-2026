@@ -15,3 +15,22 @@ IX–X. El checkout limpio a2017d0 comprobó 48 archivos con los mismos hashes, 
 X–XI. Pasaron 8 duelos locales y 23 contra CPU sin WebSocket. WebKit terminó la partida bajo CSP estricta al aislar la inyección de CSS de la captura de Playwright. El build incorpora 49 archivos y avisos de licencia. Gitleaks solo detectó la asignación vacía de una plantilla histórica. Se documentó la huella exacta y se volvió a escanear. Publicación operativa sujeta a integración externa.
 
 X. El checkout b2f3182 reprodujo los hashes de los 49 archivos. Se reprodujo un rechazo del checkpoint v1 provocado por la nueva propiedad opcional de identidad. 0d0c941 conserva la forma anterior y pasaron los ocho casos previos. 36b6c59 añade la verificación de archivos extra y la cuarta partida HTTPS, con cancelación, abandono en revancha y aviso de mantenimiento.
+
+## Auditoría y candidato de publicación
+
+Continuación con Claude Opus 5.6 a partir de `36b6c59`. Detalle de defectos en [AUDIT](AUDIT.md).
+
+- `fb107bf` registra íntegro el trabajo local pendiente.
+- `c76e3a2` conserva la plaza si se pierde una respuesta y limita turnos, salas y sesiones inactivas.
+- `04e82d2` une juego y servicio en un proceso con copias, migración y recuperación.
+- `038e078` y `2c688e7` adaptan el cliente al `sandbox` de la plataforma en Chromium, Firefox y WebKit.
+- `608991f` y `dc63a99` explican al operador los fallos que puede resolver y evitan que una copia fallida tumbe el proceso.
+- `3a5ef64` termina el tiro cuando una bola se queda quieta sobre la madera.
+- `4723df6` cubre el cliente de red del SDK.
+- `26a4bd0` guarda cada entrega verificada en una rama propia, con etiqueta.
+
+El ensayo con el código real de la plataforma recorrió primero los 20 pasos en dos tramos: el 17 falló porque la prueba esperaba recuperar una sesión posterior a la copia restaurada. Se corrigió la prueba y se documentó el comportamiento. Después pasó completo y sin interrupciones, con la entrega compilada por GitHub Actions.
+
+Las primeras campañas de 60 minutos en contenedor se interrumpieron a los cuatro minutos: el disco del equipo de desarrollo se llenó y Docker pasó a solo lectura. No cuentan como superadas.
+
+Con `dc63a99` pasaron todas las suites, pero una campaña de 60 minutos falló por un tiro legal rechazado. La prueba solo guardaba parte del registro, así que la causa se buscó simulando 236 600 tiros. Era una bola quieta sobre la madera. Se corrigió en `3a5ef64`, la prueba guarda ahora el registro y el tiro, y se repitió toda la validación desde cero.

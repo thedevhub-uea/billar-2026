@@ -1,0 +1,193 @@
+{
+ "environment": "Isolated server with the real platform code. x86-64, test certificate, local Git repository. Not the club server.",
+ "previous": {
+  "release": "038e078"
+ },
+ "next": {
+  "release": "c1830c3",
+  "origin": "GitHub Actions, Linux, Node 22",
+  "service": "same files as dc63a99"
+ },
+ "uninterrupted": true,
+ "steps": [
+  {
+   "id": 1,
+   "name": "Instalación del servidor",
+   "state": "PASS",
+   "seconds": 9.4,
+   "detail": "/proyectos/2026-2027/billar/web"
+  },
+  {
+   "id": 2,
+   "name": "Configuración inicial en el panel",
+   "state": "PASS",
+   "seconds": 0.9,
+   "detail": null
+  },
+  {
+   "id": 3,
+   "name": "Sincronización y construcción",
+   "state": "PASS",
+   "seconds": 10.3,
+   "detail": "54 ficheros copiados (2.3 MB)"
+  },
+  {
+   "id": 4,
+   "name": "Arranque con los límites de la plataforma",
+   "state": "PASS",
+   "seconds": 3.2,
+   "detail": "038e078f7034e792bc29377b7c54d426b14c023e"
+  },
+  {
+   "id": 5,
+   "name": "Publicación en la subruta",
+   "state": "PASS",
+   "seconds": 0.2,
+   "detail": "5 recursos"
+  },
+  {
+   "id": 6,
+   "name": "HTTPS verificado y CSP de la plataforma",
+   "state": "PASS",
+   "seconds": 0.0,
+   "detail": null
+  },
+  {
+   "id": 7,
+   "name": "WSS tras el cambio de Nginx",
+   "state": "PASS",
+   "seconds": 1.2,
+   "detail": {
+    "antes": 404,
+    "despues": "service",
+    "ajeno": 503
+   }
+  },
+  {
+   "id": "8-11",
+   "name": "Sala privada, dos clientes, partida completa",
+   "state": "PASS",
+   "seconds": 12.6,
+   "detail": {
+    "tiros": 12
+   }
+  },
+  {
+   "id": "10",
+   "name": "Emparejamiento público",
+   "state": "PASS",
+   "seconds": 0.0,
+   "detail": null
+  },
+  {
+   "id": 12,
+   "name": "Persistencia tras recrear el contenedor",
+   "state": "PASS",
+   "seconds": 5.5,
+   "detail": {
+    "games": 1
+   }
+  },
+  {
+   "id": "13-14",
+   "name": "Reinicio en plena partida y vuelta de ambos",
+   "state": "PASS",
+   "seconds": 17.6,
+   "detail": {
+    "recuperaciones": 2
+   }
+  },
+  {
+   "id": 15,
+   "name": "Actualización con una partida en curso",
+   "state": "PASS",
+   "seconds": 20.1,
+   "detail": "c1830c3494b36678cf135abc2a1b0687cb850319"
+  },
+  {
+   "id": 16,
+   "name": "Datos conservados tras actualizar",
+   "state": "PASS",
+   "seconds": 0.0,
+   "detail": {
+    "games": 3
+   }
+  },
+  {
+   "id": 17,
+   "name": "Copia y restauración",
+   "state": "PASS",
+   "seconds": 36.2,
+   "detail": {
+    "partidas": [
+     4,
+     3
+    ]
+   }
+  },
+  {
+   "id": 18,
+   "name": "Actualización fallida y vuelta atrás",
+   "state": "PASS",
+   "seconds": 17.4,
+   "detail": {
+    "fallo": "FAILED",
+    "http": 503,
+    "vuelta": "fb6307e6c2ef",
+    "sincronizado": "e23519500856",
+    "registro": "Release file does not match its manifest: service/worker.mjs"
+   }
+  },
+  {
+   "id": 19,
+   "name": "Recuperación del proceso y del servidor completo",
+   "state": "PASS",
+   "seconds": 10.1,
+   "detail": {
+    "procesoMs": 3016,
+    "servidorMs": 4872
+   }
+  },
+  {
+   "id": 20,
+   "name": "Regreso a los modos sin servidor",
+   "state": "PASS",
+   "seconds": 13.4,
+   "detail": null
+  }
+ ],
+ "threeEngines": {
+  "errors": [],
+  "cpu": {
+   "chromium": {
+    "ms": 124.5,
+    "simulations": 3,
+    "validation": "rules-legal",
+    "reason": "done"
+   },
+   "webkit": {
+    "ms": 125,
+    "simulations": 3,
+    "validation": "rules-legal",
+    "reason": "done"
+   },
+   "firefox": {
+    "ms": 137,
+    "simulations": 3,
+    "validation": "rules-legal",
+    "reason": "done"
+   }
+  },
+  "clickToBothMs": {
+   "chromium-firefox": 222,
+   "chromium-webkit": 234
+  },
+  "recovered": [
+   "chromium",
+   "firefox",
+   "webkit"
+  ],
+  "restarts": 1,
+  "refused": 2
+ }
+}

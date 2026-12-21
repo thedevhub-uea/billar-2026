@@ -1,14 +1,14 @@
 # Capacidades necesarias
 
-| Capacidad | Evidencia y estado |
-| --- | --- |
-| Generar una web estática con el gestor y lockfile del proyecto | CONFIRMED en el checkout local |
-| Entrega de archivos mediante el flujo existente | INFERRED por el build estático y la configuración del proyecto |
-| Ejecutar workers de Node en el servidor solo con archivos web | INCOMPATIBLE. Requiere un proceso persistente |
-| HTTPS, ruta de proxy con Upgrade WSS, confianza TLS y CSP | UNKNOWN en operación |
-| Node 24, proceso reiniciable o contenedor, dos workers, CPU y RAM | UNKNOWN en operación |
-| Inyección de variables, custodia de secretos, identidad por afirmación firmada | UNKNOWN en operación |
-| Volumen local persistente, escritura transaccional, backup, migraciones y rollback | UNKNOWN en operación |
-| Readiness, observabilidad, gestión de versiones y drenaje | UNKNOWN en operación |
+Qué necesita el juego y qué se ha podido confirmar. «Confirmado en el código» significa leído y ejecutado en el [ensayo aislado](PLATFORM.md#ensayo-en-un-servidor-aislado), no en el servidor real.
 
-Validar cada capacidad externa con el operador responsable. No se presupone que una configuración de repositorio confirme el servicio real.
+| Capacidad | Estado | Quién la cierra |
+| --- | --- | --- |
+| Clonar una rama del club y ejecutar un contenedor de Node | Confirmado en el código | — |
+| Reinicio automático, volumen persistente, variables y secretos en el panel | Confirmado en el código | — |
+| Node con `node:sqlite` | Confirmado con la imagen `node:22-slim` | — |
+| 256 MB y 0,5 CPU suficientes | Confirmado en x86-64 con esos límites. Sin medir en Raspberry Pi | Administrador del servidor |
+| Reenvío de WebSocket en Nginx | **Falta.** Dos líneas de configuración | Administrador del servidor |
+| WebSocket activado en Cloudflare | Sin comprobar | Administrador de Cloudflare |
+| Identidad del club para las webs publicadas | **No existe** en la plataforma | Junta y equipo de la plataforma |
+| Copias fuera del servidor | Sin procedimiento propio del club para esta web | Administrador del servidor |

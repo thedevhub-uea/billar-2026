@@ -1,0 +1,49 @@
+{
+ "builds": [
+  {
+   "name": "windows-1",
+   "commit": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "node": "v24.14.0",
+   "files": 53,
+   "digest": "13ee4f3c3a0a6da3"
+  },
+  {
+   "name": "windows-2",
+   "commit": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "node": "v24.14.0",
+   "files": 53,
+   "digest": "13ee4f3c3a0a6da3"
+  },
+  {
+   "name": "linux-1",
+   "commit": "d20ca7111144b3f2f328cfc98a249c84df35d0ed",
+   "node": "v22.24.0",
+   "files": 53,
+   "digest": "51082df4f04e4fd0"
+  },
+  {
+   "name": "linux-2",
+   "commit": "c1830c3494b36678cf135abc2a1b0687cb850319",
+   "node": "v22.24.0",
+   "files": 53,
+   "digest": "51082df4f04e4fd0"
+  }
+ ],
+ "sameSystem": {
+  "windows": true,
+  "linux": true
+ },
+ "acrossSystems": {
+  "identicalFiles": 45,
+  "renamedChunks": [
+   "game-audio",
+   "index",
+   "lobby",
+   "match-view",
+   "private-duel",
+   "sandbox"
+  ],
+  "contentAfterEqualNames": "identical except web/sw.js, which changes the index.html revision and one minified variable name"
+ },
+ "note": "Linux builds are GitHub Actions runs of the pull request merge commit."
+}

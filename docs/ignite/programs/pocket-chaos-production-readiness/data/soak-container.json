@@ -1,0 +1,141 @@
+{
+ "note": "Container runs with the platform limits on an x86-64 desktop: 256 MB, read-only, 128 processes. Release 038e078 or its same code. Not Raspberry Pi figures.",
+ "runs": [
+  {
+   "seconds": 40,
+   "cpus": "0.5",
+   "matches": 6,
+   "shots": 72,
+   "kills": 0,
+   "recoveries": 1,
+   "divergences": 0,
+   "errors": [],
+   "failure": null,
+   "confirmMs": {
+    "p50": 46,
+    "p95": 249,
+    "p99": 342,
+    "p100": 792
+   },
+   "peakMiB": 154,
+   "oom": 0
+  },
+  {
+   "seconds": 53,
+   "cpus": "0.5",
+   "matches": 8,
+   "shots": 96,
+   "kills": 1,
+   "recoveries": 9,
+   "divergences": 0,
+   "errors": [],
+   "failure": null,
+   "confirmMs": {
+    "p50": 46,
+    "p95": 365,
+    "p99": 775,
+    "p100": 1143
+   },
+   "peakMiB": 152,
+   "oom": 0
+  },
+  {
+   "seconds": 45,
+   "cpus": "0.5",
+   "matches": 6,
+   "shots": 72,
+   "kills": 1,
+   "recoveries": 8,
+   "divergences": 0,
+   "errors": [],
+   "failure": null,
+   "confirmMs": {
+    "p50": 48,
+    "p95": 270,
+    "p99": 477,
+    "p100": 609
+   },
+   "peakMiB": 142,
+   "oom": 0
+  },
+  {
+   "seconds": 45,
+   "cpus": "0.2",
+   "matches": 2,
+   "shots": 24,
+   "kills": 1,
+   "recoveries": 1,
+   "divergences": 0,
+   "errors": [],
+   "failure": null,
+   "confirmMs": {
+    "p50": 235,
+    "p95": 1516,
+    "p99": 1653,
+    "p100": 1653
+   },
+   "peakMiB": 122,
+   "oom": 0
+  },
+  {
+   "seconds": 45,
+   "cpus": "0.1",
+   "matches": 0,
+   "shots": 0,
+   "kills": 1,
+   "recoveries": 0,
+   "divergences": 0,
+   "errors": [],
+   "failure": null,
+   "confirmMs": null,
+   "peakMiB": 108,
+   "oom": 0
+  },
+  {
+   "seconds": 3600,
+   "cpus": "0.5",
+   "matches": 8,
+   "shots": 108,
+   "kills": 0,
+   "recoveries": 7,
+   "divergences": 0,
+   "errors": [
+    "All promises were rejected",
+    "All promises were rejected"
+   ],
+   "failure": "All promises were rejected",
+   "confirmMs": {
+    "p50": 49,
+    "p95": 378,
+    "p99": 692,
+    "p100": 823
+   },
+   "peakMiB": 157,
+   "oom": 0,
+   "interrupted": "After about four minutes. The disk of the development machine filled up and Docker became read-only. Not a completed campaign."
+  },
+  {
+   "seconds": 3590,
+   "cpus": "0.5",
+   "matches": 8,
+   "shots": 109,
+   "kills": 0,
+   "recoveries": 4,
+   "divergences": 0,
+   "errors": [
+    "All promises were rejected",
+    "All promises were rejected"
+   ],
+   "failure": "All promises were rejected",
+   "confirmMs": {
+    "p50": 48,
+    "p95": 351,
+    "p99": 556,
+    "p100": 559
+   },
+   "peakMiB": 154,
+   "oom": 0,
+   "interrupted": "After about four minutes. The disk of the development machine filled up and Docker became read-only. Not a completed campaign."
+  }
+ ]
+}

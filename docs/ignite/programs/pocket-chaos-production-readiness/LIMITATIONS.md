@@ -1,9 +1,24 @@
-# Límites de la entrega
+# Límites conocidos
 
-- **INTEGRATION_PENDING.** Solo se comprobó el contrato en un entorno local. El flujo de publicación estático requiere una ruta WSS y un proceso gestionado con su propio volumen, supervisor, configuración, límites, verificaciones y migraciones. Ver [requisitos](REQUIREMENTS.md).
-- **INTEGRATION_PENDING.** El emisor de cuenta utilizado en pruebas es efímero. El responsable de identidad debe verificar el acuerdo de firma, la revocación y el acceso de invitados. No se dispone de una integración real de cuentas. La interrupción de una sesión externa no invalida por sí sola el socket activo.
-- **IMPLEMENTED.** El sistema usa un escritor SQLite y dos workers en el mismo servicio. Node 24.14.0 emite una advertencia experimental para SQLite. La concurrencia está acotada a dos salas y doce conexiones. No hay alta disponibilidad, réplica multiinstancia, moderación automática de colusión ni garantías de rendimiento en un host desconocido.
-- **VERIFIED en pruebas locales.** Una sala empezada se restaura desde la última revisión confirmada. La cola, el vestíbulo sin partida y el fotograma exacto de una animación no son persistentes. Tras caducidad de la reserva o pérdida de credenciales de la pestaña puede ser imposible volver a la partida. El ensayo recupera una copia con la misma versión. La reversión entre versiones publicadas requiere un ensayo operativo.
-- **NOT_TESTED.** Dos ordenadores independientes, redes de Internet reales, móviles físicos, macOS y Safari. WebKit automatizado no cubre Safari. Para evitar inyección de estilos por Playwright se omiten las capturas automáticas en WebKit, manteniendo el control de errores CSP. Las capturas de aceptación son de Firefox.
-- **Revisión humana.** Quedan por validar la escucha, el aspecto artístico, lectores de pantalla, política de datos, licencias y las medidas perimetrales. Las cifras de cobertura V8 del cliente y SDK no incluyen las pruebas del servicio Node. La [matriz](TEST_MATRIX.md) delimita la evidencia.
-- **Investigación abierta.** No se ha establecido la causa del pico urbano histórico de 55,5 ms. TAA completo, GI dinámica, HLOD, KTX2 y WebGPU conservan su [situación anterior](../../ROADMAP.md).
+## En The Dev Hub
+
+- **Online no funcionará** hasta añadir las [dos líneas de Nginx](PLATFORM.md#cambio-imprescindible-en-nginx).
+- **Solo invitados.** Sin cuentas no hay Elo ni clasificación con nuevas entradas.
+- **El progreso no se guarda** al cerrar la pestaña y la PWA no se instala, por el `sandbox` de la plataforma. Con la página abierta, CPU y local funcionan sin conexión. Desplegado en un origen propio, el juego conserva ambas cosas.
+- **Al actualizar hay un corte** mientras se construye y arranca el contenedor.
+
+## Del servicio
+
+- Dos salas y doce conexiones a la vez. Una sola instancia, sin réplicas.
+- Se conservan las partidas empezadas. Las salas sin empezar, la cola y el fotograma exacto de una animación no sobreviven a un reinicio.
+- Un jugador que pierde la credencial de su pestaña no puede volver a esa partida.
+- El límite de turno es igual para todas las salas.
+- Las copias automáticas están en el mismo disco que los datos.
+
+## Sin comprobar
+
+Dos ordenadores en redes distintas, la Raspberry Pi, Cloudflare, el Nginx real, Safari, móviles físicos y macOS. El motor WebKit automatizado no equivale a Safari. Tampoco hay revisión humana de audio, aspecto, lectores de pantalla ni tratamiento de datos.
+
+## Del motor
+
+No se ha establecido la causa del pico histórico de 55,5 ms en el laboratorio urbano. TAA completo, GI dinámica, HLOD, KTX2 y WebGPU conservan su [situación anterior](../../ROADMAP.md).

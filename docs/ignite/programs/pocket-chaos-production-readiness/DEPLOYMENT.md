@@ -1,68 +1,119 @@
-# Publicación de Pocket Chaos para Santiago
+# Publicación de Pocket Chaos
 
-**NO, existen bloqueos concretos.** El flujo de archivos estáticos permite abrir la web. Jugar online requiere además una instancia persistente, el enrutamiento HTTPS/WSS, almacenamiento y confianza de identidad bajo control del club. La automatización de esos pasos y la integración real aún se deben validar. El ordenador de desarrollo puede permanecer apagado una vez operativo el servicio administrado.
+Guía para administrar el juego en The Dev Hub. El motivo de cada paso está en [PLATFORM](PLATFORM.md).
 
-## 1. Configuración inicial del operador
+Hay seis operaciones distintas. La primera se hace una sola vez.
 
-- [ ] Aprobar un origen HTTPS con código de confianza y la ruta definitiva del juego con barra final. Servir únicamente el contenido de `.ignite/release/web/`. Las rutas de recursos son relativas.
-- [ ] Reservar una instancia de Node 24.14.0 de 64 bits, el runtime del ensayo. Validar la versión mantenida elegida antes de sustituirlo. Un solo escritor, dos worker_threads, almacenamiento local persistente con bloqueo de archivos y permisos exclusivos. Sin GPU. El servicio no necesita pnpm en ejecución.
-- [ ] Instalar `.ignite/release/service/` completo incluido node_modules/ws fuera de cualquier raíz web. Configurar el supervisor para usar ese directorio como origen del proceso y reiniciar ante fallos con retardo. Aplicar las variables de la tabla mediante la gestión de configuración del servicio.
-- [ ] Aprobar el [contrato](INTEGRATION_CONTRACT.md). El proceso escucha en loopback del servidor del club. En el mismo espacio de red, configurar la pasarela con TLS, Upgrade, filtro de Host y Origin, límites previos a la conexión y sustitución de cabeceras internas. Enrutar solo status y sync. Mantener privadas las sondas.
-- [ ] Acordar la emisión de identidad, controles de privacidad y política de invitados. No exponer un acceso de cuenta hasta validar al emisor. Aprobar conservación, copia y restauración en un volumen de prueba.
-- [ ] Inicializar, verificar y arrancar desde el directorio que contiene service/. Las variables se inyectan desde el exterior. Estos comandos se ejecutan **en el entorno autorizado del servicio**, una vez aprobada la integración.
+| Operación | Cuándo | Quién |
+| --- | --- | --- |
+| [Configuración inicial](#1-configuración-inicial) | Una vez | Administrador del servidor y del panel |
+| [Build ordinario](#2-build-ordinario) | Al desarrollar | Cualquiera, en su equipo. No publica nada |
+| [Generar una entrega](#3-generar-una-entrega) | Al decidir publicar | Quien pueda lanzar flujos en GitHub |
+| [Actualizar el servicio](#4-actualizar-el-servicio) | Tras generar una entrega | Administrador del panel |
+| [Migrar datos](#5-migración-de-datos) | Automática al arrancar | Nadie. Solo hay que saber que ocurre |
+| [Volver atrás](#6-volver-atrás) | Si algo falla | Administrador del panel |
 
-```sh
-node service/main.mjs migrate
-node service/main.mjs verify
-node service/main.mjs start
-```
+## 1. Configuración inicial
 
-El tercer comando se mantiene en primer plano bajo supervisión. No arrancar copias en paralelo. migrate crea el esquema o migra desde v1. verify comprueba la instalación existente y sus salas. start exige una base preparada. Si falla, detener la publicación y consultar [operación](OPERATIONS.md). La clave usada en la primera migración debe coincidir con la original en instalaciones de ensayo v1, incluso si ya no quedan salas para comprobarla.
+**En GitHub**, con el PR ya fusionado: abrir *Actions → Release branch → Run workflow*. Crea la rama `pocket-chaos-release` con el juego compilado. No despliega nada.
 
-### Variables del proceso
+**En el servidor**, una sola vez:
 
-La plantilla pública de configuración vacía está junto a las dos carpetas, en `.ignite/release/service.env.example`. El proceso lee variables de entorno. No carga esa plantilla de forma automática.
+1. Añadir a la `location` interna de las webs dinámicas las [dos líneas de WebSocket](PLATFORM.md#cambio-imprescindible-en-nginx).
+2. Validar y recargar:
 
-| Variable | Contrato |
-| --- | --- |
-| IGNITE_ENV | Obligatoria. production en el servicio gestionado, test para el ensayo. El comando multiplayer:local tiene perfil de desarrollo propio |
-| IGNITE_ORIGIN | Obligatoria. Origen HTTPS canónico exacto, con puerto solo si no es el predeterminado. Sin ruta ni barra final |
-| IGNITE_DATA | Obligatoria. Directorio absoluto persistente y privado fuera de web/ y service/. Sin enlaces simbólicos |
-| IGNITE_STORAGE_KEY | Secreto obligatorio. 32 bytes aleatorios del gestor de secretos en 64 dígitos hexadecimales minúsculos. Mantener estable, respaldar separado de los datos |
-| IGNITE_GUESTS | true por defecto. false exige emisor configurado |
-| IGNITE_IDENTITY_KEY | Ruta a la clave **pública** Ed25519 PEM. Configurar junto con las dos variables siguientes para cuentas |
-| IGNITE_ISSUER / IGNITE_AUDIENCE | Emisor y audiencia acordados. Mismo valor que en las acreditaciones |
-| IGNITE_PORT | 4286 por defecto, entre 1024 y 65535. Solo interno |
-| IGNITE_MAX_CONNECTIONS / IGNITE_MAX_ROOMS | 12 y 2 por defecto y como tope. Admitir al menos dos conexiones por sala |
-| IGNITE_SESSION_TTL | Duración de sala en segundos, 7200 por defecto, entre 60 y 10800. Sesión del jugador de 4 horas |
-| IGNITE_RECONNECT_TIMEOUT | Gracia de 90 segundos, intervalo de 5 a 600 e inferior a la duración de sala |
+   ```sh
+   sudo nginx -t && sudo systemctl reload nginx
+   ```
 
-## 2. Publicaciones posteriores
+3. Comprobar en Cloudflare que **Network → WebSockets** está activado.
 
-En checkout limpio del SHA aprobado y con pnpm 10.0.0, ejecutar desde la raíz del proyecto.
+**En el panel del club**, dentro del proyecto Billar:
+
+1. Activar la web del proyecto. La dirección pública depende de que el identificador del proyecto sea `billar` y el curso `2026-2027`.
+2. Elegir web **dinámica** con entorno **Node** y este comando de arranque:
+
+   ```sh
+   node service/main.mjs serve
+   ```
+
+3. Generar la clave de los datos en un equipo de confianza y guardarla en el gestor de contraseñas del club:
+
+   ```sh
+   openssl rand -hex 32
+   ```
+
+4. Añadir las variables:
+
+   | Variable | Valor | Secreta |
+   | --- | --- | --- |
+   | `IGNITE_ORIGIN` | `https://thedevhub.santiagof.dev` | No |
+   | `IGNITE_STORAGE_KEY` | La clave generada | **Sí** |
+
+   La clave firma las partidas guardadas. Si se pierde o se cambia, los datos existentes dejan de poder abrirse.
+
+5. Conectar GitHub: repositorio `billar-2026`, rama `pocket-chaos-release` y subcarpeta vacía.
+6. Pulsar **Sincronizar**, después **Iniciar** y, por último, abrir la web.
+
+**Comprobación.** En un navegador, `…/billar/web/online/status` debe mostrar `"ready":true`. Después, crear una sala privada en un equipo y entrar desde otro. Si `status` responde pero no se puede entrar en Online, faltan las líneas de WebSocket.
+
+Variables opcionales, con su valor por defecto: `IGNITE_GUESTS` (`true`), `IGNITE_TURN_TIMEOUT` (180 s), `IGNITE_LOBBY_TIMEOUT` (600 s), `IGNITE_RECONNECT_TIMEOUT` (90 s), `IGNITE_SESSION_TTL` (7200 s), `IGNITE_MAX_ROOMS` (2), `IGNITE_MAX_CONNECTIONS` (12) e `IGNITE_MAX_PER_ADDRESS` (8). Los topes de salas y conexiones coinciden con los valores por defecto. `PORT`, `BASE_PATH` y `DATA_DIR` los pone la plataforma.
+
+## 2. Build ordinario
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm build:release
+pnpm build
+```
+
+Genera `dist/` para desarrollo. Para obtener la entrega completa en `.ignite/release/` y comprobarla:
+
+```sh
+pnpm test:online
 pnpm release:verify
 ```
 
-Para ejecutar el build y la aceptación en un solo comando después de instalar las dependencias, usar `pnpm release:check` en la máquina de pruebas con los requisitos del paso 1. La salida se queda en el repositorio local.
+Ninguna de estas órdenes publica ni modifica la rama de entrega.
 
-El comando tradicional `pnpm build` conserva su salida dist/ de desarrollo general. Para el producto completo usar **build:release**, que genera web/, service/ con migraciones 001.sql y 002.sql, service.env.example y release.json bajo .ignite/release/. El manifiesto registra SHA Git, versión de aplicación, SDK, esquema, protocolo, runtime y SHA-256 por fichero. Conservarlo junto a los paquetes y verificar su procedencia por un canal de confianza. No colocar service/ ni los dos ficheros auxiliares en el sitio web.
+> El repositorio conserva un flujo anterior llamado `Deploy`, apagado. **No activar `DEPLOY_ENABLED`**: subiría solo la web estática por otra vía, sin Online.
 
-1. Ejecutar la aceptación local con el artefacto recién generado. Se necesitan Python 3, OpenSSL 3 y Firefox de Playwright instalado para el ensayo. No se toca el almacén de certificados del sistema.
+## 3. Generar una entrega
+
+*Actions → Release branch → Run workflow* sobre `main`. El flujo compila, prueba el servicio, comprueba el manifiesto y añade un commit a `pocket-chaos-release`. También crea una etiqueta `pocket-chaos-release-<commit>` para poder volver a esa versión. No sobrescribe el historial de la rama.
+
+Para prepararla sin GitHub Actions, desde un checkout limpio:
 
 ```sh
-node --test scripts/online/service.test.mjs
-pnpm test:publication
+pnpm install --frozen-lockfile
+pnpm test:online
+git fetch origin pocket-chaos-release
+node scripts/online/publish.mjs
+git push origin pocket-chaos-release
 ```
 
-2. Entregar los artefactos al flujo autorizado. Si el servicio y el contrato coinciden con la versión instalada, basta con actualizar la web y conservar los chunks antiguos durante la transición. Si cambia el servicio, drenar, guardar copia, cambiar el directorio del servicio, ejecutar migrate y verify y arrancar como se indica arriba. Comprobar readiness antes de cambiar la web. Un cambio incompatible requiere ventana coordinada.
-3. Comprobar status desde la base publicada, abrir dos sesiones, jugar y verificar estadísticas y clasificación con cuentas de ensayo. Si falla, aplicar [rollback](ROLLBACK.md). El flujo de publicación versionado en este proyecto trata dist/ y la API de Django. Hasta que el operador confirme el paso de web/, service/ y migraciones, entregar las dos carpetas por separado. El cierre de pestañas antiguas permite activar la PWA nueva.
+`publish.mjs` solo crea el commit local. La publicación es el `git push`.
 
-La ejecución de las operaciones externas se delega al operador hasta que exista una integración autorizada para automatizarlas. La prueba local deja el proceso detenido. El usuario final solo necesita un navegador.
+## 4. Actualizar el servicio
 
-## Prueba de dos equipos, una vez autorizada
+En el panel, pulsar **Sincronizar** con la web en marcha. La plataforma reconstruye la imagen y sustituye el contenedor.
 
-Con dos ordenadores independientes abrir el mismo enlace HTTPS de preproducción. En el primero seleccionar Online y crear privada, en el segundo introducir su código. Confirmar Listo en ambos, probar calidades distintas, terminar y comparar resultados. Repetir con pública y con rápida competitiva usando dos cuentas de ensayo. Recargar durante un tiro, recuperar la sala dentro de la gracia y comprobar una sola entrada de historial por participante y partida. Probar revancha, salir y abrir ambos modos locales. Registrar versión, hora, RTT y errores agregados sin códigos ni nombres. Repetir con dos redes si se autoriza. Estado actual NOT_TESTED.
+> Si la web está **parada**, sincronizar no reconstruye nada y **Iniciar** arranca la versión anterior. En ese caso hay que pulsar **Reconstruir**.
+
+- Durante la construcción y el arranque la web no responde. En el ensayo fueron unos segundos. En la Raspberry Pi puede tardar más.
+- Las partidas en curso continúan. Los jugadores ven «Reconectando…» y vuelven solos si dejan la pestaña abierta. Tienen 90 segundos desde que el servicio arranca.
+- Las salas que aún no habían empezado y la cola de emparejamiento se pierden.
+- La web y el servicio se actualizan juntos. Nunca hay que publicar archivos por separado.
+
+Cambiar una variable en el panel también recrea el contenedor.
+
+Cada actualización deja en el servidor la imagen anterior sin etiqueta. Se pueden borrar de vez en cuando con `docker image prune`.
+
+## 5. Migración de datos
+
+El servicio migra la base al arrancar. Si el esquema cambia, antes guarda una copia `schema-<versión>-<fecha>.sqlite` en `/data/online/backups/`. Si la migración falla, la web sigue publicada con CPU y local, Online queda en mantenimiento y los datos originales no se tocan.
+
+## 6. Volver atrás
+
+En la configuración de GitHub del panel, cambiar la rama por la etiqueta de la versión buena, por ejemplo `pocket-chaos-release-26a4bd0cd99f`, y pulsar **Sincronizar**. Funciona también si la versión nueva no llegaba a arrancar. Si la web estaba parada, pulsar **Reconstruir**. Los datos se conservan.
+
+Si la versión retirada había cambiado el esquema, hay que restaurar además la copia previa. Ver [ROLLBACK](ROLLBACK.md).

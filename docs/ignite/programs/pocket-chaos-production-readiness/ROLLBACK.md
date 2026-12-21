@@ -1,15 +1,68 @@
 # Copias y reversión
 
-1. Conservar la versión previa completa, su manifiesto de procedencia conocida y configuración asociada. Drenar y detener según [operación](OPERATIONS.md). Asegurarse de que el volumen no tiene otro escritor. Ejecutar desde el directorio que contiene service/ con las variables de esa versión.
-2. En un volumen de copias privado, establecer una ruta de destino nueva. El ejemplo usa una carpeta privada ya preparada fuera de las dos entregas. Sustituirla por la ruta aprobada y no reutilizar nombres.
+## Copias automáticas
+
+El servicio copia la base al arrancar por primera vez y cada 24 horas. También al reiniciarse, si la última copia tiene más de una hora. Cada copia se verifica antes de sustituir a la más antigua. Se conservan siete en `/data/online/backups/`.
+
+Están en el **mismo volumen** que los datos. Protegen de un error de la aplicación, no de la pérdida del disco. Para eso hay que sacarlas del servidor de forma periódica. El nombre del contenedor se ve con `docker ps`. El volumen se llama igual, con el sufijo `-data`.
 
 ```sh
-node service/main.mjs verify
-node service/main.mjs backup ../backups/pre-update.sqlite
+WEB=<contenedor de la web>
+docker cp "$WEB:/data/online/backups" ./copias-billar
 ```
 
-3. Proteger la copia en reposo, restringir lectores y comprobar su integridad al restaurar. Custodiar por separado la clave original y su versión. No mezclar una base con una clave recién generada. Para rotar la clave pública de cuentas, coordinar cambio de emisor y verificador durante drenaje. La rotación de la clave maestra requiere migración de identificadores y checkpoints y una ventana planificada.
-4. Si falla la nueva versión, suspender admisión y guardar el estado fallido por separado. Conmutar a la web, binarios y configuración previos compatibles. Restaurar **en un directorio vacío** el fichero elegido bajo el nombre matches.sqlite y apuntar IGNITE_DATA al destino nuevo. Recuperar la clave correcta. Ejecutar verify con el binario correspondiente antes de start. No intentar rebajar el esquema SQL en sitio.
-5. Validar las dos sondas, el acceso, historial, clasificación, partida y funcionamiento sin servidor. Reabrir admisión solo con versión compatible. Si se aceptaron escrituras tras la copia, revisar la diferencia y reconciliarla antes de cambiar la fuente oficial. No aplicar dos veces los deltas de Elo.
+Guardar la clave `IGNITE_STORAGE_KEY` en otro sitio. Una copia no se puede abrir sin su clave.
 
-`pnpm test:publication` ejerce el drenaje, recuperación de copia en un directorio nuevo, reinicio y comprobación de resultados. El ensayo usa la misma versión compatible. La migración de v1 se prueba con una base sintética. Una reversión entre dos versiones reales publicadas aún debe ensayarse con el operador. La [API de SQLite de Node](https://nodejs.org/docs/latest-v24.x/api/sqlite.html) se consume con una versión de runtime fijada.
+## Copia inmediata
+
+```sh
+docker kill --signal USR2 "$WEB"
+```
+
+Crea una copia y deja de admitir partidas nuevas. Las que están en curso terminan con normalidad. Para volver a admitir, reiniciar desde el panel.
+
+## Restaurar una copia
+
+1. Listar las copias y elegir una:
+
+   ```sh
+   docker exec "$WEB" ls -l /data/online/backups
+   ```
+
+2. **Parar** la web desde el panel. La restauración se niega a trabajar con el servicio en marcha.
+3. Preparar un archivo `restaurar.env` legible solo por el administrador, con los mismos valores que el panel:
+
+   ```sh
+   IGNITE_ORIGIN=https://thedevhub.santiagof.dev
+   IGNITE_STORAGE_KEY=<clave>
+   DATA_DIR=/data
+   ```
+
+4. Restaurar:
+
+   ```sh
+   docker run --rm --network none --read-only --user 10001:10001 \
+     --volume "$WEB-data:/data" --env-file restaurar.env "$WEB:latest" \
+     node service/main.mjs restore /data/online/backups/<archivo>
+   ```
+
+   Debe responder `{"ok":true,…}`. Comprueba clave, esquema, integridad y partidas guardadas sobre un duplicado antes de tocar los datos. La base sustituida se conserva junto a la nueva con el sufijo `.replaced-<fecha>`.
+
+5. Borrar `restaurar.env` e **iniciar** la web desde el panel.
+
+Después de restaurar, los jugadores conectados tienen que volver a entrar. Los invitados reciben una identidad nueva y su historial anterior queda sin dueño visible. Los resultados posteriores a la copia se pierden.
+
+## Volver a una versión anterior
+
+Seguir [Volver atrás](DEPLOYMENT.md#6-volver-atrás). Una versión antigua rechaza una base con un esquema más nuevo. En ese caso:
+
+1. Con la web en marcha, cambiar a la etiqueta anterior y sincronizar. Arranca con CPU y local, y Online queda en mantenimiento.
+2. Parar la web.
+3. Restaurar la copia `schema-<versión>-<fecha>.sqlite` creada antes de la migración. La imagen `latest` ya es la de la versión antigua.
+4. Iniciar la web.
+
+Los esquemas 1 y 2 son anteriores a la primera publicación en la plataforma. La primera versión publicable ya usa el 3.
+
+## Qué se ha comprobado
+
+El [ensayo](data/rehearsal.json) cubre, con el código real de la plataforma, una copia y su restauración, una actualización con partida en curso, una entrega dañada que no arranca y la vuelta a la etiqueta anterior con los datos intactos. La migración desde los esquemas 1 y 2 se prueba en `pnpm test:online`. No se ha ensayado una reversión entre dos versiones públicas, porque todavía no existe ninguna.

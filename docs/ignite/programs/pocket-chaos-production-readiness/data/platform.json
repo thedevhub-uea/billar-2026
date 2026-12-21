@@ -1,0 +1,34 @@
+{
+  "errors": [],
+  "cpu": {
+    "webkit": {
+      "ms": 758,
+      "simulations": 3,
+      "validation": "rules-legal",
+      "reason": "done"
+    },
+    "firefox": {
+      "ms": 505,
+      "simulations": 3,
+      "validation": "rules-legal",
+      "reason": "done"
+    },
+    "chromium": {
+      "ms": 1947.6000000014901,
+      "simulations": 3,
+      "validation": "rules-legal",
+      "reason": "done"
+    }
+  },
+  "clickToBothMs": {
+    "chromium-firefox": 6462,
+    "chromium-webkit": 6414
+  },
+  "recovered": [
+    "chromium",
+    "firefox",
+    "webkit"
+  ],
+  "restarts": 1,
+  "refused": 1
+}

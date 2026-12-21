@@ -1,1 +1,102 @@
-[{"channel":"chromium","mode":"online","variant":"nine","clickToBothPlaybackMs":[225,135,124,65,79,82,56,68,61,53,126,54]},{"channel":"chrome","mode":"online","variant":"nine","clickToBothPlaybackMs":[114,318,127,67,65,67,66,64,68,90,68,55]},{"channel":"msedge","mode":"online","variant":"nine","clickToBothPlaybackMs":[226,380,106,131,64,68,58,51,67,59,67,58]},{"channel":"firefox","mode":"online","variant":"nine","clickToBothPlaybackMs":[170,101,99,105,92,100,94,89,99,93,97,100]},{"channel":"webkit","mode":"online","variant":"nine","clickToBothPlaybackMs":[285,141,153,158,167,121,167,137,149,182,159,155]}]
+[
+ {
+  "channel": "chromium",
+  "mode": "online",
+  "variant": "nine",
+  "clickToBothPlaybackMs": [
+   225,
+   135,
+   124,
+   65,
+   79,
+   82,
+   56,
+   68,
+   61,
+   53,
+   126,
+   54
+  ],
+  "commit": "36b6c59 or earlier"
+ },
+ {
+  "channel": "chrome",
+  "mode": "online",
+  "variant": "nine",
+  "commit": "26a4bd0",
+  "clickToBothPlaybackMs": [
+   357,
+   62,
+   242,
+   103,
+   59,
+   104,
+   54,
+   58,
+   132,
+   112,
+   96,
+   43
+  ]
+ },
+ {
+  "channel": "msedge",
+  "mode": "online",
+  "variant": "nine",
+  "commit": "26a4bd0",
+  "clickToBothPlaybackMs": [
+   326,
+   336,
+   242,
+   52,
+   104,
+   56,
+   55,
+   51,
+   63,
+   61,
+   63,
+   53
+  ]
+ },
+ {
+  "channel": "firefox",
+  "mode": "online",
+  "variant": "nine",
+  "commit": "26a4bd0",
+  "clickToBothPlaybackMs": [
+   420,
+   144,
+   128,
+   95,
+   141,
+   129,
+   146,
+   96,
+   142,
+   144,
+   137,
+   81
+  ]
+ },
+ {
+  "channel": "webkit",
+  "mode": "online",
+  "variant": "nine",
+  "commit": "26a4bd0",
+  "clickToBothPlaybackMs": [
+   273,
+   196,
+   152,
+   134,
+   130,
+   155,
+   171,
+   170,
+   157,
+   158,
+   181,
+   161
+  ]
+ }
+]

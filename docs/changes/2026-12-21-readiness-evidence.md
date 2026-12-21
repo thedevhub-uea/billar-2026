@@ -1,0 +1,22 @@
+- ID: 2026-12-21-readiness-evidence
+- Date: 2026-12-21
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Claude Code | Anthropic | Claude Opus 5.6 | unknown | audit, automated tests, measurement, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Documentation / Documentación
+- ES: Guía de publicación en The Dev Hub, auditoría, matriz de 72 criterios y evidencia del candidato
+- EN: The Dev Hub publication guide, audit, 72-criteria matrix and candidate evidence
+- Motivation: Publicar, operar y revertir sin depender de quien lo desarrolló / Publish, operate and roll back without its developer
+- Components: docs/ignite/programs/pocket-chaos-production-readiness, scripts/online/soak.mjs, scripts/online/verify.mjs, .gitleaksignore
+- Decisions: Separar lo probado en local, lo bloqueado y lo no ejecutado. Dos huellas exactas de otra rama en Gitleaks / Separate local passes, blocked and not run. Two exact Gitleaks fingerprints from another branch
+- Tests: pnpm release:check, node scripts/online/soak.mjs 3600 .ignite/release, node scripts/multiplayer-campaign.mjs 0 1 mixed club
+- Results: Todas las suites sobre el mismo commit. Builds idénticos en cada sistema / Every suite on the same commit. Identical builds on each system
+- Limitations: Sin servidor real, cuentas del club, Raspberry Pi ni revisión humana / No real server, club accounts, Raspberry Pi or human review
+- Breaking: none
+- SemVer: none
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/pocket-chaos-production-readiness/FINAL_REPORT.md
+- Origin: none

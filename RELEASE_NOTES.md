@@ -134,6 +134,8 @@
 
 ### Documentation / Documentación
 
+- [2026-12-21-readiness-evidence](docs/changes/2026-12-21-readiness-evidence.md) — Guía de publicación en The Dev Hub, auditoría, matriz de 72 criterios y evidencia del candidato / The Dev Hub publication guide, audit, 72-criteria matrix and candidate evidence
+
 - [2026-12-21-pocket-program-report](docs/changes/2026-12-21-pocket-program-report.md) — Documenta los cuatro modos, las campañas de estabilidad y los límites de la prueba privada. / Document all four modes, endurance campaigns and private test limitations.
 
 - [2026-12-18-ignite-consolidation](docs/changes/2026-12-18-ignite-consolidation.md) — Se unifican la revisión de IGNITE y las optimizaciones de Pocket Chaos, con trazabilidad de autorías y una guía separada para M1. / Consolidate IGNITE and Pocket Chaos into one review with an authorship map and a separate M1 guide.

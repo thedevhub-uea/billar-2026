@@ -1,0 +1,168 @@
+{
+ "machine": "Windows 11, i7-10700K, RTX 3060 Ti, Node 24.14.0",
+ "checkout": "clean clone",
+ "suites": [
+  {
+   "name": "check",
+   "command": "pnpm check",
+   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "exit": 0,
+   "seconds": 20,
+   "summary": [
+    "Test Files  54 passed (54)",
+    "Tests  309 passed (309)"
+   ]
+  },
+  {
+   "name": "format",
+   "command": "pnpm format:check",
+   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "exit": 0,
+   "seconds": 5,
+   "summary": []
+  },
+  {
+   "name": "service",
+   "command": "pnpm test:online",
+   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "exit": 0,
+   "seconds": 30,
+   "summary": [
+    "Release verified dc63a992eb0a7a3e4030c1dd5134957b4f6c627c 53 files",
+    "ℹ pass 35",
+    "ℹ fail 0"
+   ]
+  },
+  {
+   "name": "verify",
+   "command": "pnpm release:verify",
+   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "exit": 0,
+   "seconds": 1,
+   "summary": [
+    "Release verified dc63a992eb0a7a3e4030c1dd5134957b4f6c627c 53 files"
+   ]
+  },
+  {
+   "name": "platform",
+   "command": "pnpm test:platform",
+   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "exit": 0,
+   "seconds": 117,
+   "summary": [
+    "Release verified dc63a992eb0a7a3e4030c1dd5134957b4f6c627c 53 files"
+   ]
+  },
+  {
+   "name": "publication",
+   "command": "pnpm test:publication",
+   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "exit": 0,
+   "seconds": 126,
+   "summary": [
+    "Release verified dc63a992eb0a7a3e4030c1dd5134957b4f6c627c 53 files"
+   ]
+  },
+  {
+   "name": "admission",
+   "command": "node scripts/online/admission.mjs",
+   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "exit": 0,
+   "seconds": 71,
+   "summary": [
+    "Release verified dc63a992eb0a7a3e4030c1dd5134957b4f6c627c 53 files"
+   ]
+  },
+  {
+   "name": "lan",
+   "command": "pnpm multiplayer:test",
+   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "exit": 0,
+   "seconds": 30,
+   "summary": [
+    "ℹ pass 8",
+    "ℹ fail 0"
+   ]
+  },
+  {
+   "name": "browser",
+   "command": "pnpm test:browser",
+   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "exit": 0,
+   "seconds": 114,
+   "summary": [
+    "18 passed (1.9m)"
+   ]
+  },
+  {
+   "name": "production",
+   "command": "pnpm test:browser:production",
+   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "exit": 0,
+   "seconds": 112,
+   "summary": [
+    "18 passed (1.8m)"
+   ]
+  },
+  {
+   "name": "labs-build",
+   "command": "pnpm prepare:labs",
+   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "exit": 0,
+   "seconds": 15,
+   "summary": []
+  },
+  {
+   "name": "labs",
+   "command": "pnpm test:labs",
+   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "exit": 0,
+   "seconds": 143,
+   "summary": [
+    "63 passed (2.4m)"
+   ]
+  },
+  {
+   "name": "d3d",
+   "command": "pnpm test:labs",
+   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "exit": 0,
+   "seconds": 45,
+   "summary": [
+    "21 passed (43.2s)"
+   ]
+  },
+  {
+   "name": "consumers",
+   "command": "pnpm test:consumers",
+   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "exit": 0,
+   "seconds": 52,
+   "summary": []
+  },
+  {
+   "name": "starters-build",
+   "command": "pnpm starters",
+   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "exit": 0,
+   "seconds": 20,
+   "summary": []
+  },
+  {
+   "name": "starters",
+   "command": "pnpm test:starters",
+   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "exit": 0,
+   "seconds": 48,
+   "summary": []
+  },
+  {
+   "name": "offline",
+   "command": "node scripts/pocket-endurance.mjs 90",
+   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "exit": 0,
+   "seconds": 195,
+   "summary": []
+  }
+ ]
+}

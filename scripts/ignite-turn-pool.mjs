@@ -1,5 +1,6 @@
 import { Worker } from 'node:worker_threads';
 export function turnPool(url, capacity = 2) {
+  let failures = 0;
   const workers = new Set(),
     idle = [],
     pending = new Map();
@@ -10,6 +11,7 @@ export function turnPool(url, capacity = 2) {
     const job = pending.get(w);
     pending.delete(w);
     if (job) {
+      failures++;
       clearTimeout(job.timer);
       job.reject(Error('Worker failed'));
     }
@@ -32,6 +34,9 @@ export function turnPool(url, capacity = 2) {
     return worker;
   }
   return {
+    get status() {
+      return { capacity, workers: workers.size, active: pending.size, failures };
+    },
     run(game, seat, data) {
       return new Promise((resolve, reject) => {
         const worker = idle.pop() ?? (workers.size < capacity ? spawn() : undefined);

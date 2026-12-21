@@ -27,9 +27,10 @@ export interface StoredRoom<C, S> {
   revision: number;
   started: number;
   expires: number;
-  seats: { name: string; digest: string; until: number }[];
+  seats: { subject?: string; name: string; digest: string; until: number }[];
 }
 interface Seat {
+  subject?: string;
   delta?: boolean;
   name: string;
   digest: string;
@@ -41,6 +42,7 @@ interface Seat {
   budget?: { last: number; tokens: number };
 }
 type Room<C, S> = Omit<StoredRoom<C, S>, 'seats'> & {
+  recovering?: boolean;
   invitation?: string;
   seats: Seat[];
   busy: boolean;
@@ -57,7 +59,13 @@ export interface SessionOptions<C, S, A> {
   ttl: number;
   grace: number;
   now?: () => number;
-  commit?(room: string, state?: StoredRoom<C, S>): void;
+  identify?(link: Connection): string;
+  closed?(room: string): void;
+  commit?(
+    room: string,
+    state?: StoredRoom<C, S>,
+    terminal?: { state: StoredRoom<C, S>; forfeit: boolean },
+  ): void;
 }
 
 // Allow placement immediately followed by a shot. The budget survives reconnection.
@@ -107,6 +115,7 @@ export class SessionAuthority<C, S, A> {
     if (record.expires <= now || record.seats.some((s) => s.until <= now)) return;
     this.rooms.set(record.room, {
       ...record,
+      recovering: true,
       busy: false,
       deadline: 0,
       seats: record.seats.map((s) => ({
@@ -118,22 +127,27 @@ export class SessionAuthority<C, S, A> {
       })),
     });
   }
-  private save(r: Room<C, S>, remove = false) {
+  private save(r: Room<C, S>, remove = false, forfeit = false) {
     if (!this.options.commit || r.game === undefined || this.failed) return;
     try {
+      const row = {
+        room: r.room,
+        config: r.config,
+        game: r.game,
+        started: r.started,
+        expires: r.expires,
+        revision: r.revision,
+        seats: r.seats.map(({ subject, name, digest, until }) => ({
+          subject,
+          name,
+          digest,
+          until,
+        })),
+      };
       this.options.commit(
         r.room,
-        remove
-          ? undefined
-          : {
-              room: r.room,
-              config: r.config,
-              game: r.game,
-              started: r.started,
-              expires: r.expires,
-              revision: r.revision,
-              seats: r.seats.map(({ name, digest, until }) => ({ name, digest, until })),
-            },
+        remove ? undefined : row,
+        remove ? { state: row, forfeit } : undefined,
       );
     } catch {
       this.failed = true;
@@ -175,15 +189,21 @@ export class SessionAuthority<C, S, A> {
     this.rooms.delete(r.room);
     if (loser && r.game !== undefined && !this.options.game.over(r.game))
       r.game = this.options.game.forfeit(r.game, 1 - r.seats.indexOf(loser));
-    for (const seat of r.seats)
-      if (seat.link) {
-        this.links.delete(seat.link);
-        this.send(seat.link, 'closed', { reason, game: r.game, forfeit: !!loser });
-      }
     try {
-      this.save(r, true);
+      this.save(r, true, !!loser);
     } catch {
-      this.failed = true;
+      reason = 'maintenance';
+      loser = undefined;
+    }
+    this.options.closed?.(r.room);
+    for (const seat of r.seats) {
+      if (!seat.link) continue;
+      this.links.delete(seat.link);
+      this.send(seat.link, 'closed', {
+        reason,
+        game: this.failed ? undefined : r.game,
+        forfeit: !!loser,
+      });
     }
   }
   private bind(link: Connection, r: Room<C, S>, seat: Seat, invite?: string) {
@@ -197,6 +217,7 @@ export class SessionAuthority<C, S, A> {
     }
     const ticket = this.options.token();
     seat.link = link;
+    if (r.seats.every((s) => s.link)) r.recovering = false;
     seat.digest = this.options.digest(ticket);
     seat.until = r.expires;
     seat.seq = 0;
@@ -229,6 +250,7 @@ export class SessionAuthority<C, S, A> {
       client = this.links.get(link);
     const seatFor = (name: string): Seat => ({
       name,
+      subject: this.options.identify?.(link),
       digest: '',
       until: 0,
       ready: false,
@@ -265,11 +287,13 @@ export class SessionAuthority<C, S, A> {
       if (m.type === 'resume') {
         const hash = this.options.digest(m.ticket);
         const s = r.seats.find((s) => s.digest === hash);
-        if (!s) return this.error(link, 'denied');
+        if (!s || s.subject !== this.options.identify?.(link)) return this.error(link, 'denied');
         s.delta = m.delta;
         return this.bind(link, r, s);
       }
       if (r.seats.length >= 2) return this.error(link, 'full');
+      if (this.options.identify && r.seats.some((s) => s.subject === this.options.identify?.(link)))
+        return this.error(link, 'denied');
       if (r.invitation !== this.options.digest(m.invitation)) return this.error(link, 'denied');
       if (r.seats[0]!.name.toLowerCase() === m.name.toLowerCase()) return this.error(link, 'name');
       r.invitation = undefined;
@@ -397,7 +421,10 @@ export class SessionAuthority<C, S, A> {
     const absent = r.seats.find((s) => !s.link && s.until <= now);
     if (!absent) return false;
     const forfeit =
-      r.game !== undefined && !this.options.game.over(r.game) && r.seats.some((s) => s.link);
+      !r.recovering &&
+      r.game !== undefined &&
+      !this.options.game.over(r.game) &&
+      r.seats.some((s) => s.link);
     this.end(r, 'expired', forfeit ? absent : undefined);
     return true;
   }

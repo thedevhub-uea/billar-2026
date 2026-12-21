@@ -1,0 +1,22 @@
+- ID: 2026-12-21-club-authority
+- Date: 2026-12-21
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, measurement, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Added / Añadido
+- ES: Vincular las plazas de IGNITE a una identidad opcional y separar el transporte
+- EN: Bind IGNITE seats to optional principals and decouple transport
+- Motivation: Reusar autoridad y solver / Reuse the authority and solver
+- Components: SessionAuthority, turn pool, host, duel-domain
+- Decisions: Conservar el protocolo de laboratorio / Keep the lab protocol
+- Tests: pnpm build:multiplayer, node scripts/multiplayer-browser.mjs chromium online nine
+- Results: 12 tiros y cuatro recuperaciones / 12 shots and four recoveries
+- Limitations: Solo loopback / Loopback only
+- Breaking: none
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/pocket-chaos-production-readiness/PLAN.md
+- Origin: none

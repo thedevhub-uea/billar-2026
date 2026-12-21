@@ -1,51 +1,13 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
-import { z } from 'zod';
+import { adapter, message, record } from './duel-domain.mjs';
 import { host } from './ignite-host.mjs';
 import { SessionAuthority } from '../.ignite/sdk/sessions.js';
-import {
-  action,
-  snapshot,
-  nickname,
-  configuration,
-  deal,
-  duelDelta,
-} from '../.ignite/table/duel.js';
 import { roomStore } from './ignite-room-store.mjs';
 import { turnPool } from './ignite-turn-pool.mjs';
 import { config } from './multiplayer-config.mjs';
 
-const uint = z.number().int().nonnegative();
-const room = z.string().regex(/^[0-9a-f]{12}$/),
-  secret = z.string().regex(/^[0-9a-f]{64}$/);
-const base = { v: z.literal(1) };
-const login = { ...base, delta: z.literal(true).optional() };
-const revision = { revision: uint, seq: uint };
-const message = z.discriminatedUnion('type', [
-  z.strictObject({
-    ...login,
-    type: z.literal('create'),
-    name: nickname,
-    access: z.string().max(128),
-    config: configuration,
-  }),
-  z.strictObject({ ...login, type: z.literal('join'), name: nickname, room, invitation: secret }),
-  z.strictObject({ ...login, type: z.literal('resume'), room, ticket: secret }),
-  z.strictObject({ ...base, type: z.literal('ping'), time: uint }),
-  z.strictObject({ ...base, type: z.literal('leave') }),
-  z.strictObject({ ...base, type: z.enum(['ready', 'again', 'settled']), ...revision }),
-  z.strictObject({ ...base, type: z.enum(['action', 'preview']), ...revision, data: action }),
-]);
-const record = z.strictObject({
-  room,
-  game: snapshot,
-  revision: uint,
-  started: uint,
-  expires: uint,
-  config: configuration,
-  seats: z.array(z.strictObject({ name: nickname, digest: secret, until: uint })).length(2),
-});
 const hash = (value) => createHash('sha256').update(value).digest();
 export async function serve(policy, directory = '.ignite/private-rooms/' + policy.mode) {
   const pool = turnPool(new URL('./duel-worker.mjs', import.meta.url));
@@ -61,21 +23,7 @@ export async function serve(policy, directory = '.ignite/private-rooms/' + polic
     ttl: policy.ttl,
     grace: policy.grace,
     commit: storage?.commit,
-    game: {
-      start: deal,
-      delta: duelDelta,
-      resolve: pool.run,
-      canAct: (g, i, d) =>
-        i === (g.turn === 'player' ? 0 : 1) && g.phase === ('place' in d ? 'placing' : 'aiming'),
-      canPreview: (g, i, d) =>
-        g.phase === 'aiming' && i === (g.turn === 'player' ? 0 : 1) && 'shot' in d,
-      over: (g) => g.phase === 'game_over',
-      forfeit: (game, winner) => ({
-        ...game,
-        phase: 'game_over',
-        winner: winner ? 'cpu' : 'player',
-      }),
-    },
+    game: adapter(pool),
   });
   for (const row of storage?.load(policy.rooms) ?? []) sessions.restore(row);
   const service = await host({

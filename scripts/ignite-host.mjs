@@ -4,7 +4,6 @@ import { Buffer } from 'node:buffer';
 import { once } from 'node:events';
 import { performance } from 'node:perf_hooks';
 import { WebSocketServer } from 'ws';
-import sirv from 'sirv';
 import { Authority } from '../.ignite/sdk/authority.js';
 import { Profiler } from '../.ignite/sdk/performance.js';
 
@@ -12,6 +11,7 @@ export async function host({
   port = 0,
   policy,
   sessions,
+  endpoint,
   room,
   hz = 30,
   replicate = hz,
@@ -29,7 +29,10 @@ export async function host({
     maxQueue: 0,
     droppedTicks: 0,
   };
-  const assets = serve ? sirv(directory) : undefined;
+  const assets =
+    serve && !import.meta.IGNITE_SERVICE_ONLY
+      ? (await import('sirv')).default(directory)
+      : undefined;
   const listener = (req, res) => {
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
@@ -42,12 +45,13 @@ export async function host({
     );
     if (
       req.headers.host !== address ||
-      !assets ||
+      (!endpoint && !assets) ||
       (policy && !policy.allow(req.socket.remoteAddress))
     ) {
       res.writeHead(404).end();
       return;
     }
+    if (endpoint) return endpoint.http(req, res);
     if (policy) {
       if (req.method !== 'GET' && req.method !== 'HEAD') return res.writeHead(405).end();
       if (req.url === '/status') {
@@ -95,7 +99,8 @@ export async function host({
       req.headers.host !== address ||
       (policy && !policy.allow(socket.remoteAddress)) ||
       req.headers.origin !== (policy?.origin ?? 'http://' + address) ||
-      req.url !== '/sync' ||
+      (endpoint && !endpoint.allow(req)) ||
+      req.url !== (endpoint?.path ?? '/sync') ||
       wss.clients.size >= (policy?.connections ?? 256) ||
       ++upgrades > (policy ? 32 : 300)
     ) {
@@ -123,6 +128,7 @@ export async function host({
           return ws.bufferedAmount;
         },
       };
+      endpoint?.connect(link, req);
       const heartbeat = setInterval(() => {
         if (performance.now() - last > (joined ? 10000 : 3000)) link.close();
       }, 1000);

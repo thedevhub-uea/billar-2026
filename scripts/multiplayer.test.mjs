@@ -5,10 +5,12 @@ import { once } from 'node:events';
 import { randomBytes } from 'node:crypto';
 import { mkdtempSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { build } from 'vite';
 import { setTimeout as delay } from 'node:timers/promises';
 import { serve } from './multiplayer.mjs';
 import { config, privateV4 } from './multiplayer-config.mjs';
+import { applyDuelDelta } from '../.ignite/table/duel.js';
 
 const token = () => randomBytes(32).toString('hex');
 const access = token();
@@ -67,7 +69,52 @@ test('reject unsafe profiles before opening a listener', () => {
   assert.equal(privateV4('127.0.0.1'), false);
   assert.equal(privateV4('192.0.2.1'), false);
 });
-test('loopback TLS with a temporary trusted certificate and enforced Origin', async () => {
+async function playClassic(secure, opts, variant, plan) {
+  const a = await peer(secure, opts);
+  const b = await peer(secure, opts);
+  try {
+    a.send({ ...create, config: { variant, style: 'classic' }, delta: true });
+    const { room, invitation } = await a.read('welcome');
+    b.send({ type: 'join', room, invitation, name: 'Noa' });
+    await b.read('welcome');
+    const seq = [0, 0];
+    const both = (type, revision) => {
+      for (const [i, client] of [a, b].entries()) client.send({ type, revision, seq: ++seq[i] });
+    };
+    both('ready', 0);
+    let { game, revision } = await a.read('state', (s) => s.start);
+    assert.deepEqual((await b.read('state', (s) => s.start)).game, game);
+    for (let i = 0; i < 80 && game.phase !== 'game_over'; i++) {
+      const { place, shot } = plan(game);
+      const index = game.turn === 'player' ? 0 : 1;
+      const move = async (data) => {
+        [a, b][index].send({ type: 'action', seq: ++seq[index], revision, data });
+        const [change, full] = await Promise.all(
+          [a, b].map((c) => c.read('state', (s) => s.revision === revision + 1)),
+        );
+        assert.equal(change.base, revision);
+        assert.deepEqual(applyDuelDelta(game, change.delta), full.game);
+        game = full.game;
+        revision++;
+      };
+      if (game.ballInHand) await move({ place });
+      await move({ shot });
+      assert.equal(game.shotCount, i + 1);
+      both('settled', revision);
+      await a.read('state', (s) => s.revision === revision && !s.busy);
+      if (game.phase !== 'game_over') await delay(510);
+    }
+    assert.equal(game.phase, 'game_over');
+    assert.ok(['player', 'cpu'].includes(game.winner));
+    console.info('WSS classic', variant, game.shotCount, 'shots');
+    a.send({ type: 'leave' });
+    assert.equal((await b.read('closed')).forfeit, false);
+  } finally {
+    a.socket.close();
+    b.socket.close();
+  }
+}
+test('loopback TLS with a temporary trusted certificate and enforced Origin', async (t) => {
   const folder = mkdtempSync('.ignite/tls-'),
     cert = join(folder, 'ca.pem'),
     key = join(folder, 'test.pem');
@@ -164,6 +211,17 @@ test('loopback TLS with a temporary trusted certificate and enforced Origin', as
     assert.equal(game.shotCount, 12);
     p.socket.close();
     q.socket.close();
+    await build({
+      configFile: false,
+      publicDir: false,
+      resolve: { alias: { '@shared': resolve('shared') } },
+      build: { ssr: 'tests/duel-planner.ts', outDir: '.ignite/test-client' },
+    });
+    const { plan } = await import('../.ignite/test-client/duel-planner.js');
+    for (const variant of ['eight', 'nine'])
+      await t.test('classic ' + variant + ' with mixed replicas', () =>
+        playClassic(secure, opts, variant, plan),
+      );
   } finally {
     await server.close();
     unlinkSync(key);

@@ -25,7 +25,7 @@
 - **D**. [duel-session.test.ts](../../../../tests/duel-session.test.ts) contrasta eventos y resolución oficial de Chaos. La verificación de marcadores y turnos es automática.
 - **P**. [presentation](../../../../src/ui/presentation.ts), [vista IGNITE](../../../../src/adapters/ignite/game-view.ts), director y audio compartidos. Evidencia por inspección de la ruta de eventos y pruebas existentes. No se midió la salida acústica ni se verificó manualmente cada cámara, VFX o combo en cada modalidad. Paridad parcial.
 - **L, O**. `node scripts/multiplayer-browser.mjs chromium lan nine` y `node scripts/multiplayer-browser.mjs chrome online eight` ejercitan cada entrada de menú con dos procesos de navegador y un servidor independiente. Dos calidades, aislamiento de entradas, apuntado, mesa, partido completo, recuperación, resultados, revancha, abandono y vuelta al menú. Capturas locales en output/playwright/duel-&lt;canal&gt;-&lt;modo&gt;. Las claves se ocultan.
-- **S**. `pnpm multiplayer:test` ejecuta el consumidor de fichas del SDK y cuatro pruebas Node de perfiles, TLS, acceso, cuotas, restauración, rotación, aislamiento y archivos. Los cuatro casos de [turn-sessions.test.ts](../../../../tests/ignite/turn-sessions.test.ts) usan reloj controlado para gracia, caducidad, cliente lento, revancha y cien ciclos de sala.
+- **S**. `pnpm multiplayer:test` ejecuta el consumidor de fichas del SDK y cuatro pruebas principales de Node de perfiles, TLS, acceso, cuotas, restauración, rotación, aislamiento y archivos. Los nueve casos de [turn-sessions.test.ts](../../../../tests/ignite/turn-sessions.test.ts) usan reloj controlado para gracia, caducidad sin derrota, respuestas tardías, error del adaptador, reserva de capacidad, cliente lento, revancha y cien ciclos de sala.
 - Simulación de red y datos en [BENCHMARKS](BENCHMARKS.md). La prueba de aplicación no inyecta pérdida de paquetes TCP.
 
 ## Validación física pendiente
@@ -47,3 +47,9 @@ Las primeras repeticiones de Chromium y Edge agotaron el plazo para entrar en re
 | Playwright WebKit | 27.2 | Online |
 
 WSS de loopback con nombre de prueba, CA efímera y partida entera de dos clientes Node. Prueba de validación LAN con interfaz sintética sin abrir el listener. Las pruebas gráficas usaron WS de loopback. `pnpm audit` y `pnpm audit --prod` sin avisos conocidos. Gitleaks sin hallazgos en el corte de 21 commits.
+
+### Partidas clásicas a través de WSS · 21 de diciembre
+
+El [cliente de prueba](../../../../tests/duel-planner.ts) usa el planificador para seleccionar entradas de ambos asientos a partir de la mesa recibida. Se compila aparte en .ignite/test-client. La autoridad elige la semilla. Usa los mismos mensajes, permisos, límites y worker que los clientes reales. Se compara cada colocación y tiro del primer cliente (delta) con la instantánea del segundo hasta que el servidor indica un ganador. El límite de 80 tiros aborta el ensayo sin conceder una victoria.
+
+Con `pnpm multiplayer:test` pasaron seis casos contando los dos subcasos clásicos. La primera campaña de este corte dio ocho tiros en bola 8 y seis en bola 9. El número varía con la mesa. La partida Chaos de bola 8 en WSS completó doce tiros. Son conexiones TLS de loopback con CA efímera. Los clientes sintéticos confirman el final de la reproducción sin dibujarla.

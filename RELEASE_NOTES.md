@@ -4,6 +4,8 @@
 
 ### Added / Añadido
 
+- [2026-12-21-pocket-classic-wss](docs/changes/2026-12-21-pocket-classic-wss.md) — Comprueba partidas clásicas completas con dos clientes WSS y dos formatos de réplica. / Verify complete classic matches using two WSS clients and both replica formats.
+
 - [2026-12-20-pocket-private-qa](docs/changes/2026-12-20-pocket-private-qa.md) — Los controles de Pocket Chaos comprueban WSS, reconexión y partidas completas en dos navegadores. / Pocket Chaos checks cover WSS, reconnection and complete games across two browsers.
 
 - [2026-12-20-pocket-private-duels](docs/changes/2026-12-20-pocket-private-duels.md) — El menú abre duelos LAN y online en la mesa 3D con invitación y revancha. / The menu opens LAN and online duels on the 3D table with invitations and rematches.

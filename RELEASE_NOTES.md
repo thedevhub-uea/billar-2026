@@ -4,6 +4,8 @@
 
 ### Added / Añadido
 
+- [2026-12-21-release-branch](docs/changes/2026-12-21-release-branch.md) — Guardar cada entrega verificada en una rama propia que sincroniza el panel del club / Store each verified release on its own branch for the club panel to synchronize
+
 - [2026-12-21-platform-service](docs/changes/2026-12-21-platform-service.md) — Publicar juego y servicio online en un único contenedor de The Dev Hub, con copias y recuperación / Publish the game and online service in one The Dev Hub container, with backups and recovery
 
 - [2026-12-21-club-publication](docs/changes/2026-12-21-club-publication.md) — Separar los artefactos y verificar dos navegadores bajo HTTPS / Split release artifacts and verify two browsers over HTTPS

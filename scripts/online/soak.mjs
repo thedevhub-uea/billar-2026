@@ -1,9 +1,13 @@
 // Continuous play against the packaged release inside a container with the platform's limits.
-// Usage: node scripts/online/soak.mjs <seconds> [image] [seconds between kills, 0 = never]
-import { execFileSync } from 'node:child_process';
+// Usage: node scripts/online/soak.mjs <seconds> [image or release folder] [seconds between kills, 0 = never]
+// A release folder runs as a plain process, without those limits. Use it where Docker is not available.
+import { execFile, execFileSync, fork } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { writeFileSync } from 'node:fs';
+import { once } from 'node:events';
+import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import process from 'node:process';
+import { promisify } from 'node:util';
 import { setTimeout as wait } from 'node:timers/promises';
 import assert from 'node:assert/strict';
 import { WebSocket } from 'ws';
@@ -20,9 +24,33 @@ const name = 'ignite-soak-' + randomBytes(3).toString('hex'),
   cpus = process.env.SOAK_CPUS ?? '0.5',
   host = 'platform.test',
   key = randomBytes(32).toString('hex');
+const native = existsSync(join(image, 'release.json'));
 const docker = (...args) =>
   execFileSync('docker', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+const settings = {
+  IGNITE_ENV: 'test',
+  IGNITE_ORIGIN: 'https://' + host,
+  IGNITE_STORAGE_KEY: key,
+};
+let server,
+  log = '';
+const folder = native && mkdtempSync(resolve('.ignite/soak-'));
+const main = join(image, 'service/main.mjs');
+const env = native && {
+  ...settings,
+  PATH: process.env.PATH,
+  SystemRoot: process.env.SystemRoot,
+  PORT: String(port),
+  DATA_DIR: folder,
+};
 function run() {
+  if (native) {
+    server = fork(main, ['serve'], { env, silent: true });
+    // Messages wait for the first listener. Without it, the start notice would answer a sample.
+    server.on('message', () => {});
+    for (const out of [server.stdout, server.stderr]) out.on('data', (d) => (log += d));
+    return;
+  }
   // Same flags as the hosting platform, including its memory, CPU and process limits.
   docker(
     ...['run', '--detach', '--name', name, '--read-only', '--tmpfs', '/tmp:rw,size=64m'],
@@ -31,16 +59,36 @@ function run() {
     ...['--memory', '256m', '--cpus', cpus, '--pids-limit', '128'],
     ...['--publish', '127.0.0.1:' + port + ':8000'],
     ...['--env', 'PORT=8000', '--env', 'DATA_DIR=/data', '--env', 'HOME=/tmp'],
-    ...['--env', 'IGNITE_ENV=test', '--env', 'IGNITE_ORIGIN=https://' + host],
-    ...['--env', 'IGNITE_STORAGE_KEY=' + key],
+    ...Object.entries(settings).flatMap(([k, v]) => ['--env', k + '=' + v]),
     ...[image, 'sh', '-c', 'exec node service/main.mjs serve'],
   );
+}
+async function kill() {
+  if (!native) return docker('rm', '--force', name);
+  if (server.exitCode !== null || server.signalCode) return;
+  const exit = once(server, 'exit');
+  server.kill('SIGKILL');
+  await exit;
+}
+/** After an abrupt end, the stored data must still pass its own checks. */
+function verify() {
+  const command = ['service/main.mjs', 'verify'];
+  const out = native
+    ? execFileSync(process.execPath, [main, 'verify'], { env, encoding: 'utf8', stdio: 'pipe' })
+    : docker(
+        ...['run', '--rm', '--network', 'none', '--read-only', '--user', '10001:10001'],
+        ...['--volume', volume + ':/data', '--env', 'DATA_DIR=/data'],
+        ...Object.entries(settings).flatMap(([k, v]) => ['--env', k + '=' + v]),
+        ...[image, 'node', ...command],
+      );
+  return JSON.parse(out.trim().split('\n').at(-1));
 }
 const now = () => Math.round(performance.now());
 const report = {
   seconds,
-  cpus,
-  image: docker('image', 'inspect', '--format', '{{.Id}}', image),
+  cpus: native ? undefined : cpus,
+  image: native ? 'process' : docker('image', 'inspect', '--format', '{{.Id}}', image),
+  release: native ? JSON.parse(readFileSync(join(image, 'release.json'), 'utf8')).sha : undefined,
   matches: 0,
   shots: 0,
   drops: 0,
@@ -121,7 +169,31 @@ async function noise() {
   }
 }
 const began = now();
-function sample() {
+/** The process reports itself. Only the number of handles comes from the operating system. */
+async function measure() {
+  server.send('sample');
+  const [m] = await once(server, 'message', { signal: AbortSignal.timeout(20000) });
+  const count =
+    process.platform === 'win32'
+      ? ['powershell', ['-NoProfile', '-Command', `(Get-Process -Id ${server.pid}).HandleCount`]]
+      : ['sh', ['-c', `ls /proc/${server.pid}/fd | wc -l`]];
+  const { stdout } = await promisify(execFile)(...count);
+  return {
+    memory: m.rss,
+    peak: Math.max(m.rss, report.windows.at(-1)?.peak ?? 0),
+    cpu: { usage_usec: m.cpu.user + m.cpu.system },
+    process: { VmRSS: Math.round(m.rss / 1024) },
+    handles: Number(stdout),
+    dataKiB: Math.round(statSync(join(folder, 'online/matches.sqlite')).size / 1024),
+    status: m.status,
+    workers: m.workers,
+    traffic: m.traffic,
+    tick: m.profile.find((p) => p.name === 'server.tick'),
+    commits: m.commits,
+    uptime: m.uptime,
+  };
+}
+function inspect() {
   const [current, peak, stat, events, rss, disk] = docker(
     'exec',
     name,
@@ -137,9 +209,7 @@ function sample() {
       text.split('\n').map((l) => [l.split(/[:\s]+/)[0], Number(l.split(/[:\s]+/)[1])]),
     );
   const [handles, data] = disk.split('\n').map(Number);
-  report.windows.push({
-    elapsed: now() - began,
-    matches: report.matches,
+  return {
     memory: Number(current),
     peak: Number(peak),
     cpu: fields(stat),
@@ -147,9 +217,16 @@ function sample() {
     process: fields(rss),
     handles,
     dataKiB: data,
+  };
+}
+async function sample() {
+  const w = {
+    elapsed: now() - began,
+    matches: report.matches,
+    ...(native ? await measure() : inspect()),
     client: process.memoryUsage().rss,
-  });
-  const w = report.windows.at(-1);
+  };
+  report.windows.push(w);
   console.info(
     Math.round(w.elapsed / 1000) + ' s',
     report.matches + ' matches',
@@ -183,24 +260,25 @@ try {
       if (killEvery && now() - last > killEvery && seconds * 1000 - (now() - began) > 30000) {
         last = now();
         // The platform removes the running container before it starts the new one.
-        sample();
-        docker('rm', '--force', name);
+        await sample();
+        await kill();
         run();
         report.kills++;
         await wait(3000);
       }
       if (now() > nextSample) {
-        sample();
+        await sample();
         nextSample = now() + Math.min(60000, Math.max(10000, seconds * 100));
       }
     }
     over = true;
   })();
   await Promise.all([control, tables]);
-  sample();
-  report.logs = docker('logs', name)
-    .split('\n')
-    .filter((l) => /event/.test(l));
+  await sample();
+  report.logs = (native ? log : docker('logs', name)).split('\n').filter((l) => /event/.test(l));
+  await kill();
+  report.stored = verify();
+  assert.equal(report.stored.ok, true);
   assert.equal(report.divergences, 0);
   assert.deepEqual(report.errors, []);
 } catch (e) {
@@ -208,6 +286,7 @@ try {
   process.exitCode = 1;
   console.error(e);
 } finally {
+  over = true;
   const { rtt, confirm, outage, ...rest } = report;
   const summary = {
     ...rest,
@@ -217,10 +296,12 @@ try {
     outageMs: percentiles(outage),
   };
   writeFileSync(
-    '.ignite/soak-' + seconds + '-' + cpus + '.json',
+    '.ignite/soak-' + seconds + '-' + (native ? 'process' : cpus) + '.json',
     JSON.stringify(summary, null, 1) + '\n',
   );
   console.info(JSON.stringify({ ...summary, windows: undefined }));
-  docker('rm', '--force', name);
-  docker('volume', 'rm', volume);
+  await kill();
+  if (!native) docker('volume', 'rm', volume);
 }
+// After a failure some players may still be waiting for a reply.
+process.exit();

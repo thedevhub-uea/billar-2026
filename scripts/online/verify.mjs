@@ -88,6 +88,11 @@ export function audit() {
   const manifest = JSON.parse(readFileSync(join(root, 'web/manifest.webmanifest'), 'utf8'));
   assert.equal(manifest.scope, './');
   assert.equal(manifest.start_url, './');
-  console.info('Release verified', release.sha, Object.keys(release.files).length, 'files');
+  // Equal contents print equal digests, whatever the commit or the machine that built them.
+  const digest = createHash('sha256')
+    .update(JSON.stringify(Object.entries(files).sort()))
+    .digest('hex');
+  const count = Object.keys(files).length;
+  console.info('Release verified', release.sha, count, 'files', digest.slice(0, 16));
 }
 if (pathToFileURL(process.argv[1]).href === import.meta.url) audit();

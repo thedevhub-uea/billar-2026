@@ -185,3 +185,129 @@ it('cleans up 100 create/leave cycles', () => {
     expect(host.status).toEqual({ players: 0, rooms: 0, maintenance: false });
   }
 });
+function timed(idle: { lobby: number; turn: number }) {
+  let time = 0,
+    id = 0;
+  const host = new SessionAuthority<null, number, number>({
+    parse: (text) => JSON.parse(text),
+    token: () => String(++id).padStart(12, '0'),
+    digest: (t) => 'hash' + t,
+    authorize: () => true,
+    now: () => time,
+    ttl: 60000,
+    grace: 5000,
+    maxRooms: 1,
+    idle,
+    game: {
+      start: () => 0,
+      turn: (n) => n % 2,
+      over: (n) => n >= 10,
+      resolve: (n) => Promise.resolve({ game: n + 1 }),
+      forfeit: (_, winner) => winner + 10,
+    },
+  });
+  const peer = () => {
+    const inbox: Record<string, unknown>[] = [];
+    const link = {
+      send: (text: string) => inbox.push(JSON.parse(text)),
+      close: () => host.disconnect(link),
+      buffered: 0,
+    };
+    return {
+      link,
+      last: (type: string) => inbox.findLast((m) => m.type === type)!,
+      send: (m: SessionMessage<null, number>) => host.receive(link, JSON.stringify(m)),
+    };
+  };
+  const a = peer(),
+    b = peer();
+  a.send({ type: 'create', config: null, name: 'A', access: '' });
+  const { room, invitation } = a.last('welcome') as { room: string; invitation: string };
+  return {
+    host,
+    a,
+    b,
+    peer,
+    room,
+    join: () => b.send({ type: 'join', room, invitation, name: 'B' }),
+    ready: () => [a, b].map((p) => p.send({ type: 'ready', seq: 1, revision: 0 })),
+    advance: (ms: number) => {
+      time += ms;
+      host.step();
+    },
+  };
+}
+it('closes a waiting room after its limit and restarts the clock when a rival joins', () => {
+  const s = timed({ lobby: 1000, turn: 1000 });
+  s.advance(900);
+  expect(s.join()).toBe(true);
+  s.advance(900);
+  expect(s.host.status.rooms).toBe(1);
+  s.advance(101);
+  expect(s.a.last('closed')).toMatchObject({ reason: 'idle', forfeit: false });
+  expect(s.host.status.rooms).toBe(0);
+});
+it('forfeits the seat that stalls, counts each turn apart and announces the time left', async () => {
+  const s = timed({ lobby: 1000, turn: 2000 });
+  s.join();
+  s.ready();
+  expect(s.a.last('state').left).toBe(2000);
+  s.advance(1500);
+  s.a.send({ type: 'action', seq: 2, revision: 1, data: 0 });
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(s.b.last('state')).toMatchObject({ game: 1, left: 2000 });
+  s.advance(1500);
+  expect(s.host.status.rooms).toBe(1);
+  s.advance(501);
+  // The second seat had to act, so the first one wins.
+  expect(s.a.last('closed')).toMatchObject({ reason: 'idle', forfeit: true, game: 10 });
+});
+it('pauses the turn clock while a seat is reserved', () => {
+  const s = timed({ lobby: 1000, turn: 1000 });
+  s.join();
+  s.ready();
+  s.advance(800);
+  const { ticket } = s.a.last('welcome') as { ticket: string };
+  s.a.link.close();
+  s.advance(4000);
+  const back = s.peer();
+  back.send({ type: 'resume', room: s.room, ticket });
+  expect(back.last('state').left).toBe(200);
+});
+it('requires a turn reader and positive limits', () => {
+  const options = {
+    parse: JSON.parse,
+    token: () => '',
+    digest: (t: string) => t,
+    authorize: () => true,
+    maxRooms: 1,
+    ttl: 2000,
+    grace: 1000,
+    game: {
+      start: () => 0,
+      over: () => false,
+      forfeit: () => 0,
+      resolve: () => Promise.resolve({ game: 0 }),
+    },
+  };
+  expect(() => new SessionAuthority({ ...options, idle: { lobby: 1, turn: 1 } })).toThrow();
+  const game = { ...options.game, turn: () => 0 };
+  expect(() => new SessionAuthority({ ...options, game, idle: { lobby: 0, turn: 1 } })).toThrow();
+});
+it('honours the previous ticket until its holder uses the new one', () => {
+  const { host, a, room, peer } = arena();
+  const { ticket } = a.inbox[0] as { ticket: string };
+  for (let lost = 0; lost < 3; lost++) {
+    const p = peer();
+    expect(p.send({ type: 'resume', room, ticket })).toBe(true);
+    p.link.close();
+  }
+  const p = peer();
+  p.send({ type: 'resume', room, ticket });
+  p.send({ type: 'ping', time: 1 });
+  p.link.close();
+  expect(peer().send({ type: 'resume', room, ticket })).toBe(false);
+  expect(peer().send({ type: 'resume', room, ticket: p.inbox[0]!.ticket as string })).toBe(true);
+  expect(host.status.players).toBe(2);
+});

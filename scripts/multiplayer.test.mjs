@@ -343,6 +343,9 @@ test('two authorized seats, command authority, replay, rotation, atomic recovery
     const rotated = await next.read('welcome');
     await dropped;
     assert.ok(ticket !== rotated.ticket);
+    // The previous ticket only retires once the new one is known to have arrived.
+    next.send({ type: 'ping', time: 1 });
+    await next.read('pong');
     await denied(resume);
     await denied({ ...resume, room: token().slice(0, 12) }, 'expired');
     const disk = readFileSync(path, 'utf8');
@@ -355,6 +358,8 @@ test('two authorized seats, command authority, replay, rotation, atomic recovery
     const recovered = await peer();
     recovered.send({ ...resume, ticket: rotated.ticket });
     assert.deepEqual((await recovered.read('state')).game, resolved.game);
+    recovered.send({ type: 'ping', time: 1 });
+    await recovered.read('pong');
     await denied({ ...resume, ticket: rotated.ticket });
     await server.close();
     server = null;

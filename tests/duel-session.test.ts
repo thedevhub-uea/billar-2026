@@ -50,6 +50,9 @@ describe('human seats', () => {
     expect(applyDuelDelta(first, JSON.parse(JSON.stringify(fields)))).toEqual(after);
     expect(() => applyDuelDelta({ ...first, seed: 'other' }, fields)).toThrow();
     expect(() => applyDuelDelta({ ...first, seed: 'other' }, delta)).toThrow();
+    // A merge keeps old fields, so a removed one has to travel in a full snapshot.
+    const previous = { ...first, retired: 1 };
+    expect(fieldDelta(previous, after)).toBeUndefined();
     after.physics.table.width += 0.1;
     expect(duelDelta(first, after)).toBeUndefined();
   });

@@ -17,6 +17,7 @@ export async function host({
   replicate = hz,
   serve = false,
   directory = '.ignite/labs',
+  silence = 10000,
 } = {}) {
   const profile = new Profiler(4096, { 'server.tick': 1000 / hz });
   const authority = sessions ?? new Authority({ room, hz, replicate, profile });
@@ -35,7 +36,8 @@ export async function host({
       : undefined;
   const listener = (req, res) => {
     res.setHeader('Referrer-Policy', 'no-referrer');
-    res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+    // A platform that embeds the site sets this header itself. Two values would conflict.
+    if (!policy?.embedded) res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader(
       'Content-Security-Policy',
@@ -44,7 +46,7 @@ export async function host({
         : `default-src 'self'; style-src 'self'; connect-src 'self' ws://${address}; worker-src 'self'; object-src 'none'; frame-ancestors 'none'`,
     );
     if (
-      req.headers.host !== address ||
+      !named(req) ||
       (!endpoint && !assets) ||
       (policy && !policy.allow(req.socket.remoteAddress))
     ) {
@@ -82,12 +84,15 @@ export async function host({
     ? createTLS({ ...timeouts, ...policy.tls, minVersion: 'TLSv1.2' }, listener)
     : createServer(timeouts, listener);
   server.setTimeout(15000);
-  server.maxConnections = policy ? policy.connections + 24 : 300;
+  server.maxConnections = policy ? (policy.requests ?? policy.connections + 24) : 300;
   const wss = new WebSocketServer({ noServer: true, maxPayload: 2048, perMessageDeflate: false });
   const host = policy?.bind ?? '127.0.0.1';
   server.listen(port, host, policy ? Math.min(128, policy.connections + 24) : 300);
   await once(server, 'listening');
   const address = policy?.address ?? host + ':' + server.address().port;
+  // An embedding platform routes by host itself. Its endpoint still checks the socket host.
+  const named = (req) => policy?.embedded || req.headers.host === address;
+  const origins = policy?.origins ?? [policy?.origin ?? 'http://' + address];
   let upgrades = 0,
     epoch = performance.now();
   server.on('upgrade', (req, socket, head) => {
@@ -96,9 +101,9 @@ export async function host({
       upgrades = 0;
     }
     if (
-      req.headers.host !== address ||
+      !named(req) ||
       (policy && !policy.allow(socket.remoteAddress)) ||
-      req.headers.origin !== (policy?.origin ?? 'http://' + address) ||
+      !origins.includes(req.headers.origin) ||
       (endpoint && !endpoint.allow(req)) ||
       req.url !== (endpoint?.path ?? '/sync') ||
       wss.clients.size >= (policy?.connections ?? 256) ||
@@ -112,6 +117,7 @@ export async function host({
       const burst = policy ? 20 : 90;
       let tokens = burst,
         last = performance.now(),
+        seen = last,
         joined = false,
         invalid = 0;
       const link = {
@@ -129,9 +135,17 @@ export async function host({
         },
       };
       endpoint?.connect(link, req);
-      const heartbeat = setInterval(() => {
-        if (performance.now() - last > (joined ? 10000 : 3000)) link.close();
-      }, 1000);
+      // Browsers answer protocol pings even while a hidden tab throttles its own timers.
+      const heartbeat = setInterval(
+        () => {
+          if (performance.now() - seen > (joined ? silence : 3000)) link.close();
+          else if (joined && ws.readyState === 1) ws.ping();
+        },
+        Math.min(1000, silence / 4),
+      );
+      ws.on('pong', () => {
+        seen = performance.now();
+      });
       ws.on('error', () => link.close());
       ws.on('close', () => {
         stats.closed++;
@@ -145,7 +159,7 @@ export async function host({
       ws.on('message', (data, binary) => {
         const now = performance.now();
         tokens = Math.min(burst, tokens + (now - last) * (policy ? 0.008 : 0.075)) - 1;
-        last = now;
+        last = seen = now;
         if (tokens < 0 || binary) {
           link.close();
           return;
@@ -153,8 +167,10 @@ export async function host({
         stats.rx += data.length;
         stats.rxMessages++;
         try {
-          if (authority.receive(link, data.toString())) joined = true;
-          else if (++invalid >= 6 || !joined) ws.close(1008, 'Protocol');
+          if (authority.receive(link, data.toString())) {
+            joined = true;
+            invalid = 0;
+          } else if (++invalid >= 6 || !joined) ws.close(1008, 'Protocol');
         } catch {
           link.close();
         }

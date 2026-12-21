@@ -1,0 +1,22 @@
+- ID: 2026-12-21-session-continuity
+- Date: 2026-12-21
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Claude Code | Anthropic | Claude Opus 5.6 | unknown | audit, implementation, automated tests, measurement and documentation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Fixed / Corregido
+- ES: Conservar la plaza si se pierde una respuesta y limitar turnos, salas y sesiones inactivas
+- EN: Keep the seat when a reply is lost and limit idle turns, rooms and sessions
+- Motivation: Una rotación sin confirmar expulsaba al jugador y un rival ausente bloqueaba la mitad del servicio / An unconfirmed rotation removed the player and an absent rival blocked half the service
+- Components: src/ignite/sdk/sessions.ts, scripts/online, scripts/ignite-host.mjs, scripts/duel-domain.mjs
+- Decisions: La credencial anterior vale hasta usar la nueva. Los límites del SDK son opcionales / The previous credential lasts until the new one is used. SDK limits are optional
+- Tests: pnpm vitest run tests/ignite/turn-sessions.test.ts, pnpm test:online, pnpm multiplayer:test
+- Results: Cinco defectos reproducidos antes de corregirlos / Five defects reproduced before the fix
+- Limitations: El límite de turno es fijo por servicio, no por sala / The turn limit is set per service, not per room
+- Breaking: none
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/pocket-chaos-production-readiness/AUDIT.md
+- Origin: none

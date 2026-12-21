@@ -51,6 +51,7 @@ export function adapter(pool, protocol = 1) {
     canPreview: (g, i, d) =>
       g.phase === 'aiming' && i === (g.turn === 'player' ? 0 : 1) && 'shot' in d,
     over: (g) => g.phase === 'game_over',
+    turn: (g) => (g.turn === 'player' ? 0 : 1),
     forfeit: (game, winner) => ({
       ...game,
       phase: 'game_over',

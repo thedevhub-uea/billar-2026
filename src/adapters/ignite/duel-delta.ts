@@ -27,7 +27,8 @@ type FieldDelta = Pick<FullDelta, 'seed' | 'physics'> &
 // Keep explicit null transitions and replace changed structures atomically.
 export function fieldDelta(before: EngineSnapshot, after: EngineSnapshot): FieldDelta | undefined {
   const full = duelDelta(before, after);
-  if (!full) return;
+  // A merge cannot remove a field, so that transition needs the complete snapshot.
+  if (!full || Object.keys(before).some((key) => !(key in after))) return;
   const { seed, physics, ...domain } = full;
   const changes: FieldDelta = { seed, physics, fields: true };
   for (const key of Object.keys(domain) as (keyof typeof domain)[]) {

@@ -57,6 +57,13 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Release and online service
         run: pnpm test:online
+      # Compare it with the manifest of a build made elsewhere. Equal contents have equal hashes.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-manifest
+          path: .ignite/release/release.json
+          include-hidden-files: true
+          retention-days: 30
       - name: Local network service
         run: pnpm multiplayer:test
 

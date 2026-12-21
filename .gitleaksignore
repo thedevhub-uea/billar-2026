@@ -4,3 +4,6 @@ c51509a6ad2137540d577996c67e4ff7bee8bfb8:backend/core/tests.py:generic-api-key:1
 509f70bdf21af13c919c3da0200eb2a913b0dc2d:src/reality/equipment.ts:generic-api-key:48
 # Historical empty storage key parsed across the newline into the guest policy flag.
 62ead571380f7872bbc4fad0afafac49556a5c78:scripts/online/service.env.example:generic-api-key:6
+# Name of a localStorage entry ("billar-rogue.partida.v1") on another team's branch, scanned by every CI run.
+0711494be83be5470bf74fcd6cadaf74f97294a2:juego/src/shop.js:generic-api-key:28
+0711494be83be5470bf74fcd6cadaf74f97294a2:juego/publicado/Jugar.html:generic-api-key:46

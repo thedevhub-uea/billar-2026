@@ -36,6 +36,8 @@ let server,
   log = '';
 const folder = native && mkdtempSync(resolve('.ignite/soak-'));
 const main = join(image, 'service/main.mjs');
+// Node options for the measured process, for example --max-old-space-size=128.
+const flags = process.env.SOAK_NODE?.split(' ') ?? [];
 const env = native && {
   ...settings,
   PATH: process.env.PATH,
@@ -45,7 +47,7 @@ const env = native && {
 };
 function run() {
   if (native) {
-    server = fork(main, ['serve'], { env, silent: true });
+    server = fork(main, ['serve'], { env, silent: true, execArgv: flags });
     // Messages wait for the first listener. Without it, the start notice would answer a sample.
     server.on('message', () => {});
     for (const out of [server.stdout, server.stderr]) out.on('data', (d) => (log += d));

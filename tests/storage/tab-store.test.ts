@@ -1,10 +1,15 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 // Each reload evaluates the module again, with whatever the browser kept.
-async function page(browser: { history: { state: unknown }; name: string }, origin = 'null') {
+async function page(
+  browser: { history: { state: unknown }; name: string },
+  origin = 'null',
+  chromium = true,
+) {
   vi.resetModules();
   vi.stubGlobal('origin', origin);
   vi.stubGlobal('window', browser);
+  vi.stubGlobal('navigator', chromium ? { userAgentData: {} } : {});
   vi.stubGlobal('history', {
     get state() {
       return browser.history.state;
@@ -45,6 +50,12 @@ it.each([
   second.set('seat');
   second.set('identity');
   expect(browser).toEqual({ history: { state: null }, name: '' });
+});
+it('leaves the tab name alone in engines that keep the history entry', async () => {
+  const browser = { history: { state: null as unknown }, name: '' };
+  expect((await page(browser, 'null', false)).set('seat', 'a')).toBe(true);
+  expect(browser.name).toBe('');
+  expect((await page(browser, 'null', false)).get('seat')).toBe('a');
 });
 it('ignores foreign tab names and malformed state', async () => {
   for (const name of ['{', '[]', 'null', '{"pocket.tab":1}', '{"other":{"seat":"x"}}'])

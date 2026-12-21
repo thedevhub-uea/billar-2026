@@ -2,7 +2,8 @@ import { isolated } from '../adapters/workers';
 
 /**
  * Secrets of one tab. Sandboxed pages have no sessionStorage. There, Firefox and WebKit keep the state of
- * the history entry across a reload, and Chromium keeps the tab name, which it clears on other sites.
+ * the history entry across a reload. Chromium keeps only the tab name, which another page of the same
+ * site could read afterwards, so no other engine writes it.
  */
 const field = 'pocket.tab';
 type Values = Record<string, string>;
@@ -38,7 +39,8 @@ export const tabStore = {
         else values[key] = value;
         const state = Object.keys(values).length ? { [field]: values } : null;
         history.replaceState(state, '');
-        window.name = state ? JSON.stringify(state) : '';
+        if ('userAgentData' in navigator || !state)
+          window.name = state ? JSON.stringify(state) : '';
       } else if (value === undefined) sessionStorage.removeItem(key);
       else sessionStorage.setItem(key, value);
       return true;

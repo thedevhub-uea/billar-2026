@@ -9,7 +9,7 @@
 - ES: Una bola que se para sobre la madera de la banda termina el tiro y cuenta como fuera de la mesa
 - EN: A ball that stops on the cushion wood ends the shot and counts as off the table
 - Motivation: El tiro nunca terminaba, así que se anulaba en CPU y local y se rechazaba en Online / The shot never ended, so CPU and local cancelled it and Online refused it
-- Components: src/adapters/ignite/game-physics.ts, scripts/online/soak.mjs, scripts/online/players.mjs
+- Components: src/adapters/ignite/game-physics.ts, scripts/online/soak.mjs, scripts/online/players.mjs, scripts/online/shots.mjs
 - Decisions: Igual que una bola en el suelo, sin tocar el solver / Same as a ball on the floor, without touching the solver
 - Tests: tests/ignite/adapter.test.ts, tests/duel-session.test.ts
 - Results: Fallan sin el cambio. Otros 2173 tiros dan un resultado idéntico / They fail without the change. Another 2173 shots keep an identical result

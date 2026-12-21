@@ -38,6 +38,31 @@ describe('human seats', () => {
     replica.skipPlayback();
     expect(replica.snapshot()).toEqual(local.snapshot());
   });
+  it('gives ball in hand when the cue ball stops on the wood instead of refusing the shot', () => {
+    const rack = deal({ style: 'classic', variant: 'nine' }, 'perched');
+    const before = structuredClone(resolveAction(rack, 0, { place }).game);
+    const at: Record<number, [number, number]> = {
+      0: [-0.496, 0.3],
+      1: [-1.109, 0.223],
+      2: [0.561, 0.153],
+      3: [0.837, -0.437],
+      4: [-0.884, 0.459],
+      6: [0.055, 0.17],
+      9: [0.147, 0.466],
+    };
+    for (const b of before.physics.balls) {
+      const [x, z] = at[b.id] ?? [0, 0];
+      b.pos = { x, z };
+      b.potted = !at[b.id];
+    }
+    before.isBreak = false;
+    const { game } = resolveAction(before, 0, {
+      shot: { angle: -2.2187276, power: 0.713965, spin: { x: 0.21, y: 0.2 } },
+    });
+    expect(game.last?.foul).toBe('ball_off_table');
+    expect(game).toMatchObject({ phase: 'placing', turn: 'cpu' });
+    expect(resolveAction(game, 1, { place }).game.phase).toBe('aiming');
+  });
   it('reconstructs authoritative placements exactly, rejects mixed racks and falls back on layout changes', () => {
     const first = deal({ style: 'classic', variant: 'eight' }, 'original');
     const after = resolveAction(first, 0, { place }).game;

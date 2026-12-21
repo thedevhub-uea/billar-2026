@@ -1,0 +1,22 @@
+- ID: 2026-12-21-ball-on-the-wood
+- Date: 2026-12-21
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Claude Code | Anthropic | Claude Opus 5.6 | unknown | diagnosis, fix and tests
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Fixed / Corregido
+- ES: Una bola que se para sobre la madera de la banda termina el tiro y cuenta como fuera de la mesa
+- EN: A ball that stops on the cushion wood ends the shot and counts as off the table
+- Motivation: El tiro nunca terminaba, así que se anulaba en CPU y local y se rechazaba en Online / The shot never ended, so CPU and local cancelled it and Online refused it
+- Components: src/adapters/ignite/game-physics.ts, scripts/online/soak.mjs, scripts/online/players.mjs
+- Decisions: Igual que una bola en el suelo, sin tocar el solver / Same as a ball on the floor, without touching the solver
+- Tests: tests/ignite/adapter.test.ts, tests/duel-session.test.ts
+- Results: Fallan sin el cambio. Otros 2173 tiros dan un resultado idéntico / They fail without the change. Another 2173 shots keep an identical result
+- Limitations: La campaña que lo reveló no guardó el tiro rechazado. Ahora se guarda / The campaign that revealed it did not keep the refused shot. It does now
+- Breaking: none
+- SemVer: patch
+- Commits: git
+- PR: github
+- References: none
+- Origin: none

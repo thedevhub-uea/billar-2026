@@ -74,6 +74,8 @@
 
 ### Fixed / Corregido
 
+- [2026-12-21-ball-on-the-wood](docs/changes/2026-12-21-ball-on-the-wood.md) — Una bola que se para sobre la madera de la banda termina el tiro y cuenta como fuera de la mesa / A ball that stops on the cushion wood ends the shot and counts as off the table
+
 - [2026-12-21-sandboxed-pages](docs/changes/2026-12-21-sandboxed-pages.md) — Jugar dentro del sandbox de The Dev Hub en Chromium, Firefox y WebKit / Play inside The Dev Hub sandbox in Chromium, Firefox and WebKit
 
 - [2026-12-21-session-continuity](docs/changes/2026-12-21-session-continuity.md) — Conservar la plaza si se pierde una respuesta y limitar turnos, salas y sesiones inactivas / Keep the seat when a reply is lost and limit idle turns, rooms and sessions

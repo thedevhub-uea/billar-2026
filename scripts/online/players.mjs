@@ -123,6 +123,9 @@ export function players(report, connect) {
       if (m.type === 'error') {
         this.refusal = m.code;
         report.refused[m.code] = (report.refused[m.code] ?? 0) + 1;
+        // Every shot here is legal. Keep the first refused ones, so they can be repeated.
+        if (m.code === 'command' && (report.shotsRefused ??= []).length < 3)
+          report.shotsRefused.push({ game: this.game, data: this.sent });
       }
       this.frames.push(m);
       if (this.frames.length > 200) this.frames.shift();
@@ -131,6 +134,7 @@ export function players(report, connect) {
       if (this.ws.readyState === 1) this.ws.send(JSON.stringify({ v: 1, type, ...data }));
     }
     turn(type, data) {
+      this.sent = data;
       this.send(type, { revision: this.revision, seq: ++this.seq, data });
     }
     async read(type, filter = () => true, limit = 15000) {

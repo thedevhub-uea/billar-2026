@@ -1,7 +1,7 @@
 // Continuous play against the packaged release inside a container with the platform's limits.
 // Usage: node scripts/online/soak.mjs <seconds> [image or release folder] [seconds between kills, 0 = never]
 // A release folder runs as a plain process, without those limits. Use it where Docker is not available.
-import { execFile, execFileSync, fork } from 'node:child_process';
+import { execFile, execFileSync, fork, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -64,6 +64,17 @@ function run() {
     ...Object.entries(settings).flatMap(([k, v]) => ['--env', k + '=' + v]),
     ...[image, 'sh', '-c', 'exec node service/main.mjs serve'],
   );
+}
+/** Service output without the start notices of Node. A failure has to keep its own message. */
+function keep() {
+  const { stdout, stderr } = native
+    ? { stdout: log, stderr: '' }
+    : spawnSync('docker', ['logs', name], { encoding: 'utf8' });
+  log = '';
+  const lines = (stdout + stderr)
+    .split('\n')
+    .filter((l) => l.trim() && !/ExperimentalWarning|--trace-warnings/.test(l));
+  report.logs = [...(report.logs ?? []), ...lines].slice(0, 200);
 }
 async function kill() {
   if (!native) return docker('rm', '--force', name);
@@ -263,6 +274,7 @@ try {
         last = now();
         // The platform removes the running container before it starts the new one.
         await sample();
+        keep();
         await kill();
         run();
         report.kills++;
@@ -277,7 +289,7 @@ try {
   })();
   await Promise.all([control, tables]);
   await sample();
-  report.logs = (native ? log : docker('logs', name)).split('\n').filter((l) => /event/.test(l));
+  keep();
   await kill();
   report.stored = verify();
   assert.equal(report.stored.ok, true);
@@ -285,6 +297,7 @@ try {
   assert.deepEqual(report.errors, []);
 } catch (e) {
   report.failure = e.message;
+  if (!report.stored) keep();
   process.exitCode = 1;
   console.error(e);
 } finally {

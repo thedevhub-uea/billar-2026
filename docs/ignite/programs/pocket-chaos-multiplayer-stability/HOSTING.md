@@ -4,7 +4,7 @@
 
 Desde la raíz, con Node 24, pnpm 10.0.0 y una terminal sin elevación, ejecutar `pnpm install --frozen-lockfile`, `pnpm build:multiplayer` y `pnpm multiplayer:doctor`. La prueba `pnpm multiplayer:test` necesita OpenSSL para un certificado efímero de laboratorio. El perfil por defecto de `pnpm multiplayer:local` sirve el juego en [loopback](http://127.0.0.1:4286). También se puede llamar a `.\scripts\multiplayer.ps1 -Mode local`. Ctrl+C detiene el proceso. No se instala ningún servicio.
 
-En otra consola con el mismo perfil, `pnpm multiplayer:status` consulta /status. El host imprime modo, puerto, jugadores, salas, tiempo, memoria y bytes cada 30 segundos. No imprimir variables de entorno ni reenviar la consola con credenciales. Las variables son del proceso. No hay carga automática de .env. Usar una sesión privada y un gestor de secretos. No incluir claves en argumentos, historial, capturas ni commits.
+En otra consola con el mismo perfil, `pnpm multiplayer:status` consulta /status. El host imprime modo, puerto, jugadores, salas, tiempo, memoria y bytes cada 30 segundos. No imprimir variables de entorno ni reenviar la consola con credenciales. Consultar el [ejemplo sin secretos](host.env.example). Las variables son del proceso. No hay carga automática de .env. Usar una sesión privada y un gestor de secretos. No incluir claves en argumentos, historial, capturas ni commits.
 
 | Variable con prefijo IGNITE_ | Valor y comprobación |
 | --- | --- |

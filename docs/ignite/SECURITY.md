@@ -1,5 +1,11 @@
 # Seguridad / Security
 
+## 2026-12-20 · [Pocket Chaos · alpha.4](programs/pocket-chaos-multiplayer-stability/SECURITY.md)
+
+ES · El perfil local sigue limitado a loopback. Las salas privadas requieren autenticación, validación de origen y TLS fuera del perfil local. Checkpoints y activos se aíslan en directorios distintos. Toda entrada externa continúa desactivada.
+
+EN · The default profile remains on loopback. Private rooms require authentication, origin checks and TLS outside the local profile. Checkpoints and assets are isolated. External access remains disabled.
+
 ## 2026-12-20 · [Nexus · alpha.3](programs/rendering-multiplayer-performance/SECURITY.md)
 
 ES · El host de laboratorio comprueba origen, tamaño, frecuencia y autoridad. Falta identidad de producción. No expongas el puerto.

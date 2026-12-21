@@ -1,5 +1,11 @@
 # IGNITE · Progreso / Progress
 
+## 2026-12-20 · [Pocket Chaos · alpha.4](programs/pocket-chaos-multiplayer-stability/PROGRESS.md)
+
+ES · B pasó la puerta funcional del PC Windows. Se ejecutó A con recorridos de ciudad, pruebas del grafo y replicación incremental. LAN física y WAN siguen en NOT_TESTED.
+
+EN · B passed the Windows functional gate. A covered city travel, graph lifecycle and incremental replication. Physical LAN and WAN remain NOT_TESTED.
+
 ## 2026-12-20 · [Nexus · alpha.3](programs/rendering-multiplayer-performance/PROGRESS.md)
 
 ES · Estado parcial en las tres líneas. Mediciones locales diferenciadas de la integración histórica.

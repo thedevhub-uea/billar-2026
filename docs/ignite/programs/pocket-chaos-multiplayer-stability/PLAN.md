@@ -1,6 +1,6 @@
 # Plan B → A · 110 fases
 
-La puerta 70 exige pruebas locales y controles de autoridad antes de iniciar A. VERIFIED se limita al entorno y evidencia descritos en [la matriz](TEST_MATRIX.md).
+La puerta 70 exige pruebas locales y controles de autoridad antes de iniciar A. VERIFIED se limita al entorno y evidencia descritos en [la matriz](TEST_MATRIX.md). IMPLEMENTED indica entrega funcional o documental. Para 108 y 109, comprobar la ejecución del SHA y la decisión humana por separado en [GitHub](https://github.com/thedevhub-uea/billar-2026/pull/36/checks). PARTIAL indica cobertura limitada o un problema abierto. Las subpruebas de LAN física y WAN siguen en NOT_TESTED.
 
 | ID | Fase | Estado |
 | --- | --- | --- |
@@ -100,17 +100,17 @@ La puerta 70 exige pruebas locales y controles de autoridad antes de iniciar A. 
 | IGN-MP-094 | Tick | PARTIAL |
 | IGN-MP-095 | Alojamiento simultáneo | PARTIAL |
 | IGN-MP-096 | Recuperación | PARTIAL |
-| QA-097 | Regresiones | IN_PROGRESS |
+| QA-097 | Regresiones | VERIFIED |
 | QA-098 | Comparativa | PARTIAL |
-| QA-099 | Resistencia final | IN_PROGRESS |
-| QA-100 | Revisión visual | IN_PROGRESS |
+| QA-099 | Resistencia final | PARTIAL |
+| QA-100 | Revisión visual | PARTIAL |
 | QA-101 | Compatibilidad | VERIFIED |
-| QA-102 | Auditoría final | IN_PROGRESS |
+| QA-102 | Auditoría final | PARTIAL |
 | QA-103 | Manual de juego | IMPLEMENTED |
 | QA-104 | Manual del host | IMPLEMENTED |
 | QA-105 | Guía SDK | VERIFIED |
-| QA-106 | Roadmap | IN_PROGRESS |
-| QA-107 | Versionado | IMPLEMENTED |
-| QA-108 | CI | IN_PROGRESS |
-| QA-109 | PR | NOT_STARTED |
-| QA-110 | Informe | NOT_STARTED |
+| QA-106 | Roadmap | VERIFIED |
+| QA-107 | Versionado | VERIFIED |
+| QA-108 | CI | IMPLEMENTED |
+| QA-109 | PR | IMPLEMENTED |
+| QA-110 | Informe | IMPLEMENTED |

@@ -1,4 +1,10 @@
-# API · 0.1.0-alpha.3
+# API · 0.1.0-alpha.4
+
+## 2026-12-20 · [Pocket Chaos · alpha.4](programs/pocket-chaos-multiplayer-stability/ARCHITECTURE.md)
+
+ES · La entrada opcional `@ignite/sdk/sessions` exporta SessionAuthority, SessionMessage, StoredRoom, SessionOptions y TurnAdapter. Usar `receive`, `disconnect`, `step`, `restore` y `dispose` desde el host. La capa de transporte debe proporcionar Connection, un decodificador cerrado, autorización, tokens y un reloj. El adaptador resuelve las acciones sin modificar la base. El predicado opcional canAct descarta comandos sin consumir recursos de la sala. Mantener la validación completa en resolve. Si ofrece delta, cada conexión puede solicitarlo al identificarse. Sectors acepta un quinto argumento para el límite blando en ms. Profiler.latest consulta la última muestra.
+
+EN · Optional `@ignite/sdk/sessions` exposes the turn authority and adapter contracts. Supply strict decoding, authorization, tokens, a clock and connection handles. Drive receive, disconnect, step, restore and dispose from the host. Preserve the baseline on resolution. Optional canAct rejects commands before spending room capacity. Keep full validation in resolve. Peers opt into adapter deltas during login. Sectors accepts a fifth argument for a soft time budget in ms. Profiler.latest reads the last sample.
 
 ## 2026-12-20 · [Nexus · alpha.3](programs/rendering-multiplayer-performance/ARCHITECTURE.md)
 

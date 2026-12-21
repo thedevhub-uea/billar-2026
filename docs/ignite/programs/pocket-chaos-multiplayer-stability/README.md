@@ -1,6 +1,6 @@
 # Pocket Chaos Multiplayer · IGNITE Stability
 
-[Plan de 110 fases](PLAN.md) · [Avances](PROGRESS.md) · [Arquitectura](ARCHITECTURE.md) · [Decisiones](DECISIONS.md) · [Operación](HOSTING.md) · [Red](NETWORK.md) · [Seguridad](SECURITY.md) · [Riesgos](RISKS.md) · [Pruebas](TEST_MATRIX.md) · [Mediciones](BENCHMARKS.md) · [Continuidad](RESUME.md)
+[Informe](FINAL_REPORT.md) · [Referencia](BASELINE.md) · [Límites](LIMITATIONS.md) · [Plan de 110 fases](PLAN.md) · [Avances](PROGRESS.md) · [Arquitectura](ARCHITECTURE.md) · [Decisiones](DECISIONS.md) · [Operación](HOSTING.md) · [Red](NETWORK.md) · [Seguridad](SECURITY.md) · [Riesgos](RISKS.md) · [Pruebas](TEST_MATRIX.md) · [Mediciones](BENCHMARKS.md) · [Continuidad](RESUME.md)
 
 ## Jugar
 

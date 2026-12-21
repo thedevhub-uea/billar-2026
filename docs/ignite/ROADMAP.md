@@ -1,5 +1,11 @@
 # IGNITE · Hoja de ruta / Roadmap
 
+## 2026-12-20 · [Pocket Chaos · alpha.4](programs/pocket-chaos-multiplayer-stability/PLAN.md)
+
+ES · El duelo por turnos de Gameplay & Multiplayer ya usa el solver de Pocket Chaos en cuatro modalidades. Priorizar la validación privada entre dos equipos y la estabilidad del tick. Las 76 fases de Nexus siguen en su registro original. TAA, GI dinámica, HLOD, KTX2, WebGPU y Apple conservan sus salidas anteriores.
+
+EN · Turn-based play now uses the Pocket Chaos solver across four modes. Prioritize a private two-machine trial and tick stability. The 76 Nexus phases remain in their original ledger. TAA, dynamic GI, HLOD, KTX2, WebGPU and Apple retain their prior acceptance gates.
+
 ## 2026-12-20 · [Nexus · alpha.3](programs/rendering-multiplayer-performance/PLAN.md)
 
 ES · Advanced Rendering (0.2) y Extreme Performance siguen parciales. El grafo WebGL, los perfiles y el instancing ya tienen mediciones. World Engine (0.3) prepara sectores visuales. Se adelanta la autoridad de Gameplay & Multiplayer (0.6) para probar los contratos antes de estabilizar el SDK (0.9). Faltan identidad, WAN, navegación y sistemas de gameplay. WebGPU & Compute (0.7) conserva su sonda. Ninguna demo cierra un hito ni cambia el objetivo 1.0.

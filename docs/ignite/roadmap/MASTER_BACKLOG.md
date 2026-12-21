@@ -1,5 +1,11 @@
 # Registro técnico / Engineering backlog
 
+## 2026-12-20 · [Pocket Chaos · alpha.4](../programs/pocket-chaos-multiplayer-stability/PLAN.md)
+
+ES · P1 para IGN-MP-040 y 050 en redes autorizadas, 094 para intervalos y 095 para medir el coste de jugar y alojar. IGN-PF-073 y 087 conservan las tareas de diagnóstico y tamaño. Mantener la revisión humana separada del resultado de CI.
+
+EN · Prioritize IGN-MP-040 and 050 on authorized networks, 094 for tick intervals and 095 for hosting impact. IGN-PF-073 and 087 retain diagnostics and size work. Human review remains independent of CI results.
+
 ## 2026-12-20 · [Nexus · alpha.3](../programs/rendering-multiplayer-performance/PLAN.md)
 
 ES · Cruzar AR-007–021, MP-022–037, EP-038–055 y SEC-034/069 con los criterios originales. Prioridad P1 para picos urbanos, sobrecoste del SDK, identidad y pruebas WAN. El plan de 36 fases mantiene sus salidas.

@@ -144,3 +144,37 @@ Rapier domina los ejemplos físicos. Visual sigue sin Rapier. El reparto diferid
 ### Pocket Chaos antes y después
 
 [Antes del PR](../rendering-multiplayer-performance/evidence/pocket-base.txt) y [antes de B](data/pocket-pre-b.txt) frente a [candidato de A](data/pocket-final.txt). Chromium 160.0.8195.19, 1280 × 720, una pasada Low y dos High con `node scripts/club-bench.mjs pc-final`. Low dio 143,82 / 144,05 / 143,79 FPS. Los dos P95 High fueron 7,1 y 7,1 ms en la base y antes de B, 7,0 y 7,1 ms en A. Heap observado en el último Low de 133,7 MB frente a 121,6 MB antes de B. No hay repetición de esta carga exacta entre B y A. La campaña offline de B y los ocho escenarios de laboratorio no son equivalentes a esta escena.
+
+### Resistencia gráfica de A
+
+[Quince tramos de un minuto](data/endurance-900.json) con `pnpm build:nexus` y `node scripts/ignite-endurance.mjs 900` sobre b1e5fee. Chrome 159.0.8154.58, D3D11, 1920 × 1080 y DPR 1. Cada tramo abre un documento, espera 60 ticks, conduce o recorre la cámara, muestrea recursos cada segundo y cierra la vista. Una sola escena activa a la vez. Sin otra campaña gráfica simultánea. Hubo trabajo de edición, TypeScript y pruebas unitarias durante el ensayo. Cada intervalo de animación se redondeó a la décima de ms antes de calcular percentiles por rango más próximo.
+
+| Escena | Calidad | Minutos | Intervalos | P50 / P95 / P99 / máximo ms | >16,67 / >33,33 / >50 |
+| --- | --- | ---: | ---: | --- | --- |
+| Ciudad | Medium | 4 | 34 559 | 6,9 / 7 / 7,1 / 13,9 | 0 / 0 / 0 |
+| Ciudad | High | 4 | 34 558 | 6,9 / 7 / 7,1 / 14 | 0 / 0 / 0 |
+| Estación | Medium | 2 | 17 280 | 6,9 / 7 / 7,1 / 7,3 | 0 / 0 / 0 |
+| Estación | High | 1 | 8637 | 6,9 / 7 / 7,1 / 20,9 | 1 / 0 / 0 |
+| Noche | Medium | 1 | 8639 | 6,9 / 7 / 7,1 / 13,9 | 0 / 0 / 0 |
+| Noche | High | 1 | 8640 | 6,9 / 7 / 7,1 / 7,2 | 0 / 0 / 0 |
+| Reflejos | Medium | 1 | 8635 | 6,9 / 7 / 7,1 / 14 | 0 / 0 / 0 |
+| Reflejos | High | 1 | 8632 | 6,9 / 7 / 7,1 / 20,9 | 1 / 0 / 0 |
+
+900,087 s de muestras, 129 580 intervalos y 54 007 ticks de simulación. Cero segundos descartados y cero errores de página o streaming. En ciudad se observaron hasta 108 cuerpos, 34 geometrías y 51 453 968 bytes de heap JS. Máximos de 644 llamadas y 318 000 triángulos en reflejos Medium. Se miden intervalos de requestAnimationFrame y recursos comunicados por el renderer. No se midió memoria GPU exacta ni se mantuvo el mismo documento una hora.
+
+### Resistencia final de las salas
+
+[Serie mixta de 907,332 s](data/duel-900-mixed.json) iniciada en 7a62d81 con `node scripts/multiplayer-campaign.mjs 900 2 mixed`. El host ejecutó el código de 096db43. Dos salas Chaos, cuatro clientes sintéticos en un proceso y servidor en otro, sin retraso añadido. Se terminó la última pareja antes de parar. No hubo campaña gráfica simultánea. Durante los primeros minutos se editaron documentos y ejecutaron pruebas unitarias específicas. Sin extrapolar a WAN.
+
+| Métrica | Observación |
+| --- | --- |
+| Partidas / tiros / reconexiones | 126 / 1512 / 126. Ninguna divergencia al comparar los estados. Cierre con cero salas y cero jugadores |
+| RTT de aplicación P50 / P95 / P99 / máximo | 31 / 34 / 35 / 50 ms, incluye temporizadores de los clientes sintéticos |
+| Confirmación en ambos clientes P50 / P95 / P99 / máximo | 49 / 82 / 99 / 134 ms, sin coste de reproducción |
+| Trabajo de mantenimiento P50 / P95 / P99 / máximo | 0,006 / 0,013 / 0,023 / 0,388 ms. El worker físico resuelve por separado |
+| Tiempo entre ticks P50 / P95 / P99 / máximo | 33,340 / 45,909 / 48,246 / 66,551 ms. 27 218 ejecutados y uno descartado |
+| RSS máximo muestreado del servidor / proceso cliente | 178 700 288 / 80 617 472 bytes. Las muestras se recogen al terminar parejas de partidas |
+| CPU media del servidor / proceso cliente | 0,0866 / 0,0066 segundos de CPU por segundo de reloj según process.cpuUsage |
+| Bytes de aplicación de entrada / salida del host | 510 801 / 20 552 837. Unos 11 326 B/s por sala y 5663 B/s por plaza al repartir la salida entre dos salas y cuatro plazas, con conexión y reconexión |
+
+Cada sala tenía un receptor con deltas y otro con mensajes completos. La suma de los mensajes de resolución incrementales fue de 6 112 611 bytes frente a 11 134 036 bytes al serializar los mismos con estado completo, un 45,10 % menos. Los percentiles de mantenimiento e intervalo son de la ventana final de 4096 muestras, los máximos abarcan toda la prueba. El reloj sigue siendo irregular pese al bajo coste de mantenimiento.

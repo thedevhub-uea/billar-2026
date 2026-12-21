@@ -1,5 +1,11 @@
 # Presupuestos / Budgets
 
+## 2026-12-20 · [Pocket Chaos · alpha.4](programs/pocket-chaos-multiplayer-stability/BENCHMARKS.md)
+
+ES · Distinguir tiempo de trabajo, intervalo entre ticks y espera hasta la reproducción. El informe separa RSS, muestras por efecto, entregas incrementales, cambios de escena y tamaños iniciales y totales. No extrapolar la microprueba de partículas a los FPS del juego.
+
+EN · Separate processing time, tick intervals and playback latency. The report distinguishes RSS, per-effect samples, incremental sends, scene changes and initial and total bundle sizes. The particle microbenchmark does not predict game FPS.
+
 ## 2026-12-20 · [Nexus · alpha.3](programs/rendering-multiplayer-performance/BENCHMARKS.md)
 
 ES · Usa las comparaciones de los mismos ocho escenarios y la serie inversa. Se separan costes de CPU, consultas GPU y tiempo de cuadro.

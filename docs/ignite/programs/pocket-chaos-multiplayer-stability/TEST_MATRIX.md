@@ -25,7 +25,7 @@
 - **D**. [duel-session.test.ts](../../../../tests/duel-session.test.ts) contrasta eventos y resolución oficial de Chaos. La verificación de marcadores y turnos es automática.
 - **P**. [presentation](../../../../src/ui/presentation.ts), [vista IGNITE](../../../../src/adapters/ignite/game-view.ts), director y audio compartidos. Evidencia por inspección de la ruta de eventos y pruebas existentes. No se midió la salida acústica ni se verificó manualmente cada cámara, VFX o combo en cada modalidad. Paridad parcial.
 - **L, O**. `node scripts/multiplayer-browser.mjs chromium lan nine` y `node scripts/multiplayer-browser.mjs chrome online eight` ejercitan cada entrada de menú con dos procesos de navegador y un servidor independiente. Dos calidades, aislamiento de entradas, apuntado, mesa, partido completo, recuperación, resultados, revancha, abandono y vuelta al menú. Capturas locales en output/playwright/duel-&lt;canal&gt;-&lt;modo&gt;. Las claves se ocultan.
-- **S**. `pnpm multiplayer:test` ejecuta el consumidor de fichas del SDK y cuatro pruebas principales de Node de perfiles, TLS, acceso, cuotas, restauración, rotación, aislamiento y archivos. Los nueve casos de [turn-sessions.test.ts](../../../../tests/ignite/turn-sessions.test.ts) usan reloj controlado para gracia, caducidad sin derrota, respuestas tardías, error del adaptador, reserva de capacidad, cliente lento, revancha y cien ciclos de sala.
+- **S**. `pnpm multiplayer:test` ejecuta el consumidor de fichas del SDK y seis pruebas principales de Node de perfiles, TLS, acceso, cuotas, restauración, rotación, aislamiento y archivos. Los diez casos de [turn-sessions.test.ts](../../../../tests/ignite/turn-sessions.test.ts) usan reloj controlado para gracia, caducidad sin derrota, respuestas tardías, error del adaptador, reserva de capacidad, cliente lento, revancha y cien ciclos de sala.
 - Simulación de red y datos en [BENCHMARKS](BENCHMARKS.md). La prueba de aplicación no inyecta pérdida de paquetes TCP.
 
 ## Validación física pendiente
@@ -52,4 +52,25 @@ WSS de loopback con nombre de prueba, CA efímera y partida entera de dos client
 
 El [cliente de prueba](../../../../tests/duel-planner.ts) usa el planificador para seleccionar entradas de ambos asientos a partir de la mesa recibida. Se compila aparte en .ignite/test-client. La autoridad elige la semilla. Usa los mismos mensajes, permisos, límites y worker que los clientes reales. Se compara cada colocación y tiro del primer cliente (delta) con la instantánea del segundo hasta que el servidor indica un ganador. El límite de 80 tiros aborta el ensayo sin conceder una victoria.
 
-Con `pnpm multiplayer:test` pasaron seis casos contando los dos subcasos clásicos. La primera campaña de este corte dio ocho tiros en bola 8 y seis en bola 9. El número varía con la mesa. La partida Chaos de bola 8 en WSS completó doce tiros. Son conexiones TLS de loopback con CA efímera. Los clientes sintéticos confirman el final de la reproducción sin dibujarla.
+En 7a62d81 con `pnpm multiplayer:test` pasaron seis casos contando los dos subcasos clásicos. La primera campaña de este corte dio ocho tiros en bola 8 y seis en bola 9. El número varía con la mesa. La partida Chaos de bola 8 en WSS completó doce tiros. Son conexiones TLS de loopback con CA efímera. Los clientes sintéticos confirman el final de la reproducción sin dibujarla.
+
+## Verificación de A y procedencia de las capturas
+
+| Conjunto | Resultado observado | Alcance |
+| --- | --- | --- |
+| `pnpm test:browser`, `pnpm test:browser:production` | 18 + 18 | Chromium. Mesa, juego, offline, reanudación, PWA en producción y aislamiento en desarrollo |
+| `pnpm prepare:labs`, `pnpm test:labs` | 63 | Chromium, Firefox y WebKit. Incluye la ciudad con trace |
+| `IGNITE_D3D=1` con `pnpm test:labs` | 21 | ANGLE D3D11 en Windows |
+| `pnpm test:consumers`, `pnpm starters`, `pnpm test:starters` | 7 + 9 | Consumidores independientes con caché. El ejemplo de sesiones se prueba aparte |
+| Nexus en Chrome | [Efectos](data/nexus-effects.json), [matriz](data/nexus-matrix.json), [red](data/nexus-network.json), [visual](data/nexus-visual.json), [ciclo de vida](data/nexus-lifecycle.json) | 100 ciclos del grafo y prueba de recuperación de contexto |
+| Repetición posterior a 096db43 | 2 partidas gráficas completas | Online de bola 8 en Chrome 159.0.8154.108 y LAN de bola 9 en Chromium 160.0.8195.19, ambas en loopback |
+
+La primera pasada de desarrollo tras los cambios de A perdió el botón Jugar durante el caso offline de bola 9. Coincidió con la preparación de laboratorios. No se demostró causalidad. Se aislaron los archivos generados y se añadió una comprobación de metadatos privados. Las repeticiones de desarrollo y producción pasaron. Las baterías de laboratorios y navegador preceden a la corrección final de vencimiento. Para esa corrección se repitieron los duelos de dos navegadores y las pruebas específicas de Node y Vitest.
+
+Las imágenes del directorio data proceden del propio juego, generadas con los scripts del repositorio. Sin importación de recursos externos. [Configuración CPU](data/cpu.jpg), [selección de jugadores locales](data/local.jpg), [saque local](data/local-shot.jpg), [LAN](data/lan.jpg), [sala Online](data/online.jpg), [recuperación y cambio de turno](data/restored.jpg), [revancha](data/rematch.jpg) y [cámara de cesta](data/basket.jpg). En la sala la máscara magenta oculta la invitación. La cesta es un ejemplo de la presentación compartida a partir de un fixture de run. Las capturas del modo local proceden de la campaña offline de B.
+
+Para generar clips locales de presentación, compilar con `pnpm build:worker-test` y ejecutar `node scripts/club-evidence.mjs --record`. Los WebM de cesta, cambio de turno, combo, limpieza y victoria quedan en output/playwright/club. Evitar adjuntar grabaciones de una invitación real. La revisión estática comprobó el singular de faltas, los indicadores de turno, la legibilidad y el encuadre. Sigue haciendo falta revisión humana de movimiento, sonido, reflejos y transiciones.
+
+### Recuperación de recursos
+
+En 381cfd7 se añadieron dos pruebas Node y una de Vitest. Las pruebas específicas pasaron. Un worker de prueba lanza un error y el siguiente trabajo usa el reemplazo. Un exceso se rechaza mientras el único worker está ocupado y la parada libera la promesa en curso. El almacenamiento rechaza una clave distinta y elimina registros caducados. El adaptador de prueba interrumpe una escritura y comprueba que la sala entra en mantenimiento sin difundir el nuevo número de revisión ni asignar una derrota. La prueba [de versión futura](../../../../tests/adapters/online.test.ts) cubre el lector de checkpoints compartido. Se simuló la falta de escritura sin agotar el disco físico.

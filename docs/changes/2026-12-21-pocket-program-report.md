@@ -1,0 +1,22 @@
+- ID: 2026-12-21-pocket-program-report
+- Date: 2026-12-21
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, measurement, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Documentation / Documentación
+- ES: Documenta los cuatro modos, las campañas de estabilidad y los límites de la prueba privada.
+- EN: Document all four modes, endurance campaigns and private test limitations.
+- Motivation: Permitir repetir las pruebas y operar sin exposición por defecto / Enable repeatable checks and private operation by default
+- Components: IGNITE manuals and backlog, Pocket Chaos programme, in-game captures and raw measurements
+- Decisions: Separar loopback de ensayos físicos y mantener las 76 fases previas / Separate loopback from physical trials and preserve the earlier 76 phases
+- Tests: Vitest, Playwright, node scripts/ignite-endurance.mjs 900 and node scripts/multiplayer-campaign.mjs 900 2 mixed
+- Results: 290 Vitest, 129580 intervalos gráficos y 126 partidas finales con reconexión / 290 Vitest, 129580 frame intervals and 126 final matches with recovery
+- Limitations: Un tick descartado en la serie final de salas. Sin LAN física, WAN ni revisión artística humana / One dropped tick in the last room run. No physical LAN, WAN or human art review
+- Breaking: none
+- SemVer: none
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/pocket-chaos-multiplayer-stability/PLAN.md
+- Origin: none

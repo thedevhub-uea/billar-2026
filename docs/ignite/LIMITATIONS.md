@@ -1,5 +1,11 @@
 # Límites / Limits
 
+## 2026-12-20 · [Pocket Chaos · alpha.4](programs/pocket-chaos-multiplayer-stability/LIMITATIONS.md)
+
+ES · La modalidad online necesita acceso privado autorizado y TLS. Solo se ensayó la red en loopback. A 256 clientes sintéticos el proceso servidor aún excedió el presupuesto. La oclusión permanece experimental.
+
+EN · Online requires approved private connectivity and TLS. Network testing used loopback. At 256 synthetic clients the dedicated process still exceeded budget. Occlusion remains experimental.
+
 ## 2026-12-20 · [Nexus · alpha.3](programs/rendering-multiplayer-performance/LIMITATIONS.md)
 
 ES · Solo servidor local experimental. Persisten picos urbanos, variación GPU y crecimiento de consumidores. Las restricciones de red previas describen Replica.

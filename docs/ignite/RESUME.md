@@ -1,5 +1,11 @@
 # Continuar IGNITE / Resume IGNITE
 
+## 2026-12-20 · [Pocket Chaos · alpha.4](programs/pocket-chaos-multiplayer-stability/RESUME.md)
+
+ES · Empezar por las campañas de Pocket Chaos y la revisión del SHA del PR 36. Los registros inferiores corresponden a programas anteriores.
+
+EN · Start with the Pocket Chaos campaigns and the current PR 36 commit. Entries below describe earlier programmes.
+
 ## 2026-12-20 · [Nexus · alpha.3](programs/rendering-multiplayer-performance/RESUME.md)
 
 ES · Empieza por los resultados, las comprobaciones del último SHA y los defectos abiertos de Nexus. Los pasos inferiores son históricos.

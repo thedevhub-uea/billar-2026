@@ -51,6 +51,8 @@ No quedan defectos críticos, altos ni medios conocidos y reproducibles en el c�
 | Tres campañas con partidas completas | 17 418 | 1 |
 | Búsqueda con tiros al azar | 236 640 | 1 |
 
+**Con la corrección:** ningún rechazo en 28 356 tiros de cuatro campañas ni en 86 215 al azar. Por la rareza del caso, esas cifras acompañan a las regresiones, que lo reproducen siempre, pero no bastarían por sí solas.
+
 Con dos casos solo se puede dar un orden de magnitud: aproximadamente uno de cada cien mil tiros.
 
 **Atribución.** El fallo de la búsqueda es, sin duda, este. El de la campaña es una inferencia muy sólida: la prueba no guardó el mensaje, pero el tiro reproducido da el mismo código y exactamente la misma línea de traza en el worker publicado. Se descartaron una red de tronera que no se detiene, en 11 701 casos, y el giro prolongado de la blanca, que siempre termina.

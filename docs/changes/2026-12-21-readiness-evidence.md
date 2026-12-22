@@ -9,7 +9,7 @@
 - ES: Guía de publicación en The Dev Hub, auditoría, matriz de 72 criterios y evidencia del candidato
 - EN: The Dev Hub publication guide, audit, 72-criteria matrix and candidate evidence
 - Motivation: Publicar, operar y revertir sin depender de quien lo desarrolló / Publish, operate and roll back without its developer
-- Components: docs/ignite/programs/pocket-chaos-production-readiness, scripts/online/soak.mjs, scripts/online/verify.mjs, .gitleaksignore
+- Components: docs/ignite/programs/pocket-chaos-production-readiness, scripts/online/soak.mjs, scripts/online/players.mjs, scripts/online/verify.mjs, .gitleaksignore
 - Decisions: Separar lo probado en local, lo bloqueado y lo no ejecutado. Dos huellas exactas de otra rama en Gitleaks / Separate local passes, blocked and not run. Two exact Gitleaks fingerprints from another branch
 - Tests: pnpm release:check, node scripts/online/soak.mjs 3600 .ignite/release, node scripts/multiplayer-campaign.mjs 0 1 mixed club
 - Results: Todas las suites sobre el mismo commit. Builds idénticos en cada sistema / Every suite on the same commit. Identical builds on each system

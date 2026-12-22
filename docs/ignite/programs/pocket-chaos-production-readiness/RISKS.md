@@ -4,7 +4,7 @@
 | --- | --- | --- | --- |
 | Bloqueante | Nginx no reenvía WebSocket | Aplicar y probar las [dos líneas](PLATFORM.md#cambio-imprescindible-en-nginx) | Administrador del servidor |
 | Alta | Pérdida de la clave o del disco | Guardar la clave en el gestor del club y sacar copias del servidor | Administrador del servidor |
-| Alta | La Raspberry Pi podría ser más lenta que los límites ensayados | Jugar dos partidas a la vez y mirar `memory` y la espera tras cada tiro antes de anunciarlo | Administrador del servidor |
+| Alta | La Raspberry Pi podría ser más lenta que los límites ensayados. Otros procesos pesados en el servidor también alargan la espera tras un tiro: en el equipo de pruebas saturado llegó a 5,5 s | Jugar dos partidas a la vez y mirar `memory` y la espera tras cada tiro antes de anunciarlo | Administrador del servidor |
 | Media | Pérdida de progreso al cerrar la pestaña | Avisar a los jugadores o publicar en un subdominio propio | Junta |
 | Media | Las 12 plazas ocupadas por pocas personas | Vigilar `online/status`. Bajar `IGNITE_MAX_PER_ADDRESS` si hace falta | Administrador del panel |
 | Media | Alias ofensivos entre invitados | Desactivar invitados con `IGNITE_GUESTS=false` deja Online sin acceso. No hay moderación | Junta |

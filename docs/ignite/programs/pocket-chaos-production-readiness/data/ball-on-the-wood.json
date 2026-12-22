@@ -44,8 +44,9 @@
   },
   "campaignsAfterTheFix": {
    "code": "3a5ef64",
-   "shots": 21324,
-   "refused": 0
+   "shots": 28356,
+   "refused": 0,
+   "campaigns": 4
   }
  },
  "discarded": [

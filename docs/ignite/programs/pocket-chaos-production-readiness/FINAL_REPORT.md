@@ -1,43 +1,112 @@
-# Pocket Chaos e IGNITE · Informe de entrega
+# Pocket Chaos e IGNITE · Informe de aceptación
 
-**INTEGRATION_PENDING. ¿Puede Santiago publicar Pocket Chaos mediante el procedimiento habitual de build de The Dev Hub y jugar online inmediatamente? NO, existen bloqueos concretos.** El build conjunto genera los dos artefactos. Hace falta operar el servicio, validar la pasarela HTTPS/WSS, la identidad y el almacenamiento y conectar el ciclo de actualización al de la web. El ordenador de Santiago se usó solo para desarrollo y pruebas.
+**RELEASE CANDIDATE — EXTERNAL VALIDATION PENDING**
 
-## A · Trazabilidad
+**Código validado: `3a5ef64d8e365f1666b5f1655922d37922a5e023`.** Los commits posteriores solo cambian documentación y herramientas de prueba. La entrega conserva el mismo contenido: 53 archivos, huella `763a3d5e45804232` en Windows y `f5b57a31d9b7cff4` en Linux.
 
-[Plan de 108 fases](PLAN.md) y [72 criterios](TEST_MATRIX.md), cada uno con evidencia, comando, alcance y responsable. La verificación se limita al entorno indicado. [Base](BASELINE.md) dd2a0c1e183ae9d3163ca3be55f4c9e6ae762b81. Se conservan las [76 fases de IGNITE](../rendering-multiplayer-performance/PLAN.md) y las [110 de multijugador y estabilidad](../pocket-chaos-multiplayer-stability/PLAN.md). Las instrucciones históricas de red privada se sustituyen para el producto.
+**¿Se puede publicar en The Dev Hub y jugar online?** Sí, después de que el administrador del servidor añada [dos líneas a Nginx](PLATFORM.md#cambio-imprescindible-en-nginx) y siga la [guía](DEPLOYMENT.md). CPU y local funcionan incluso sin ese cambio. No se ha desplegado nada.
 
-## B · Producto
+**¿Se puede fusionar el PR?** Por la parte técnica, sí. Falta la revisión humana que exige el repositorio. Ver el [veredicto](#veredicto-sobre-la-fusión).
 
-| Capacidad | Evidencia y límite |
+## Resultado
+
+**67 PASS** · **0 FAIL** · **4 BLOCKED** · **1 NOT RUN** · **0 NOT APPLICABLE** en la [matriz de 72 criterios](TEST_MATRIX.md).
+
+| Suite sobre `3a5ef64` | Resultado | Duración |
+| --- | --- | --- |
+| Lint, tipos y pruebas unitarias | PASS. 311 pruebas | 20 s |
+| Formato | PASS | 5 s |
+| Servicio y proceso publicado | PASS. 35 pruebas | 28 s |
+| Contenido del artefacto | PASS | 1 s |
+| Política de la plataforma en Chromium, Firefox y WebKit | PASS. Partida, recarga, caída y emparejamiento | 109 s |
+| HTTPS verificado con dos Firefox | PASS. 4 partidas y restauración | 128 s |
+| Admisión | PASS. 8 ráfagas | 71 s |
+| Laboratorio LAN | PASS. 8 pruebas | 24 s |
+| Juego en navegador, desarrollo | PASS. 18 pruebas | 120 s |
+| Juego en navegador, producción | PASS. 18 pruebas | 120 s |
+| Laboratorios en tres motores | PASS. 63 pruebas | 143 s |
+| Laboratorios D3D11 | PASS. 21 pruebas | 46 s |
+| Consumidores independientes del SDK | PASS | 53 s |
+| Plantillas | PASS | 47 s |
+| CPU y local sin servicio | PASS. 36 partidas, sin conexiones de red | 195 s |
+| Dos mesas durante 60 minutos con los límites de la plataforma | PASS. 586 partidas, 0 divergencias, 0 errores | 60 min |
+| Lo mismo con el equipo saturado al principio | PASS. 570 partidas, 0 divergencias, 0 errores | 60 min |
+| Lo mismo sin límites de recursos ni reinicios | PASS. 606 partidas, 0 divergencias, 0 errores | 60 min |
+| Lo mismo con tres caídas forzadas del proceso | PASS. 601 partidas, 0 divergencias, 0 errores | 60 min |
+| Builds limpios | Idénticos en Windows (2) y en Linux (2). Entre sistemas solo cambian seis nombres de archivo y dos detalles de `sw.js` | — |
+| Búsqueda de tiros que no terminan | PASS. 86 215 tiros al azar, ninguno rechazado | 5,5 min |
+| Cinco navegadores, partida con revancha | PASS en Chromium, Chrome, Edge, Firefox y WebKit | 5 min |
+| Secretos, dependencias y flujos de CI | PASS. Gitleaks, `pnpm audit` y actionlint sin avisos | — |
+
+Las suites, en un checkout limpio. [Datos](data/suites.json). Las cuatro de navegador se repitieron con el equipo sin carga: la de los tres motores había fallado una vez mientras otras pruebas lo saturaban, porque la CPU del juego agotó su tiempo para pensar. No se cambió ningún tiempo límite. El [ensayo de publicación](data/rehearsal.json) pasó los 20 pasos seguidos con el código real de la plataforma y la entrega compilada por GitHub Actions, incluida la actualización con una partida en curso.
+
+## Un candidato descartado
+
+El candidato anterior, `dc63a99`, pasó todas las suites, pero **falló una campaña de 60 minutos**: el servidor rechazó un tiro legal. La causa, casi con certeza, es que una bola quieta sobre la madera de la banda nunca terminaba el tiro. Se ha visto una vez en 17 418 tiros de campaña y otra en 236 640 simulados. También anulaba el tiro en CPU y local. Está corregido, con dos pruebas que fallan con el código anterior, y toda la validación se repitió desde cero. [Análisis completo](AUDIT.md#bola-quieta-sobre-la-madera).
+
+## Qué cambia respecto a lo recibido
+
+| | Recibido `36b6c59` | Candidato |
+| --- | --- | --- |
+| Publicable en la plataforma | No. Dos procesos, y la página no arrancaba en el `sandbox` | Sí, un proceso |
+| Recuperación ante fallos | Manual | Automática, con copias y restauración verificada |
+| Jugador que no tira | Bloqueaba la sala hasta 2 h | Pierde a los 180 s |
+| Respuesta perdida al reconectar | Perdía la partida | Conserva la plaza |
+| Bola quieta sobre la madera | Tiro anulado | Falta por bola fuera de la mesa |
+| Pruebas unitarias / de servicio | 292 / 18 | 311 / 35 |
+| Cobertura de sentencias | 39,62 % | 40,51 % |
+
+Detalle en la [auditoría](AUDIT.md) y las [mediciones](BENCHMARKS.md).
+
+## Límites conocidos
+
+- Online depende del cambio en Nginx y de Cloudflare, sin comprobar.
+- Solo invitados. La plataforma no comunica la cuenta del club, así que no hay Elo para jugadores reales.
+- Dentro del `sandbox`, el progreso y los ajustes se pierden al cerrar la pestaña.
+- Dos salas y doce conexiones, en un solo proceso.
+- Con 0,5 CPU, la confirmación de un tiro llegó a 0,9 s en condiciones normales y a 5,5 s con el equipo de pruebas saturado. [Análisis](BENCHMARKS.md#la-espera-de-55-segundos).
+- Ninguna medida procede de la Raspberry Pi, de Internet, de Safari ni de un móvil.
+
+La lista completa está en [LIMITATIONS](LIMITATIONS.md) y los riesgos en [RISKS](RISKS.md).
+
+## Validación externa pendiente
+
+| Qué | Por qué | Quién | Se acepta si… |
+| --- | --- | --- | --- |
+| Reenvío de WebSocket | Nginx no lo hace hoy | Administrador del servidor | Se crea una sala privada desde la web publicada |
+| WebSocket en Cloudflare | No hay acceso desde aquí | Administrador de Cloudflare | Lo mismo, desde fuera de la red del club |
+| Rendimiento en la Raspberry Pi | No hay acceso desde aquí | Administrador del servidor | Dos partidas a la vez, sin reinicios del contenedor y con respuesta inferior a 2 s tras cada tiro |
+| Dos equipos en redes distintas | Solo se ha probado en un equipo | Dos personas del club | Una partida completa, con un corte de red y revancha |
+| Safari y móviles | WebKit automatizado no equivale a Safari | Personas con esos equipos | Partida contra CPU y online completas |
+| Cuentas del club | La plataforma no comunica la identidad | Junta y plataforma | Existe un emisor y se revoca una sesión |
+| Audio, aspecto, accesibilidad, privacidad y seguridad | Requiere criterio humano | Equipo y junta | Revisión firmada en el PR |
+
+El procedimiento de cada paso técnico está en [DEPLOYMENT](DEPLOYMENT.md).
+
+## Veredicto sobre la fusión
+
+**Preparado para revisión y, tras ella, para fusionarse. No debe fusionarse todavía.**
+
+- **A favor:** no quedan defectos conocidos críticos, altos ni medios que se puedan corregir en el código. Todas las pruebas automáticas pasan sobre un mismo commit y fusionar no despliega nada.
+- **Falta:** que una persona revise y entienda el código, la revisión de otro grupo que pide el repositorio y la aprobación expresa de Santiago.
+- **No bloquea la fusión, sí la apertura al público:** la validación externa de la tabla anterior.
+
+El [PR 36](https://github.com/thedevhub-uea/billar-2026/pull/36) sigue en borrador, sin revisiones solicitadas. **No hay ningún PR en la plataforma**: su código no necesita cambios. Orden recomendado:
+
+1. Revisión humana del PR 36.
+2. Fusión en `main`. No despliega nada: el flujo `Deploy` está apagado mientras no exista la variable `DEPLOY_ENABLED`, y la web pública solo cambia cuando el panel sincroniza una entrega.
+3. Cambio en Nginx.
+4. *Release branch* en GitHub Actions y configuración en el panel.
+
+## Evidencias
+
+| Qué | Dónde |
 | --- | --- |
-| [Tres modalidades](data/menu.jpg) | Contra CPU, multijugador local y online. Se conservan progresión y mesa libre |
-| CPU y dos humanos por turnos | [Duelos sin WebSocket](data/pocket-endurance-90.json), guardados y recuperación en las pruebas de navegador. Sin impacto en Elo |
-| [Online](data/narrow.jpg) | Misma mesa 3D y solver, sala [privada](data/private.jpg), [pública](data/public.jpg), [partida rápida](data/matchmaking.jpg). Visitantes casuales y competición de cuentas |
-| Identidad | Invitados temporales y firma de prueba con clave de un solo entorno. [Contrato de cuenta](INTEGRATION_CONTRACT.md) sin emisor real validado |
-| [Tiro](data/shot-ranked.jpg) y [resultado](data/result-ranked.jpg) | Trayectoria y eventos oficiales, preferencias visuales por cliente, audio y aspecto sujetos a revisión humana |
-| [Reconexión](data/restart.jpg) y revancha | Recarga, corte del servicio, expiración y abandono. Requiere credenciales de la pestaña y plaza vigente |
-| [Historial](data/history.jpg), [estadísticas](data/stats.jpg) y [ranking](data/ranking.jpg) | Resultados idempotentes, historial de 90 días, Elo solo en rápida competitiva. SQLite con un escritor y volumen persistente |
-
-## C y D · Publicar y recuperar
-
-[Configuración inicial y publicaciones recurrentes](DEPLOYMENT.md), [sondas, diagnóstico y parada](OPERATIONS.md), [copia y rollback](ROLLBACK.md). Con Node 24.14.0 y pnpm 10.0.0, ejecutar `pnpm install --frozen-lockfile` y `pnpm release:check` en la estación de QA. La aceptación usa Playwright Firefox, Python 3 y OpenSSL 3. Para compilar y verificar sin abrir los navegadores, ejecutar `pnpm build:release` y `pnpm release:verify`.
-
-Solo el contenido de .ignite/release/web/ es público. Conservar service/, service.env.example y release.json por separado. Tras completar el contrato de configuración, desde el directorio que contiene service/ ejecutar `node service/main.mjs migrate`, `node service/main.mjs verify` y `node service/main.mjs start`. El último comando necesita supervisión. El juego busca online/status y online/sync respecto de su ruta. La web estática se puede servir sin servicio para CPU y local.
-
-## E y F · Motor y seguridad
-
-[Método, mediciones y muestras](BENCHMARKS.md), [arquitectura](ARCHITECTURE.md) y [versiones](DECISIONS.md). Máximo de dos salas, doce conexiones y dos workers. Se conserva el SDK privado 0.1.0-alpha.4 opcional y la frecuencia de 480 Hz. La agregación de contactos repetitivos evita cortar la respuesta a un saque denso. El formato de checkpoints del laboratorio se conserva omitiendo los campos de identidad ausentes.
-
-[Seguridad](SECURITY.md), [privacidad](PRIVACY.md), [riesgos](RISKS.md) y [límites](LIMITATIONS.md). La clave de instalación es necesaria incluso cuando no quedan salas abiertas. Los secretos se inyectan fuera del bundle. La autenticación de la sesión no presupone confianza en los comandos. Se rechazan resultados enviados por el cliente. Falta la validación del perímetro y del tratamiento de los datos. Mantener el acceso público cerrado.
-
-## G y H · Reproducción y revisión
-
-El [ensayo](../../../../scripts/online/acceptance.mjs) usa dos procesos Firefox, dos perfiles de confianza efímeros y una pasarela local en subruta. Incluye reinicio en mitad de una partida y verificación de una copia independiente. Las cuentas proceden del emisor de QA. Se conserva el [resultado con variación de Elo](data/acceptance-win.json). [Cinco navegadores](data/browsers.json) en juego privado, [consumidores](data/consumers.json) y [plantillas](data/starters.json). Las pruebas automatizadas no acreditan fidelidad artística o sonora.
-
-Rama codex/ignite-rendering-multiplayer-performance. [PR 36](https://github.com/thedevhub-uea/billar-2026/pull/36) en borrador sin solicitudes de revisión por instrucción expresa. Obtener el SHA y los controles vigentes con `gh pr view 36 --json headRefOid,isDraft,reviewRequests` y `gh pr checks 36`. Comparar con `git rev-parse HEAD` y el campo sha del manifiesto generado para la entrega. El SHA del propio commit se consulta fuera de su árbol. GitHub ejecuta frontend, backend, secrets y contributions. El control HTTPS/WSS adicional es local. No se modificaron los workflows. Ver [registros de cambios y asistencia de IA](../../../../RELEASE_NOTES.md). No se creó una publicación, etiqueta o paquete público.
-
-## I · Intervención externa
-
-1. Operación debe confirmar los [requisitos](REQUIREMENTS.md), habilitar el ciclo de versiones en un entorno autorizado y comprobar TLS, disponibilidad, límites y restauración en su hardware.
-2. Identidad, seguridad y privacidad deben validar emisor, revocación, segregación del origen, retención y custodia de claves. Realizar una prueba con dos ordenadores siguiendo [la guía](DEPLOYMENT.md).
-3. Santiago debe coordinar revisión humana de código, licencias, accesibilidad y experiencia audiovisual antes de autorizar una publicación. Ver [continuación](RESUME.md).
+| Suites y repetición sin carga | [suites.json](data/suites.json) |
+| Campañas de 60 minutos | [contenedor](data/soak-container-3600.json), [contenedor con el equipo saturado](data/soak-container-busy.json), [sin límites](data/soak-3600.json), [con caídas](data/soak-crashes.json) y [registros, también el de la fallida](data/campaigns/) |
+| Bola quieta sobre la madera | [Tiros, búsqueda y trazas](data/ball-on-the-wood.json), [regresiones con el código anterior y el nuevo](data/campaigns/regression.txt) |
+| Ensayo de publicación | [rehearsal.json](data/rehearsal.json) |
+| Motores y navegadores | [platform.json](data/platform.json), [browsers.json](data/browsers.json), [acceptance.json](data/acceptance.json) |
+| Red, memoria y admisión | [Mediciones](BENCHMARKS.md), [red](data/service-candidate-0-mixed.json), [memoria](data/live-memory.json), [admisión](data/admission.json) |
+| Builds | [builds.json](data/builds.json) |
+| CI | [Comprobaciones del PR 36](https://github.com/thedevhub-uea/billar-2026/pull/36/checks) |

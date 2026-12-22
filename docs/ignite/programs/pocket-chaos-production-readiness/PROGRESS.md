@@ -33,4 +33,6 @@ El ensayo con el código real de la plataforma recorrió primero los 20 pasos en
 
 Las primeras campañas de 60 minutos en contenedor se interrumpieron a los cuatro minutos: el disco del equipo de desarrollo se llenó y Docker pasó a solo lectura. No cuentan como superadas.
 
-Con `dc63a99` pasaron todas las suites, pero una campaña de 60 minutos falló por un tiro legal rechazado. La prueba solo guardaba parte del registro, así que la causa se buscó simulando 236 600 tiros. Era una bola quieta sobre la madera. Se corrigió en `3a5ef64`, la prueba guarda ahora el registro y el tiro, y se repitió toda la validación desde cero.
+Con `dc63a99` pasaron todas las suites, pero una campaña de 60 minutos falló por un tiro legal rechazado. La prueba solo guardaba parte del registro, así que la causa se buscó simulando 236 640 tiros. Era una bola quieta sobre la madera. Se corrigió en `3a5ef64`, la prueba guarda ahora el registro y el tiro, y se repitió toda la validación desde cero.
+
+En la primera campaña en contenedor de `3a5ef64` un tiro tardó 5,5 s. Coincidía con varias pruebas a la vez en el mismo equipo. Se repitió la hora completa sin ellas y el máximo bajó a 0,9 s. Los navegadores, la cobertura y la red también se midieron de nuevo sin carga, con los mismos tiempos límite.

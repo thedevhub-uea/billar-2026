@@ -1,3 +1,4 @@
+import { palette } from '../view/uniforms.ts';
 import { defaults } from '../equipment.ts';
 import { config, quality, type Quality } from '../config.ts';
 import { FiberControls } from './fibers.ts';
@@ -95,6 +96,17 @@ export class UI {
       icon('close') +
       '</button></h2>' +
       panel(id, this.app);
+    if (id === 'move') {
+      this.popup
+        .querySelectorAll<HTMLButtonElement>('[data-command^="ball-"]')
+        .forEach((button) => {
+          const n = Number(button.dataset.command!.slice(5));
+          const color = palette[n > 8 ? n - 8 : n]!;
+          button.style.background =
+            n > 8 ? 'linear-gradient(#fff4d8 22%,' + color + ' 22% 78%,#fff4d8 78%)' : color;
+          button.style.color = n === 0 ? '#181715' : 'white';
+        });
+    }
     this.popup.hidden = false;
     this.popup.scrollTop = scroll;
     if (id === 'fibers') {

@@ -1,0 +1,22 @@
+- ID: 2026-12-20-ignite-private-output
+- Date: 2026-12-20
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, measurement, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Security / Seguridad
+- ES: Aísla los resultados privados del servidor de desarrollo y corrige el singular en el HUD.
+- EN: Keep private outputs off development servers and fix singular HUD labels.
+- Motivation: Separar los checkpoints de archivos públicos y evitar recargas por builds de laboratorio / Keep checkpoints private and exclude lab builds from hot reload
+- Components: Vite local settings, browser tests and HUD
+- Decisions: Conservar los patrones de denegación de Vite 8 y excluir .ignite / Preserve Vite 8 deny patterns and exclude .ignite
+- Tests: TypeScript, Playwright development server and offline eight and nine ball
+- Results: Metadatos fuera de alcance y ambas partidas sin red superadas / Package metadata blocked and both offline games passed
+- Limitations: Revisar la lista por defecto al cambiar Vite. Prueba anterior interrumpida por pérdida del botón Jugar / Revisit defaults on Vite updates. Earlier run lost the play button during the test
+- Breaking: none
+- SemVer: patch
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/pocket-chaos-multiplayer-stability/PLAN.md
+- Origin: none

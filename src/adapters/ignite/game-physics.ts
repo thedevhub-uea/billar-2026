@@ -11,9 +11,12 @@ import { createRack } from './rack';
 import { preset } from '../../ignite/fiber-settings';
 import { Cloth } from '../../ignite/sim/cloth';
 import { World } from '../../ignite/sim/world';
+import type { Ball } from '../../ignite/sim/ball';
 import { initialShot } from '../../ignite/sim/cue';
 import { M, R, X, Z, holeRadius, pockets } from '../../ignite/sim/table';
 
+/** Above the cloth. Only the cushion wood holds a ball there, so at rest it has left the table. */
+const raised = (b: Ball) => b.p.y > R + 0.0001;
 export function gameWorld() {
   return new World(new Cloth(preset('Performance')));
 }
@@ -83,7 +86,7 @@ export const gamePhysics: PhysicsPort = {
           b.active &&
           b.bag < 0 &&
           b.p.y >= 0 &&
-          (b.v.lengthSq() > 1e-6 || b.w.lengthSq() > 0.0025 || b.p.y > R + 0.0001),
+          (b.v.lengthSq() > 1e-6 || b.w.lengthSq() > 0.0025 || (raised(b) && !b.supported)),
       ) ||
       w.nets.some((n) => n.load && !n.asleep)
     );
@@ -95,7 +98,7 @@ export const gamePhysics: PhysicsPort = {
       if (b.potted) continue;
       const ball = w.balls[b.id]!;
       b.pos = { x: ball.p.x, z: ball.p.z };
-      b.potted = removed.has(b.id) || ball.p.y < 0;
+      b.potted = removed.has(b.id) || ball.p.y < 0 || raised(ball);
       b.v = { x: 0, z: 0 };
       b.r = { x: 0, z: 0 };
       b.sw = 0;

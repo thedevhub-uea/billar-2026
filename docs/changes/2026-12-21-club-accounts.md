@@ -1,0 +1,22 @@
+- ID: 2026-12-21-club-accounts
+- Date: 2026-12-21
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, measurement, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Added / Añadido
+- ES: Añadir identidades temporales, salas y resultados transaccionales
+- EN: Add temporary identities, rooms and transactional results
+- Motivation: Sostener el juego entre navegadores / Support cross-browser play
+- Components: scripts/online, SQLite, Ed25519, Elo
+- Decisions: Firmas únicas de pasarela y autoridad aislada / One-use gateway assertions and isolated authority
+- Tests: node --test scripts/online/service.test.mjs
+- Results: 15 pruebas locales superadas / 15 local tests passed
+- Limitations: Identidad externa sin validar y un proceso escritor / Unverified external identity and a single writer
+- Breaking: none
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/pocket-chaos-production-readiness/PLAN.md
+- Origin: none

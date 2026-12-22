@@ -1,5 +1,11 @@
 # Renderizado / Rendering
 
+## 2026-12-20 · [Nexus · alpha.3](programs/rendering-multiplayer-performance/ARCHITECTURE.md)
+
+ES · `AdvancedRenderer` se instala opcionalmente en Stage con límites de memoria y comparación directa.
+
+EN · AdvancedRenderer optionally integrates with Stage with a target cap and bypass.
+
 ES · Fijar ancho y alto CSS del canvas, por ejemplo 100vw y 100vh. Stage adapta el búfer a clientWidth y clientHeight con el menor valor entre DPR y el perfil inicial. Sin tamaño CSS independiente, el tamaño intrínseco puede realimentar al observador de cambios.
 
 EN · Give the canvas its own CSS size. Drawing-buffer dimensions depend on the layout size and initial DPR cap. The 100-mount test uses 640 × 360 CSS pixels and verifies actual framebuffer dimensions. See [probe](../../tests/browser/sdk-probe.ts).

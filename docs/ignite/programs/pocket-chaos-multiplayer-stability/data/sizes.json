@@ -1,0 +1,341 @@
+[
+  {
+    "name": "physics",
+    "sceneLines": 69,
+    "totalTS": 240,
+    "buildMs": 284,
+    "dependencies": {
+      "@ignite/sdk": "file:vendor/sdk",
+      "three": "0.187.0",
+      "@dimforge/rapier3d-compat": "0.21.0"
+    },
+    "bundle": [
+      {
+        "file": "assets/index-BSpk-iE8.js",
+        "initial": true,
+        "raw": 374922,
+        "gzip": 92319,
+        "brotli": 86030,
+        "rapier": false,
+        "sdk": [
+          "graphics.js",
+          "input.js",
+          "platform.js",
+          "timing.js",
+          "world.js"
+        ]
+      },
+      {
+        "file": "assets/game-B4Ubfe6b.js",
+        "initial": false,
+        "raw": 5251,
+        "gzip": 2333,
+        "brotli": 2262,
+        "rapier": false,
+        "sdk": [
+          "game.js",
+          "physics.js"
+        ]
+      },
+      {
+        "file": "assets/rapier-BrhLybgR.js",
+        "initial": true,
+        "raw": 4533713,
+        "gzip": 1694561,
+        "brotli": 1441928,
+        "rapier": true,
+        "sdk": [
+          "runtime.js"
+        ]
+      }
+    ],
+    "gzipBytes": 1789213,
+    "brotliBytes": 1530220,
+    "jsBytes": 4913886
+  },
+  {
+    "name": "obby",
+    "sceneLines": 80,
+    "totalTS": 350,
+    "buildMs": 244,
+    "dependencies": {
+      "@ignite/sdk": "file:vendor/sdk",
+      "three": "0.187.0",
+      "@dimforge/rapier3d-compat": "0.21.0"
+    },
+    "bundle": [
+      {
+        "file": "assets/index-DxpwBeqc.js",
+        "initial": true,
+        "raw": 375575,
+        "gzip": 92581,
+        "brotli": 85864,
+        "rapier": false,
+        "sdk": [
+          "graphics.js",
+          "input.js",
+          "platform.js",
+          "timing.js",
+          "world.js"
+        ]
+      },
+      {
+        "file": "assets/game-Cpt961NC.js",
+        "initial": false,
+        "raw": 897,
+        "gzip": 520,
+        "brotli": 480,
+        "rapier": false,
+        "sdk": [
+          "game.js"
+        ]
+      },
+      {
+        "file": "assets/physics-BgW2bKWW.js",
+        "initial": true,
+        "raw": 4554087,
+        "gzip": 1701480,
+        "brotli": 1448384,
+        "rapier": true,
+        "sdk": [
+          "physics.js",
+          "runtime.js"
+        ]
+      }
+    ],
+    "gzipBytes": 1794581,
+    "brotliBytes": 1534728,
+    "jsBytes": 4930559
+  },
+  {
+    "name": "adventure",
+    "sceneLines": 74,
+    "totalTS": 344,
+    "buildMs": 180,
+    "dependencies": {
+      "@ignite/sdk": "file:vendor/sdk",
+      "three": "0.187.0",
+      "@dimforge/rapier3d-compat": "0.21.0"
+    },
+    "bundle": [
+      {
+        "file": "assets/index-CuYSJfBL.js",
+        "initial": true,
+        "raw": 378454,
+        "gzip": 93787,
+        "brotli": 87160,
+        "rapier": false,
+        "sdk": [
+          "fields.js",
+          "graphics.js",
+          "input.js",
+          "platform.js",
+          "timing.js",
+          "world.js"
+        ]
+      },
+      {
+        "file": "assets/game-BtgwLFdb.js",
+        "initial": false,
+        "raw": 897,
+        "gzip": 516,
+        "brotli": 477,
+        "rapier": false,
+        "sdk": [
+          "game.js"
+        ]
+      },
+      {
+        "file": "assets/physics-Ba8Stcta.js",
+        "initial": true,
+        "raw": 4561786,
+        "gzip": 1703530,
+        "brotli": 1450272,
+        "rapier": true,
+        "sdk": [
+          "physics.js",
+          "runtime.js"
+        ]
+      }
+    ],
+    "gzipBytes": 1797833,
+    "brotliBytes": 1537909,
+    "jsBytes": 4941137
+  },
+  {
+    "name": "drive",
+    "sceneLines": 66,
+    "totalTS": 336,
+    "buildMs": 158,
+    "dependencies": {
+      "@ignite/sdk": "file:vendor/sdk",
+      "three": "0.187.0",
+      "@dimforge/rapier3d-compat": "0.21.0"
+    },
+    "bundle": [
+      {
+        "file": "assets/index-DCnwMm6k.js",
+        "initial": true,
+        "raw": 375558,
+        "gzip": 92405,
+        "brotli": 85712,
+        "rapier": false,
+        "sdk": [
+          "graphics.js",
+          "input.js",
+          "platform.js",
+          "timing.js",
+          "world.js"
+        ]
+      },
+      {
+        "file": "assets/game-CbtC0Dkc.js",
+        "initial": false,
+        "raw": 892,
+        "gzip": 519,
+        "brotli": 480,
+        "rapier": false,
+        "sdk": [
+          "game.js"
+        ]
+      },
+      {
+        "file": "assets/physics-3-2fs278.js",
+        "initial": true,
+        "raw": 4538435,
+        "gzip": 1697534,
+        "brotli": 1444882,
+        "rapier": true,
+        "sdk": [
+          "physics.js",
+          "runtime.js"
+        ]
+      }
+    ],
+    "gzipBytes": 1790458,
+    "brotliBytes": 1531074,
+    "jsBytes": 4914885
+  },
+  {
+    "name": "city",
+    "sceneLines": 213,
+    "totalTS": 485,
+    "buildMs": 191,
+    "dependencies": {
+      "@ignite/sdk": "file:vendor/sdk",
+      "three": "0.187.0",
+      "@dimforge/rapier3d-compat": "0.21.0"
+    },
+    "bundle": [
+      {
+        "file": "assets/index-DkqCJ_v8.js",
+        "initial": true,
+        "raw": 381588,
+        "gzip": 94818,
+        "brotli": 88107,
+        "rapier": false,
+        "sdk": [
+          "graphics.js",
+          "input.js",
+          "platform.js",
+          "timing.js",
+          "world.js"
+        ]
+      },
+      {
+        "file": "assets/city-profile-C0NPBbIo.js",
+        "initial": false,
+        "raw": 1569,
+        "gzip": 789,
+        "brotli": 735,
+        "rapier": false,
+        "sdk": [
+          "performance.js"
+        ]
+      },
+      {
+        "file": "assets/game-BvEfZqAB.js",
+        "initial": false,
+        "raw": 897,
+        "gzip": 523,
+        "brotli": 482,
+        "rapier": false,
+        "sdk": [
+          "game.js"
+        ]
+      },
+      {
+        "file": "assets/physics-Cv5z-9eM.js",
+        "initial": true,
+        "raw": 4559918,
+        "gzip": 1703535,
+        "brotli": 1450524,
+        "rapier": true,
+        "sdk": [
+          "physics.js",
+          "runtime.js"
+        ]
+      }
+    ],
+    "gzipBytes": 1799665,
+    "brotliBytes": 1539848,
+    "jsBytes": 4943972
+  },
+  {
+    "name": "first",
+    "sceneLines": 15,
+    "totalTS": 15,
+    "buildMs": 183,
+    "dependencies": {
+      "@ignite/sdk": "file:vendor/sdk",
+      "three": "0.187.0",
+      "@dimforge/rapier3d-compat": "0.21.0"
+    },
+    "bundle": [
+      {
+        "file": "assets/index-BH3212YT.js",
+        "initial": true,
+        "raw": 4893358,
+        "gzip": 1781211,
+        "brotli": 1521220,
+        "rapier": true,
+        "sdk": [
+          "game.js",
+          "graphics.js",
+          "physics.js",
+          "runtime.js"
+        ]
+      }
+    ],
+    "gzipBytes": 1781211,
+    "brotliBytes": 1521220,
+    "jsBytes": 4893358
+  },
+  {
+    "name": "visual",
+    "sceneLines": 11,
+    "totalTS": 11,
+    "buildMs": 135,
+    "dependencies": {
+      "@ignite/sdk": "file:vendor/sdk",
+      "three": "0.187.0"
+    },
+    "bundle": [
+      {
+        "file": "assets/index-CAxbP6Ps.js",
+        "initial": true,
+        "raw": 554247,
+        "gzip": 136180,
+        "brotli": 124708,
+        "rapier": false,
+        "sdk": [
+          "graphics.js",
+          "runtime.js"
+        ]
+      }
+    ],
+    "gzipBytes": 136180,
+    "brotliBytes": 124708,
+    "jsBytes": 554247
+  }
+]

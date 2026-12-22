@@ -1,0 +1,22 @@
+- ID: 2026-12-20-ignite-gpu-probes
+- Date: 2026-12-20
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, measurement, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Added / Añadido
+- ES: El SDK permite consultar oclusión de forma asíncrona y cargar atlas BC1 con alternativa RGBA8.
+- EN: The SDK adds asynchronous visibility queries and BC1 atlas uploads with an RGBA8 fallback.
+- Motivation: Medir oclusión y compresión en hardware real / Measure occlusion and compression on physical hardware
+- Components: SDK gpu entry, package exports, boundary checks, browser probe and evidence
+- Decisions: Activación explícita, dos resultados negativos, límites y alternativa sin bloques / Opt-in, two misses, query limits and uncompressed fallback
+- Tests: Vitest gpu.test.ts and ignite-gpu-test.mjs in Chrome, Firefox and WebKit
+- Results: Tres pruebas y tres motores pasaron tras admitir el resultado numérico cero / Three tests and three engines passed after handling numeric zero
+- Limitations: Mayor coste de CPU, solo atlas sintético y sin KTX2 / Higher CPU cost, synthetic atlas only and no KTX2
+- Breaking: none
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/rendering-multiplayer-performance/BENCHMARKS.md
+- Origin: none

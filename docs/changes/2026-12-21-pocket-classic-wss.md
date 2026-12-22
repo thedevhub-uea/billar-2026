@@ -1,0 +1,22 @@
+- ID: 2026-12-21-pocket-classic-wss
+- Date: 2026-12-21
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, measurement, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Added / Añadido
+- ES: Comprueba partidas clásicas completas con dos clientes WSS y dos formatos de réplica.
+- EN: Verify complete classic matches using two WSS clients and both replica formats.
+- Motivation: Comprobar el resultado desde el saque en un canal TLS / Check outcomes from break on a TLS connection
+- Components: scripts/multiplayer.test.mjs, tests/duel-planner.ts, TEST_MATRIX
+- Decisions: Generar entradas en el cliente de prueba sin cambiar la mesa inicial del servidor / Generate inputs on a test client while preserving the server rack
+- Tests: pnpm multiplayer:test, tsc --noEmit, ESLint
+- Results: Seis pruebas incluidas dos partidas clásicas con igualdad por revisión / Six tests including two classic games with per-revision equality
+- Limitations: WSS por loopback, sin presentación gráfica en esta prueba / Loopback WSS without graphics in this test
+- Breaking: none
+- SemVer: none
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/pocket-chaos-multiplayer-stability/PLAN.md
+- Origin: none

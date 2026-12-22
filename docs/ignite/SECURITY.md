@@ -1,5 +1,25 @@
 # Seguridad / Security
 
+## 2026-12-21 · [Pocket Chaos · Entrega web y servicio](programs/pocket-chaos-production-readiness/SECURITY.md)
+
+ES · El proxy de confianza emite una acreditación de cuenta de un solo uso. Solo la autoridad escribe el resultado. No hay autorización de exposición pública.
+
+EN · A trusted gateway issues a single-use account assertion. Only the authority writes a result. Public access remains unauthorized.
+
+### Histórico / Historical
+
+## 2026-12-20 · [Pocket Chaos · alpha.4](programs/pocket-chaos-multiplayer-stability/SECURITY.md)
+
+ES · El perfil local sigue limitado a loopback. Las salas privadas requieren autenticación, validación de origen y TLS fuera del perfil local. Checkpoints y activos se aíslan en directorios distintos. Toda entrada externa continúa desactivada.
+
+EN · The default profile remains on loopback. Private rooms require authentication, origin checks and TLS outside the local profile. Checkpoints and assets are isolated. External access remains disabled.
+
+## 2026-12-20 · [Nexus · alpha.3](programs/rendering-multiplayer-performance/SECURITY.md)
+
+ES · El host de laboratorio comprueba origen, tamaño, frecuencia y autoridad. Falta identidad de producción. No expongas el puerto.
+
+EN · The lab host checks origin, size, rate and authority. Production identity remains open. Keep the port private.
+
 ## 17-12-2026 · Revalidación / Recheck
 
 ES · En 416f9e8 se repitieron instalación congelada, pnpm audit y pnpm audit --prod sin avisos conocidos. El cambio 3e6f769 fija solo workbox-build>glob en 14.0.6. Sin exclusiones. Las cuatro advertencias históricas correspondían a patrones y cancelación del proceso de build. No se encontró una ruta desde la entrada del jugador en el paquete servido. Mantener la generación en un entorno de CI controlado y retirar el override cuando la resolución normal esté corregida y pase la prueba PWA. El aviso DEP0169 de pnpm 10 bajo Node 24 sigue visible.

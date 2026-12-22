@@ -1,0 +1,132 @@
+{
+  "sha": "a2017d0905cd6d8dfd79ea0cf01d574dd0e1893b",
+  "projects": [
+    {
+      "name": "visual",
+      "dependencies": {
+        "@ignite/sdk": "file:vendor/sdk",
+        "three": "0.187.0"
+      },
+      "sizes": [
+        {
+          "file": "assets/index-BKBj0ZzM.js",
+          "raw": 554247,
+          "gzip": 136683,
+          "brotli": 111854
+        }
+      ]
+    },
+    {
+      "name": "lighting",
+      "dependencies": {
+        "@ignite/sdk": "file:vendor/sdk",
+        "three": "0.187.0"
+      },
+      "sizes": [
+        {
+          "file": "assets/index-BqJaOlu6.js",
+          "raw": 571898,
+          "gzip": 142588,
+          "brotli": 116912
+        }
+      ]
+    },
+    {
+      "name": "first",
+      "dependencies": {
+        "@ignite/sdk": "file:vendor/sdk",
+        "three": "0.187.0",
+        "@dimforge/rapier3d-compat": "0.21.0"
+      },
+      "sizes": [
+        {
+          "file": "assets/index-BnmezKSZ.js",
+          "raw": 4893358,
+          "gzip": 1783199,
+          "brotli": 1308413
+        }
+      ]
+    },
+    {
+      "name": "multiplayer",
+      "dependencies": {
+        "@ignite/sdk": "file:vendor/sdk"
+      },
+      "sizes": [
+        {
+          "file": "assets/index-B-6FoBFj.js",
+          "raw": 6920,
+          "gzip": 2917,
+          "brotli": 2647
+        }
+      ]
+    },
+    {
+      "name": "server",
+      "dependencies": {
+        "@ignite/sdk": "file:vendor/sdk",
+        "ws": "8.23.4",
+        "sirv": "3.0.2"
+      }
+    },
+    {
+      "name": "prediction",
+      "dependencies": {
+        "@ignite/sdk": "file:vendor/sdk"
+      },
+      "sizes": [
+        {
+          "file": "assets/index-Dmxk8GMH.js",
+          "raw": 3096,
+          "gzip": 1515,
+          "brotli": 1360
+        }
+      ]
+    },
+    {
+      "name": "stream",
+      "dependencies": {
+        "@ignite/sdk": "file:vendor/sdk",
+        "three": "0.187.0"
+      },
+      "sizes": [
+        {
+          "file": "assets/index-CIFMPTZl.js",
+          "raw": 556016,
+          "gzip": 137336,
+          "brotli": 112550
+        }
+      ]
+    },
+    {
+      "name": "profile",
+      "dependencies": {
+        "@ignite/sdk": "file:vendor/sdk",
+        "three": "0.187.0"
+      },
+      "sizes": [
+        {
+          "file": "assets/index-B9yGG4jz.js",
+          "raw": 556030,
+          "gzip": 137429,
+          "brotli": 112423
+        }
+      ]
+    },
+    {
+      "name": "adaptive",
+      "dependencies": {
+        "@ignite/sdk": "file:vendor/sdk",
+        "three": "0.187.0"
+      },
+      "sizes": [
+        {
+          "file": "assets/index-DC8bLYlm.js",
+          "raw": 574712,
+          "gzip": 143667,
+          "brotli": 118025
+        }
+      ]
+    }
+  ]
+}

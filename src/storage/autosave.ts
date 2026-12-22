@@ -31,6 +31,7 @@ export function attachAutosave(engine: GameEngine, saves: SaveManager): Autosave
 
   const offs = [
     engine.bus.on('phase_changed', ({ from, to }) => {
+      if (engine.twoPlayers) return;
       if (to === 'menu') {
         // The game was abandoned or finished: there is nothing to continue.
         run(() => saves.clearGame());

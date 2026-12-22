@@ -1,0 +1,22 @@
+- ID: 2026-12-19-ignite-online-duel
+- Date: 2026-12-19
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, captures, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega, sin aprobación implícita / Accountable for scope and delivery, no implied approval
+- Type: Added / Añadido
+- ES: El laboratorio de Pocket Chaos permite jugar un duelo local en red con puntuación y física en el servidor.
+- EN: The Pocket Chaos lab supports a local network duel with server-side scoring and physics.
+- Motivation: Probar turnos reales a dos / Exercise real two-seat turns
+- Components: online adapter, table worker, checkpoint, table view and Nexus host
+- Decisions: Reutilizar el solver y el puerto de decisiones, sin tocar las partidas locales / Reuse solver and decision port while keeping saves separate
+- Tests: pnpm check, pnpm test:browser, pnpm test:browser:production and Chrome network suite
+- Results: 12 turnos en proceso y dos clientes con reconexión / Twelve in-process turns and two browser clients with reconnect
+- Limitations: Solo bola 9 Chaos y checkpoint local opcional / Nine-ball Chaos only and local opt-in checkpoint
+- Breaking: none
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/rendering-multiplayer-performance/FINAL_REPORT.md
+- Origin: none

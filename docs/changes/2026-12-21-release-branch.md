@@ -1,0 +1,22 @@
+- ID: 2026-12-21-release-branch
+- Date: 2026-12-21
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Claude Code | Anthropic | Claude Opus 5.6 | unknown | implementation, automated tests and documentation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Added / Añadido
+- ES: Guardar cada entrega verificada en una rama propia que sincroniza el panel del club
+- EN: Store each verified release on its own branch for the club panel to synchronize
+- Motivation: La plataforma clona una rama y no compila / The platform clones a branch and does not build
+- Components: scripts/online/publish.mjs, .github/workflows/release.yml, .github/workflows/ci.yml
+- Decisions: Lanzamiento manual, sin despliegue ni force-push. Una etiqueta por entrega permite volver atrás / Manual start, no deployment or force-push. One tag per release allows a rollback
+- Tests: node scripts/online/publish.mjs, pnpm test:online, pnpm multiplayer:test
+- Results: Sincronizada, construida, actualizada y revertida con el código real de la plataforma en un servidor aislado / Synchronized, built, updated and rolled back with the real platform code on an isolated server
+- Limitations: El flujo aparece en GitHub tras fusionar / The workflow appears on GitHub after the merge
+- Breaking: none
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/pocket-chaos-production-readiness/PLATFORM.md
+- Origin: none

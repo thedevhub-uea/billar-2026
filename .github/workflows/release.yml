@@ -1,0 +1,48 @@
+# Builds, tests and stores the publishable release on its own branch.
+# The hosting panel synchronizes that branch when an administrator asks for it. Nothing is deployed here.
+name: Release branch
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit, tag or branch to build. Use an older one to roll back.
+        default: main
+
+concurrency:
+  group: release-branch
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build and test the service
+        run: pnpm test:online
+      - name: Store the release
+        env:
+          BRANCH: pocket-chaos-release
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          git fetch origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" || true
+          node scripts/online/publish.mjs "$BRANCH"
+          if git show-ref --verify --quiet "refs/heads/$BRANCH"; then
+            tag="$BRANCH-$(node -p "require('./.ignite/release/release.json').sha.slice(0, 12)")"
+            git push origin "refs/heads/$BRANCH:refs/heads/$BRANCH"
+            git ls-remote --exit-code origin "refs/tags/$tag" || git push origin "refs/heads/$BRANCH:refs/tags/$tag"
+          fi

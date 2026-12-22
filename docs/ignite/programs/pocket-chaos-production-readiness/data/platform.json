@@ -1,0 +1,66 @@
+{
+ "commit": "3a5ef64",
+ "renderer": "GPU. Full Chromium, Firefox and WebKit",
+ "command": "node scripts/online/platform.mjs chromium",
+ "errors": [],
+ "cpu": {
+  "chromium": {
+   "ms": 137.80000000447035,
+   "simulations": 3,
+   "validation": "rules-legal",
+   "reason": "done"
+  },
+  "webkit": {
+   "ms": 145,
+   "simulations": 3,
+   "validation": "rules-legal",
+   "reason": "done"
+  },
+  "firefox": {
+   "ms": 139,
+   "simulations": 3,
+   "validation": "rules-legal",
+   "reason": "done"
+  }
+ },
+ "clickToBothMs": {
+  "chromium-firefox": 230,
+  "chromium-webkit": 128
+ },
+ "recovered": [
+  "chromium",
+  "firefox",
+  "webkit"
+ ],
+ "restarts": 1,
+ "refused": 0,
+ "softwareRendering": {
+  "renderer": "SwiftShader in the default Chromium of Playwright",
+  "command": "pnpm test:platform",
+  "cpu": {
+   "webkit": {
+    "ms": 393,
+    "simulations": 3,
+    "validation": "rules-legal",
+    "reason": "done"
+   },
+   "firefox": {
+    "ms": 301,
+    "simulations": 3,
+    "validation": "rules-legal",
+    "reason": "done"
+   },
+   "chromium": {
+    "ms": 1853.2999999970198,
+    "simulations": 3,
+    "validation": "rules-legal",
+    "reason": "done"
+   }
+  },
+  "clickToBothMs": {
+   "chromium-firefox": 6256,
+   "chromium-webkit": 6211
+  },
+  "errors": []
+ }
+}

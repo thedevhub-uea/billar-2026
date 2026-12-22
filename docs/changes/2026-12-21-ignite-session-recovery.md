@@ -1,0 +1,22 @@
+- ID: 2026-12-21-ignite-session-recovery
+- Date: 2026-12-21
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, measurement, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Added / Añadido
+- ES: Prueba la recuperación del worker y el cierre seguro cuando falla el almacenamiento.
+- EN: Test worker recovery and safe shutdown when storage fails.
+- Motivation: Comprobar el comportamiento ante errores e impedir confirmar una revisión no guardada / Exercise failures and prevent acknowledging uncommitted changes
+- Components: Turn session tests, worker fixture and private room integration tests
+- Decisions: Interrumpir un worker de prueba real y usar un directorio efímero / Interrupt a real test worker and use a temporary directory
+- Tests: node --test with focused worker and storage cases, Vitest turn-sessions and online
+- Results: Dos pruebas Node y doce Vitest superadas / Two Node and twelve Vitest cases passed
+- Limitations: El adaptador simula el fallo de escritura, sin llenar el disco / Adapter simulates write failure without filling the disk
+- Breaking: none
+- SemVer: none
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/pocket-chaos-multiplayer-stability/PLAN.md
+- Origin: none

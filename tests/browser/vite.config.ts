@@ -2,10 +2,12 @@ import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
 
 import game from '../../vite.config.ts';
+import { localFiles } from '../../vite.local.ts';
 const projectRoot = fileURLToPath(new URL('../..', import.meta.url));
 
 export default defineConfig({
   root: projectRoot,
+  server: localFiles,
   plugins: game.plugins,
   base: './',
   resolve: { alias: { '@shared': fileURLToPath(new URL('../../shared', import.meta.url)) } },

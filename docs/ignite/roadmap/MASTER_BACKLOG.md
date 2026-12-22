@@ -1,5 +1,25 @@
 # Registro técnico / Engineering backlog
 
+## 2026-12-21 · [Pocket Chaos · Entrega web y servicio](../programs/pocket-chaos-production-readiness/RISKS.md)
+
+ES · P0 para identidad, ruta WSS y restauración en destino. P1 para pruebas en dos equipos y moderación. No ampliar cupos sin perfiles del host de destino.
+
+EN · P0 for identity, WSS and restore on target infrastructure. P1 for two-device QA and moderation. Do not raise limits without target profiles.
+
+### Histórico / Historical
+
+## 2026-12-20 · [Pocket Chaos · alpha.4](../programs/pocket-chaos-multiplayer-stability/PLAN.md)
+
+ES · P1 para IGN-MP-040 y 050 en redes autorizadas, 094 para intervalos y 095 para medir el coste de jugar y alojar. IGN-PF-073 y 087 conservan las tareas de diagnóstico y tamaño. Mantener la revisión humana separada del resultado de CI.
+
+EN · Prioritize IGN-MP-040 and 050 on authorized networks, 094 for tick intervals and 095 for hosting impact. IGN-PF-073 and 087 retain diagnostics and size work. Human review remains independent of CI results.
+
+## 2026-12-20 · [Nexus · alpha.3](../programs/rendering-multiplayer-performance/PLAN.md)
+
+ES · Cruzar AR-007–021, MP-022–037, EP-038–055 y SEC-034/069 con los criterios originales. Prioridad P1 para picos urbanos, sobrecoste del SDK, identidad y pruebas WAN. El plan de 36 fases mantiene sus salidas.
+
+EN · Cross-reference the rendering, network, performance and security workstreams with the original exit tests. P1 covers urban spikes, package growth, identity and WAN tests. All 36 original phase gates remain in force.
+
 [Plan / Roadmap](../ROADMAP.md) · [Historial / History](../PROGRESS.md) · [Protocolo / Protocol](../integration/PROTOCOL.md)
 
 ES · Cada ID es un frente de trabajo estable, asociado al número de fase original. PARTIAL significa que hay una base utilizable y queda trabajo para la salida descrita. P0 antes de integrar, P1 antes de afirmar soporte o cerrar el hito, P2 investigación y extensión. Un hito es un criterio de salida, sin fecha. Las dependencias numeradas se refieren a capacidades base de las fases indicadas. Usar además los prerrequisitos del hito en el plan. Registrar cada cambio de estado con SHA y prueba adversa. Los criterios son objetivos de validación futura.

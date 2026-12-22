@@ -42,6 +42,27 @@ export function material(name: Finish, options: T.MeshPhysicalMaterialParameters
   });
 }
 
+export interface BoxSpec {
+  position: [number, number, number];
+  size: [number, number, number];
+  color: number;
+}
+export function boxInstances(boxes: readonly BoxSpec[], geometry: T.BoxGeometry) {
+  const mesh = new T.InstancedMesh(
+    geometry,
+    new T.MeshStandardMaterial({ roughness: 0.72 }),
+    boxes.length,
+  );
+  const m = new T.Matrix4(),
+    c = new T.Color();
+  boxes.forEach(({ position, size, color }, i) => {
+    mesh.setMatrixAt(i, m.makeScale(...size).setPosition(...position));
+    mesh.setColorAt(i, c.setHex(color));
+  });
+  mesh.castShadow = mesh.receiveShadow = true;
+  mesh.computeBoundingSphere();
+  return mesh;
+}
 export class Resolution {
   private average = 0;
   private cooldown = 0;
@@ -55,7 +76,7 @@ export class Resolution {
       throw RangeError('Resolution');
   }
   sample(gpuMs: number | undefined, cpuMs: number) {
-    if (!gpuMs || gpuMs < 0 || !Number.isFinite(gpuMs + cpuMs)) return this.scale;
+    if (!gpuMs || gpuMs < 0 || cpuMs < 0 || !Number.isFinite(gpuMs + cpuMs)) return this.scale;
     this.average = this.average ? 0.9 * this.average + 0.1 * gpuMs : gpuMs;
     if (this.cooldown > 0) {
       this.cooldown--;
@@ -69,8 +90,11 @@ export class Resolution {
           ? 1
           : 0;
     if (direction) {
-      this.scale = T.MathUtils.clamp(this.scale + direction * 0.05, this.min, this.max);
-      this.cooldown = 45;
+      const next = T.MathUtils.clamp(this.scale + direction * 0.05, this.min, this.max);
+      if (next !== this.scale) {
+        this.scale = next;
+        this.cooldown = 45;
+      }
     }
     return this.scale;
   }
@@ -78,7 +102,7 @@ export class Resolution {
 export function disposeTree(root: T.Object3D) {
   releaseTree(root, new Set());
 }
-function releaseTree(root: T.Object3D, resources: Set<{ dispose(): void }>) {
+function releaseTree(root: T.Object3D, resources: Set<{ dispose(): void }>, detach = true) {
   root.traverse((o) => {
     if (o instanceof T.InstancedMesh) resources.add(o);
     if (o instanceof T.Mesh || o instanceof T.Points || o instanceof T.Line) {
@@ -89,8 +113,10 @@ function releaseTree(root: T.Object3D, resources: Set<{ dispose(): void }>) {
       }
     }
   });
-  root.removeFromParent();
-  root.clear();
+  if (detach) {
+    root.removeFromParent();
+    root.clear();
+  }
   for (const r of resources) r.dispose();
 }
 
@@ -186,6 +212,17 @@ export class Stage extends Runtime {
       (e) => {
         e.preventDefault();
         this.lost = true;
+        // Drop GPU bindings while their original context is still current.
+        // Three reuploads the same CPU buffers and textures after restoration.
+        releaseTree(this.scene, new Set([this.cube, ...this.colors.values()]), false);
+        if (studio) {
+          if (this.scene.environment === studio.texture) this.scene.environment = null;
+          studio.dispose();
+          studio = undefined;
+        }
+        light.shadow.dispose();
+        light.shadow.map = null;
+        light.shadow.needsUpdate = true;
       },
       { signal },
     );
@@ -215,6 +252,20 @@ export class Stage extends Runtime {
       for (const pass of this.passes.values()) pass(this);
     });
   }
+  /** Replace the scene pass in place. Disposing restores the original pass order. */
+  present(draw: (stage: Stage) => void) {
+    const previous = this.passes.get('scene');
+    if (!previous || this.presenting) throw Error('Scene pass unavailable');
+    this.presenting = true;
+    this.passes.set('scene', draw);
+    return () => {
+      if (!this.destroyed && this.passes.get('scene') === draw) {
+        this.passes.set('scene', previous);
+        this.presenting = false;
+      }
+    };
+  }
+  private presenting = false;
   pass(key: string, fn: (stage: Stage) => void, after?: string) {
     if (this.destroyed) throw Error('Stage disposed');
     if (this.passes.has(key) || (after && !this.passes.has(after)))
@@ -281,6 +332,16 @@ export class Stage extends Runtime {
     mesh.castShadow = mesh.receiveShadow = true;
     parent.add(mesh);
     return mesh;
+  }
+  /** Build one static batch without allocating an Object3D per instance. */
+  boxes(parent: T.Object3D, boxes: readonly BoxSpec[]) {
+    const mesh = boxInstances(boxes, this.cube);
+    parent.add(mesh);
+    return () => {
+      mesh.removeFromParent();
+      mesh.dispose();
+      mesh.material.dispose();
+    };
   }
   /** Replace direct, static Stage.box children by one colored instance batch. */
   batch(parent: T.Group) {

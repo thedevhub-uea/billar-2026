@@ -1,0 +1,22 @@
+- ID: 2026-12-21-club-replication
+- Date: 2026-12-21
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, measurement, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Performance / Rendimiento
+- ES: Omitir campos de juego idénticos entre revisiones del protocolo online
+- EN: Omit unchanged game fields between online protocol revisions
+- Motivation: Reducir tráfico sin cuantizar / Reduce traffic without quantization
+- Components: duel-delta, duel-authority, Hub, multiplayer-campaign, measure
+- Decisions: Comparar deltas y mensajes completos para el mismo tiro / Compare deltas and full messages for the same shot
+- Tests: vitest run tests/duel-session.test.ts tests/duel-fixtures.test.ts, node scripts/multiplayer-campaign.mjs 0 1 mixed club
+- Results: 9 pruebas y reconstrucción idéntica / 9 tests and identical reconstruction
+- Limitations: Los tiempos de ensayo no representan Internet / Test delays do not represent the Internet
+- Breaking: none
+- SemVer: patch
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/pocket-chaos-production-readiness/PLAN.md
+- Origin: none

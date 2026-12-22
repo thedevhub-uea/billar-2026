@@ -9,11 +9,14 @@ import { browserPhysics } from './adapters/ignite/browser-physics';
 import { createGameRules } from './rules';
 import { scoreShot } from './scoring';
 import { createCpuPort } from './ai';
+import solverUrl from './adapters/ignite/solver.worker.ts?worker&url';
+import plannerUrl from './ai/worker.ts?worker&url';
 import { attachAutosave, type AutosaveHandle } from './storage/autosave';
 import { createBrowserStore, type KeyValueStore } from './storage/key-value-store';
 import { SaveManager, type LoadResult } from './storage/save-manager';
 import type { SaveData } from './storage/save-schema';
 
+export const workerUrls = [solverUrl, plannerUrl];
 export interface App {
   autosave: AutosaveHandle;
   engine: GameEngine;
@@ -36,7 +39,9 @@ export async function createApp(
   const store = createBrowserStore();
   const saves = new SaveManager({ store, engineVersion: ENGINE_VERSION });
   const engine = new GameEngine({ ports });
-  const api = new ApiClient(import.meta.env.VITE_API_BASE_URL);
+  const api = new ApiClient(
+    import.meta.env.GAME_STANDALONE ? './api/v1' : import.meta.env.VITE_API_BASE_URL,
+  );
   const sync = new SyncService(api, saves, store);
 
   // 1. Load the local save and continue the game if there was one.
@@ -57,7 +62,7 @@ export async function createApp(
       (outcome.action === 'conflict' && outcome.winner === 'remote')
     ) {
       // Never replace the game in the middle of a shot.
-      if (!engine.phase.match(/simulating|playback|evaluating/)) {
+      if (!engine.twoPlayers && !engine.phase.match(/simulating|playback|evaluating/)) {
         if (!deferRestore || engine.phase !== 'menu') restoreGame(engine, outcome.data);
       }
     }
@@ -65,13 +70,14 @@ export async function createApp(
   };
 
   // 3. If the browser already has a session with the server, sync in the background.
-  void api
-    .ensureCsrf()
-    .then(() => api.me())
-    .then((user) => (user ? sync.start(user.username).then(afterSync) : null))
-    .catch(() => {
-      /* Offline or no backend: the game works fully locally (D-10). */
-    });
+  if (!import.meta.env.GAME_STANDALONE)
+    void api
+      .ensureCsrf()
+      .then(() => api.me())
+      .then((user) => (user ? sync.start(user.username).then(afterSync) : null))
+      .catch(() => {
+        /* Offline or no backend: the game works fully locally (D-10). */
+      });
 
   return {
     engine,

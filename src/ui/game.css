@@ -1,3 +1,18 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #191918;
+  color: white;
+}
+canvas {
+  display: block;
+  width: 100vw;
+  height: 100dvh;
+  touch-action: none;
+}
+
 #pocket {
   --gold: #ffcc61;
   --white: #fff9eb;
@@ -16,6 +31,133 @@
   background: var(--ink);
   min-height: 100dvh;
   color-scheme: dark;
+}
+
+#pocket .versus {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+#pocket .versus button {
+  text-align: left;
+  font-size: 1.12em;
+}
+#pocket .versus button:first-child {
+  border-left: 4px solid var(--felt);
+}
+#pocket .versus button:last-child {
+  border-left: 4px solid var(--cpu);
+}
+#pocket #menu input:not([type='radio']):not([type='range']):not([type='checkbox']) {
+  display: block;
+  padding: 0.64em;
+  width: 100%;
+  min-height: 44px;
+  background: #08191d;
+  border: 1px solid var(--line);
+  border-radius: 4px 12px;
+}
+#pocket .side.mint b {
+  color: var(--felt);
+}
+#pocket .side.coral b {
+  color: var(--cpu);
+}
+#pocket .side.sky b {
+  color: #8ce7ff;
+}
+#pocket .side.gold b {
+  color: var(--gold);
+}
+#pocket .side b {
+  overflow-wrap: anywhere;
+}
+#pocket #linkState:not(:empty) {
+  display: block;
+  white-space: nowrap;
+  text-align: center;
+  color: var(--gold);
+  background: #071318df;
+  padding: 0.25em 0.6em;
+}
+#pocket #linkState:empty {
+  display: none;
+}
+#pocket #menu:has(#roomNotice) {
+  min-width: 0;
+}
+#pocket #menu :is(#nickname, #joinCode) {
+  margin-block-start: max(8px, 0.5em);
+}
+#pocket #guestNote {
+  line-height: 1.45;
+  color: #d2e3e3;
+}
+#pocket #roomForm,
+#pocket #roomFields {
+  display: grid;
+  gap: 0.7em;
+}
+#pocket #roomForm button[aria-pressed='true'] {
+  background: #123737;
+  border-color: var(--felt);
+  color: var(--felt);
+}
+#pocket #menu .metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  gap: 8px;
+}
+#pocket #menu .metrics div,
+#pocket #menu .onlineRow {
+  background: #11292f;
+  padding: 10px 12px;
+  border-left: 3px solid var(--felt);
+  text-align: left;
+  border-radius: 2px 10px;
+  overflow-wrap: anywhere;
+}
+#pocket #menu .metrics dt {
+  font-size: 0.88em;
+}
+#pocket #menu .metrics dd {
+  margin: 0;
+  font: 1.65em var(--display);
+  color: var(--gold);
+}
+#pocket #menu .onlineRow small {
+  display: block;
+  font-size: 0.88em;
+  color: var(--white);
+}
+#pocket #menu .onlineTitle {
+  color: var(--felt);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+#pocket #menu .onlineRow strong {
+  color: var(--gold);
+}
+#pocket #menu #filter {
+  width: 100%;
+  min-width: 0;
+}
+#pocket #menu .onlineQueue {
+  width: 100%;
+  accent-color: var(--felt);
+}
+#pocket #menu .onlineRow:focus-visible {
+  outline-offset: -3px;
+}
+#pocket #roomNotice {
+  color: var(--gold);
+  margin: 0;
+}
+#pocket #menu code {
+  overflow-wrap: anywhere;
+  color: var(--felt);
+  user-select: all;
 }
 #pocket :is(button, input, select) {
   font: inherit;
@@ -163,7 +305,7 @@
   margin-bottom: 0;
 }
 #pocket #menu,
-#pocket #dialog {
+#pocket :is(#dialog, .ask) {
   display: grid;
   gap: clamp(8px, 1.5vh, 16px);
 }
@@ -172,6 +314,15 @@
   text-align: left;
   padding-inline: 1.35em;
   font-size: 1.15em;
+}
+#pocket #menu > button:has(small) {
+  position: relative;
+}
+#pocket #menu > button:has(small):enabled:after {
+  position: absolute;
+  right: 1em;
+  top: 50%;
+  transform: translateY(-50%);
 }
 #pocket #menu > button:enabled:after {
   content: '›';
@@ -351,6 +502,15 @@
   padding: 8px max(10px, 2vw);
   font-size: clamp(0.9em, 1.18vw, 1.45em);
 }
+@media (max-width: 850px) {
+  #pocket #linkState:not(:empty) {
+    position: absolute;
+    top: 100%;
+    right: 4px;
+    max-width: 98vw;
+    white-space: normal;
+  }
+}
 #pocket .top {
   top: 0;
   background: linear-gradient(#041216 60%, #051217bc 83%, transparent);
@@ -394,6 +554,12 @@
   background: linear-gradient(-105deg, #14272e, transparent);
 }
 #pocket .side.run {
+  --team: var(--gold);
+}
+#pocket .side.sky {
+  --team: #8ce7ff;
+}
+#pocket .side.gold {
   --team: var(--gold);
 }
 #pocket .side.active {
@@ -454,6 +620,33 @@
 #pocket .side .balls {
   width: 100%;
   justify-content: inherit;
+}
+#pocket .orb[data-pigment='0'] {
+  --pigment: #ffffef;
+}
+#pocket .orb[data-pigment='1'] {
+  --pigment: #ffbb17;
+}
+#pocket .orb[data-pigment='2'] {
+  --pigment: #2262dc;
+}
+#pocket .orb[data-pigment='3'] {
+  --pigment: #e73435;
+}
+#pocket .orb[data-pigment='4'] {
+  --pigment: #8d45c3;
+}
+#pocket .orb[data-pigment='5'] {
+  --pigment: #f87313;
+}
+#pocket .orb[data-pigment='6'] {
+  --pigment: #009863;
+}
+#pocket .orb[data-pigment='7'] {
+  --pigment: #98273d;
+}
+#pocket .orb[data-pigment='8'] {
+  --pigment: #141622;
 }
 #pocket .orb {
   display: inline-grid;
@@ -558,7 +751,7 @@
   background: #102128;
   padding: 0.4em;
 }
-#pocket #dialog {
+#pocket :is(#dialog, .ask) {
   max-width: min(500px, 92vw);
   max-height: 92dvh;
   overflow: auto;
@@ -572,16 +765,28 @@
   border-radius: 5px 28px;
   animation: arrive 0.28s var(--rise);
 }
-#pocket #dialog:not([open]),
+#pocket :is(#dialog, .ask):not([open]),
 #pocket [hidden] {
   display: none !important;
 }
-#pocket #dialog::backdrop {
+#pocket :is(#dialog, .ask)::backdrop {
   background: #010a10b8;
 }
 #pocket #dialog[data-outcome] {
+  gap: 0.48em;
+  padding: clamp(14px, 2vw, 24px);
+  overflow-wrap: anywhere;
   text-align: center;
   border-color: var(--gold);
+}
+#pocket #dialog[data-outcome] .resultActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#pocket #dialog[data-outcome] .resultActions button {
+  flex: 1;
+  padding-inline: 0.6em;
 }
 #pocket #dialog[data-outcome='cpu'] {
   border-color: var(--cpu);

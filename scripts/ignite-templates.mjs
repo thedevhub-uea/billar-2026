@@ -55,7 +55,13 @@ for (const name of scenes) {
   json(root + '/tsconfig.json', config);
   const files = single
     ? []
-    : ['lab.ts', 'style.css', name + '.ts', ...(name === 'physics' ? [] : ['actors.ts'])];
+    : [
+        'lab.ts',
+        'style.css',
+        name + '.ts',
+        ...(name === 'physics' ? [] : ['actors.ts']),
+        ...(name === 'city' ? ['city-profile.ts'] : []),
+      ];
   for (const file of [...files, 'ignite.svg']) cpSync('src/labs/' + file, root + '/' + file);
   const html = single
     ? '<html><head><link rel="icon" href="./ignite.svg"></head><body style="margin:0"><canvas style="width:100vw;height:100vh;display:block"></canvas><script type="module" src="./main.ts"></script></body></html>'
@@ -95,8 +101,13 @@ for (const name of scenes) {
     b.output.filter((o) => o.type === 'chunk'),
   );
   const buildMs = Math.round(performance.now() - start);
+  const initial = new Set(chunks.filter((c) => c.isEntry).map((c) => c.fileName));
+  for (const file of initial) {
+    for (const dep of chunks.find((c) => c.fileName === file)?.imports ?? []) initial.add(dep);
+  }
   const bundle = chunks.map((c) => ({
     file: c.fileName,
+    initial: initial.has(c.fileName),
     raw: Buffer.byteLength(c.code),
     gzip: gzipSync(c.code, { level: 9 }).length,
     brotli: brotliCompressSync(c.code, { params: { [constants.BROTLI_PARAM_QUALITY]: 6 } }).length,

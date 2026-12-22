@@ -4,7 +4,6 @@ import { config, quality, views, type Quality } from '../config.ts';
 import { textileShortcut, viewsPanel } from './fibers.ts';
 import { macroTargets, modes } from '../view/camera.ts';
 import { scenarios } from '../sim/scenarios.ts';
-import { palette } from '../view/uniforms.ts';
 import { icon, logo } from './icons.ts';
 import type { App } from '../app.ts';
 const sep = '<i class="sep"></i>',
@@ -282,12 +281,6 @@ export function panel(id: string, app: App) {
               b.id +
               '" class="' +
               (app.selected === b.id ? 'active' : '') +
-              '" style="background:' +
-              (b.id > 8
-                ? 'linear-gradient(#fff4d8 22%,' + palette[b.id - 8]! + ' 22% 78%,#fff4d8 78%)'
-                : palette[b.id]!) +
-              ';color:' +
-              (b.id === 0 ? '#181715' : 'white') +
               '">' +
               b.id +
               '</button>',

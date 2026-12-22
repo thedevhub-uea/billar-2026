@@ -1,9 +1,22 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 const { dependencies, devDependencies } = JSON.parse(readFileSync('package.json', 'utf8'));
-const entries = ['index', 'graphics', 'physics', 'assets', 'webgpu', 'game'];
+const entries = [
+  'index',
+  'graphics',
+  'physics',
+  'assets',
+  'webgpu',
+  'game',
+  'performance',
+  'gpu',
+  'authority',
+  'sessions',
+  'network',
+  'rendering',
+];
 const manifest = {
   name: '@ignite/sdk',
-  version: '0.1.0-alpha.2',
+  version: '0.1.0-alpha.4',
   private: true,
   type: 'module',
   sideEffects: false,
@@ -18,7 +31,11 @@ const manifest = {
     '@types/three': devDependencies['@types/three'],
     '@dimforge/rapier3d-compat': dependencies['@dimforge/rapier3d-compat'],
   },
-  peerDependenciesMeta: { '@dimforge/rapier3d-compat': { optional: true } },
+  peerDependenciesMeta: {
+    three: { optional: true },
+    '@types/three': { optional: true },
+    '@dimforge/rapier3d-compat': { optional: true },
+  },
 };
 writeFileSync('.ignite/sdk/package.json', JSON.stringify(manifest, null, 2) + '\n');
 for (const name of ['three', '@dimforge/rapier3d-compat'])

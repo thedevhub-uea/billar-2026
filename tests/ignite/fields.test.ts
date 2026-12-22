@@ -54,3 +54,26 @@ test('teleport, backtracking and navigation detour', () => {
   expect(live).toBe(0);
   expect(route([0, 0], [2, 0], (x, z) => x !== 1 || z !== 0)).toHaveLength(5);
 });
+test('particles retain Float32 integration order through a floor bounce and compaction', () => {
+  const pool = new Particles(4);
+  pool.emit(0, 0, 0, 1, 1, 1, 0.01);
+  pool.emit(1, 1, 1, 2, -3, 4, 10);
+  const position = new Float32Array([1, 1, 1]);
+  const velocity = new Float32Array([2, -3, 4]);
+  for (let i = 0; i < 100; i++) {
+    const dt = 1 / 60;
+    pool.step(dt, -9.81, 0.1, 0);
+    velocity[1] = velocity[1]! - 9.81 * dt;
+    for (let j = 0; j < 3; j++) {
+      velocity[j] = velocity[j]! * Math.exp(-0.1 * dt);
+      position[j] = position[j]! + dt * velocity[j]!;
+    }
+    if (position[1]! < 0) {
+      position[1] = 0;
+      velocity[1] = Math.abs(velocity[1]!) * 0.45;
+    }
+    expect(pool.count).toBe(1);
+    expect(pool.position.slice(0, 3)).toEqual(position);
+    expect(pool.velocity.slice(0, 3)).toEqual(velocity);
+  }
+});

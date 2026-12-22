@@ -1,0 +1,22 @@
+- ID: 2026-12-20-ignite-frame-validation
+- Date: 2026-12-20
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, measurement, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Performance / Rendimiento
+- ES: Estabiliza los shaders, los efectos y la carga del profiler urbano.
+- EN: Stabilize shaders, effects and city profiler loading.
+- Motivation: Evitar derivadas implícitas y aislar las herramientas del juego / Avoid implicit gradients and isolate diagnostic code from the game
+- Components: AdvancedRenderer, World, Resolution, city, SDK consumers, fixtures, lab harnesses and evidence
+- Decisions: LOD cero y retorno común, mismas operaciones Float32, presupuestos y acceso a los fixtures / Level zero and common return, same Float32 operations, budgets and restricted fixture access
+- Tests: Nine Vitest cases, Chrome effects, 100 graph rebuilds, 63 Playwright labs, 21 D3D11, 16 independent consumers
+- Results: Sin avisos de derivadas en la repetición, corregida la importación de Nexus con trace / No gradient warning on rerun, corrected Nexus import when tracing
+- Limitations: Cinco bundles crecieron y el coste GPU varía / Five bundles grew and GPU cost varies
+- Breaking: none
+- SemVer: patch
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/pocket-chaos-multiplayer-stability/PLAN.md
+- Origin: none

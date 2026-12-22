@@ -1,3 +1,4 @@
+import type { MatchSession } from '../match-session';
 import type { GameEngine, EngineSnapshot } from '../engine/game-engine';
 import { playbackRate, sequence } from '../adapters/ignite/director';
 import { EffectsBudget } from '../ignite/sdk/presentation';
@@ -9,23 +10,32 @@ import { objective, ball } from './hud';
 
 type Anchor = { x: number; y: number } | null;
 type Theme = Parameters<typeof club.play>[0];
-export function rewardFor(g: EngineSnapshot): Theme | undefined {
+export function rewardFor(g: EngineSnapshot, session?: MatchSession): Theme | undefined {
   const last = g.last;
   if (!last) return;
   if (g.phase === 'game_over')
-    return g.winner === 'player' ? 'win' : g.winner || g.run ? 'lose' : 'draw';
+    return g.winner && session?.names
+      ? session.controller(g.winner) === 'local'
+        ? 'win'
+        : 'lose'
+      : g.winner === 'player'
+        ? 'win'
+        : g.winner || g.run
+          ? 'lose'
+          : 'draw';
   if (last.foul) return 'foul';
   if (g.sides[last.shooter].breakdown?.chaosClear) return 'clear';
   if (g.phase === 'round_end') return 'round';
-  if (last.shooter === 'cpu') return;
+  if (!session?.names && last.shooter === 'cpu') return;
   if (!g.run && g.style === 'classic' && g.turn !== last.shooter) return;
   if (last.pots.length >= 2) return 'combo';
-  if (last.pots.length) return g.sides.player.breakdown?.total ? 'score' : 'pot';
+  if (last.pots.length) return g.sides[last.shooter].breakdown?.total ? 'score' : 'pot';
 }
 export function presentation(
   engine: GameEngine,
   anchor: (id: number) => Anchor,
   burst: (id: number, clear: boolean, n: number) => void,
+  session?: MatchSession,
 ) {
   let timeline: ReturnType<typeof sequence> | undefined;
   let budget = new EffectsBudget();
@@ -70,12 +80,14 @@ export function presentation(
     if (!s.confetti || !s.particles || reduced()) return;
     const count = budget.allowance(s.level * (clear ? 18 : 12));
     if (!count) return;
-    const html = Array.from(
-      { length: count },
-      (_, i) =>
-        `<i style="left:${(i * 37) % 100}%;--delay:${(i * 71) % 480}ms;--hue:${clear ? i * 47 : 39 + (i % 3) * 7}"></i>`,
-    ).join('');
-    fx(parent, 'rain', html, 2700);
+    const rain = fx(parent, 'rain', '', 2700);
+    for (let i = 0; i < count; i++) {
+      const piece = document.createElement('i');
+      piece.style.left = ((i * 37) % 100) + '%';
+      piece.style.setProperty('--delay', ((i * 71) % 480) + 'ms');
+      piece.style.setProperty('--hue', String(clear ? i * 47 : 39 + (i % 3) * 7));
+      rain.append(piece);
+    }
   }
   engine.bus.on('game_loaded', reset);
   engine.bus.on('shot_started', () => {
@@ -110,11 +122,15 @@ export function presentation(
       last = g.last!;
     const b = g.sides[last.shooter].breakdown;
     const n = last.pots.length;
-    const event = rewardFor(g);
-    const cpu = g.turn === 'cpu';
+    const event = rewardFor(g, session);
+    const cpu = !session?.names && g.turn === 'cpu';
     const target = objective(g);
     const group = g.rulesState.groups[g.turn];
-    const turn = cpu ? t('Turno de la CPU', 'CPU turn') : t('Tu turno', 'Your turn');
+    const turn = session?.names
+      ? t('Turno de ', 'Turn · ') + session.names[g.turn].name
+      : cpu
+        ? t('Turno de la CPU', 'CPU turn')
+        : t('Tu turno', 'Your turn');
     const note = g.ballInHand
       ? t('Bola en mano', 'Ball in hand')
       : target === 8

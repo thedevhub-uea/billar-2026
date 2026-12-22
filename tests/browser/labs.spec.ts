@@ -228,9 +228,21 @@ for (const name of ['first', 'physics', 'obby', 'adventure', 'drive', 'city'])
     if (name !== 'first') await expect(page.locator('#meter')).toContainText('fps');
     expect(errors).toEqual([]);
   });
+test('fixture server excludes non-browser outputs', async ({ request }) => {
+  for (const path of [
+    '/sdk/package.json',
+    '/templates/visual/package.json',
+    '/templates/sizes.json',
+  ]) {
+    expect((await request.get(path)).status()).toBe(404);
+  }
+});
 test('continuous city travel loads sectors, reaches the goal and allows exit', async ({ page }) => {
-  await page.goto('/labs/labs.html?demo=city&test&quality=medium');
+  await page.goto('/labs/labs.html?demo=city&test&quality=medium&trace');
   await page.waitForFunction(() => window.lab?.stage.tick > 6);
+  expect(
+    await page.evaluate(() => window.lab.stage.scene.userData.profile.latest('stream.update')),
+  ).toBeGreaterThanOrEqual(0);
   await page.evaluate(() => window.lab.stage.stop());
   await page.keyboard.press('e');
   await page.keyboard.down('w');

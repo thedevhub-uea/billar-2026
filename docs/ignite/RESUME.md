@@ -1,5 +1,25 @@
 # Continuar IGNITE / Resume IGNITE
 
+## 2026-12-21 · [Pocket Chaos · Entrega web y servicio](programs/pocket-chaos-production-readiness/RESUME.md)
+
+ES · Retomar desde el informe del programa de publicación antes de usar cualquier guía histórica.
+
+EN · Start with the publication program before using any historical guide.
+
+### Histórico / Historical
+
+## 2026-12-20 · [Pocket Chaos · alpha.4](programs/pocket-chaos-multiplayer-stability/RESUME.md)
+
+ES · Empezar por las campañas de Pocket Chaos y la revisión del SHA del PR 36. Los registros inferiores corresponden a programas anteriores.
+
+EN · Start with the Pocket Chaos campaigns and the current PR 36 commit. Entries below describe earlier programmes.
+
+## 2026-12-20 · [Nexus · alpha.3](programs/rendering-multiplayer-performance/RESUME.md)
+
+ES · Empieza por los resultados, las comprobaciones del último SHA y los defectos abiertos de Nexus. Los pasos inferiores son históricos.
+
+EN · Start with Nexus results, checks on the latest revision and open issues. Earlier instructions below are historical.
+
 18-12-2026 · [Plan](ROADMAP.md) · [Fases / Phases](PROGRESS.md) · [Registro / Backlog](roadmap/MASTER_BACKLOG.md) · [Informe / Report](integration/FINAL_INTEGRATION_REPORT.md)
 
 ## 1–5 · Objetivo, estado y referencias / Goal, status and references

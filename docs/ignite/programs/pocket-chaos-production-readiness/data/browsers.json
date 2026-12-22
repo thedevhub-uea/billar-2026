@@ -1,0 +1,102 @@
+[
+ {
+  "channel": "chromium",
+  "mode": "online",
+  "variant": "nine",
+  "clickToBothPlaybackMs": [
+   240,
+   59,
+   122,
+   65,
+   60,
+   65,
+   57,
+   66,
+   70,
+   57,
+   56,
+   57
+  ],
+  "commit": "3a5ef64"
+ },
+ {
+  "channel": "chrome",
+  "mode": "online",
+  "variant": "nine",
+  "clickToBothPlaybackMs": [
+   223,
+   331,
+   124,
+   65,
+   78,
+   56,
+   66,
+   68,
+   67,
+   129,
+   68,
+   65
+  ],
+  "commit": "3a5ef64"
+ },
+ {
+  "channel": "msedge",
+  "mode": "online",
+  "variant": "nine",
+  "clickToBothPlaybackMs": [
+   225,
+   287,
+   108,
+   65,
+   67,
+   66,
+   55,
+   64,
+   63,
+   65,
+   66,
+   63
+  ],
+  "commit": "3a5ef64"
+ },
+ {
+  "channel": "firefox",
+  "mode": "online",
+  "variant": "nine",
+  "clickToBothPlaybackMs": [
+   289,
+   86,
+   93,
+   87,
+   83,
+   86,
+   86,
+   140,
+   78,
+   93,
+   92,
+   88
+  ],
+  "commit": "3a5ef64"
+ },
+ {
+  "channel": "webkit",
+  "mode": "online",
+  "variant": "nine",
+  "clickToBothPlaybackMs": [
+   290,
+   143,
+   155,
+   236,
+   189,
+   193,
+   195,
+   165,
+   156,
+   163,
+   122,
+   165
+  ],
+  "commit": "3a5ef64"
+ }
+]

@@ -1,0 +1,22 @@
+- ID: 2026-12-21-platform-service
+- Date: 2026-12-21
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Claude Code | Anthropic | Claude Opus 5.6 | unknown | audit, implementation, automated tests, measurement and documentation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Added / Añadido
+- ES: Publicar juego y servicio online en un único contenedor de The Dev Hub, con copias y recuperación
+- EN: Publish the game and online service in one The Dev Hub container, with backups and recovery
+- Motivation: El servicio anterior no podía arrancar en la plataforma real / The previous service could not start on the real platform
+- Components: scripts/online, build:release, scripts/ignite-turn-pool.mjs
+- Decisions: Un proceso sin dependencias externas. Sin ajustes online válidos se publica el juego local / One process without external dependencies. Local play stays published without valid online settings
+- Tests: pnpm test:online, node scripts/online/soak.mjs
+- Results: Artefacto verificado al arrancar, migración con copia previa y calentamiento del solver / Artifact verified at start, pre-migration copy and solver warm-up
+- Limitations: Requiere que Nginx reenvíe WebSocket. Sin medidas en Raspberry Pi / Nginx must forward WebSocket. Not measured on a Raspberry Pi
+- Breaking: Esquema SQLite 3 y plantilla service.env.txt / SQLite schema 3 and service.env.txt template
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/pocket-chaos-production-readiness/DEPLOYMENT.md
+- Origin: none

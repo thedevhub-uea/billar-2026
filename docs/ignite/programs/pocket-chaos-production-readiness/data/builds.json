@@ -1,0 +1,49 @@
+{
+ "builds": [
+  {
+   "name": "windows-1",
+   "commit": "3a5ef64d8e365f1666b5f1655922d37922a5e023",
+   "node": "v24.14.0",
+   "files": 53,
+   "digest": "763a3d5e45804232"
+  },
+  {
+   "name": "windows-2",
+   "commit": "3a5ef64d8e365f1666b5f1655922d37922a5e023",
+   "node": "v24.14.0",
+   "files": 53,
+   "digest": "763a3d5e45804232"
+  },
+  {
+   "name": "linux-1",
+   "commit": "dbd092525d33797fd2abe9c25970e1df3ad2bd06",
+   "node": "v22.24.0",
+   "files": 53,
+   "digest": "f5b57a31d9b7cff4"
+  },
+  {
+   "name": "linux-2",
+   "commit": "bbde423885cfaf55a8b22085edc33aebb642ae77",
+   "node": "v22.24.0",
+   "files": 53,
+   "digest": "f5b57a31d9b7cff4"
+  }
+ ],
+ "sameSystem": {
+  "windows": true,
+  "linux": true
+ },
+ "acrossSystems": {
+  "identicalFiles": 45,
+  "renamedChunks": [
+   "game-audio",
+   "index",
+   "lobby",
+   "match-view",
+   "private-duel",
+   "sandbox"
+  ],
+  "contentAfterEqualNames": "identical except web/sw.js, which changes the index.html revision and one minified variable name"
+ },
+ "note": "Windows builds are two clean clones of 3a5ef64. Linux builds are GitHub Actions runs of the pull request merge commit, one with 3a5ef64 as head and one with 168c3b9, which only adds documentation and test tools."
+}

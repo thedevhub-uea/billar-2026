@@ -1,0 +1,191 @@
+{
+ "defect": "A ball at rest on the cushion wood never ended the shot. The solver gave up after 60 simulated seconds.",
+ "message": "Error: Shot did not settle",
+ "before": "dc63a99",
+ "after": "3a5ef64",
+ "observed": {
+  "campaigns": {
+   "code": "dc63a99",
+   "shots": 17418,
+   "refused": 1,
+   "cause": "Inferred, not recorded. The campaign kept one line of the trace and the refusal code. The shots below give exactly the same line and code in the packaged worker of dc63a99."
+  },
+  "search": {
+   "code": "dc63a99",
+   "shots": 236640,
+   "refused": 1,
+   "cause": "Ball at rest on the wood",
+   "parts": [
+    {
+     "policy": "whole matches with their rules",
+     "shots": 117803,
+     "refused": 0
+    },
+    {
+     "policy": "solver only",
+     "shots": 118837,
+     "refused": 1
+    }
+   ]
+  },
+  "afterTheFix": {
+   "code": "3a5ef64",
+   "shots": 86215,
+   "refused": 0,
+   "command": "node scripts/online/shots.mjs 330 <seed>",
+   "seeds": [
+    7368787,
+    14737574,
+    22106361,
+    29475148,
+    36843935,
+    44212722
+   ]
+  },
+  "campaignsAfterTheFix": {
+   "code": "3a5ef64",
+   "shots": 28356,
+   "refused": 0,
+   "campaigns": 4
+  }
+ },
+ "discarded": [
+  {
+   "cause": "Pocket net that never falls asleep",
+   "cases": 11701,
+   "longestSeconds": 8.7
+  },
+  {
+   "cause": "Cue ball spinning in place",
+   "longestSeconds": 27,
+   "note": "Spin reaches about 212 rad/s and always stops before the limit"
+  }
+ ],
+ "unchanged": {
+  "shots": 2173,
+  "different": 0,
+  "note": "Full result of ordinary shots, before and after"
+ },
+ "shots": [
+  {
+   "source": "Search around shots that already roll on the wood. Used by both regression tests.",
+   "shot": {
+    "angle": -2.2187276,
+    "power": 0.713965,
+    "spin": {
+     "x": 0.21,
+     "y": 0.2
+    }
+   },
+   "balls": [
+    {
+     "id": 0,
+     "x": -0.496,
+     "z": 0.3
+    },
+    {
+     "id": 1,
+     "x": -1.109,
+     "z": 0.223
+    },
+    {
+     "id": 4,
+     "x": -0.884,
+     "z": 0.459
+    },
+    {
+     "id": 3,
+     "x": 0.837,
+     "z": -0.437
+    },
+    {
+     "id": 9,
+     "x": 0.147,
+     "z": 0.466
+    },
+    {
+     "id": 2,
+     "x": 0.561,
+     "z": 0.153
+    },
+    {
+     "id": 6,
+     "x": 0.055,
+     "z": 0.17
+    }
+   ]
+  },
+  {
+   "source": "Random search with the same shots as the campaigns. Seed 92915178.",
+   "shot": {
+    "angle": -2.402620815715154,
+    "power": 0.9156625289469958,
+    "spin": {
+     "x": 0.0450704877730459,
+     "y": -0.09204845037311316
+    }
+   },
+   "balls": [
+    {
+     "id": 0,
+     "x": -0.635,
+     "z": 0
+    },
+    {
+     "id": 1,
+     "x": 0.32632929877562245,
+     "z": -0.10291950801199032
+    },
+    {
+     "id": 4,
+     "x": -1.2090238951042496,
+     "z": 0.1264097931536733
+    },
+    {
+     "id": 7,
+     "x": -0.5374393834907336,
+     "z": 0.39113137563371664
+    },
+    {
+     "id": 8,
+     "x": 1.2424897495755416,
+     "z": 0.12750589589215996
+    },
+    {
+     "id": 9,
+     "x": 0.8015536337022311,
+     "z": 0.006611517917627313
+    },
+    {
+     "id": 3,
+     "x": -0.6612524033953884,
+     "z": 0.45327301201344766
+    },
+    {
+     "id": 2,
+     "x": 1.060116022773553,
+     "z": 0.1398812033658917
+    },
+    {
+     "id": 5,
+     "x": 0.9731980047619486,
+     "z": 0.022238859724343175
+    }
+   ]
+  }
+ ],
+ "packagedWorker": [
+  "== dc63a99 reply null -> refused as \"command\"",
+  "[GameEngine] physics.simulate failed, shot cancelled Error: Shot did not settle",
+  "    at Object.simulate (.ignite/dc63a99/service/chunks/duel-D1dxI82W.mjs:9790:28)",
+  "    at GameEngine.simulateShot (.ignite/dc63a99/service/chunks/duel-D1dxI82W.mjs:7790:21)",
+  "    at GameEngine.shoot (.ignite/dc63a99/service/chunks/duel-D1dxI82W.mjs:7749:8)",
+  "    at resolveAction (.ignite/dc63a99/service/chunks/duel-D1dxI82W.mjs:9960:7)",
+  "    at MessagePort.<anonymous> (.ignite/dc63a99/service/worker.mjs:6:26)",
+  "    at [nodejs.internal.kHybridDispatch] (node:internal/event_target:843:20)",
+  "    at MessagePort.<anonymous> (node:internal/per_context/messageport:23:28)",
+  "kept by the old filter: [\"    at [nodejs.internal.kHybridDispatch] (node:internal/event_target:843:20)\"]",
+  "== 3a5ef64 reply placing ball_off_table",
+  "kept by the old filter: []"
+ ]
+}

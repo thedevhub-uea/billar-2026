@@ -35,6 +35,9 @@ export class Lifetime {
 }
 export class Events<T> {
   private listeners = new Set<(event: T) => void>();
+  get size() {
+    return this.listeners.size;
+  }
   on(fn: (event: T) => void) {
     this.listeners.add(fn);
     return () => {
@@ -51,6 +54,7 @@ export class Events<T> {
 
 export class Runtime extends Lifetime {
   readonly errors = new Events<{ phase: Phase; cause: unknown }>();
+  readonly timings = new Events<{ phase: Phase; ms: number }>();
   private systems = new Map<Phase, System[]>();
   private accumulated = 0;
   private running = false;
@@ -74,6 +78,7 @@ export class Runtime extends Lifetime {
     this.defer(() => {
       this.systems.clear();
       this.errors.clear();
+      this.timings.clear();
     });
   }
   use(plugin: Plugin) {
@@ -112,6 +117,7 @@ export class Runtime extends Lifetime {
   private run(phase: Phase, dt: number, alpha = 0) {
     const list = this.systems.get(phase);
     if (!list) return;
+    const start = this.timings.size ? performance.now() : undefined;
     try {
       for (const fn of list) {
         if (this.destroyed) break;
@@ -125,6 +131,8 @@ export class Runtime extends Lifetime {
       this.paused = true;
       this.errors.emit({ phase, cause });
       throw cause;
+    } finally {
+      if (start !== undefined) this.timings.emit({ phase, ms: performance.now() - start });
     }
   }
   advance(elapsed: number) {

@@ -1,0 +1,22 @@
+- ID: 2026-12-21-club-acceptance
+- Date: 2026-12-21
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, measurement, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Fixed / Corregido
+- ES: Refuerza la inspección de archivos y prueba cuatro recorridos HTTPS completos.
+- EN: Tighten package inspection and test four complete HTTPS flows.
+- Motivation: Proteger la entrega y avisar del historial al elegir alias / Protect the release and explain history when picking an alias
+- Components: scripts/online, src/ui/private-duel.ts, src/app.ts
+- Decisions: Inventario restringido sin enlaces, prueba de revancha y aviso accesible de retención / Restrict files, reject links, test rematch and explain retention accessibly
+- Tests: pnpm release:check, node --test scripts/online/service.test.mjs, node scripts/online/verify.mjs
+- Results: Cuatro partidas completas, recuperación, mantenimiento, 18 pruebas de servicio y 49 archivos comprobados / Four full matches, recovery, maintenance, 18 service tests and 49 files verified
+- Limitations: Dos Firefox con identidades efímeras en un equipo / Two Firefox processes with temporary identities on one machine
+- Breaking: none
+- SemVer: patch
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/pocket-chaos-production-readiness/PLAN.md
+- Origin: none

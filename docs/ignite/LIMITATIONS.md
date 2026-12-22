@@ -1,5 +1,25 @@
 # Límites / Limits
 
+## 2026-12-21 · [Pocket Chaos · Entrega web y servicio](programs/pocket-chaos-production-readiness/LIMITATIONS.md)
+
+ES · Un proceso por volumen. Identidad, admisión y recuperación requieren validación en destino. WebKit automatizado no cubre Safari físico.
+
+EN · One process per volume. Identity, admission and recovery need validation on target hardware. Automated WebKit does not cover physical Safari.
+
+### Histórico / Historical
+
+## 2026-12-20 · [Pocket Chaos · alpha.4](programs/pocket-chaos-multiplayer-stability/LIMITATIONS.md)
+
+ES · La modalidad online necesita acceso privado autorizado y TLS. Solo se ensayó la red en loopback. A 256 clientes sintéticos el proceso servidor aún excedió el presupuesto. La oclusión permanece experimental.
+
+EN · Online requires approved private connectivity and TLS. Network testing used loopback. At 256 synthetic clients the dedicated process still exceeded budget. Occlusion remains experimental.
+
+## 2026-12-20 · [Nexus · alpha.3](programs/rendering-multiplayer-performance/LIMITATIONS.md)
+
+ES · Solo servidor local experimental. Persisten picos urbanos, variación GPU y crecimiento de consumidores. Las restricciones de red previas describen Replica.
+
+EN · Experimental loopback only. Urban spikes, GPU variance and consumer growth remain. Earlier network limitations apply to Replica.
+
 ## 18-12-2026 · Candidato unificado / Unified candidate
 
 - **Integración** · IG-36 requiere revisión de otro grupo y CODEOWNERS. La aprobación debe cubrir el último SHA. No se identificó una regresión bloqueante en la reconstrucción. / Independent approval is an integration gate. Identity edits preserved every Git tree.

@@ -1,6 +1,12 @@
 import { test, expect } from 'vitest';
 import { Replica, decodeSnapshot } from '../../src/ignite/sdk';
 import { Resolution, material, Animator, Three as T } from '../../src/ignite/sdk/graphics';
+test('a clamped recovery at full resolution does not block a real GPU overload', () => {
+  const r = new Resolution();
+  r.sample(5, 2);
+  for (let i = 0; i < 12; i++) r.sample(32, 3);
+  expect(r.scale).toBe(0.95);
+});
 test('resolution ignores CPU stalls and recovers after GPU pressure', () => {
   const r = new Resolution();
   for (let i = 0; i < 50; i++) {

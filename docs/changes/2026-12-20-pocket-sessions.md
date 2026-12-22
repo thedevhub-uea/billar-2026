@@ -1,0 +1,22 @@
+- ID: 2026-12-20-pocket-sessions
+- Date: 2026-12-20
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, measurement, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Added / Añadido
+- ES: Pocket Chaos añade duelos locales con dos personas, guardado independiente y resultados compartidos.
+- EN: Pocket Chaos adds two-person local duels, separate saves and shared results.
+- Motivation: Jugar sin servidor / Play without a server
+- Components: GameEngine, MatchSession, autosave, UI, duel authority, Playwright, Vitest, program plan
+- Decisions: Conservar los identificadores de asiento y separar los controladores / Keep seat identifiers and separate controllers
+- Tests: vitest run tests/duel-session.test.ts, pnpm test:browser:production, tsc --noEmit
+- Results: Cinco pruebas unitarias, dos duelos Chaos locales y regresiones CPU superados / Five unit cases, two local Chaos games and CPU regressions passed
+- Limitations: El control físico del teclado se comparte por confianza / Physical keyboard access relies on trust
+- Breaking: none
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/pocket-chaos-multiplayer-stability/PLAN.md
+- Origin: none

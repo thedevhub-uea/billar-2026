@@ -1,6 +1,7 @@
 import { theme } from './ui/settings';
 import { club } from './audio/club';
 import { registerSW } from 'virtual:pwa-register';
+import { isolated } from './adapters/workers';
 import './ui/game.css';
 import {
   byId,
@@ -15,6 +16,11 @@ import {
 } from './ui/preferences';
 
 const host = byId('pocket');
+if (location.hash.startsWith('#invite=')) {
+  const value = location.hash.slice(8);
+  history.replaceState(history.state, '', location.pathname + location.search);
+  if (/^[a-f0-9]{12}\.[a-f0-9]{64}$/.test(value)) host.dataset.invite = value;
+}
 theme();
 club.init();
 document.documentElement.lang = preference('lang', ['es', 'en']);
@@ -43,7 +49,8 @@ function welcome() {
     try {
       const { lobby } = await import('./ui/lobby');
       await lobby(profile, saved);
-      registerSW({ immediate: true });
+      // An opaque origin cannot register one.
+      if (!isolated) registerSW({ immediate: true });
     } catch (error) {
       console.error(error);
       welcome();

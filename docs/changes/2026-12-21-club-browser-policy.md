@@ -1,0 +1,22 @@
+- ID: 2026-12-21-club-browser-policy
+- Date: 2026-12-21
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Codex | OpenAI | GPT-6 | unknown | design, implementation, automated tests, measurement, documentation and PR preparation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Fixed / Corregido
+- ES: Comprobar CSP durante la partida y aislar las capturas de WebKit
+- EN: Check CSP during play and isolate WebKit capture behavior
+- Motivation: Distinguir infracciones del juego y del capturador / Distinguish application and screenshot policy violations
+- Components: multiplayer-browser, acceptance
+- Decisions: Mantener la política estricta y grabar imágenes en otros motores / Keep strict policy and capture stills on the other engines
+- Tests: node scripts/multiplayer-browser.mjs webkit online eight
+- Results: 12 tiros con reconexión y revancha sin error de política / 12 shots with recovery and rematch without policy errors
+- Limitations: WebKit automatizado sin capturas por inyección de CSS de Playwright / Automated WebKit without stills due to Playwright CSS injection
+- Breaking: none
+- SemVer: patch
+- Commits: git
+- PR: github
+- References: docs/ignite/programs/pocket-chaos-production-readiness/PLAN.md
+- Origin: none

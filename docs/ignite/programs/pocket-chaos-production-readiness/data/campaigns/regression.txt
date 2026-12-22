@@ -1,0 +1,76 @@
+# Tests of 3a5ef64, code of dc63a99
+#  src/adapters/ignite/game-physics.ts | 7 ++-----
+#  1 file changed, 2 insertions(+), 5 deletions(-)
+
+ RUN  v5.1.2 <checkout>
+
+ ❯ tests/ignite/adapter.test.ts (4 tests | 1 failed) 511ms
+   × ends a shot when a ball comes to rest on the wood and takes it off the table 145ms
+stderr | tests/duel-session.test.ts > human seats > gives ball in hand when the cue ball stops on the wood instead of refusing the shot
+[GameEngine] physics.simulate failed, shot cancelled Error: Shot did not settle
+    at Object.simulate (<checkout>/src/adapters/ignite/game-physics.ts:78:36)
+    at GameEngine.simulateShot (<checkout>/src/engine/game-engine.ts:301:24)
+    at GameEngine.shoot (<checkout>/src/engine/game-engine.ts:256:10)
+    at resolveAction (<checkout>/src/adapters/ignite/duel-authority.ts:102:8)
+    at <checkout>/tests/duel-session.test.ts:59:22
+    at file:///<checkout>/node_modules/.pnpm/vitest@5.1.2_@types+node@22_c83b48a970baf35422aa09af55897427/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35
+    at file:///<checkout>/node_modules/.pnpm/vitest@5.1.2_@types+node@22_c83b48a970baf35422aa09af55897427/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26
+    at file:///<checkout>/node_modules/.pnpm/vitest@5.1.2_@types+node@22_c83b48a970baf35422aa09af55897427/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file:///<checkout>/node_modules/.pnpm/vitest@5.1.2_@types+node@22_c83b48a970baf35422aa09af55897427/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3397:10)
+
+ ❯ tests/duel-session.test.ts (8 tests | 1 failed) 1651ms
+   ❯ human seats (8)
+     × gives ball in hand when the cue ball stops on the wood instead of refusing the shot 150ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/duel-session.test.ts > human seats > gives ball in hand when the cue ball stops on the wood instead of refusing the shot
+Error: Shot did not settle
+ ❯ Object.simulate src/adapters/ignite/game-physics.ts:78:36
+     76|       tick++;
+     77|       w.advance(1 / rate);
+     78|       if (tick >= rate * 60) throw Error('Shot did not settle');
+       |                                    ^
+     79|     } while (
+     80|       w.stroke ||
+ ❯ GameEngine.simulateShot src/engine/game-engine.ts:301:24
+ ❯ GameEngine.shoot src/engine/game-engine.ts:256:10
+ ❯ resolveAction src/adapters/ignite/duel-authority.ts:102:8
+ ❯ tests/duel-session.test.ts:59:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/ignite/adapter.test.ts > ends a shot when a ball comes to rest on the wood and takes it off the table
+Error: Shot did not settle
+ ❯ Object.simulate src/adapters/ignite/game-physics.ts:78:36
+     76|       tick++;
+     77|       w.advance(1 / rate);
+     78|       if (tick >= rate * 60) throw Error('Shot did not settle');
+       |                                    ^
+     79|     } while (
+     80|       w.stroke ||
+ ❯ tests/ignite/adapter.test.ts:62:42
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 10 passed (12)
+   Start at  00:05:12
+   Duration  2.29s (tests 75%, transform 16%, import 9%)
+
+exit 1
+
+# Tests of 3a5ef64, code of 3a5ef64
+# changed files: 0
+
+ RUN  v5.1.2 <checkout>
+
+
+ Test Files  2 passed (2)
+      Tests  12 passed (12)
+   Start at  00:05:17
+   Duration  1.99s (tests 81%, import 11%, transform 7%)
+
+exit 0

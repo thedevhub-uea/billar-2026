@@ -1,3 +1,4 @@
+import type { Players } from '../match-session';
 import { ball } from './hud';
 import type { EngineSnapshot } from '../engine/game-engine';
 import type { FoulType } from '@shared';
@@ -14,7 +15,7 @@ export function foulText(f: FoulType) {
     ball_off_table: t('Bola fuera de mesa', 'Ball off table'),
   }[f];
 }
-export function board(g: EngineSnapshot) {
+export function board(g: EngineSnapshot, names?: Players) {
   const r = g.run;
   if (r)
     return `${r.score} / ${r.target} pts · ${r.shotsLeft} ${t('tiros', 'shots')} · ${r.coins} ${t('monedas', 'coins')} · ${t('Racha', 'Streak')} +${r.streak.k}`;
@@ -22,11 +23,11 @@ export function board(g: EngineSnapshot) {
   return (['player', 'cpu'] as const)
     .map((s) => {
       const side = g.sides[s];
-      return `${s === 'cpu' ? 'CPU' : t('Tú', 'You')} · ${side.score} pts · ${side.shots}/${CHAOS_SHOTS} · ${t('Racha', 'Streak')} +${side.streak.k}`;
+      return `${names?.[s].name ?? (s === 'cpu' ? 'CPU' : t('Tú', 'You'))} · ${side.score} pts · ${side.shots}/${CHAOS_SHOTS} · ${t('Racha', 'Streak')} +${side.streak.k}`;
     })
     .join(' / ');
 }
-export function breakdown(g: EngineSnapshot) {
+export function breakdown(g: EngineSnapshot, names?: Players) {
   const details = (['player', 'cpu'] as const)
     .map((s) => {
       const b = g.sides[s].breakdown;
@@ -38,7 +39,7 @@ export function breakdown(g: EngineSnapshot) {
         )
         .join('');
       const abilities = b.abilityMultipliers.map((m) => m.value).reduce((a, c) => a * c, 1);
-      return `<h3>${s === 'cpu' ? 'CPU' : t('Tú', 'You')} · +${b.total} pts</h3>${b.suppressionReason ? foulText(b.suppressionReason) : ''}
+      return `<h3>${names?.[s].name ?? (s === 'cpu' ? 'CPU' : t('Tú', 'You'))} · +${b.total} pts</h3>${b.suppressionReason ? foulText(b.suppressionReason) : ''}
  <ul>${rows}</ul>${t('Racha', 'Streak')} +${b.streak.after.k} · Combo ×${b.simultaneous} · Chaos Clear ×${b.chaosClearMultiplier} · ${t('Habilidades', 'Abilities')} ×${abilities}
  <br>Subtotal ${Math.round(b.subtotal)} · Total ${b.total}`;
     })

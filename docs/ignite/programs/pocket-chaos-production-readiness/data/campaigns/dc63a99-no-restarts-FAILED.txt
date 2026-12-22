@@ -1,0 +1,82 @@
+5 s 0 matches 177 MiB rss 177 MiB peak divergences 0 errors 0
+66 s 10 matches 164 MiB rss 177 MiB peak divergences 0 errors 0
+126 s 20 matches 189 MiB rss 189 MiB peak divergences 0 errors 0
+187 s 30 matches 173 MiB rss 189 MiB peak divergences 0 errors 0
+247 s 40 matches 198 MiB rss 198 MiB peak divergences 0 errors 0
+308 s 50 matches 228 MiB rss 228 MiB peak divergences 0 errors 0
+368 s 60 matches 212 MiB rss 228 MiB peak divergences 0 errors 0
+429 s 70 matches 223 MiB rss 228 MiB peak divergences 0 errors 0
+490 s 80 matches 253 MiB rss 253 MiB peak divergences 0 errors 0
+550 s 90 matches 215 MiB rss 253 MiB peak divergences 0 errors 0
+610 s 100 matches 209 MiB rss 253 MiB peak divergences 0 errors 0
+671 s 110 matches 211 MiB rss 253 MiB peak divergences 0 errors 0
+731 s 122 matches 211 MiB rss 253 MiB peak divergences 0 errors 0
+792 s 132 matches 176 MiB rss 253 MiB peak divergences 0 errors 0
+852 s 140 matches 192 MiB rss 253 MiB peak divergences 0 errors 0
+913 s 152 matches 186 MiB rss 253 MiB peak divergences 0 errors 0
+973 s 162 matches 200 MiB rss 253 MiB peak divergences 0 errors 0
+1034 s 172 matches 204 MiB rss 253 MiB peak divergences 0 errors 0
+1094 s 182 matches 204 MiB rss 253 MiB peak divergences 0 errors 0
+1155 s 192 matches 205 MiB rss 253 MiB peak divergences 0 errors 0
+1215 s 202 matches 267 MiB rss 267 MiB peak divergences 0 errors 0
+1276 s 212 matches 211 MiB rss 267 MiB peak divergences 0 errors 0
+1336 s 222 matches 199 MiB rss 267 MiB peak divergences 0 errors 0
+1397 s 232 matches 251 MiB rss 267 MiB peak divergences 0 errors 0
+1457 s 243 matches 178 MiB rss 267 MiB peak divergences 0 errors 0
+1518 s 254 matches 221 MiB rss 267 MiB peak divergences 0 errors 0
+1579 s 264 matches 271 MiB rss 271 MiB peak divergences 0 errors 0
+1639 s 274 matches 256 MiB rss 271 MiB peak divergences 0 errors 0
+1699 s 284 matches 263 MiB rss 271 MiB peak divergences 0 errors 0
+1760 s 294 matches 258 MiB rss 271 MiB peak divergences 0 errors 0
+1821 s 304 matches 250 MiB rss 271 MiB peak divergences 0 errors 0
+1881 s 314 matches 249 MiB rss 271 MiB peak divergences 0 errors 0
+1942 s 324 matches 236 MiB rss 271 MiB peak divergences 0 errors 0
+2002 s 334 matches 253 MiB rss 271 MiB peak divergences 0 errors 0
+2062 s 344 matches 242 MiB rss 271 MiB peak divergences 0 errors 0
+2123 s 354 matches 251 MiB rss 271 MiB peak divergences 0 errors 0
+2183 s 364 matches 243 MiB rss 271 MiB peak divergences 0 errors 0
+2244 s 374 matches 258 MiB rss 271 MiB peak divergences 0 errors 0
+2304 s 385 matches 242 MiB rss 271 MiB peak divergences 0 errors 0
+2365 s 395 matches 249 MiB rss 271 MiB peak divergences 0 errors 0
+2425 s 406 matches 298 MiB rss 298 MiB peak divergences 0 errors 0
+2486 s 416 matches 175 MiB rss 298 MiB peak divergences 0 errors 0
+2546 s 426 matches 172 MiB rss 298 MiB peak divergences 0 errors 0
+2607 s 436 matches 210 MiB rss 298 MiB peak divergences 0 errors 0
+2667 s 446 matches 217 MiB rss 298 MiB peak divergences 0 errors 0
+2728 s 456 matches 205 MiB rss 298 MiB peak divergences 0 errors 0
+2788 s 462 matches 265 MiB rss 298 MiB peak divergences 0 errors 1
+2848 s 472 matches 250 MiB rss 298 MiB peak divergences 0 errors 1
+2909 s 482 matches 250 MiB rss 298 MiB peak divergences 0 errors 1
+2970 s 492 matches 256 MiB rss 298 MiB peak divergences 0 errors 1
+3030 s 502 matches 250 MiB rss 298 MiB peak divergences 0 errors 1
+3091 s 512 matches 252 MiB rss 298 MiB peak divergences 0 errors 1
+3151 s 522 matches 274 MiB rss 298 MiB peak divergences 0 errors 1
+3211 s 532 matches 266 MiB rss 298 MiB peak divergences 0 errors 1
+3272 s 542 matches 209 MiB rss 298 MiB peak divergences 0 errors 1
+3333 s 552 matches 201 MiB rss 298 MiB peak divergences 0 errors 1
+3393 s 562 matches 210 MiB rss 298 MiB peak divergences 0 errors 1
+3454 s 572 matches 202 MiB rss 298 MiB peak divergences 0 errors 1
+3514 s 582 matches 233 MiB rss 298 MiB peak divergences 0 errors 1
+3575 s 592 matches 296 MiB rss 298 MiB peak divergences 0 errors 1
+3612 s 599 matches 239 MiB rss 298 MiB peak divergences 0 errors 3
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'B2 stuck 9 true aiming ',
++   'A2 298 of 297 results',
++   'B2 298 of 297 results'
++ ]
+- []
+
+    at file:///D:/Proyecto%20Billar/scripts/online/soak.mjs:283:10
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [Array],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+{"seconds":3600,"image":"process","release":"dc63a992eb0a7a3e4030c1dd5134957b4f6c627c","matches":599,"shots":7194,"drops":387,"kills":0,"recoveries":387,"lobbies":0,"divergences":0,"refused":{"command":1},"probes":2386,"errors":["B2 stuck 9 true aiming ","A2 298 of 297 results","B2 298 of 297 results"],"bytes":{"delta":26820826,"full":54603756},"logs":["{\"event\":\"online-ready\"}","{\"event\":\"backup\"}","    at [nodejs.internal.kHybridDispatch] (node:internal/event_target:843:20)"],"stored":{"ok":true,"schema":3,"rooms":0},"failure":"Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'B2 stuck 9 true aiming ',\n+   'A2 298 of 297 results',\n+   'B2 298 of 297 results'\n+ ]\n- []\n","elapsed":3612.485,"rttMs":{"p50":15,"p95":18,"p99":25,"p100":79},"confirmMs":{"p50":31,"p95":66,"p99":97,"p100":261},"outageMs":{"p50":31,"p95":40,"p99":48,"p100":312}}
+exit 1

@@ -232,7 +232,12 @@ export function players(report, connect) {
           ),
         ),
       );
-      if (!interrupted) report.confirm.push(now() - began);
+      if (!interrupted) {
+        const ms = now() - began;
+        report.confirm.push(ms);
+        // The moment of a long wait tells the service apart from other work on the machine.
+        if (ms > 1000) (report.slow ??= []).push({ at: new Date().toISOString(), ms });
+      }
       if (a.hashes.get(target) !== b.hashes.get(target)) report.divergences++;
       if (data.shot) {
         report.shots++;

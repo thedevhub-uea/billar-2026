@@ -27,6 +27,25 @@
      "refused": 1
     }
    ]
+  },
+  "afterTheFix": {
+   "code": "3a5ef64",
+   "shots": 86215,
+   "refused": 0,
+   "command": "node scripts/online/shots.mjs 330 <seed>",
+   "seeds": [
+    7368787,
+    14737574,
+    22106361,
+    29475148,
+    36843935,
+    44212722
+   ]
+  },
+  "campaignsAfterTheFix": {
+   "code": "3a5ef64",
+   "shots": 21324,
+   "refused": 0
   }
  },
  "discarded": [

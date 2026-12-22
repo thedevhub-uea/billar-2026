@@ -4,99 +4,99 @@
   "mode": "online",
   "variant": "nine",
   "clickToBothPlaybackMs": [
-   225,
-   135,
-   124,
+   240,
+   59,
+   122,
    65,
-   79,
-   82,
+   60,
+   65,
+   57,
+   66,
+   70,
+   57,
    56,
-   68,
-   61,
-   53,
-   126,
-   54
+   57
   ],
-  "commit": "36b6c59 or earlier"
+  "commit": "3a5ef64"
  },
  {
   "channel": "chrome",
   "mode": "online",
   "variant": "nine",
-  "commit": "26a4bd0",
   "clickToBothPlaybackMs": [
-   357,
-   62,
-   242,
-   103,
-   59,
-   104,
-   54,
-   58,
-   132,
-   112,
-   96,
-   43
-  ]
+   223,
+   331,
+   124,
+   65,
+   78,
+   56,
+   66,
+   68,
+   67,
+   129,
+   68,
+   65
+  ],
+  "commit": "3a5ef64"
  },
  {
   "channel": "msedge",
   "mode": "online",
   "variant": "nine",
-  "commit": "26a4bd0",
   "clickToBothPlaybackMs": [
-   326,
-   336,
-   242,
-   52,
-   104,
-   56,
+   225,
+   287,
+   108,
+   65,
+   67,
+   66,
    55,
-   51,
+   64,
    63,
-   61,
-   63,
-   53
-  ]
+   65,
+   66,
+   63
+  ],
+  "commit": "3a5ef64"
  },
  {
   "channel": "firefox",
   "mode": "online",
   "variant": "nine",
-  "commit": "26a4bd0",
   "clickToBothPlaybackMs": [
-   420,
-   144,
-   128,
-   95,
-   141,
-   129,
-   146,
-   96,
-   142,
-   144,
-   137,
-   81
-  ]
+   289,
+   86,
+   93,
+   87,
+   83,
+   86,
+   86,
+   140,
+   78,
+   93,
+   92,
+   88
+  ],
+  "commit": "3a5ef64"
  },
  {
   "channel": "webkit",
   "mode": "online",
   "variant": "nine",
-  "commit": "26a4bd0",
   "clickToBothPlaybackMs": [
-   273,
-   196,
-   152,
-   134,
-   130,
+   290,
+   143,
    155,
-   171,
-   170,
-   157,
-   158,
-   181,
-   161
-  ]
+   236,
+   189,
+   193,
+   195,
+   165,
+   156,
+   163,
+   122,
+   165
+  ],
+  "commit": "3a5ef64"
  }
 ]

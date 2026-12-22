@@ -5,18 +5,18 @@
   {
    "name": "check",
    "command": "pnpm check",
-   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "sha": "3a5ef64d8e365f1666b5f1655922d37922a5e023",
    "exit": 0,
    "seconds": 20,
    "summary": [
     "Test Files  54 passed (54)",
-    "Tests  309 passed (309)"
+    "Tests  311 passed (311)"
    ]
   },
   {
    "name": "format",
    "command": "pnpm format:check",
-   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "sha": "3a5ef64d8e365f1666b5f1655922d37922a5e023",
    "exit": 0,
    "seconds": 5,
    "summary": []
@@ -24,11 +24,11 @@
   {
    "name": "service",
    "command": "pnpm test:online",
-   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "sha": "3a5ef64d8e365f1666b5f1655922d37922a5e023",
    "exit": 0,
-   "seconds": 30,
+   "seconds": 28,
    "summary": [
-    "Release verified dc63a992eb0a7a3e4030c1dd5134957b4f6c627c 53 files",
+    "Release verified 3a5ef64d8e365f1666b5f1655922d37922a5e023 53 files 763a3d5e45804232",
     "ℹ pass 35",
     "ℹ fail 0"
    ]
@@ -36,49 +36,49 @@
   {
    "name": "verify",
    "command": "pnpm release:verify",
-   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "sha": "3a5ef64d8e365f1666b5f1655922d37922a5e023",
    "exit": 0,
    "seconds": 1,
    "summary": [
-    "Release verified dc63a992eb0a7a3e4030c1dd5134957b4f6c627c 53 files"
+    "Release verified 3a5ef64d8e365f1666b5f1655922d37922a5e023 53 files 763a3d5e45804232"
    ]
   },
   {
    "name": "platform",
    "command": "pnpm test:platform",
-   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "sha": "3a5ef64d8e365f1666b5f1655922d37922a5e023",
    "exit": 0,
-   "seconds": 117,
+   "seconds": 109,
    "summary": [
-    "Release verified dc63a992eb0a7a3e4030c1dd5134957b4f6c627c 53 files"
+    "Release verified 3a5ef64d8e365f1666b5f1655922d37922a5e023 53 files 763a3d5e45804232"
    ]
   },
   {
    "name": "publication",
    "command": "pnpm test:publication",
-   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "sha": "3a5ef64d8e365f1666b5f1655922d37922a5e023",
    "exit": 0,
-   "seconds": 126,
+   "seconds": 128,
    "summary": [
-    "Release verified dc63a992eb0a7a3e4030c1dd5134957b4f6c627c 53 files"
+    "Release verified 3a5ef64d8e365f1666b5f1655922d37922a5e023 53 files 763a3d5e45804232"
    ]
   },
   {
    "name": "admission",
    "command": "node scripts/online/admission.mjs",
-   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "sha": "3a5ef64d8e365f1666b5f1655922d37922a5e023",
    "exit": 0,
    "seconds": 71,
    "summary": [
-    "Release verified dc63a992eb0a7a3e4030c1dd5134957b4f6c627c 53 files"
+    "Release verified 3a5ef64d8e365f1666b5f1655922d37922a5e023 53 files 763a3d5e45804232"
    ]
   },
   {
    "name": "lan",
    "command": "pnpm multiplayer:test",
-   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "sha": "3a5ef64d8e365f1666b5f1655922d37922a5e023",
    "exit": 0,
-   "seconds": 30,
+   "seconds": 24,
    "summary": [
     "ℹ pass 8",
     "ℹ fail 0"
@@ -87,35 +87,35 @@
   {
    "name": "browser",
    "command": "pnpm test:browser",
-   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "sha": "3a5ef64d8e365f1666b5f1655922d37922a5e023",
    "exit": 0,
-   "seconds": 114,
+   "seconds": 120,
    "summary": [
-    "18 passed (1.9m)"
+    "18 passed (2.0m)"
    ]
   },
   {
    "name": "production",
    "command": "pnpm test:browser:production",
-   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "sha": "3a5ef64d8e365f1666b5f1655922d37922a5e023",
    "exit": 0,
-   "seconds": 112,
+   "seconds": 120,
    "summary": [
-    "18 passed (1.8m)"
+    "18 passed (2.0m)"
    ]
   },
   {
    "name": "labs-build",
    "command": "pnpm prepare:labs",
-   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "sha": "3a5ef64d8e365f1666b5f1655922d37922a5e023",
    "exit": 0,
-   "seconds": 15,
+   "seconds": 16,
    "summary": []
   },
   {
    "name": "labs",
    "command": "pnpm test:labs",
-   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "sha": "3a5ef64d8e365f1666b5f1655922d37922a5e023",
    "exit": 0,
    "seconds": 143,
    "summary": [
@@ -125,25 +125,25 @@
   {
    "name": "d3d",
    "command": "pnpm test:labs",
-   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "sha": "3a5ef64d8e365f1666b5f1655922d37922a5e023",
    "exit": 0,
-   "seconds": 45,
+   "seconds": 46,
    "summary": [
-    "21 passed (43.2s)"
+    "21 passed (44.5s)"
    ]
   },
   {
    "name": "consumers",
    "command": "pnpm test:consumers",
-   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "sha": "3a5ef64d8e365f1666b5f1655922d37922a5e023",
    "exit": 0,
-   "seconds": 52,
+   "seconds": 53,
    "summary": []
   },
   {
    "name": "starters-build",
    "command": "pnpm starters",
-   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "sha": "3a5ef64d8e365f1666b5f1655922d37922a5e023",
    "exit": 0,
    "seconds": 20,
    "summary": []
@@ -151,18 +151,61 @@
   {
    "name": "starters",
    "command": "pnpm test:starters",
-   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "sha": "3a5ef64d8e365f1666b5f1655922d37922a5e023",
    "exit": 0,
-   "seconds": 48,
+   "seconds": 47,
    "summary": []
   },
   {
    "name": "offline",
    "command": "node scripts/pocket-endurance.mjs 90",
-   "sha": "dc63a992eb0a7a3e4030c1dd5134957b4f6c627c",
+   "sha": "3a5ef64d8e365f1666b5f1655922d37922a5e023",
    "exit": 0,
    "seconds": 195,
    "summary": []
   }
- ]
+ ],
+ "repeated": {
+  "names": [
+   "platform",
+   "publication",
+   "browser",
+   "production"
+  ],
+  "reason": "The platform suite failed once while other tests saturated the machine: the CPU opponent ran out of its thinking time. All browser suites were repeated on a quiet machine with the same limits.",
+  "firstRun": [
+   {
+    "name": "platform",
+    "exit": 1,
+    "seconds": 41,
+    "summary": [
+     "Release verified 3a5ef64d8e365f1666b5f1655922d37922a5e023 53 files 763a3d5e45804232"
+    ]
+   },
+   {
+    "name": "publication",
+    "exit": 0,
+    "seconds": 132,
+    "summary": [
+     "Release verified 3a5ef64d8e365f1666b5f1655922d37922a5e023 53 files 763a3d5e45804232"
+    ]
+   },
+   {
+    "name": "browser",
+    "exit": 0,
+    "seconds": 116,
+    "summary": [
+     "18 passed (1.9m)"
+    ]
+   },
+   {
+    "name": "production",
+    "exit": 0,
+    "seconds": 114,
+    "summary": [
+     "18 passed (1.9m)"
+    ]
+   }
+  ]
+ }
 }

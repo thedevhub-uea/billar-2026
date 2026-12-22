@@ -1,12 +1,13 @@
 {
  "environment": "Isolated server with the real platform code. x86-64, test certificate, local Git repository. Not the club server.",
  "previous": {
-  "release": "038e078"
+  "release": "c1830c3",
+  "origin": "GitHub Actions, Linux, Node 22"
  },
  "next": {
-  "release": "c1830c3",
+  "release": "dbd0925",
   "origin": "GitHub Actions, Linux, Node 22",
-  "service": "same files as dc63a99"
+  "service": "same files as 3a5ef64"
  },
  "uninterrupted": true,
  "steps": [
@@ -14,35 +15,35 @@
    "id": 1,
    "name": "Instalación del servidor",
    "state": "PASS",
-   "seconds": 9.4,
+   "seconds": 14.4,
    "detail": "/proyectos/2026-2027/billar/web"
   },
   {
    "id": 2,
    "name": "Configuración inicial en el panel",
    "state": "PASS",
-   "seconds": 0.9,
+   "seconds": 1.5,
    "detail": null
   },
   {
    "id": 3,
    "name": "Sincronización y construcción",
    "state": "PASS",
-   "seconds": 10.3,
+   "seconds": 15.4,
    "detail": "54 ficheros copiados (2.3 MB)"
   },
   {
    "id": 4,
    "name": "Arranque con los límites de la plataforma",
    "state": "PASS",
-   "seconds": 3.2,
-   "detail": "038e078f7034e792bc29377b7c54d426b14c023e"
+   "seconds": 5.4,
+   "detail": "c1830c3494b36678cf135abc2a1b0687cb850319"
   },
   {
    "id": 5,
    "name": "Publicación en la subruta",
    "state": "PASS",
-   "seconds": 0.2,
+   "seconds": 0.4,
    "detail": "5 recursos"
   },
   {
@@ -56,7 +57,7 @@
    "id": 7,
    "name": "WSS tras el cambio de Nginx",
    "state": "PASS",
-   "seconds": 1.2,
+   "seconds": 1.4,
    "detail": {
     "antes": 404,
     "despues": "service",
@@ -67,7 +68,7 @@
    "id": "8-11",
    "name": "Sala privada, dos clientes, partida completa",
    "state": "PASS",
-   "seconds": 12.6,
+   "seconds": 13.4,
    "detail": {
     "tiros": 12
    }
@@ -83,7 +84,7 @@
    "id": 12,
    "name": "Persistencia tras recrear el contenedor",
    "state": "PASS",
-   "seconds": 5.5,
+   "seconds": 10.0,
    "detail": {
     "games": 1
    }
@@ -92,7 +93,7 @@
    "id": "13-14",
    "name": "Reinicio en plena partida y vuelta de ambos",
    "state": "PASS",
-   "seconds": 17.6,
+   "seconds": 20.3,
    "detail": {
     "recuperaciones": 2
    }
@@ -101,8 +102,8 @@
    "id": 15,
    "name": "Actualización con una partida en curso",
    "state": "PASS",
-   "seconds": 20.1,
-   "detail": "c1830c3494b36678cf135abc2a1b0687cb850319"
+   "seconds": 27.3,
+   "detail": "dbd092525d33797fd2abe9c25970e1df3ad2bd06"
   },
   {
    "id": 16,
@@ -117,7 +118,7 @@
    "id": 17,
    "name": "Copia y restauración",
    "state": "PASS",
-   "seconds": 36.2,
+   "seconds": 41.1,
    "detail": {
     "partidas": [
      4,
@@ -129,12 +130,12 @@
    "id": 18,
    "name": "Actualización fallida y vuelta atrás",
    "state": "PASS",
-   "seconds": 17.4,
+   "seconds": 16.7,
    "detail": {
     "fallo": "FAILED",
     "http": 503,
-    "vuelta": "fb6307e6c2ef",
-    "sincronizado": "e23519500856",
+    "vuelta": "d31ec6a37510",
+    "sincronizado": "ac0adfca660d",
     "registro": "Release file does not match its manifest: service/worker.mjs"
    }
   },
@@ -142,17 +143,17 @@
    "id": 19,
    "name": "Recuperación del proceso y del servidor completo",
    "state": "PASS",
-   "seconds": 10.1,
+   "seconds": 9.6,
    "detail": {
-    "procesoMs": 3016,
-    "servidorMs": 4872
+    "procesoMs": 2655,
+    "servidorMs": 4597
    }
   },
   {
    "id": 20,
    "name": "Regreso a los modos sin servidor",
    "state": "PASS",
-   "seconds": 13.4,
+   "seconds": 12.7,
    "detail": null
   }
  ],
@@ -160,27 +161,27 @@
   "errors": [],
   "cpu": {
    "chromium": {
-    "ms": 124.5,
+    "ms": 169,
     "simulations": 3,
     "validation": "rules-legal",
     "reason": "done"
    },
    "webkit": {
-    "ms": 125,
+    "ms": 162,
     "simulations": 3,
     "validation": "rules-legal",
     "reason": "done"
    },
    "firefox": {
-    "ms": 137,
+    "ms": 159,
     "simulations": 3,
     "validation": "rules-legal",
     "reason": "done"
    }
   },
   "clickToBothMs": {
-   "chromium-firefox": 222,
-   "chromium-webkit": 234
+   "chromium-firefox": 1901,
+   "chromium-webkit": 243
   },
   "recovered": [
    "chromium",
@@ -188,6 +189,6 @@
    "webkit"
   ],
   "restarts": 1,
-  "refused": 2
+  "refused": 4
  }
 }

@@ -29,7 +29,7 @@ Pruebas realizadas solo en entornos locales y aislados. No se ha probado nada co
 | Origen ajeno, `Host` falso, transporte sin cifrar | Rechazados, también a través del Nginx y el Django reales |
 | Mensajes malformados, gigantes, repetidos o de otro jugador | Rechazados sin afectar a las partidas, con dos mesas jugando durante una hora |
 
-La excepción de Gitleaks se limita a la huella exacta de un falso positivo histórico. El escáner sigue activo sobre todos los cambios.
+Las cinco excepciones de Gitleaks son huellas exactas de falsos positivos, cada una con su motivo en [.gitleaksignore](../../../../.gitleaksignore). Dos se añadieron en esta revisión, por el nombre de una partida guardada en la rama de otro equipo. El escáner sigue activo sobre todos los cambios.
 
 ## Hallazgos
 

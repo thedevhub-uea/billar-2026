@@ -4,6 +4,8 @@
 
 ### Added / Añadido
 
+- [2026-12-22-club-player-accounts](docs/changes/2026-12-22-club-player-accounts.md) — Entrar con una cuenta de jugador del club y publicar desde el código fuente en The Dev Hub Cloud / Sign in with a club player account and publish from source on The Dev Hub Cloud
+
 - [2026-12-21-release-branch](docs/changes/2026-12-21-release-branch.md) — Guardar cada entrega verificada en una rama propia que sincroniza el panel del club / Store each verified release on its own branch for the club panel to synchronize
 
 - [2026-12-21-platform-service](docs/changes/2026-12-21-platform-service.md) — Publicar juego y servicio online en un único contenedor de The Dev Hub, con copias y recuperación / Publish the game and online service in one The Dev Hub container, with backups and recovery

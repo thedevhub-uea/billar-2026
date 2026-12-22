@@ -278,7 +278,7 @@ export function onlineDuel(
           heading,
           '<p><a id="clubEntry" target="_blank" rel="noopener"></a></p><p>' +
             t('Comprueba que allí aparece este código:', 'Check that this code appears there:') +
-            ' <strong id="clubCode"></strong></p>' +
+            ' <strong id="clubCode" style="white-space:nowrap"></strong></p>' +
             cancel,
           t('Esperando tu permiso…', 'Waiting for your approval…'),
         );

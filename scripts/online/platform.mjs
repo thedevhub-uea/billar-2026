@@ -1,58 +1,21 @@
 // The packaged release inside the policy of a project page, with the three browser engines.
-import { fork } from 'node:child_process';
-import { once } from 'node:events';
-import { randomBytes } from 'node:crypto';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import process from 'node:process';
-import { setTimeout as wait } from 'node:timers/promises';
 import assert from 'node:assert/strict';
 import { chromium, firefox, webkit, expect } from '@playwright/test';
-import { platformProxy } from './platform-proxy.mjs';
-import { audit, root } from './verify.mjs';
+import { gamingDouble } from './gaming-double.mjs';
+import { localTarget } from './local-target.mjs';
 
 const evidence = 'output/playwright/platform/';
 const report = { errors: [], cpu: {}, clickToBothMs: {}, recovered: [], restarts: 0, refused: 0 };
 let outage = false;
-/** Default target: the packaged process behind a test double of the platform's proxy. */
-async function local() {
-  audit();
-  const host = 'platform.test',
-    prefix = '/proyectos/2026-2027/billar/web/',
-    port = 4295;
-  const env = {
-    PATH: process.env.PATH,
-    SystemRoot: process.env.SystemRoot,
-    IGNITE_ENV: 'test',
-    IGNITE_ORIGIN: 'https://' + host,
-    IGNITE_STORAGE_KEY: randomBytes(32).toString('hex'),
-    PORT: String(port),
-    DATA_DIR: mkdtempSync(resolve('.ignite/qa-')),
-    BASE_PATH: prefix.slice(0, -1),
-  };
-  let service;
-  async function start() {
-    service = fork(join(root, 'service/main.mjs'), ['serve'], { env, silent: true });
-    await once(service, 'message');
-    for (let ready = false; !ready; await wait(100))
-      ready = (await fetch('http://127.0.0.1:' + port + '/online/readyz')).ok;
-  }
-  async function kill() {
-    // The platform removes the container without a grace period.
-    const exit = once(service, 'exit');
-    service.kill('SIGKILL');
-    await exit;
-  }
-  await start();
-  const proxy = await platformProxy({ upstream: port, host, prefix });
-  return { url: proxy.url, start, kill, close: () => (proxy.close(), kill()) };
-}
 mkdirSync(evidence, { recursive: true });
 // An isolated copy of the hosting server can take the place of the test double.
 const target = process.env.PLATFORM_TARGET
   ? await (await import(pathToFileURL(resolve(process.env.PLATFORM_TARGET)).href)).default()
-  : await local();
+  : await localTarget({ gaming: gamingDouble() });
 const click = (p, id) => p.locator('#' + id).click({ timeout: 15000 });
 const browsers = [];
 async function open(type, quality = 'Low') {

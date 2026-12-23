@@ -1,0 +1,25 @@
+/** CSS size and pixel density. A browser zoom is the same window with fewer CSS pixels and more density. */
+export const sizes = [
+  ['3840x2160', 3840, 2160, 1],
+  ['2560x1440', 2560, 1440, 1],
+  ['1920x1080', 1920, 1080, 1],
+  ['1728x1117', 1728, 1117, 2],
+  ['1440x900', 1440, 900, 2],
+  ['1366x768', 1366, 768, 1],
+  ['1280x720', 1280, 720, 1],
+  // What Safari leaves for the page on those two Macs, under its toolbar and with the Dock.
+  ['safari-1728', 1728, 962, 2],
+  ['safari-1440', 1440, 745, 2],
+  ['zoom-80', 2400, 1350, 0.8],
+  ['zoom-125', 1536, 864, 1.25],
+  ['zoom-150', 911, 512, 1.5],
+  ['zoom-200', 960, 540, 2],
+  ['tablet-landscape', 1180, 820, 2],
+  ['tablet-small-landscape', 1024, 768, 2],
+  ['tablet-portrait', 820, 1180, 2],
+  ['tablet-small-portrait', 768, 1024, 2],
+  ['phone-landscape', 844, 390, 3],
+  ['phone-small-landscape', 640, 360, 3],
+  ['phone-portrait', 390, 844, 3],
+  ['phone-small-portrait', 360, 640, 3],
+];

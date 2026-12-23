@@ -35,6 +35,10 @@ function welcome() {
  ${button('confirm', t('Entrar al juego', 'Enter game'), true)}</div>
  <p role="status" id="notice"></p><p role="status" id="progress"></p>
  </div></section>`;
+  // Which font draws the title depends on the device, so its width is measured.
+  const title = host.querySelector('h1')!;
+  const wide = title.offsetWidth / parseFloat(getComputedStyle(title).fontSize);
+  if (wide) host.style.setProperty('--wide', wide.toFixed(3));
   byId('language').onclick = () => {
     profile = value('quality') as Profile;
     const lang = t('en', 'es');

@@ -61,6 +61,7 @@ export class UI {
     };
     this.root.addEventListener('pointerout', clear);
     this.root.addEventListener('pointerdown', clear);
+    addEventListener('resize', clear);
   }
   close() {
     if (this.opened) $('#' + this.opened)?.setAttribute('aria-expanded', 'false');

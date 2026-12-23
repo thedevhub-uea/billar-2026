@@ -22,13 +22,20 @@ canvas {
   --line: #3a5258;
   --display: Impact, 'Arial Black', sans-serif;
   --rise: cubic-bezier(0.16, 0.84, 0.34, 1);
+  /* Same proportions from 1080p to 4K. Smaller windows keep 16px. */
+  --base: max(16px, min(0.8333vw, 1.4815svh));
   font:
-    calc(16px * var(--zoom, 1))/1.32 'Segoe UI',
+    calc(var(--base) * var(--zoom, 1))/1.32 'Segoe UI',
     Arial,
     sans-serif;
   font-variant-numeric: tabular-nums;
   color: var(--white);
   background: var(--ink);
+  /* index.html asks for viewport-fit=cover, so the notch and the home bar are ours to avoid. */
+  --top: env(safe-area-inset-top, 0px);
+  --right: env(safe-area-inset-right, 0px);
+  --bottom: env(safe-area-inset-bottom, 0px);
+  --left: env(safe-area-inset-left, 0px);
   min-height: 100dvh;
   color-scheme: dark;
 }
@@ -146,6 +153,7 @@ canvas {
 #pocket #menu .onlineQueue {
   width: 100%;
   accent-color: var(--felt);
+  color-scheme: dark;
 }
 #pocket #menu .onlineRow:focus-visible {
   outline-offset: -3px;
@@ -194,14 +202,41 @@ canvas {
   text-transform: uppercase;
   letter-spacing: -0.03em;
 }
+/* The way into the club is a link, because browsers block other windows. It works as the main button. */
+#pocket #clubEntry {
+  display: block;
+  padding: 0.75em 1.15em;
+  color: #151a20;
+  background: linear-gradient(105deg, #ffdf81, #ffba40);
+  border: 1px solid #ffe8a6;
+  border-radius: 4px 14px 4px 14px;
+  box-shadow: inset 0 -3px #be6d20;
+  font-weight: 750;
+  text-align: center;
+  text-decoration: none;
+}
+#pocket #clubCode {
+  white-space: nowrap;
+}
+/* Inside a sentence, so it looks like a link. */
+#pocket #progress button {
+  min-height: 28px;
+  padding: 0 0.15em;
+  color: var(--felt);
+  background: none;
+  border: none;
+  font-weight: 650;
+  text-align: left;
+  text-decoration: underline;
+}
 #pocket button:disabled {
   opacity: 0.55;
   cursor: default;
 }
+/* No movement on hover: a button that slips from under the pointer flickers without end. */
 #pocket button:hover:enabled {
   filter: brightness(1.13);
   border-color: var(--felt);
-  transform: translateY(-2px);
 }
 #pocket button:active:enabled {
   transform: translateY(1px);
@@ -218,24 +253,38 @@ canvas {
   grid-template-columns: 1fr minmax(375px, 35vw);
   align-items: center;
   min-height: 100dvh;
-  padding: 4vh 6vw;
+  --block: 4svh;
+  --inline: 6vw;
+  padding: max(var(--block), var(--top)) max(var(--inline), var(--right))
+    max(var(--block), var(--bottom)) max(var(--inline), var(--left));
   gap: 4vw;
   overflow: hidden;
   background: radial-gradient(ellipse at 14% 25%, #125751, transparent 58%), #061319;
 }
+/* Behind the window and not the page, which scrolls when a phone lies on its side. */
 #pocket .lobby::before {
   content: '';
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: -1;
   background:
     linear-gradient(90deg, transparent 35%, #06131944 50%, #061319 62%),
-    linear-gradient(0deg, #031014 0%, transparent 23% 39%, #04161bbb 61%, #061319 99%),
-    url('/break.webp') left bottom / 77% auto no-repeat;
+    linear-gradient(0deg, #031014 0%, transparent 23% 39%, #04161bbb 61%, #061319 99%);
+}
+/* On a tall window the photo ends before the top, so its edge fades instead of drawing a line. */
+#pocket .lobby::after {
+  content: '';
+  position: fixed;
+  inset: auto auto 0 0;
+  z-index: -2;
+  width: 77%;
+  aspect-ratio: 2268/1418;
+  background: url('/break.webp') center / 100% 100%;
+  mask-image: linear-gradient(transparent, black 30%);
 }
 #pocket .brand {
   align-self: start;
-  margin: 5vh 0 0 2vw;
+  margin: 5svh 0 0 2vw;
   width: max-content;
   text-align: center;
   transform: rotate(-6deg) skew(-7deg);
@@ -244,11 +293,11 @@ canvas {
 #pocket .studio {
   font-weight: 900;
   text-transform: uppercase;
-  font-size: clamp(12px, 1vw, 22px);
+  font-size: clamp(12px, 1vw, calc(1.375 * var(--base)));
   letter-spacing: 0.42em;
 }
 #pocket h1 {
-  font: normal clamp(78px, min(11.8vw, 18vh), 240px)/0.86 var(--display);
+  font: normal clamp(78px, min(11.8vw, 18svh), calc(15 * var(--base)))/0.86 var(--display);
   text-transform: uppercase;
   color: var(--white);
   letter-spacing: -0.025em;
@@ -279,7 +328,7 @@ canvas {
 }
 #pocket .deck {
   width: 100%;
-  max-width: 620px;
+  max-width: calc(38.75 * var(--base));
   justify-self: center;
 }
 #pocket h2 {
@@ -307,27 +356,22 @@ canvas {
 #pocket #menu,
 #pocket :is(#dialog, .ask) {
   display: grid;
-  gap: clamp(8px, 1.5vh, 16px);
+  gap: clamp(8px, 1.5svh, var(--base));
 }
 #pocket #menu > button {
-  min-height: clamp(46px, 7vh, 84px);
+  min-height: clamp(46px, 7svh, calc(5.25 * var(--base)));
+  position: relative;
   text-align: left;
-  padding-inline: 1.35em;
+  padding-inline: 1.35em 2.4em;
   font-size: 1.15em;
 }
-#pocket #menu > button:has(small) {
-  position: relative;
-}
-#pocket #menu > button:has(small):enabled:after {
+#pocket #menu > button:enabled:after {
+  content: '›';
   position: absolute;
   right: 1em;
   top: 50%;
   transform: translateY(-50%);
-}
-#pocket #menu > button:enabled:after {
-  content: '›';
   font: 1.45em/1 Arial;
-  float: right;
 }
 #pocket #menu button small {
   display: block;
@@ -499,7 +543,10 @@ canvas {
   justify-content: center;
   gap: clamp(6px, 1.5vw, 25px);
   width: 100%;
-  padding: 8px max(10px, 2vw);
+  --block: 8px;
+  --inline: max(10px, 2vw);
+  padding: var(--block) max(var(--inline), var(--right)) var(--block)
+    max(var(--inline), var(--left));
   font-size: clamp(0.9em, 1.18vw, 1.45em);
 }
 @media (max-width: 850px) {
@@ -514,6 +561,7 @@ canvas {
 #pocket .top {
   top: 0;
   background: linear-gradient(#041216 60%, #051217bc 83%, transparent);
+  padding-top: calc(var(--block) + var(--top));
   padding-bottom: 14px;
   pointer-events: none;
 }
@@ -522,6 +570,7 @@ canvas {
   background: linear-gradient(90deg, #08171d, #10272c, #08171d);
   border-top: 1px solid var(--line);
   min-height: 66px;
+  padding-bottom: calc(var(--block) + var(--bottom));
 }
 #pocket .bar :is(button, select) {
   padding: 0.55em 0.9em;
@@ -530,7 +579,7 @@ canvas {
   display: grid;
   grid-template-columns: 1fr minmax(36%, auto) 1fr;
   gap: 0.7em;
-  width: min(100%, 1700px);
+  width: min(100%, calc(106.25 * var(--base)));
   align-items: center;
 }
 #pocket .side {
@@ -752,7 +801,7 @@ canvas {
   padding: 0.4em;
 }
 #pocket :is(#dialog, .ask) {
-  max-width: min(500px, 92vw);
+  max-width: min(calc(31.25 * var(--base)), 92vw);
   max-height: 92dvh;
   overflow: auto;
   overscroll-behavior: contain;
@@ -785,8 +834,19 @@ canvas {
   gap: 8px;
 }
 #pocket #dialog[data-outcome] .resultActions button {
-  flex: 1;
+  flex: 1 1 auto;
   padding-inline: 0.6em;
+}
+#pocket #dialog button {
+  overflow-wrap: normal;
+}
+/* Two answers side by side, or one per line when a word would not fit. */
+#pocket .ask .versus {
+  display: flex;
+  flex-wrap: wrap;
+}
+#pocket .ask .versus button {
+  flex: 1 1 auto;
 }
 #pocket #dialog[data-outcome='cpu'] {
   border-color: var(--cpu);
@@ -797,7 +857,7 @@ canvas {
 #pocket #dialog[data-outcome='player'] h2,
 .clear {
   color: var(--gold);
-  font-size: 3.5em;
+  font-size: min(3.5em, 11.5vw);
 }
 #pocket .clear {
   font: normal 2.4em var(--display);
@@ -813,6 +873,7 @@ canvas {
 }
 #pocket th:first-child {
   text-align: left;
+  overflow-wrap: normal;
 }
 #pocket td,
 #pocket th {
@@ -840,7 +901,7 @@ canvas {
 }
 #pocket .call b {
   display: block;
-  font: normal clamp(32px, 4.4vw, 82px)/1.07 var(--display);
+  font: normal clamp(32px, 4.4vw, calc(5.125 * var(--base)))/1.07 var(--display);
   text-transform: uppercase;
   transform: skew(-7deg);
   letter-spacing: 0.02em;
@@ -974,13 +1035,14 @@ canvas {
 }
 @media (max-width: 980px) {
   #pocket .lobby {
-    padding-inline: 4vw;
+    --inline: 4vw;
     grid-template-columns: 1fr 48%;
   }
   #pocket .bar {
     font-size: 0.82em;
     gap: 6px;
-    padding: 6px;
+    --block: 6px;
+    --inline: 6px;
   }
   #pocket .side {
     padding: 0.32em 0.6em;
@@ -998,13 +1060,15 @@ canvas {
     flex-direction: column;
     justify-content: center;
     gap: 20px;
-    padding: 24px 6vw;
+    --block: 24px;
+    --inline: 6vw;
     background:
-      linear-gradient(transparent 8%, #061319 35%),
+      linear-gradient(var(--shade, transparent) 12vw, #061319 61vw),
       url('/break.webp') center top/100% auto no-repeat,
       #061319;
   }
-  #pocket .lobby:before {
+  #pocket .lobby:before,
+  #pocket .lobby:after {
     display: none;
   }
   #pocket .brand {
@@ -1012,18 +1076,22 @@ canvas {
     margin: 0 auto;
   }
   #pocket h1 {
-    font-size: clamp(60px, 10vh, 90px);
+    font-size: clamp(60px, 10svh, 90px);
   }
   #pocket .setup .brand {
     display: none;
   }
+  /* Without the logo, the form itself sits on the photo and has to be readable. */
+  #pocket .setup {
+    --shade: #061319b8;
+  }
   #pocket .languages {
     position: absolute;
-    top: 8px;
-    right: 5vw;
+    top: max(8px, var(--top));
+    right: max(5vw, var(--right));
   }
   #pocket .studio {
-    font-size: 10px;
+    font-size: 11px;
   }
   #pocket #menu > button {
     min-height: 46px;
@@ -1066,10 +1134,11 @@ canvas {
   #pocket .bar {
     font-size: 12px;
     min-height: 0;
-    padding: 3px;
+    --block: 3px;
+    --inline: 3px;
   }
   #pocket .lobby {
-    padding-block: 18px;
+    --block: 18px;
   }
   #pocket h1 {
     font-size: 9vw;
@@ -1083,7 +1152,7 @@ canvas {
   #pocket .side {
     gap: 0.2em 0.4em;
   }
-  #pocket .bar .report {
+  #pocket .bar small {
     font-size: 11px;
   }
   #pocket #power {
@@ -1154,7 +1223,7 @@ canvas {
     font-size: 0.95em;
   }
   #pocket .balls {
-    font-size: 1.44vw;
+    font-size: max(1.44vw, 10.6px);
   }
   #pocket .side {
     padding: 0 4px;

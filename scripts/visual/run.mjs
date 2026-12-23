@@ -69,7 +69,7 @@ async function check(browser, engine, density, part) {
     await page.route('**/*.css', async (route) => {
       const response = await route.fetch();
       const body = await response.text();
-      await new Promise((done) => setTimeout(done, 300));
+      await new Promise((done) => setTimeout(done, 500));
       await route.fulfill({
         response,
         body: display ? body.replaceAll('Impact,', display + ',') : body,

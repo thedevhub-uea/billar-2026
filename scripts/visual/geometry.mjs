@@ -186,6 +186,8 @@ export function inspect({ smallest = 11, touch = 24 } = {}) {
       if (r.top + scrollY < 0 || r.left < 0 || r.right > innerWidth + 1)
         add('logo', brand, part + ' leaves the screen');
     if (overlap(title, deck)) add('logo', brand, 'covers the menu');
+    const size = (s) => parseFloat(getComputedStyle(lobby.querySelector(s)).fontSize);
+    if (size('h1') < 1.2 * size('h2')) add('logo', brand, 'is no bigger than the headings');
   }
   for (const button of root.querySelectorAll('#menu > button:has(small)')) {
     if (!shown(button)) continue;

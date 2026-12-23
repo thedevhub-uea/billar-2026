@@ -877,7 +877,7 @@ canvas {
 }
 #pocket td,
 #pocket th {
-  padding: 6px;
+  padding: clamp(3px, 0.9svh - 2.6px, 6px) 6px;
   color: var(--white);
 }
 #pocket td:nth-child(2) {

@@ -70,7 +70,12 @@ jobs:
   visual:
     name: visual
     runs-on: ubuntu-latest
+    # The browsers of the version in package.json, with their system libraries.
+    container: mcr.microsoft.com/playwright:v1.66.0-noble
     timeout-minutes: 20
+    env:
+      # Firefox refuses a home directory that belongs to somebody else.
+      HOME: /root
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -80,7 +85,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:release
-      - run: pnpm exec playwright install --with-deps chromium firefox webkit
       # The table needs a graphics card. The menus do not, and they are what a style leak breaks.
       - name: Menus in three browsers
         run: node scripts/visual/run.mjs --parts=menus,account --out=output/visual/

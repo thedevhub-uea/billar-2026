@@ -1,7 +1,7 @@
 /**
  * Checks what every screen looks like, not only that it answers clicks.
  * node scripts/visual/run.mjs [--browsers=chromium,firefox,webkit] [--parts=menus,table,…] [--sizes=…]
- *   [--locale=en-GB] [--scale=1.2] [--url=…] [--port=4297] [--out=dir]
+ *   [--language=en] [--scale=1.2] [--url=…] [--port=4297] [--out=dir]
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import process from 'node:process';
@@ -30,7 +30,7 @@ const parts = option('parts', 'menus,account,table,online,outage,fallback,sandbo
 const only = option('sizes', '');
 const out = option('out', 'output/playwright/visual/');
 const url = option('url', ''),
-  locale = option('locale', 'es-ES'),
+  language = option('language', 'es'),
   // The interface scale of the game's own settings goes from 0.9 to 1.2.
   scale = Number(option('scale', '1'));
 const gaming = gamingDouble();
@@ -48,7 +48,7 @@ async function check(browser, engine, density, part) {
     viewport: { width: group[0][1], height: group[0][2] },
     deviceScaleFactor: density,
     reducedMotion: 'reduce',
-    locale,
+    locale: 'es-ES',
   });
   if (part === 'fallback')
     await context.addInitScript(() => {
@@ -62,6 +62,10 @@ async function check(browser, engine, density, part) {
     page.setDefaultTimeout(30000);
     page.on('pageerror', (e) => note(engine, 'page error', '', [e.message]));
     await page.goto(target.url);
+    if (language === 'en') {
+      await page.locator('#language').click();
+      await page.locator('html[lang=en]').waitFor({ state: 'attached' });
+    }
     if (scale !== 1) await page.addStyleTag({ content: `#pocket { --zoom: ${scale} !important }` });
     return page;
   };

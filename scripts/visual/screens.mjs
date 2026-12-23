@@ -176,7 +176,9 @@ export async function sandbox(page, visit) {
 /** Where the progress is kept, in every state the main menu can show. */
 export async function account(page, visit, gaming) {
   const player = { id: 'p' + Math.random(), name: 'Maximiliano José' };
-  const text = (value) => page.locator('#progress', { hasText: value }).waitFor({ timeout: 30000 });
+  /** Spanish or English. */
+  const text = (...values) =>
+    page.locator('#progress', { hasText: RegExp(values.join('|')) }).waitFor({ timeout: 30000 });
   const enter = async (id = 'keepProgress') => {
     await click(page, id);
     return page.locator('#clubCode').textContent();
@@ -191,24 +193,24 @@ export async function account(page, visit, gaming) {
   const code = await enter();
   await visit('51-progress-entry');
   gaming.approve(code, player);
-  await text('Progreso guardado en tu cuenta');
+  await text('Progreso guardado en tu cuenta', 'Progress saved to your account');
   await visit('52-progress-account');
   gaming.touch(player.id);
   await save('High');
-  await text('progresos distintos');
+  await text('progresos distintos', 'different progress');
   await visit('53-progress-choose');
   await click(page, 'chooseProgress');
   await page.locator('.ask').waitFor();
   await visit('54-progress-question');
   await click(page, 'account');
-  await text('Progreso guardado en tu cuenta');
+  await text('Progreso guardado en tu cuenta', 'Progress saved to your account');
   await click(page, 'leaveAccount');
   const guest = { ...player, id: player.id + 'g', name: 'Invitado 12345678', guest: true };
   gaming.approve(await enter(), guest);
-  await text('Progreso guardado como invitado');
+  await text('Progreso guardado como invitado', 'Progress saved as a guest');
   await visit('55-progress-guest');
   gaming.expire(guest.id);
   await save('Low');
-  await text('Tu sesión del club ha terminado');
+  await text('Tu sesión del club ha terminado', 'Your club session ended');
   await visit('56-progress-expired');
 }

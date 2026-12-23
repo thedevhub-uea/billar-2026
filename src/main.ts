@@ -25,6 +25,15 @@ theme();
 club.init();
 document.documentElement.lang = preference('lang', ['es', 'en']);
 let profile = preference('quality', profiles);
+/** Which font draws the title depends on the device, so the styles need its width, in em. */
+function measureTitle() {
+  // WebKit may run this script before the styles arrive.
+  const link = document.querySelector<HTMLLinkElement>('link[rel=stylesheet]');
+  if (link && !link.sheet) return link.addEventListener('load', measureTitle, { once: true });
+  const title = host.querySelector<HTMLElement>('.brand h1');
+  const wide = title ? title.offsetWidth / parseFloat(getComputedStyle(title).fontSize) : 0;
+  if (wide) host.style.setProperty('--wide', wide.toFixed(3));
+}
 function welcome() {
   host.innerHTML = `<section class="lobby">
  <div class="brand"><div class="studio">The Dev Hub</div><h1>Pocket<br><em>Chaos</em></h1><div class="rail" aria-hidden="true">◆</div></div>
@@ -35,10 +44,7 @@ function welcome() {
  ${button('confirm', t('Entrar al juego', 'Enter game'), true)}</div>
  <p role="status" id="notice"></p><p role="status" id="progress"></p>
  </div></section>`;
-  // Which font draws the title depends on the device, so its width is measured.
-  const title = host.querySelector('h1')!;
-  const wide = title.offsetWidth / parseFloat(getComputedStyle(title).fontSize);
-  if (wide) host.style.setProperty('--wide', wide.toFixed(3));
+  measureTitle();
   byId('language').onclick = () => {
     profile = value('quality') as Profile;
     const lang = t('en', 'es');

@@ -6,11 +6,11 @@ import { execFileSync, fork } from 'node:child_process';
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
-import { randomUUID } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { firefox, expect } from '@playwright/test';
 import sirv from 'sirv';
 import { fixture } from './fixture.mjs';
+import { gamingDouble } from './gaming-double.mjs';
 import { testTls, trust } from './test-tls.mjs';
 import { root, audit } from './verify.mjs';
 
@@ -20,20 +20,22 @@ const host = '127.0.0.1',
   authority = host + ':' + port,
   origin = 'https://' + authority;
 const path = '/projects/games/pocket/',
-  url = origin + path;
+  url = origin + path,
+  club = origin + '/gaming/api/v1/';
 const { dir, env, assertion } = fixture(origin);
 const tls = testTls(dir);
 const settings = { ...env, PATH: process.env.PATH, SystemRoot: process.env.SystemRoot };
 const main = join(root, 'service/main.mjs');
 const files = sirv(join(root, 'web'));
-const sessions = new Map(),
-  browsers = [],
+const browsers = [],
   errors = [],
   games = [];
 const evidence = 'output/playwright/publication/';
 const report = { protocol: 2, schema: 3, games, errors, upgrades: 0, starts: 0 };
 let service;
+const gaming = gamingDouble();
 const proxy = createServer(tls, (req, res) => {
+  if (req.url.startsWith('/gaming/api/v1/')) return void gaming.handle(req, res);
   if (req.headers.host !== authority || req.method !== 'GET' || !req.url.startsWith(path))
     return res.writeHead(404).end();
   req.url = req.url.slice(path.length - 1);
@@ -45,6 +47,8 @@ const proxy = createServer(tls, (req, res) => {
       authority +
       "; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   );
+  if (req.url === '/.well-known/gaming.json')
+    return res.end(JSON.stringify({ game: 'pocket-chaos', api: club }));
   if (!req.url.startsWith('/online/')) return files(req, res);
   if (!['/online/status', '/online/healthz', '/online/readyz'].includes(req.url))
     return res.writeHead(404).end();
@@ -66,12 +70,12 @@ proxy.on('upgrade', (req, socket, head) => {
   if (
     h.origin !== origin ||
     h.host !== authority ||
-    req.url !== path + 'online/sync' ||
+    req.url.split('?')[0] !== path + 'online/sync' ||
     h.upgrade?.toLowerCase() !== 'websocket' ||
     !/^[-A-Za-z0-9+/]{22}==$/.test(h['sec-websocket-key'])
   )
     return socket.destroy();
-  const user = sessions.get(h.cookie?.match(/(?:^|; )qa=([a-f0-9-]+)/)?.[1]);
+  const user = gaming.spend(req.url)?.id;
   const upstream = connect(Number(env.IGNITE_PORT), host, () => {
     const fields = [
       'GET /online/sync HTTP/1.1',
@@ -141,11 +145,6 @@ async function browser(label, quality) {
     locale: 'es-ES',
   });
   browsers.push(context);
-  const cookie = randomUUID();
-  sessions.set(cookie, label);
-  await context.addCookies([
-    { url, name: 'qa', value: cookie, secure: true, httpOnly: true, sameSite: 'Strict' },
-  ]);
   const p = context.pages()[0];
   p.setDefaultTimeout(20000);
   await p.addInitScript(() =>
@@ -161,14 +160,16 @@ async function browser(label, quality) {
     }
   });
   p.on('websocket', (ws) => {
-    if (ws.url() !== 'wss://' + authority + path + 'online/sync') errors.push('route');
+    if (ws.url().split('?')[0] !== 'wss://' + authority + path + 'online/sync')
+      errors.push('route');
     ws.on('framereceived', ({ payload }) => {
       const message = JSON.parse(String(payload));
       if (message.type === 'error') errors.push(message.code);
     });
   });
   p.on('request', (req) => {
-    if (/^https?:/.test(req.url()) && !req.url().startsWith(url)) errors.push('out-of-scope');
+    if (/^https?:/.test(req.url()) && ![url, club].some((base) => req.url().startsWith(base)))
+      errors.push('out-of-scope');
   });
   await p.goto(url);
   await p.locator('[name=quality][value=' + quality + ']').check();
@@ -363,10 +364,15 @@ try {
   await a.locator('#quick').waitFor();
   await game(a, b, 'quick');
   for (const p of [a, b]) await ledger(p, 3, false);
-  for (const p of [a, b]) {
+  for (const [p, id] of [
+    [a, 'eva'],
+    [b, 'noa'],
+  ]) {
     await click(p, 'logout');
     await click(p, 'online');
     await click(p, 'account');
+    gaming.approve(await p.locator('#clubCode').textContent(), { id, name: id });
+    await p.locator('#logout').waitFor();
   }
   await game(a, b, 'public');
   await game(a, b, 'ranked');

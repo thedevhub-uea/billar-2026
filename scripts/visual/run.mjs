@@ -1,7 +1,7 @@
 /**
  * Checks what every screen looks like, not only that it answers clicks.
  * node scripts/visual/run.mjs [--browsers=chromium,firefox,webkit] [--parts=menus,table,…] [--sizes=…]
- *   [--language=en] [--display=Verdana] [--scale=1.2] [--url=…] [--port=4297] [--out=dir]
+ *   [--language=en] [--display=Verdana] [--scale=1.2] [--url=…] [--port=4297] [--out=dir] [--shots=problems]
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import process from 'node:process';
@@ -31,6 +31,8 @@ const only = option('sizes', '');
 const out = option('out', 'output/playwright/visual/');
 const url = option('url', ''),
   language = option('language', 'es'),
+  // Every screen, or only the wrong ones.
+  shots = option('shots', 'all'),
   // Phones and Linux have no Impact. Any other family shows whether the titles still fit.
   display = option('display', ''),
   // The interface scale of the game's own settings goes from 0.9 to 1.2.
@@ -63,13 +65,16 @@ async function check(browser, engine, density, part) {
     const page = await context.newPage();
     page.setDefaultTimeout(30000);
     page.on('pageerror', (e) => note(engine, 'page error', '', [e.message]));
-    // Served that way, because the game measures its title as soon as it draws it.
-    if (display)
-      await page.route('**/*.css', async (route) => {
-        const response = await route.fetch();
-        const body = (await response.text()).replaceAll('Impact,', display + ',');
-        await route.fulfill({ response, body });
+    // The styles arrive late on purpose: WebKit does not wait for them to run the game, which measures its title.
+    await page.route('**/*.css', async (route) => {
+      const response = await route.fetch();
+      const body = await response.text();
+      await new Promise((done) => setTimeout(done, 300));
+      await route.fulfill({
+        response,
+        body: display ? body.replaceAll('Impact,', display + ',') : body,
       });
+    });
     await page.goto(target.url);
     if (language === 'en') {
       await page.locator('#language').click();
@@ -88,6 +93,7 @@ async function check(browser, engine, density, part) {
       const found = await page.evaluate(inspect, {});
       report.checks++;
       note(engine, screen, label, found);
+      if (shots === 'problems' && !found.length) continue;
       const folder = out + engine + '/' + label + '/';
       mkdirSync(folder, { recursive: true });
       await page.screenshot({

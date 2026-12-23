@@ -89,7 +89,7 @@ jobs:
       - run: pnpm build:release
       # The table needs a graphics card. The menus do not, and they are what a style leak breaks.
       - name: Menus in three browsers
-        run: node scripts/visual/run.mjs --parts=menus,account --out=output/visual/
+        run: node scripts/visual/run.mjs --parts=menus,account --out=output/visual/ --shots=problems
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

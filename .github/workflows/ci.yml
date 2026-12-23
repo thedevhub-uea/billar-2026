@@ -84,6 +84,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The runner owns the checkout and the container runs as root.
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - run: pnpm build:release
       # The table needs a graphics card. The menus do not, and they are what a style leak breaks.
       - name: Menus in three browsers

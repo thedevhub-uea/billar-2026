@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "game": { "id": "pocket-chaos", "name": "Pocket Chaos", "version": "0.1.0" },
+  "engine": { "name": "ignite", "version": "0.1.0" },
+  "build": {
+    "runtime": "node22",
+    "packageManager": "pnpm",
+    "command": "pnpm build:release",
+    "output": ".ignite/release",
+    "memoryMb": 2048,
+    "timeoutSeconds": 900
+  },
+  "web": { "root": "web" },
+  "services": [
+    {
+      "name": "online",
+      "command": "node service/main.mjs serve",
+      "health": { "path": "/online/readyz", "timeoutSeconds": 90 },
+      "resources": { "memoryMb": 256, "cpus": 0.5 },
+      "persistent": true
+    }
+  ],
+  "routes": [{ "path": "/online", "service": "online", "websocket": true, "maxBodyKb": 16 }],
+  "variables": [
+    {
+      "name": "IGNITE_ORIGIN",
+      "description": "Exact https origin of the club site, without a path."
+    },
+    {
+      "name": "IGNITE_STORAGE_KEY",
+      "secret": true,
+      "description": "32 random bytes in lowercase hex. Losing it makes the stored matches unreadable."
+    }
+  ],
+  "capabilities": ["blob-workers", "fullscreen", "gamepad"],
+  "gaming": { "identity": true }
+}

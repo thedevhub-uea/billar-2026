@@ -5,7 +5,7 @@ import { fork, spawnSync } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
 import { Buffer } from 'node:buffer';
 import { once } from 'node:events';
-import { randomBytes } from 'node:crypto';
+import { generateKeyPairSync, randomBytes, sign as signature } from 'node:crypto';
 import {
   appendFileSync,
   cpSync,
@@ -164,6 +164,46 @@ test('accepts sandboxed sockets and rejects other sites, hosts and plain transpo
   own.send(guest('Ana'));
   assert.ok((await own.read('authenticated')).session);
   own.ws.close();
+});
+test('accepts the accounts of the platform without more settings', async (t) => {
+  const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+  const dir = mkdtempSync(resolve('.ignite/qa-'));
+  const file = join(dir, 'identity.pem');
+  writeFileSync(file, publicKey.export({ type: 'spki', format: 'pem' }));
+  const app = launch(t, {
+    dir,
+    DEVHUB_GAMING_PUBLIC_KEY: file,
+    DEVHUB_GAMING_ISSUER: 'https://' + site + '/gaming',
+    DEVHUB_GAMING_GAME: 'pocket-chaos',
+  });
+  assert.ok(await app.ready());
+  assert.equal((await app.get('/online/status')).json().account, true);
+  const sign = (fields = {}) => {
+    const iat = Date.now();
+    const claims = {
+      iss: 'https://' + site + '/gaming',
+      aud: 'pocket-chaos',
+      sub: 'player-1',
+      jti: randomBytes(32).toString('hex'),
+      iat,
+      exp: iat + 45000,
+      ...fields,
+    };
+    const data = Buffer.from(JSON.stringify(claims));
+    return (
+      data.toString('base64url') + '.' + signature(null, data, privateKey).toString('base64url')
+    );
+  };
+  const enter = async (identity) => {
+    const c = await app.socket({ 'x-game-identity': identity });
+    c.send({ type: 'login', protocol: 2, identity: { kind: 'account' } });
+    return c;
+  };
+  const proof = sign();
+  assert.equal((await (await enter(proof)).read('authenticated')).account, true);
+  // Used twice, issued for the test copy of the game, or made up by a page.
+  for (const bad of [proof, sign({ aud: 'pocket-chaos-test' }), 'a.b'])
+    assert.equal((await (await enter(bad)).read('error')).code, 'denied');
 });
 test('one address cannot hold every connection', async (t) => {
   const app = launch(t);

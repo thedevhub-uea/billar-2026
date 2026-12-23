@@ -1,0 +1,22 @@
+- ID: 2026-12-22-club-player-accounts
+- Date: 2026-12-22
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Claude Code | Anthropic | Claude Opus 5.6 | unknown | design, implementation, automated tests, browser checks and documentation
+- Roles: Responsable del alcance y de la entrega / Accountable for scope and delivery
+- Type: Added / Añadido
+- ES: Entrar con una cuenta de jugador del club y publicar desde el código fuente en The Dev Hub Cloud
+- EN: Sign in with a club player account and publish from source on The Dev Hub Cloud
+- Motivation: El servicio aceptaba identidades firmadas, pero no había emisor ni forma de pedirlas desde la página / The service accepted signed identities, but there was no issuer and no way to request them from the page
+- Components: ignite.project.json, src/adapters/club.ts, src/ui/private-duel.ts, scripts/online/config.mjs
+- Decisions: Permiso en una página del club con código visible, sin contraseñas en el juego. Un pase nuevo por conexión. dist/ se conserva hasta cambiar la publicación actual / Approval on a club page with a visible code, no passwords in the game. A new ticket for each connection. dist/ stays until the current publication changes
+- Tests: pnpm check, pnpm test, pnpm test:online, publicación aislada en The Dev Hub Cloud con Chromium, Firefox y WebKit / isolated publication on The Dev Hub Cloud with Chromium, Firefox and WebKit
+- Results: Se compila y publica desde un commit sin dist/. Partidas privadas, rápidas e igualadas, caída del contenedor, cambio de versión y cierre de sesión correctos / Builds and publishes from a commit without dist/. Private, quick and ranked matches, container loss, version change and sign-out work
+- Limitations: Entorno aislado, no el servidor real. Sin medidas en Raspberry Pi / Isolated environment, not the real server. Not measured on a Raspberry Pi
+- Breaking: none
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: docs/the-dev-hub-cloud.md
+- Origin: none

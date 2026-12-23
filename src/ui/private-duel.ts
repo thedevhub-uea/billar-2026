@@ -7,6 +7,7 @@ import {
 } from '../match-session';
 import { humanSnapshotSchema } from '../storage/save-schema';
 import { applyDuelDelta } from '../adapters/ignite/duel-delta';
+import { ClubAccount, ClubError } from '../adapters/club';
 import { isolated } from '../adapters/workers';
 import { tabStore } from '../storage/tab-store';
 import { ask } from './ask';
@@ -136,6 +137,7 @@ export function onlineDuel(
     if (!keepTicket) store();
     clearInterval(heartbeat);
     clearTimeout(timer);
+    entry?.abort();
     socket?.close();
     socket = undefined;
     menu.removeEventListener('click', click);
@@ -156,6 +158,9 @@ export function onlineDuel(
   }
   const root = new URL('./online/', location.href);
   const identityKey = key + '.identity';
+  const club = new ClubAccount(new URL('./', location.href), key + '.club');
+  let entry: AbortController | undefined,
+    attempt = 0;
   const register = byId('pocket');
   let label = '',
     account = false,
@@ -213,8 +218,8 @@ export function onlineDuel(
   }
   function form() {
     showPanel(heading, back, t('Comprobando servicio…', 'Checking service…'));
-    void serviceStatus()
-      .then((info) => {
+    void Promise.all([serviceStatus(), club.available()])
+      .then(([info, accounts]) => {
         if (closed) return;
         if (info.version !== 2 || info.sdk !== '0.1.0-alpha.4')
           return set(
@@ -229,7 +234,7 @@ export function onlineDuel(
         if (credentialState) store();
         showPanel(
           heading,
-          (info.account
+          (info.account && accounts
             ? button('account', t('Usar cuenta del club', 'Use club account'), true)
             : '') +
             (info.guests
@@ -242,7 +247,11 @@ export function onlineDuel(
                   'Both match histories show your alias and result for 90 days. Avoid personal details.',
                 ) +
                 '</small>' +
-                button('guest', t('Entrar como invitado', 'Play as guest'), !info.account)
+                button(
+                  'guest',
+                  t('Entrar como invitado', 'Play as guest'),
+                  !(info.account && accounts),
+                )
               : '') +
             back,
           t('Servicio disponible', 'Service available'),
@@ -257,6 +266,40 @@ export function onlineDuel(
             errors.offline!(),
           );
       });
+  }
+  /** The player approves the entry on a page of the club, in another tab. This one waits. */
+  async function signIn() {
+    const control = (entry = new AbortController());
+    const cancel = button('cancelEntry', t('Cancelar', 'Cancel'));
+    showPanel(heading, cancel, t('Conectando…', 'Connecting…'));
+    try {
+      await club.signIn((address, code) => {
+        showPanel(
+          heading,
+          '<p><a id="clubEntry" target="_blank" rel="noopener"></a></p><p>' +
+            t('Comprueba que allí aparece este código:', 'Check that this code appears there:') +
+            ' <strong id="clubCode" style="white-space:nowrap"></strong></p>' +
+            cancel,
+          t('Esperando tu permiso…', 'Waiting for your approval…'),
+        );
+        const link = byId<HTMLAnchorElement>('clubEntry');
+        link.href = address;
+        link.textContent = t('Abrir la página del club para entrar', 'Open the club page to enter');
+        link.focus();
+        byId('clubCode').textContent = code;
+      }, control.signal);
+      if (!closed && !control.signal.aborted) connect({ kind: 'account' });
+    } catch (error) {
+      if (closed || control.signal.aborted) return;
+      const refused = error instanceof ClubError && !error.temporary;
+      showPanel(
+        heading,
+        button('retryService', t('Reintentar', 'Retry')) + back,
+        refused
+          ? t('No se ha aprobado la entrada.', 'The entry was not approved.')
+          : errors.offline!(),
+      );
+    }
   }
   function dashboard(message = label) {
     if (credentialState) {
@@ -511,13 +554,19 @@ export function onlineDuel(
       const name = nickname.max(10).safeParse(read('nickname'));
       if (!name.success)
         return set(t('Usa de 1 a 10 letras o números.', 'Use 1–10 letters or digits.'));
+      club.forget();
       connect({ kind: 'guest', name: name.data });
     }
-    if (id === 'account') connect({ kind: 'account' });
+    if (id === 'account') void signIn();
+    if (id === 'cancelEntry') {
+      entry?.abort();
+      form();
+    }
     if (id === 'retryService') form();
     if (id === 'logout') {
       send({ type: 'logout' });
       keep();
+      club.leave();
       stop();
       home();
     }
@@ -584,7 +633,37 @@ export function onlineDuel(
     set(t('Conectando…', 'Connecting…'));
     authenticated = false;
     reconnect = undefined;
-    const ws = (socket = new WebSocket(endpoint));
+    socket = undefined;
+    const current = ++attempt;
+    void club.address(endpoint).then(
+      (address) => {
+        if (!closed && current === attempt) open(address, login, automatic);
+      },
+      (error) => {
+        if (closed || current !== attempt) return;
+        if (!(error instanceof ClubError) || error.temporary) return lost();
+        // The club closed this pass, for example after a sanction or from the account page.
+        keep();
+        club.forget();
+        fail(errors.expired!(), true);
+      },
+    );
+  }
+  function lost() {
+    lostAt ||= Date.now();
+    // A platform update can take minutes. The server keeps the seat from the moment it returns.
+    if (!identity || !credentialState || Date.now() - lostAt > 300000)
+      return fail(errors.offline!(), true);
+    retrying++;
+    remote.enabled = false;
+    remote.status = t('Reconectando…', 'Reconnecting…');
+    set(remote.status);
+    if (active) view.refresh();
+    reconnect = () => connect({ kind: 'resume', session: identity }, true);
+    timer = window.setTimeout(reconnect, Math.min(8000, 400 * 2 ** retrying));
+  }
+  function open(address: URL, login: object, automatic: boolean) {
+    const ws = (socket = new WebSocket(address));
     let beat = (lastSeen = Date.now());
     heartbeat = window.setInterval(() => {
       const now = Date.now(),
@@ -604,17 +683,7 @@ export function onlineDuel(
     ws.onclose = () => {
       if (closed || ws !== socket) return;
       clearInterval(heartbeat);
-      lostAt ||= Date.now();
-      // A platform update can take minutes. The server keeps the seat from the moment it returns.
-      if (!identity || !credentialState || Date.now() - lostAt > 300000)
-        return fail(errors.offline!(), true);
-      retrying++;
-      remote.enabled = false;
-      remote.status = t('Reconectando…', 'Reconnecting…');
-      set(remote.status);
-      if (active) view.refresh();
-      reconnect = () => connect({ kind: 'resume', session: identity }, true);
-      timer = window.setTimeout(reconnect, Math.min(8000, 400 * 2 ** retrying));
+      lost();
     };
     ws.onmessage = (e) => {
       if (closed || ws !== socket) return;

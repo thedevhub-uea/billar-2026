@@ -59,11 +59,12 @@ export function settings(env, local = false, platform = undefined) {
         .regex(/^[a-f0-9]{64}$/)
         .parse(env.IGNITE_STORAGE_KEY);
   const guests = z.enum(['true', 'false']).default('true').parse(env.IGNITE_GUESTS) === 'true';
-  const key = env.IGNITE_IDENTITY_KEY
-    ? createPublicKey(readFileSync(env.IGNITE_IDENTITY_KEY))
-    : null;
-  const issuer = env.IGNITE_ISSUER;
-  const audience = env.IGNITE_AUDIENCE;
+  // The platform of the club gives each container its public key and says which game it is.
+  const club = env.IGNITE_IDENTITY_KEY ? {} : env;
+  const file = env.IGNITE_IDENTITY_KEY ?? club.DEVHUB_GAMING_PUBLIC_KEY;
+  const key = file ? createPublicKey(readFileSync(file)) : null;
+  const issuer = env.IGNITE_ISSUER ?? club.DEVHUB_GAMING_ISSUER;
+  const audience = env.IGNITE_AUDIENCE ?? club.DEVHUB_GAMING_GAME;
   if (
     (!guests && !key) ||
     (key && (key.asymmetricKeyType !== 'ed25519' || !issuer || !audience)) ||

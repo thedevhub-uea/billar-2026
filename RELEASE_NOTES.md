@@ -76,6 +76,8 @@
 
 ### Fixed / Corregido
 
+- [2026-12-23-visual-regressions-and-progress](docs/changes/2026-12-23-visual-regressions-and-progress.md) — Recuperar la composición de la portada dentro de The Dev Hub Cloud y conservar el progreso en la cuenta del jugador / Restore the layout of the menu inside The Dev Hub Cloud and keep progress in the player's account
+
 - [2026-12-21-ball-on-the-wood](docs/changes/2026-12-21-ball-on-the-wood.md) — Una bola que se para sobre la madera de la banda termina el tiro y cuenta como fuera de la mesa / A ball that stops on the cushion wood ends the shot and counts as off the table
 
 - [2026-12-21-sandboxed-pages](docs/changes/2026-12-21-sandboxed-pages.md) — Jugar dentro del sandbox de The Dev Hub en Chromium, Firefox y WebKit / Play inside The Dev Hub sandbox in Chromium, Firefox and WebKit

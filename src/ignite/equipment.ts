@@ -45,11 +45,16 @@ export type Kind = keyof typeof inventory;
 export type Gear = { [K in Kind]: keyof (typeof inventory)[K] };
 export type Model = Gear[Kind];
 export const defaults: Gear = { table: 'studio', cue: 'studio' };
-const equipmentStorageName = 'ignite.equipment.v1';
+export const equipmentStorageName = 'ignite.equipment.v1';
+/** Where the gear is remembered. A page without storage of its own brings another place. */
+export const shelf = {
+  read: (name: string): string | null => localStorage.getItem(name),
+  write: (name: string, value: string): boolean | void => localStorage.setItem(name, value),
+};
 export function preferences(): Gear {
   const result = { ...defaults };
   try {
-    const saved = JSON.parse(localStorage.getItem(equipmentStorageName) ?? '{}');
+    const saved = JSON.parse(shelf.read(equipmentStorageName) ?? '{}');
     for (const kind of ['table', 'cue'] as const)
       if (Object.hasOwn(inventory[kind], saved[kind])) result[kind] = saved[kind];
   } catch {
@@ -59,8 +64,7 @@ export function preferences(): Gear {
 }
 export function save(gear: Gear) {
   try {
-    localStorage.setItem(equipmentStorageName, JSON.stringify(gear));
-    return true;
+    return shelf.write(equipmentStorageName, JSON.stringify(gear)) !== false;
   } catch {
     return false;
   }

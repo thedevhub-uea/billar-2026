@@ -7,10 +7,12 @@ import {
 } from '../match-session';
 import { humanSnapshotSchema } from '../storage/save-schema';
 import { applyDuelDelta } from '../adapters/ignite/duel-delta';
-import { ClubAccount, ClubError } from '../adapters/club';
+import { ClubError } from '../adapters/club';
+import type { Progress } from '../adapters/progress';
 import { isolated } from '../adapters/workers';
 import { tabStore } from '../storage/tab-store';
 import { ask } from './ask';
+import { clubEntry } from './club-entry';
 import { byId, t, button, value } from './preferences';
 import type { mountMatch } from './match-view';
 
@@ -71,6 +73,8 @@ export function onlineDuel(
   show: (html: string) => void,
   home: () => void,
   rules: string,
+  progress: Progress,
+  signOut: () => Promise<void>,
 ) {
   const { engine } = session;
   const heading = 'Online';
@@ -158,7 +162,14 @@ export function onlineDuel(
   }
   const root = new URL('./online/', location.href);
   const identityKey = key + '.identity';
-  const club = new ClubAccount(new URL('./', location.href), key + '.club');
+  const { club } = progress;
+  // A guest name can play online while the account of the club keeps the progress.
+  const guestKey = key + '.guest';
+  let alias = tabStore.get(guestKey) !== null;
+  function play(asGuest: boolean) {
+    alias = asGuest;
+    tabStore.set(guestKey, asGuest ? '1' : undefined);
+  }
   let entry: AbortController | undefined,
     attempt = 0;
   const register = byId('pocket');
@@ -235,7 +246,13 @@ export function onlineDuel(
         showPanel(
           heading,
           (info.account && accounts
-            ? button('account', t('Usar cuenta del club', 'Use club account'), true)
+            ? button(
+                'account',
+                club.entered && progress.player
+                  ? t('Entrar con mi cuenta', 'Use my account')
+                  : t('Usar cuenta del club', 'Use club account'),
+                true,
+              )
             : '') +
             (info.guests
               ? '<label>' +
@@ -267,28 +284,14 @@ export function onlineDuel(
           );
       });
   }
-  /** The player approves the entry on a page of the club, in another tab. This one waits. */
   async function signIn() {
     const control = (entry = new AbortController());
-    const cancel = button('cancelEntry', t('Cancelar', 'Cancel'));
-    showPanel(heading, cancel, t('Conectando…', 'Connecting…'));
     try {
-      await club.signIn((address, code) => {
-        showPanel(
-          heading,
-          '<p><a id="clubEntry" target="_blank" rel="noopener"></a></p><p>' +
-            t('Comprueba que allí aparece este código:', 'Check that this code appears there:') +
-            ' <strong id="clubCode" style="white-space:nowrap"></strong></p>' +
-            cancel,
-          t('Esperando tu permiso…', 'Waiting for your approval…'),
-        );
-        const link = byId<HTMLAnchorElement>('clubEntry');
-        link.href = address;
-        link.textContent = t('Abrir la página del club para entrar', 'Open the club page to enter');
-        link.focus();
-        byId('clubCode').textContent = code;
-      }, control.signal);
-      if (!closed && !control.signal.aborted) connect({ kind: 'account' });
+      if (!club.entered)
+        await clubEntry(club, (html, message) => showPanel(heading, html, message), control.signal);
+      if (closed || control.signal.aborted) return;
+      play(false);
+      connect({ kind: 'account' });
     } catch (error) {
       if (closed || control.signal.aborted) return;
       const refused = error instanceof ClubError && !error.temporary;
@@ -554,7 +557,7 @@ export function onlineDuel(
       const name = nickname.max(10).safeParse(read('nickname'));
       if (!name.success)
         return set(t('Usa de 1 a 10 letras o números.', 'Use 1–10 letters or digits.'));
-      club.forget();
+      play(true);
       connect({ kind: 'guest', name: name.data });
     }
     if (id === 'account') void signIn();
@@ -566,9 +569,10 @@ export function onlineDuel(
     if (id === 'logout') {
       send({ type: 'logout' });
       keep();
-      club.leave();
       stop();
       home();
+      if (!alias) void signOut();
+      play(false);
     }
     if (id === 'reconnect' && credentialState) send({ type: 'recover', ...credentialState });
     if (
@@ -635,7 +639,7 @@ export function onlineDuel(
     reconnect = undefined;
     socket = undefined;
     const current = ++attempt;
-    void club.address(endpoint).then(
+    void (alias ? Promise.resolve(endpoint) : club.address(endpoint)).then(
       (address) => {
         if (!closed && current === attempt) open(address, login, automatic);
       },

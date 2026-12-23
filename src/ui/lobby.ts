@@ -1,14 +1,18 @@
 import './validation-policy';
 import { MatchSession, players } from '../match-session';
-import { controls, bindControls, applySettings } from './settings';
-import { ask } from './ask';
+import { controls, bindControls, applySettings, reloadSettings } from './settings';
+import { ask, choose } from './ask';
+import { clubEntry } from './club-entry';
 import { isolated, prepareWorkers } from '../adapters/workers';
-import { club } from '../audio/club';
+import { ClubAccount, ClubError } from '../adapters/club';
+import { Progress } from '../adapters/progress';
+import { club as audio } from '../audio/club';
 import { rack } from './hud';
 import { plan } from '../run';
 import type { mountMatch } from './match-view';
 import { createApp, workerUrls } from '../app';
-import { MemoryStore } from '../storage/key-value-store';
+import { pageStore } from '../storage/page-store';
+import { tabStore } from '../storage/tab-store';
 import {
   instructions,
   byId,
@@ -23,12 +27,15 @@ import {
   styles,
   variants,
   levelNames,
+  profiles,
   type Profile,
 } from './preferences';
 import type { DuelStyle, Variant } from '../rules/types';
 import type { CpuLevel } from '@shared';
 
-export async function lobby(profile: Profile, saved: boolean) {
+const openKey = 'pocket.open';
+
+export async function lobby(profile: Profile) {
   await prepareWorkers(workerUrls);
   const app = await createApp(undefined, true);
   const { engine, saves, loadResult } = app;
@@ -41,23 +48,14 @@ export async function lobby(profile: Profile, saved: boolean) {
     menu
       .closest('.lobby')
       ?.classList.toggle('setup', !!menu.querySelector('#play,#options,#roomNotice'));
+    byId('progress').textContent = '';
     menu.scrollTop = 0;
     menu.querySelector<HTMLElement>('button:enabled,input:checked')?.focus({ preventScroll: true });
   };
   const notice = (message: string) => {
     byId('notice').textContent = message;
   };
-  if (!saved || app.store instanceof MemoryStore)
-    notice(
-      t(
-        'Almacenamiento bloqueado. El progreso solo durará esta sesión.',
-        'Storage is blocked. Progress lasts only for this session.',
-      ),
-    );
-  else if (
-    loadResult.status === 'recovered' ||
-    (loadResult.status === 'ok' && loadResult.fromBackup)
-  )
+  if (loadResult.status === 'recovered' || (loadResult.status === 'ok' && loadResult.fromBackup))
     notice(
       t(
         'Guardado incompatible o dañado. Se ha apartado la copia y se usará la anterior si existe.',
@@ -72,6 +70,141 @@ export async function lobby(profile: Profile, saved: boolean) {
       ),
     );
   let game: ReturnType<typeof mountMatch> | undefined;
+
+  // ---------------------------------------------------------------- progress
+  const root = new URL('./', location.href);
+  const club = new ClubAccount(root, 'pocket.club:' + root.pathname);
+  let accounts = false,
+    entry: AbortController | undefined;
+  const progress = new Progress(club, () => status());
+  /** Says where the progress really is. Only the main menu shows it. */
+  function status() {
+    const place = byId('progress');
+    if (!byId('duel') || !place) return;
+    const link = (id: string, label: string) => ' ' + button(id, label);
+    const name = '<bdi></bdi>';
+    const keep = link('keepProgress', t('Guardarlo en mi cuenta', 'Keep it in my account'));
+    const again = link('keepProgress', t('Volver a entrar', 'Sign in again'));
+    const retry = link('retryProgress', t('Reintentar', 'Retry'));
+    const out = link('leaveAccount', t('Salir', 'Sign out'));
+    const here = t('El progreso sigue en esta página.', 'Your progress is still in this page.');
+    const texts = {
+      page: {
+        browser: '',
+        page:
+          t(
+            'El progreso se pierde al cerrar o salir de esta página.',
+            'Progress is lost when you close or leave this page.',
+          ) + (accounts ? keep : ''),
+        none: t(
+          'Este navegador no deja guardar nada. El progreso se pierde al recargar.',
+          'This browser keeps nothing. Progress is lost on reload.',
+        ),
+      }[pageStore.place],
+      saving: t('Guardando en tu cuenta…', 'Saving to your account…'),
+      saved:
+        (progress.player?.guest
+          ? t(
+              'Progreso guardado como invitado. Solo se recupera desde este navegador',
+              'Progress saved as a guest. Only this browser can recover it',
+            )
+          : t('Progreso guardado en tu cuenta', 'Progress saved to your account')) +
+        ' · ' +
+        name +
+        '.' +
+        out,
+      waiting: t('Tu cuenta no responde.', 'Your account does not answer.') + ' ' + here + retry,
+      choose:
+        t(
+          'Tu cuenta y esta página tienen progresos distintos.',
+          'Your account and this page have different progress.',
+        ) + link('chooseProgress', t('Elegir', 'Choose')),
+      expired:
+        t('Tu sesión del club ha terminado.', 'Your club session ended.') + ' ' + here + again,
+      outdated: t(
+        'Tu cuenta tiene progreso de una versión más nueva. Recarga la página.',
+        'Your account has progress from a newer version. Reload the page.',
+      ),
+      refused:
+        t('No se ha podido guardar en tu cuenta.', 'Could not save to your account.') +
+        ' ' +
+        here +
+        retry,
+    };
+    const html = texts[progress.state];
+    // Announce only what changes.
+    if (place.dataset.shown === html && place.childNodes.length) return;
+    place.dataset.shown = html;
+    place.innerHTML = html;
+    const who = place.querySelector('bdi');
+    if (who) who.textContent = progress.player?.name ?? '';
+  }
+  /** Shows what the account brought: a different save, language or settings. */
+  async function reread() {
+    await saves.load();
+    reloadSettings();
+    audio.apply();
+    profile = preference('quality', profiles);
+    document.documentElement.lang = preference('lang', ['es', 'en']);
+    game?.quality(profile);
+    if (byId('duel')) home();
+  }
+  const inMenu = () => !!byId('duel');
+  async function meet() {
+    if (await progress.meet(inMenu)) await reread();
+    else if (progress.state === 'choose' && inMenu()) await decide();
+  }
+  async function decide() {
+    const when = progress.savedAt ? new Date(progress.savedAt).toLocaleString() : '';
+    const answer = await choose(
+      t('Tu cuenta ya tiene progreso', 'Your account already has progress') +
+        (when ? ' (' + when + ')' : '') +
+        t(
+          ', distinto del de esta página. ¿Cuál quieres conservar?',
+          ', different from this page. Which one do you want to keep?',
+        ),
+      [
+        ['account', t('El de mi cuenta', 'My account’s')],
+        ['page', t('El de esta página', 'This page’s')],
+      ],
+    );
+    if ((answer === 'account' || answer === 'page') && (await progress.resolve(answer, inMenu)))
+      await reread();
+  }
+  async function enter() {
+    const control = (entry = new AbortController());
+    const panel = (html: string, message: string) => {
+      show(
+        `<h2>${t('Guardar progreso', 'Keep progress')}</h2><p id="roomNotice" role="status"></p>${html}`,
+      );
+      byId('roomNotice').textContent = message;
+    };
+    try {
+      await clubEntry(club, panel, control.signal);
+      if (control.signal.aborted) return;
+      home();
+    } catch (error) {
+      if (control.signal.aborted) return;
+      home();
+      notice(
+        error instanceof ClubError && !error.temporary
+          ? t('No se ha aprobado la entrada.', 'The entry was not approved.')
+          : t('El club no responde. Vuelve a intentarlo.', 'The club does not answer. Try again.'),
+      );
+    }
+  }
+  byId('progress').onclick = async (e) => {
+    const id = (e.target as Element).closest('button')?.id;
+    if (id) notice('');
+    if (id === 'keepProgress') await enter();
+    if (id === 'retryProgress') await meet();
+    if (id === 'chooseProgress') await decide();
+    if (id === 'leaveAccount') await signOut();
+  };
+  async function signOut() {
+    if (await progress.leave()) await reread();
+  }
+
   function home(configure = false) {
     menu.onchange = null;
     byId('pocket').querySelector<HTMLElement>('.lobby')!.hidden = false;
@@ -90,6 +223,8 @@ export async function lobby(profile: Profile, saved: boolean) {
  ${button('help', t('Controles', 'Controls'))}
  </div>`);
     byId<HTMLButtonElement>('resume').disabled = !saves.data?.game;
+    status();
+    if (progress.pending) void meet();
   }
   function tableOptions() {
     return `${options('style', t('Modalidad', 'Mode'), styles, [t('Clásico', 'Classic'), 'Chaos'], preference('style', styles))}
@@ -221,7 +356,7 @@ export async function lobby(profile: Profile, saved: boolean) {
       try {
         const { onlineDuel } = await import('./private-duel');
         if (!game) game = (await import('./match-view')).mountMatch(app, profile, home, session);
-        onlineDuel(session, game, show, home, tableOptions());
+        onlineDuel(session, game, show, home, tableOptions(), progress, signOut);
       } catch {
         home();
         notice(t('Error al abrir la sala.', 'Could not open room.'));
@@ -235,19 +370,26 @@ export async function lobby(profile: Profile, saved: boolean) {
     }
     if (id === 'apply') {
       applySettings();
-      club.apply();
+      audio.apply();
       profile = value('quality') as Profile;
-      if (!remember('quality', profile)) notice(t('Preferencia temporal', 'Temporary preference'));
+      remember('quality', profile);
       game?.quality(profile);
       home();
     }
     if (id === 'back') home();
+    if (id === 'cancelEntry' && entry) {
+      entry.abort();
+      entry = undefined;
+      home();
+    }
     if (id === 'help')
       show(`<h2>${t('Controles', 'Controls')}</h2><p>${instructions()}</p>${back()}`);
     if (id === 'sandbox') {
-      club.dispose();
+      audio.dispose();
       if (game) {
-        location.href = '?sandbox';
+        // A reload keeps what this page remembers. A sandboxed page would lose it by changing its address.
+        if (tabStore.set(openKey, 'sandbox')) location.reload();
+        else location.href = '?sandbox';
         return;
       }
       document.body.innerHTML = `<canvas aria-label="Pocket Chaos"></canvas><div id="ui"></div>`;
@@ -268,6 +410,10 @@ export async function lobby(profile: Profile, saved: boolean) {
     }
   };
   home();
+  void club.available().then((found) => {
+    accounts = found;
+    status();
+  });
   // Without a service worker, load the remaining screens now so offline modes survive a lost network.
   if (isolated)
     void Promise.all([
@@ -275,5 +421,8 @@ export async function lobby(profile: Profile, saved: boolean) {
       import('./private-duel'),
       import('../adapters/ignite/sandbox'),
     ]).catch(() => undefined);
-  if (location.search === '?sandbox') byId('sandbox').click();
+  if (location.search === '?sandbox' || tabStore.get(openKey) === 'sandbox') {
+    tabStore.set(openKey);
+    byId('sandbox').click();
+  }
 }

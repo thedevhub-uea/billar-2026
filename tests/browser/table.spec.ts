@@ -52,7 +52,9 @@ test('mobile layout, keyboard access and blocked storage', async ({ page }) => {
   await page.screenshot({ path: 'output/playwright/mobile.png' });
   await page.locator('#confirm').focus();
   await page.keyboard.press('Enter');
-  await expect(page.locator('#notice')).toContainText('Almacenamiento bloqueado');
+  await expect(page.locator('#progress')).toHaveText(
+    'El progreso se pierde al cerrar o salir de esta página.',
+  );
   await click(page, 'duel');
   await expect(page.locator('#play')).toBeInViewport();
   expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(390);

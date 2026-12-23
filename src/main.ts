@@ -33,7 +33,7 @@ function welcome() {
  <h2>${t('Prepara la mesa', 'Set the table')}</h2>${qualityOptions(profile)}
  <p>${t('Empieza en Bajo si no conoces el rendimiento de tu equipo. Puedes cambiarlo en Ajustes.', 'Start on Low if you’re unsure about your device. You can change this in Settings.')}</p>
  ${button('confirm', t('Entrar al juego', 'Enter game'), true)}</div>
- <p role="status" id="notice"></p>
+ <p role="status" id="notice"></p><p role="status" id="progress"></p>
  </div></section>`;
   byId('language').onclick = () => {
     profile = value('quality') as Profile;
@@ -44,11 +44,11 @@ function welcome() {
   };
   byId('confirm').onclick = async () => {
     profile = value('quality') as Profile;
-    const saved = remember('quality', profile);
+    remember('quality', profile);
     byId('menu').textContent = t('Abriendo menú…', 'Opening menu…');
     try {
       const { lobby } = await import('./ui/lobby');
-      await lobby(profile, saved);
+      await lobby(profile);
       // An opaque origin cannot register one.
       if (!isolated) registerSW({ immediate: true });
     } catch (error) {

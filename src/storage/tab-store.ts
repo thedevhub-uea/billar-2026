@@ -1,7 +1,7 @@
 import { isolated } from '../adapters/workers';
 
 /**
- * Secrets of one tab. Sandboxed pages have no sessionStorage. There, Firefox and WebKit keep the state of
+ * What one tab remembers. Sandboxed pages have no sessionStorage. There, Firefox and WebKit keep the state of
  * the history entry across a reload. Chromium keeps only the tab name, which another page of the same
  * site could read afterwards, so no other engine writes it.
  */
@@ -16,10 +16,30 @@ const parse = (text: unknown): Values | undefined => {
     return undefined;
   }
 };
-let memory: Values | undefined;
+let memory: Values | undefined,
+  works = false,
+  retry: ReturnType<typeof setTimeout> | undefined;
 function load(): Values {
   memory ??= { ...(parse(history.state) ?? parse(window.name)) };
   return memory;
+}
+function write() {
+  const state = Object.keys(load()).length ? { [field]: load() } : null;
+  history.replaceState(state, '');
+  if ('userAgentData' in navigator || !state) window.name = state ? JSON.stringify(state) : '';
+  works = true;
+}
+/** WebKit admits 100 changes of the entry every 30 seconds. The last values are written a little later. */
+function later() {
+  retry ??= setTimeout(() => {
+    retry = undefined;
+    try {
+      write();
+    } catch {
+      later();
+    }
+  }, 5000);
+  return true;
 }
 export const tabStore = {
   get(key: string): string | null {
@@ -37,15 +57,20 @@ export const tabStore = {
         const values = load();
         if (value === undefined) delete values[key];
         else values[key] = value;
-        const state = Object.keys(values).length ? { [field]: values } : null;
-        history.replaceState(state, '');
-        if ('userAgentData' in navigator || !state)
-          window.name = state ? JSON.stringify(state) : '';
+        write();
       } else if (value === undefined) sessionStorage.removeItem(key);
       else sessionStorage.setItem(key, value);
       return true;
     } catch {
-      return false;
+      return isolated && works && later();
+    }
+  },
+  keys(): string[] {
+    if (isolated) return Object.keys(load());
+    try {
+      return Object.keys(sessionStorage);
+    } catch {
+      return [];
     }
   },
 };

@@ -1,4 +1,5 @@
 import { byId, t, remember, button } from './preferences';
+import { pageStore } from '../storage/page-store';
 
 const toggles = {
   cinema: ['Cámara de embocaduras', 'Pot camera'],
@@ -68,12 +69,17 @@ const system =
 const prefers = () => system?.matches ?? false;
 function load() {
   try {
-    return normalize(JSON.parse(localStorage.getItem('pocket:experience') ?? '{}'), prefers());
+    return normalize(JSON.parse(pageStore.get('pocket:experience') ?? '{}'), prefers());
   } catch {
     return normalize(null, prefers());
   }
 }
 export const settings = load();
+/** Reads them again after the account brings others. */
+export function reloadSettings() {
+  Object.assign(settings, load());
+  theme();
+}
 export const reduced = () => settings.reduce || prefers();
 export function theme() {
   const root = byId('pocket');

@@ -1,52 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { ApiClient, ApiError, type FetchLike } from '../../src/api/api-client';
-import { LocalStorageStore, StorageUnavailableError } from '../../src/storage/key-value-store';
-
-/** Minimal Storage implementation (Node has no localStorage). */
-class FakeStorage implements Storage {
-  private map = new Map<string, string>();
-  failWrites = false;
-  get length() {
-    return this.map.size;
-  }
-  clear() {
-    this.map.clear();
-  }
-  getItem(key: string) {
-    return this.map.get(key) ?? null;
-  }
-  key(i: number) {
-    return [...this.map.keys()][i] ?? null;
-  }
-  removeItem(key: string) {
-    this.map.delete(key);
-  }
-  setItem(key: string, value: string) {
-    if (this.failWrites) throw new DOMException('Quota exceeded', 'QuotaExceededError');
-    this.map.set(key, value);
-  }
-}
-
-describe('LocalStorageStore', () => {
-  it('reads, writes, lists by prefix and removes', async () => {
-    const store = new LocalStorageStore(new FakeStorage());
-    await store.set('a:1', 'x');
-    await store.set('a:2', 'y');
-    await store.set('b:1', 'z');
-    expect(await store.get('a:1')).toBe('x');
-    expect((await store.keys('a:')).sort()).toEqual(['a:1', 'a:2']);
-    await store.remove('a:1');
-    expect(await store.get('a:1')).toBeNull();
-  });
-
-  it('turns quota errors into StorageUnavailableError', async () => {
-    const storage = new FakeStorage();
-    storage.failWrites = true;
-    await expect(new LocalStorageStore(storage).set('k', 'v')).rejects.toBeInstanceOf(
-      StorageUnavailableError,
-    );
-  });
-});
 
 describe('ApiClient', () => {
   const jsonResponse = (status: number, body: unknown) =>

@@ -1,19 +1,10 @@
+import { pageStore } from '../storage/page-store';
+
 export const profiles = ['Low', 'Medium', 'High', 'Ultra'] as const;
 export type Profile = (typeof profiles)[number];
-export function remember(key: string, value: string) {
-  try {
-    localStorage.setItem('pocket:' + key, value);
-    return true;
-  } catch {
-    return false;
-  }
-}
+export const remember = (key: string, value: string) => pageStore.set('pocket:' + key, value);
 export function preference<T extends string>(key: string, choices: readonly T[]): T {
-  try {
-    return choices.find((v) => v === localStorage.getItem('pocket:' + key)) ?? choices[0]!;
-  } catch {
-    return choices[0]!;
-  }
+  return choices.find((v) => v === pageStore.get('pocket:' + key)) ?? choices[0]!;
 }
 export const t = (es: string, en: string) => (document.documentElement.lang === 'en' ? en : es);
 export const button = (id: string, label: string, primary = false) =>

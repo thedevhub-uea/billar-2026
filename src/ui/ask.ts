@@ -1,11 +1,11 @@
 import { button, t } from './preferences';
 
 /** Ask inside the page. Sandboxed documents ignore window.confirm and always answer no. */
-export function ask(message: string, accept: string): Promise<boolean> {
+export function choose(message: string, answers: [id: string, label: string][]): Promise<string> {
   const dialog = document.createElement('dialog');
   dialog.className = 'deck ask';
   dialog.setAttribute('aria-labelledby', 'question');
-  dialog.innerHTML = `<p id="question"></p><div class="versus">${button('accept', accept, true)}${button('decline', t('Cancelar', 'Cancel'))}</div>`;
+  dialog.innerHTML = `<p id="question"></p><div class="versus">${answers.map(([id, label], i) => button(id, label, i === 0)).join('')}</div>`;
   dialog.querySelector('#question')!.textContent = message;
   document.getElementById('pocket')!.append(dialog);
   return new Promise((resolve) => {
@@ -15,9 +15,14 @@ export function ask(message: string, accept: string): Promise<boolean> {
     };
     dialog.onclose = () => {
       dialog.remove();
-      resolve(dialog.returnValue === 'accept');
+      resolve(dialog.returnValue);
     };
     dialog.showModal();
-    dialog.querySelector<HTMLElement>('#decline')!.focus();
+    dialog.querySelector<HTMLElement>('button:last-of-type')!.focus();
   });
 }
+export const ask = async (message: string, accept: string) =>
+  (await choose(message, [
+    ['accept', accept],
+    ['decline', t('Cancelar', 'Cancel')],
+  ])) === 'accept';

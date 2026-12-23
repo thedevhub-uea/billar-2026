@@ -1,5 +1,7 @@
+import { pageStore } from './page-store';
+
 /**
- * Minimal async key/value storage. Async on purpose: today it is backed by localStorage,
+ * Minimal async key/value storage. Async on purpose: today it is backed by what the page remembers,
  * but it can be swapped for IndexedDB (Dexie) without touching SaveManager.
  */
 export interface KeyValueStore {
@@ -10,52 +12,32 @@ export interface KeyValueStore {
 }
 
 export class StorageUnavailableError extends Error {
-  constructor(cause: unknown) {
+  constructor() {
     super('Browser storage is not available (private mode, quota exceeded or disabled)');
     this.name = 'StorageUnavailableError';
-    this.cause = cause;
   }
 }
 
-/** localStorage wrapper that turns browser exceptions into StorageUnavailableError. */
-export class LocalStorageStore implements KeyValueStore {
-  constructor(private readonly storage: Storage = globalThis.localStorage) {}
-
+/** The page's own memory. A value that would not survive a reload is an error. */
+export class PageStore implements KeyValueStore {
   async get(key: string): Promise<string | null> {
-    try {
-      return this.storage.getItem(key);
-    } catch (error) {
-      throw new StorageUnavailableError(error);
-    }
+    return pageStore.get(key);
   }
 
   async set(key: string, value: string): Promise<void> {
-    try {
-      this.storage.setItem(key, value);
-    } catch (error) {
-      throw new StorageUnavailableError(error);
-    }
+    if (!pageStore.set(key, value)) throw new StorageUnavailableError();
   }
 
   async remove(key: string): Promise<void> {
-    try {
-      this.storage.removeItem(key);
-    } catch (error) {
-      throw new StorageUnavailableError(error);
-    }
+    if (!pageStore.set(key)) throw new StorageUnavailableError();
   }
 
   async keys(prefix: string): Promise<string[]> {
-    const result: string[] = [];
-    for (let i = 0; i < this.storage.length; i++) {
-      const key = this.storage.key(i);
-      if (key?.startsWith(prefix)) result.push(key);
-    }
-    return result;
+    return pageStore.keys(prefix);
   }
 }
 
-/** In-memory store for tests and as a fallback when localStorage is blocked. */
+/** In-memory store for tests and as a fallback when the page cannot remember anything. */
 export class MemoryStore implements KeyValueStore {
   readonly data = new Map<string, string>();
 
@@ -76,15 +58,9 @@ export class MemoryStore implements KeyValueStore {
   }
 }
 
-/** Uses localStorage when it works, memory otherwise (the game keeps running, just unsaved). */
+/** The game keeps running, just unsaved, when the browser keeps nothing at all. */
 export function createBrowserStore(): KeyValueStore {
-  try {
-    const probe = '__pocket_chaos_probe__';
-    globalThis.localStorage.setItem(probe, '1');
-    globalThis.localStorage.removeItem(probe);
-    return new LocalStorageStore();
-  } catch {
-    console.warn('[storage] localStorage unavailable, progress will not survive a reload');
-    return new MemoryStore();
-  }
+  if (pageStore.place !== 'none') return new PageStore();
+  console.warn('[storage] nothing survives a reload in this browser');
+  return new MemoryStore();
 }

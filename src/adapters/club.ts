@@ -18,12 +18,20 @@ const pending = z.object({
 });
 const pass = z.object({ token: z.string().min(1) });
 const admission = z.object({ ticket: z.string().min(1), parameter: z.string().min(1) });
+const player = z.object({
+  subject: z.string().min(1),
+  player: z.object({ display_name: z.string(), guest: z.boolean() }),
+});
+const written = z.object({ version: z.number().int().positive() });
+const copy = written.extend({ data: z.base64(), saved_at: z.string() });
 
 export class ClubError extends Error {
   constructor(
     readonly code: string,
     /** The same request may work later, so the pass is still good. */
     readonly temporary: boolean,
+    /** The pass no longer works. */
+    readonly expired = false,
   ) {
     super(code);
   }
@@ -69,21 +77,26 @@ export class ClubAccount {
       return false;
     }
   }
-  private async call(path: string, body: object, signal?: AbortSignal) {
+  private async call(
+    path: string,
+    body?: object,
+    { signal, method = 'POST', keepalive = false }: RequestInit = {},
+  ) {
     if (!(await this.available())) throw new ClubError('UNREACHABLE', true);
     let response: Response, reply: z.infer<typeof envelope>;
     try {
       response = await fetch(new URL(path, this.service!.api), {
-        method: 'POST',
-        body: JSON.stringify(body),
+        method,
+        body: body && JSON.stringify(body),
         headers: {
-          'Content-Type': 'application/json',
+          ...(body && { 'Content-Type': 'application/json' }),
           ...(this.token && { Authorization: 'Bearer ' + this.token }),
         },
         credentials: 'omit',
         cache: 'no-store',
         referrerPolicy: 'no-referrer',
         signal,
+        keepalive,
       });
       reply = envelope.parse(await response.json());
     } catch {
@@ -91,7 +104,11 @@ export class ClubAccount {
       throw new ClubError('UNREACHABLE', true);
     }
     if (!reply.success)
-      throw new ClubError(reply.code, response.status === 429 || response.status >= 500);
+      throw new ClubError(
+        reply.code,
+        response.status === 429 || response.status >= 500,
+        response.status === 401,
+      );
     return reply.data;
   }
   /** `show` gets the address the player has to open. It must be a link, because browsers block other windows. */
@@ -99,7 +116,7 @@ export class ClubAccount {
     this.forget();
     await this.available();
     const root = 'games/' + encodeURIComponent(this.service?.game ?? '') + '/device';
-    const request = pending.parse(await this.call(root, {}, signal));
+    const request = pending.parse(await this.call(root, {}, { signal }));
     show(request.verification_url_complete, request.user_code);
     let wait = request.interval * 1000;
     for (const limit = Date.now() + request.expires_in * 1000; Date.now() < limit;) {
@@ -108,7 +125,7 @@ export class ClubAccount {
         const reply = await this.call(
           root + '/token',
           { device_code: request.device_code },
-          signal,
+          { signal },
         );
         this.token = pass.parse(reply).token;
         tabStore.set(this.key, this.token);
@@ -128,6 +145,34 @@ export class ClubAccount {
     const address = new URL(endpoint);
     address.searchParams.set(parameter, ticket);
     return address;
+  }
+  async player() {
+    const me = player.parse(await this.call('play/me', undefined, { method: 'GET' }));
+    return { id: me.subject, name: me.player.display_name, guest: me.player.guest };
+  }
+  /** What the account keeps in a slot of this game, or null while it is empty. */
+  async read(slot: number) {
+    try {
+      const reply = await this.call('play/saves/' + slot, undefined, { method: 'GET' });
+      const { version, data, saved_at } = copy.parse(reply);
+      const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+      return { version, savedAt: saved_at, text: new TextDecoder().decode(bytes) };
+    } catch (error) {
+      if (error instanceof ClubError && error.code === 'NOT_FOUND') return null;
+      throw error;
+    }
+  }
+  /** `base` is the version this text comes from. The club refuses it when another device saved later. */
+  async write(slot: number, text: string, base: number, keepalive = false) {
+    const bytes = new TextEncoder().encode(text);
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    const body = {
+      data: btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join('')),
+      sha256: Array.from(hash, (b) => b.toString(16).padStart(2, '0')).join(''),
+      base_version: base,
+    };
+    const reply = await this.call('play/saves/' + slot, body, { method: 'PUT', keepalive });
+    return written.parse(reply).version;
   }
   forget() {
     this.token = null;

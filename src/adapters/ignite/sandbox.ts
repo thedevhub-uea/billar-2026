@@ -1,5 +1,7 @@
 /** Sandbox entry: starts IGNITE and adds the Pocket Chaos jokers. */
 import { startSandbox } from '../../ignite/main';
+import { shelf } from '../../ignite/equipment';
+import { pageStore } from '../../storage/page-store';
 import { JokerTable } from './jokers';
 
 import { Vector3 } from 'three';
@@ -10,6 +12,8 @@ import { GameAudio } from '../../audio/game-audio';
 
 import '../../ignite/ui/style.css';
 export function sandbox(profile: 'Low' | 'Medium' | 'High' | 'Ultra') {
+  shelf.read = (name) => pageStore.get(name);
+  shelf.write = (name, value) => pageStore.set(name, value);
   const app = startSandbox((table) => {
     const tracker = new ShotTracker();
     const audio = new GameAudio(() => table.sound.ctx);

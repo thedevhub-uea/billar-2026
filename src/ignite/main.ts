@@ -11,6 +11,8 @@ export function startSandbox(
   connect?: (app: App) => TableFeedback,
   requested: keyof typeof quality = 'Low',
 ) {
+  // Turns on ui/style.css, which stays inert until the sandbox owns the page.
+  document.documentElement.classList.add('ignite');
   try {
     if (
       !document

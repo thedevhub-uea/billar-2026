@@ -1,9 +1,10 @@
+import { createHash } from 'node:crypto';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { ClubAccount, ClubError } from '../../src/adapters/club';
 
 const page = new URL('https://club.test/proyectos/billar/web/');
 const endpoint = new URL('wss://club.test/proyectos/billar/web/online/sync');
-type Call = { url: string; headers: Record<string, string>; body: unknown };
+type Call = { url: string; method?: string; headers: Record<string, string>; body: unknown };
 let calls: Call[];
 let replies: ((call: Call) => [number, unknown] | Error)[];
 
@@ -30,6 +31,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', (url: URL, init: RequestInit = {}) => {
     const call = {
       url: String(url),
+      method: init.method,
       headers: (init.headers ?? {}) as Record<string, string>,
       body: typeof init.body === 'string' ? (JSON.parse(init.body) as unknown) : undefined,
     };
@@ -119,4 +121,30 @@ it('refuses an address that is not https', async () => {
   const show = vi.fn();
   await expect(club.signIn(show, new AbortController().signal)).rejects.toThrow();
   expect(show).not.toHaveBeenCalled();
+});
+it('reads and writes the progress of the account, with accents', async () => {
+  const club = await entered();
+  const text = '{"name":"Lucía ✓"}';
+  replies = [ok({ subject: 's', player: { display_name: 'Ana', guest: true } })];
+  expect(await club.player()).toEqual({ id: 's', name: 'Ana', guest: true });
+  replies = [no(404, 'NOT_FOUND')];
+  expect(await club.read(1)).toBeNull();
+  replies = [ok({ version: 4 })];
+  expect(await club.write(1, text, 3)).toBe(4);
+  const sent = calls.at(-1)!;
+  expect(sent).toMatchObject({
+    method: 'PUT',
+    url: 'https://club.test/gaming/api/v1/play/saves/1',
+  });
+  const { data, sha256, base_version } = sent.body as Record<string, string>;
+  expect(base_version).toBe(3);
+  expect(Buffer.from(data!, 'base64').toString()).toBe(text);
+  expect(sha256).toBe(createHash('sha256').update(text).digest('hex'));
+  replies = [ok({ version: 4, data, saved_at: '2026-12-23T18:00:00Z' })];
+  expect(await club.read(1)).toEqual({ version: 4, savedAt: '2026-12-23T18:00:00Z', text });
+  expect(calls.at(-1)).toMatchObject({ method: 'GET', body: undefined });
+  replies = [no(409, 'SAVE_CONFLICT')];
+  await expect(club.write(1, text, 3)).rejects.toMatchObject({ code: 'SAVE_CONFLICT' });
+  replies = [no(401, 'SESSION_EXPIRED')];
+  await expect(club.read(1)).rejects.toMatchObject({ expired: true });
 });

@@ -1,0 +1,22 @@
+- ID: 2026-12-23-visual-regressions-and-progress
+- Date: 2026-12-23
+- Human: Santiago Fernández Sánchez
+- GitHub: @S-Santiago
+- Collaborators: none
+- AI: Claude Code | Anthropic | Claude Opus 5.6 | unknown | diagnosis, implementation, automated tests, browser checks and documentation
+- Roles: Responsable del alcance, detectó las regresiones en producción / Accountable for scope, found the regressions in production
+- Type: Fixed / Corregido
+- ES: Recuperar la composición de la portada dentro de The Dev Hub Cloud y conservar el progreso en la cuenta del jugador
+- EN: Restore the layout of the menu inside The Dev Hub Cloud and keep progress in the player's account
+- Motivation: En una página aislada el juego precarga la mesa libre, y los estilos globales de IGNITE recortaban el logotipo y movían el menú. El aislamiento también bloquea localStorage y el progreso solo duraba esa pestaña. Donde no existe la fuente Impact, el título era más ancho y empujaba el menú fuera de una tableta vertical / An isolated page preloads the sandbox table, and global IGNITE styles cut the logo and moved the menu. Isolation also blocks localStorage, so progress only lasted as long as the tab. Where there is no Impact font the title was wider and pushed the menu off an upright tablet
+- Components: src/ignite/ui/style.css, src/adapters/ignite/jokers.css, src/ui/game.css, src/storage/page-store.ts, src/adapters/progress.ts, src/adapters/club.ts, src/ui/lobby.ts, scripts/visual, scripts/online/progress.mjs
+- Decisions: Los estilos de IGNITE solo valen con la mesa libre abierta. No se toca la CSP ni el sandbox. Una única memoria de página y una copia con versión en Gaming; si dos dispositivos difieren, elige el jugador. El menú dice dónde está el progreso. El título mide su ancho real y solo encoge si no cabe / IGNITE styles only apply while the sandbox table is open. CSP and sandbox stay the same. One page store and a versioned copy in Gaming; if two devices differ, the player chooses. The menu says where progress is. The title measures its real width and only shrinks when it does not fit
+- Tests: pnpm test, pnpm test:browser, pnpm test:online, pnpm test:publication, pnpm test:platform, pnpm test:progress, pnpm test:visual
+- Results: Sin estilos sueltos, la portada mide lo mismo con la política de la plataforma y sin ella. La mesa libre queda igual en 1070 elementos comparados. Ajustes, partidas y duelo local sobreviven a una recarga y llegan a otro dispositivo en Chromium, Firefox y WebKit. La matriz visual está en el PR / With scoped styles the menu measures the same with and without the platform policy. The sandbox table is unchanged in 1070 compared elements. Settings, saves and local duels survive a reload and reach another device in Chromium, Firefox and WebKit. The visual matrix is in the PR
+- Limitations: WebKit de Playwright no es Safari en macOS. La cuenta se prueba con un doble de Gaming / Playwright WebKit is not Safari on macOS. Accounts are tested with a double of Gaming
+- Breaking: none
+- SemVer: minor
+- Commits: git
+- PR: github
+- References: docs/the-dev-hub-cloud.md
+- Origin: none

@@ -1,7 +1,7 @@
 /**
  * Checks what every screen looks like, not only that it answers clicks.
  * node scripts/visual/run.mjs [--browsers=chromium,firefox,webkit] [--parts=menus,table,…] [--sizes=…]
- *   [--language=en] [--scale=1.2] [--url=…] [--port=4297] [--out=dir]
+ *   [--language=en] [--display=Verdana] [--scale=1.2] [--url=…] [--port=4297] [--out=dir]
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import process from 'node:process';
@@ -31,6 +31,8 @@ const only = option('sizes', '');
 const out = option('out', 'output/playwright/visual/');
 const url = option('url', ''),
   language = option('language', 'es'),
+  // Phones and Linux have no Impact. Any other family shows whether the titles still fit.
+  display = option('display', ''),
   // The interface scale of the game's own settings goes from 0.9 to 1.2.
   scale = Number(option('scale', '1'));
 const gaming = gamingDouble();
@@ -61,6 +63,13 @@ async function check(browser, engine, density, part) {
     const page = await context.newPage();
     page.setDefaultTimeout(30000);
     page.on('pageerror', (e) => note(engine, 'page error', '', [e.message]));
+    // Served that way, because the game measures its title as soon as it draws it.
+    if (display)
+      await page.route('**/*.css', async (route) => {
+        const response = await route.fetch();
+        const body = (await response.text()).replaceAll('Impact,', display + ',');
+        await route.fulfill({ response, body });
+      });
     await page.goto(target.url);
     if (language === 'en') {
       await page.locator('#language').click();
@@ -122,8 +131,9 @@ function note(engine, screen, label, found) {
     problem.where.push(engine + ' ' + label);
   }
 }
-// The service admits two rooms, and an outage reaches everyone connected to it.
-const shared = { online: 2, outage: 1 };
+// Pages at once. The service admits two rooms, an outage reaches everyone connected to it, and WebKit needs
+// some 700 MB for each table. These parts also take one browser after another.
+const shared = { online: 2, outage: 1, table: 2, sandbox: 2 };
 const densities = [...new Set(chosen.map(([, , , d]) => d))];
 const browsers = {};
 async function review(engine, part) {

@@ -55,6 +55,8 @@ Fuera de la plataforma el juego sigue usando `localStorage`.
 node scripts/visual/run.mjs --parts=menus --url=https://ejemplo.org/proyectos/2026-2027/billar/web/
 ```
 
+Windows y macOS traen Impact; iPad, Android y Linux no. `--display=Arial` enseña el juego como se ve en ellos.
+
 WebKit en Playwright no es Safari: comparte motor, no el sistema. Antes de dar por buena una entrega conviene mirarla en un Mac.
 
 ## Dejar de guardar `dist/`
